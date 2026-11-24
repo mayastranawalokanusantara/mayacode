@@ -1,0 +1,50 @@
+import type { Preferences, ResolvedTheme, ThemeMode } from '@shared/contracts/common.contract';
+import type { Database } from '../db/database';
+import { readAllPreferences, writePreference } from '../db/repositories/settings.repository';
+
+export const DEFAULT_PREFERENCES: Preferences = {
+  theme: 'system',
+  defaultProviderId: null,
+  defaultModel: null,
+  lastProjectId: null,
+  lastSessionId: null,
+};
+
+function asTheme(value: string | null): ThemeMode {
+  return value === 'light' || value === 'dark' || value === 'system' ? value : 'system';
+}
+
+function asNullable(value: string | null): string | null {
+  return value && value.trim().length > 0 ? value : null;
+}
+
+export function getPreferences(db: Database): Preferences {
+  const raw = readAllPreferences(db);
+  return {
+    theme: asTheme(raw['theme'] ?? null),
+    defaultProviderId: asNullable(raw['defaultProviderId'] ?? null),
+    defaultModel: asNullable(raw['defaultModel'] ?? null),
+    lastProjectId: asNullable(raw['lastProjectId'] ?? null),
+    lastSessionId: asNullable(raw['lastSessionId'] ?? null),
+  };
+}
+
+export function updatePreferences(db: Database, patch: Partial<Preferences>): Preferences {
+  const next: Preferences = { ...getPreferences(db), ...patch };
+  if (patch.theme !== undefined && !['system', 'light', 'dark'].includes(patch.theme)) {
+    next.theme = 'system';
+  }
+  writePreference(db, 'theme', next.theme);
+  writePreference(db, 'defaultProviderId', next.defaultProviderId ?? '');
+  writePreference(db, 'defaultModel', next.defaultModel ?? '');
+  writePreference(db, 'lastProjectId', next.lastProjectId ?? '');
+  writePreference(db, 'lastSessionId', next.lastSessionId ?? '');
+  return next;
+}
+
+export function resolveTheme(theme: ThemeMode, systemIsDark: boolean): ResolvedTheme {
+  if (theme === 'system') {
+    return systemIsDark ? 'dark' : 'light';
+  }
+  return theme;
+}

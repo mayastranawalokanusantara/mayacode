@@ -1,0 +1,30 @@
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+
+function xdg(envName: string, fallback: string): string {
+  const value = process.env[envName];
+  if (value && value.trim().length > 0) {
+    return value;
+  }
+  return fallback;
+}
+
+const home = homedir();
+
+export const paths = {
+  dataHome: xdg('XDG_DATA_HOME', join(home, '.local', 'share')),
+  configHome: xdg('XDG_CONFIG_HOME', join(home, '.config')),
+  stateHome: xdg('XDG_STATE_HOME', join(home, '.local', 'state')),
+  get appData(): string {
+    return join(this.dataHome, 'mayacode');
+  },
+  get databaseFile(): string {
+    return join(this.appData, 'mayacode.db');
+  },
+  get logDir(): string {
+    return join(this.stateHome, 'mayacode', 'logs');
+  },
+  get agenticway(): string {
+    return process.env['MAYACODE_AGENTICWAY_HOME'] ?? join(this.dataHome, 'mayaagenticway');
+  },
+};

@@ -1,11 +1,22 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow, ipcMain, nativeTheme } from 'electron';
 import { createMainWindow } from './windows/main-window';
 import { applyWindowAction, readAppInfo } from './ipc/system.ipc';
 import { IPC, WINDOW_ACTIONS } from '@shared/contracts/ipc-channels';
 import type { WindowAction } from '@shared/contracts/ipc-channels';
 import { logger } from './logging/logger';
+import { paths } from './paths';
+import { openDatabase, type Database } from './db/database';
+import { registerProjectIpc } from './ipc/projects.ipc';
+import { registerSessionIpc } from './ipc/sessions.ipc';
+import {
+  applyStoredTheme,
+  broadcastTheme,
+  registerSettingsIpc,
+  resolvedTheme,
+} from './ipc/settings.ipc';
 
 let mainWindow: BrowserWindow | null = null;
+let db: Database | null = null;
 
 function registerSystemHandlers(): void {
   ipcMain.handle(IPC.systemWindow, (event, action: WindowAction) => {
@@ -42,15 +53,32 @@ function bootstrap(): void {
   });
 
   app.whenReady().then(() => {
+    db = openDatabase(paths.databaseFile);
+    applyStoredTheme(db);
     registerSystemHandlers();
+    registerProjectIpc(db);
+    registerSessionIpc(db);
+    registerSettingsIpc(db);
+
+    nativeTheme.on('updated', () => {
+      if (db) {
+        broadcastTheme(resolvedTheme(db));
+      }
+    });
+
     mainWindow = createMainWindow();
-    logger.info('main window created');
+    logger.info('main window created', { database: paths.databaseFile });
 
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) {
         mainWindow = createMainWindow();
       }
     });
+  });
+
+  app.on('before-quit', () => {
+    db?.close();
+    db = null;
   });
 
   app.on('window-all-closed', () => {

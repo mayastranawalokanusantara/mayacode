@@ -1,6 +1,5 @@
-import type { IpcResult, AppInfo } from '@shared/contracts/common.contract';
+import type { AppInfo } from '@shared/contracts/common.contract';
 import type { WindowAction } from '@shared/contracts/ipc-channels';
-import { IPC } from '@shared/contracts/ipc-channels';
 
 type WindowLike = {
   minimize: () => void;
@@ -30,10 +29,6 @@ export function applyWindowAction(window: WindowLike, action: WindowAction): voi
   }
 }
 
-export function ok<T>(data: T): IpcResult<T> {
-  return { ok: true, data };
-}
-
 export function readAppInfo(version: string, electronVersion: string, platform: string): AppInfo {
   return {
     name: 'Mayacode',
@@ -42,5 +37,3 @@ export function readAppInfo(version: string, electronVersion: string, platform: 
     platform,
   };
 }
-
-export { IPC };
