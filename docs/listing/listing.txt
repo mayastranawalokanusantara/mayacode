@@ -1,13 +1,13 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-11-24T07:22:10Z
+Generated at: 2026-11-24T07:51:07Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: 0f8eed2
+Commit: a82ca1f
 Version: 0.1.0
-Files: 133
-Total bytes: 417228
+Files: 137
+Total bytes: 439401
 Regenerate: bash scripts/sh/generate-listing.sh
 ================================================================================
 
@@ -35,122 +35,126 @@ TABLE OF CONTENTS
 015. docs/prds/003-agent-runtime.md
 016. docs/prds/004-interface-design.md
 017. docs/prds/005-packaging-and-distribution.md
-018. scripts/sh/agenticway.sh
-019. scripts/sh/build.sh
-020. scripts/sh/common.sh
-021. scripts/sh/generate-listing.sh
-022. scripts/sh/install.sh
-023. scripts/sh/sudo.sh
-024. scripts/sh/uninstall.sh
-025. src/main/agent/agent-runtime.ts
-026. src/main/agent/agent-tools.ts
-027. src/main/agent/agenticway-loader.ts
-028. src/main/agent/agenticway-service.ts
-029. src/main/agent/approval-bridge.ts
-030. src/main/agent/compaction.service.ts
-031. src/main/agent/instructions.ts
-032. src/main/agent/sqlite-session.ts
-033. src/main/app-version.ts
-034. src/main/db/database.ts
-035. src/main/db/migrations.ts
-036. src/main/db/repositories/messages.repository.ts
-037. src/main/db/repositories/projects.repository.ts
-038. src/main/db/repositories/provider-models.repository.ts
-039. src/main/db/repositories/providers.repository.ts
-040. src/main/db/repositories/sessions.repository.ts
-041. src/main/db/repositories/settings.repository.ts
-042. src/main/errors.ts
-043. src/main/index.ts
-044. src/main/ipc/chat.ipc.ts
-045. src/main/ipc/files.ipc.ts
-046. src/main/ipc/projects.ipc.ts
-047. src/main/ipc/providers.ipc.ts
-048. src/main/ipc/result.ts
-049. src/main/ipc/sessions.ipc.ts
-050. src/main/ipc/settings.ipc.ts
-051. src/main/ipc/system.ipc.ts
-052. src/main/logging/logger.ts
-053. src/main/paths.ts
-054. src/main/projects/diff.service.ts
-055. src/main/projects/file.service.ts
-056. src/main/projects/path-guard.ts
-057. src/main/projects/project.service.ts
-058. src/main/projects/session.service.ts
-059. src/main/providers/client.factory.ts
-060. src/main/providers/key-mask.ts
-061. src/main/providers/key-vault.ts
-062. src/main/providers/model-catalog.service.ts
-063. src/main/providers/model-parser.ts
-064. src/main/providers/provider.service.ts
-065. src/main/settings/settings.service.ts
-066. src/main/windows/main-window.ts
-067. src/preload/index.ts
-068. src/shared/constants/diff.ts
-069. src/shared/contracts/bridge.ts
-070. src/shared/contracts/chat.contract.ts
-071. src/shared/contracts/common.contract.ts
-072. src/shared/contracts/ipc-channels.ts
-073. src/shared/contracts/project.contract.ts
-074. src/shared/contracts/provider.contract.ts
-075. src/renderer/index.html
-076. src/renderer/src/app/App.tsx
-077. src/renderer/src/app/use-bootstrap.ts
-078. src/renderer/src/components/confirm-dialog.tsx
-079. src/renderer/src/components/logo.tsx
-080. src/renderer/src/components/title-bar.tsx
-081. src/renderer/src/components/toasts.tsx
-082. src/renderer/src/components/window-controls.tsx
-083. src/renderer/src/env.d.ts
-084. src/renderer/src/features/approvals/approval-dialog.tsx
-085. src/renderer/src/features/chat/chat-header.tsx
-086. src/renderer/src/features/chat/chat-panel.tsx
-087. src/renderer/src/features/chat/compaction-card.tsx
-088. src/renderer/src/features/chat/composer.tsx
-089. src/renderer/src/features/chat/context-bar.tsx
-090. src/renderer/src/features/chat/diff-view.tsx
-091. src/renderer/src/features/chat/markdown.tsx
-092. src/renderer/src/features/chat/message-list.tsx
-093. src/renderer/src/features/chat/model-picker.tsx
-094. src/renderer/src/features/chat/tool-row.tsx
-095. src/renderer/src/features/explorer/explorer-panel.tsx
-096. src/renderer/src/features/explorer/file-icon.tsx
-097. src/renderer/src/features/explorer/file-tree.tsx
-098. src/renderer/src/features/providers/provider-form.tsx
-099. src/renderer/src/features/providers/providers-panel.tsx
-100. src/renderer/src/features/sessions/session-list.tsx
-101. src/renderer/src/features/settings/about-panel.tsx
-102. src/renderer/src/features/settings/appearance-panel.tsx
-103. src/renderer/src/features/settings/rules-panel.tsx
-104. src/renderer/src/features/settings/settings-modal.tsx
-105. src/renderer/src/features/viewer/monaco-setup.ts
-106. src/renderer/src/features/viewer/source-viewer.tsx
-107. src/renderer/src/features/welcome/welcome-screen.tsx
-108. src/renderer/src/features/workspace/sidebar.tsx
-109. src/renderer/src/features/workspace/workspace-screen.tsx
-110. src/renderer/src/lib/bridge.ts
-111. src/renderer/src/lib/format.ts
-112. src/renderer/src/lib/images.ts
-113. src/renderer/src/main.tsx
-114. src/renderer/src/stores/actions/bootstrap.ts
-115. src/renderer/src/stores/actions/chat.ts
-116. src/renderer/src/stores/actions/files.ts
-117. src/renderer/src/stores/actions/projects.ts
-118. src/renderer/src/stores/actions/providers.ts
-119. src/renderer/src/stores/actions/sessions.ts
-120. src/renderer/src/stores/actions/ui.ts
-121. src/renderer/src/stores/initial.ts
-122. src/renderer/src/stores/store.ts
-123. src/renderer/src/stores/types.ts
-124. src/renderer/src/styles/globals.css
-125. tests/e2e/env.d.ts
-126. tests/e2e/helpers.ts
-127. tests/e2e/mock-provider.ts
-128. tests/e2e/workspace.spec.ts
-129. tests/unit/agent.test.ts
-130. tests/unit/db.test.ts
-131. tests/unit/diff.test.ts
-132. tests/unit/files.test.ts
-133. tests/unit/providers.test.ts
+018. docs/prds/006-multi-platform.md
+019. scripts/sh/agenticway.sh
+020. scripts/sh/build.sh
+021. scripts/sh/common.sh
+022. scripts/sh/generate-listing.sh
+023. scripts/sh/install.sh
+024. scripts/sh/sudo.sh
+025. scripts/sh/uninstall.sh
+026. src/main/agent/agent-runtime.ts
+027. src/main/agent/agent-tools.ts
+028. src/main/agent/agenticway-loader.ts
+029. src/main/agent/agenticway-service.ts
+030. src/main/agent/approval-bridge.ts
+031. src/main/agent/compaction.service.ts
+032. src/main/agent/instructions.ts
+033. src/main/agent/sqlite-session.ts
+034. src/main/app-version.ts
+035. src/main/db/database.ts
+036. src/main/db/migrations.ts
+037. src/main/db/repositories/messages.repository.ts
+038. src/main/db/repositories/projects.repository.ts
+039. src/main/db/repositories/provider-models.repository.ts
+040. src/main/db/repositories/providers.repository.ts
+041. src/main/db/repositories/sessions.repository.ts
+042. src/main/db/repositories/settings.repository.ts
+043. src/main/errors.ts
+044. src/main/index.ts
+045. src/main/ipc/chat.ipc.ts
+046. src/main/ipc/files.ipc.ts
+047. src/main/ipc/projects.ipc.ts
+048. src/main/ipc/providers.ipc.ts
+049. src/main/ipc/result.ts
+050. src/main/ipc/sessions.ipc.ts
+051. src/main/ipc/settings.ipc.ts
+052. src/main/ipc/system.ipc.ts
+053. src/main/logging/logger.ts
+054. src/main/paths.ts
+055. src/main/projects/diff.service.ts
+056. src/main/projects/file.service.ts
+057. src/main/projects/path-guard.ts
+058. src/main/projects/project.service.ts
+059. src/main/projects/session.service.ts
+060. src/main/providers/client.factory.ts
+061. src/main/providers/key-mask.ts
+062. src/main/providers/key-vault.ts
+063. src/main/providers/model-catalog.service.ts
+064. src/main/providers/model-parser.ts
+065. src/main/providers/provider.service.ts
+066. src/main/settings/settings.service.ts
+067. src/main/terminal/shell-adapter.ts
+068. src/main/terminal/terminal-runner.ts
+069. src/main/windows/main-window.ts
+070. src/preload/index.ts
+071. src/shared/constants/diff.ts
+072. src/shared/contracts/bridge.ts
+073. src/shared/contracts/chat.contract.ts
+074. src/shared/contracts/common.contract.ts
+075. src/shared/contracts/ipc-channels.ts
+076. src/shared/contracts/project.contract.ts
+077. src/shared/contracts/provider.contract.ts
+078. src/renderer/index.html
+079. src/renderer/src/app/App.tsx
+080. src/renderer/src/app/use-bootstrap.ts
+081. src/renderer/src/components/confirm-dialog.tsx
+082. src/renderer/src/components/logo.tsx
+083. src/renderer/src/components/title-bar.tsx
+084. src/renderer/src/components/toasts.tsx
+085. src/renderer/src/components/window-controls.tsx
+086. src/renderer/src/env.d.ts
+087. src/renderer/src/features/approvals/approval-dialog.tsx
+088. src/renderer/src/features/chat/chat-header.tsx
+089. src/renderer/src/features/chat/chat-panel.tsx
+090. src/renderer/src/features/chat/compaction-card.tsx
+091. src/renderer/src/features/chat/composer.tsx
+092. src/renderer/src/features/chat/context-bar.tsx
+093. src/renderer/src/features/chat/diff-view.tsx
+094. src/renderer/src/features/chat/markdown.tsx
+095. src/renderer/src/features/chat/message-list.tsx
+096. src/renderer/src/features/chat/model-picker.tsx
+097. src/renderer/src/features/chat/tool-row.tsx
+098. src/renderer/src/features/explorer/explorer-panel.tsx
+099. src/renderer/src/features/explorer/file-icon.tsx
+100. src/renderer/src/features/explorer/file-tree.tsx
+101. src/renderer/src/features/providers/provider-form.tsx
+102. src/renderer/src/features/providers/providers-panel.tsx
+103. src/renderer/src/features/sessions/session-list.tsx
+104. src/renderer/src/features/settings/about-panel.tsx
+105. src/renderer/src/features/settings/appearance-panel.tsx
+106. src/renderer/src/features/settings/rules-panel.tsx
+107. src/renderer/src/features/settings/settings-modal.tsx
+108. src/renderer/src/features/viewer/monaco-setup.ts
+109. src/renderer/src/features/viewer/source-viewer.tsx
+110. src/renderer/src/features/welcome/welcome-screen.tsx
+111. src/renderer/src/features/workspace/sidebar.tsx
+112. src/renderer/src/features/workspace/workspace-screen.tsx
+113. src/renderer/src/lib/bridge.ts
+114. src/renderer/src/lib/format.ts
+115. src/renderer/src/lib/images.ts
+116. src/renderer/src/main.tsx
+117. src/renderer/src/stores/actions/bootstrap.ts
+118. src/renderer/src/stores/actions/chat.ts
+119. src/renderer/src/stores/actions/files.ts
+120. src/renderer/src/stores/actions/projects.ts
+121. src/renderer/src/stores/actions/providers.ts
+122. src/renderer/src/stores/actions/sessions.ts
+123. src/renderer/src/stores/actions/ui.ts
+124. src/renderer/src/stores/initial.ts
+125. src/renderer/src/stores/store.ts
+126. src/renderer/src/stores/types.ts
+127. src/renderer/src/styles/globals.css
+128. tests/e2e/env.d.ts
+129. tests/e2e/helpers.ts
+130. tests/e2e/mock-provider.ts
+131. tests/e2e/workspace.spec.ts
+132. tests/unit/agent.test.ts
+133. tests/unit/db.test.ts
+134. tests/unit/diff.test.ts
+135. tests/unit/files.test.ts
+136. tests/unit/providers.test.ts
+137. tests/unit/terminal.test.ts
 ================================================================================
 
 ================================================================================
@@ -195,7 +199,8 @@ Version 0.1.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 
 ## Requirements
 
-- Ubuntu 24.04 or 26.04, x86_64
+- Ubuntu 24.04 or 26.04, x86_64 for the supported package
+- Windows 10 and 11 x64 support is scaffolded and not yet released
 - Node 22 or newer only when building from source
 - A provider API key for the model you want to use
 
@@ -280,6 +285,8 @@ The application never embeds the rules. If the bundle is missing, Mayacode still
 - File reads and writes are confined to the project root with real path checks.
 - `.git` is never readable or writable by the agent.
 - Agent writes require explicit approval and time out as denied after 120 seconds.
+- A guarded terminal tool runs commands inside the project with per command approval, environment scrubbing, output limits, and process tree termination.
+- Linux is the supported package today. Windows terminal, path, icon, NSIS, build, and install scaffolding is present for the next release.
 - Every write shows an expanded line diff. Additions use translucent green, removals use translucent red, and other tool output stays collapsed.
 - Logs redact bearer tokens and key shaped strings.
 
@@ -479,6 +486,20 @@ linux:
 deb:
   priority: optional
   compression: xz
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+  artifactName: mayacode_${version}_${arch}.exe
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
 
 ================================================================================
 FILE: electron.vite.config.ts
@@ -701,6 +722,8 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - Per turn token counters attached to each tool or assistant card, plus a context usage bar against the model context window.
 - Automatic and manual context compaction with a structured handoff summary card.
 - Runs without an artificial turn limit, leaving provider limits in control.
+- Guarded terminal tool with per command approval, live streaming output, environment scrubbing, timeout, and process tree termination.
+- Windows platform scaffolding: PowerShell shell adapter, Windows paths, ICO icon, NSIS config, and Windows build script.
 - Expanded line diffs for every write, with translucent green additions and translucent red removals in chat and approval dialogs.
 - Partial assistant output preserved and marked interrupted when a stream drops or is stopped.
 - Provider model metadata reads context limits from nested `limit.context` fields.
@@ -1588,17 +1611,22 @@ All tools run in the main process inside the project root.
 | `read_file` | `{ path: string, startLine?: number, endLine?: number }` | Returns numbered lines, max 400 lines per call, 2 MB file cap |
 | `search_text` | `{ query: string, path?: string, maxResults?: number }` | Literal, case insensitive search over text files, max 100 results |
 | `write_file` | `{ path: string, content: string }` | Requires approval with a unified diff, writes only inside the project, creates parent directories, returns the diff for display |
+| `run_command` | `{ command, cwd?, timeoutSeconds? }` | Requires approval, runs in the project root or a subdirectory, uses bash on Linux, zsh on macOS, PowerShell on Windows, kills the process tree on timeout or stop |
 | `load_skill` | `{ name: string }` | Reads a Mayaagenticway skill by name |
 
 Tool output policy:
 
-- Outputs are plain text with a hard cap of 40,000 characters.
+- Command output is capped at 100,000 characters.
+- The terminal environment removes token, secret, password, key, credential, auth, cookie, and session variables before spawn.
+- Commands time out after 120 seconds by default and 300 seconds maximum.
+- Outputs are plain text with a hard cap of 100,000 characters.
 - Binary and oversized files return a structured refusal instead of content.
 - Failures return a short reason so the model can correct itself.
 
 ## 7. Approval policy
 
 - Read only tools execute without approval.
+- `run_command` requires per command approval. The approval card shows the exact command, working directory, and timeout.
 - `write_file` sends `agent:approval-request` to the renderer and waits up to 120 seconds.
 - The approval request includes path, byte size, a unified diff against the current file, and a content preview capped at 2,000 characters.
 - The diff marks additions and removals and is expanded by default in the approval dialog.
@@ -1823,6 +1851,8 @@ Shown when no project is open or when the user chooses to switch.
 - Tables in Markdown use hairline borders and no zebra striping.
 - Tool rows: 32 px high, icon, tool name in medium, target in muted, spinner while running, check or cross on completion. Other tool output expands on click and stays collapsed by default.
 - Write tools show a `diff` badge and an always expanded unified diff. Added lines use a translucent green background and green text. Removed lines use a translucent red background and red text. Hunk headers stay muted.
+- Terminal tool rows use a terminal icon, show the command as the target, and keep output collapsed until clicked. Output streams into the row while the command runs.
+- Command approvals show the exact command, working directory, timeout, and a warning that it runs with the user's permissions.
 - Approval dialogs show the same expanded diff before the user approves or denies.
 - Reasoning output is collapsed by default under a `Reasoning` disclosure. Streaming reasoning shows a subtle pulsing label.
 
@@ -1952,6 +1982,7 @@ scripts/
     agenticway.sh  installs Mayaagenticway from its own repository
     generate-listing.sh  regenerates docs/listing/listing.txt
   windows/
+    build.ps1      Windows build scaffold
     install.ps1    terminal installer for phase two
 ```
 
@@ -2149,6 +2180,101 @@ The PowerShell installer resolves the latest NSIS artefact from the releases API
 - A second install run succeeds without manual cleanup.
 - `scripts/sh/uninstall.sh` removes the package and leaves user data unless `--purge` is passed.
 - No secret material appears in the built artefact or the repository history.
+
+================================================================================
+FILE: docs/prds/006-multi-platform.md
+--------------------------------------------------------------------------------
+# PRD 006: Multi Platform Support
+
+- Product: Mayacode
+- Status: Linux supported, Windows scaffolding
+- Version: 1.0
+- Last updated: 2026-11-24
+
+## 1. Objective
+
+Keep the desktop harness portable without duplicating application logic. Linux is the supported release target today. Windows is prepared through platform abstractions, a PowerShell shell adapter, Windows paths, an NSIS packaging config, and a Windows build script. The Windows build is not yet exercised on a real machine.
+
+## 2. Platform matrix
+
+| Capability | Linux | macOS | Windows |
+| --- | --- | --- | --- |
+| Application runtime | Supported | Not tested | Scaffolded |
+| Package format | `.deb` | Not planned | NSIS `.exe` scaffold |
+| Installer | `scripts/sh/install.sh` | Not planned | `scripts/windows/install.ps1` |
+| Build pipeline | `scripts/sh/build.sh` | Not planned | `scripts/windows/build.ps1` |
+| Terminal shell | `/bin/bash -lc` | `/bin/zsh -lc` | `powershell.exe -Command` |
+| Data directory | XDG data home | XDG data home | `%LOCALAPPDATA%\mayacode` |
+| Config directory | XDG config home | XDG config home | `%APPDATA%\Mayacode` |
+| Desktop entry | hicolor icons and `.desktop` | Not planned | Start menu and desktop shortcuts through NSIS |
+
+## 3. Platform abstractions
+
+### 3.1 Paths
+
+`src/main/paths.ts` selects directories by platform:
+
+- Windows uses `LOCALAPPDATA` for the database and state, and `APPDATA` for Chromium configuration.
+- Other platforms keep the XDG rules.
+
+All user visible paths go through `node:path`. Repository-relative file paths are normalized to forward slashes only at the IPC boundary.
+
+### 3.2 Terminal shell
+
+`src/main/terminal/shell-adapter.ts` defines a shell adapter:
+
+```ts
+type ShellAdapter = {
+  id: 'bash' | 'zsh' | 'powershell';
+  label: string;
+  file: string;
+  args: (command: string) => string[];
+};
+```
+
+The runner is platform agnostic. It spawns the adapter directly with `shell: false`, sanitizes the environment, caps output, and kills the process tree on timeout or abort:
+
+- POSIX uses a detached process group and signals the group.
+- Windows uses `taskkill /pid <pid> /T /F`.
+
+The agent tool name stays `run_command` on every platform. The UI shows the resolved shell label in the command card.
+
+### 3.3 Window integration
+
+Windows calls `app.setAppUserModelId` during bootstrap. The frameless window layout is shared. The Linux package uses `.desktop` and hicolor icons. The Windows package will use NSIS shortcuts and the `.ico` application icon.
+
+## 4. Windows packaging scaffold
+
+Current scaffold:
+
+- `build/icon.ico` generated from the SVG brand source.
+- `electron-builder.yml` with an `nsis` target and `mayacode_<version>_x64.exe` artifact name.
+- `scripts/windows/build.ps1` with Node checks, frozen install, typecheck, tests, build, and packaging.
+- `scripts/windows/install.ps1` that downloads the release artefact, verifies SHA256 when available, runs the silent installer, and bootstraps Mayaagenticway.
+
+Not yet verified:
+
+- Real Windows 10 and 11 installation.
+- PowerShell command quoting in every adapter path.
+- Code signing and SmartScreen reputation.
+- Auto update on Windows.
+
+## 5. Requirements for the Windows release
+
+1. Build and install on Windows 11 x64 from a clean VM.
+2. Verify `run_command` with PowerShell for quoted arguments, pipes, and exit codes.
+3. Verify the process tree dies on timeout and on stop.
+4. Verify paths resolve under `%LOCALAPPDATA%` and `%APPDATA%`.
+5. Verify NSIS install, upgrade, and uninstall.
+6. Produce a signed installer and checksums.
+7. Capture screenshots for the Windows release notes.
+
+## 6. Non goals for this phase
+
+- macOS packaging.
+- Platform specific UI forks.
+- Native installers beyond Debian and NSIS.
+- Sandboxed command execution through containers on Windows.
 
 ================================================================================
 FILE: scripts/sh/agenticway.sh
@@ -2925,7 +3051,7 @@ type RawEvent = {
 function toolTarget(args: string): string {
   try {
     const parsed = JSON.parse(args) as Record<string, unknown>;
-    const candidate = parsed['path'] ?? parsed['query'] ?? parsed['name'];
+    const candidate = parsed['path'] ?? parsed['query'] ?? parsed['command'] ?? parsed['name'];
     return typeof candidate === 'string' ? candidate : '';
   } catch {
     return '';
@@ -3092,6 +3218,9 @@ export class AgentRuntime {
       runId,
       approvals: this.approvals,
       bundle,
+      emitTerminalOutput: (toolId, stream, chunk) => {
+        this.emit({ runId, sessionId: session.id, type: 'terminal_output', toolId, stream, chunk });
+      },
     });
     const agent = new Agent({
       name: 'Mayacode',
@@ -3295,8 +3424,14 @@ export class AgentRuntime {
         id: raw.callId ?? randomUUID(),
         name: existing?.name ?? 'tool',
         target: existing?.target ?? '',
-        status: output.startsWith('Error:') || output.startsWith('The user denied') ? 'failed' : 'completed',
-        ...(output ? { detail: output.slice(0, 60_000) } : {}),
+        status:
+          output.startsWith('Error:') ||
+          output.startsWith('The user denied') ||
+          /(^|\n)exit [1-9]\d*/.test(output) ||
+          /status: (timed out|aborted)/.test(output)
+            ? 'failed'
+            : 'completed',
+        ...(output ? { detail: output.slice(0, 100_000) } : {}),
       };
       tools.set(tool.id, tool);
       this.emit({ runId, sessionId, type: 'tool_finished', tool });
@@ -3307,6 +3442,8 @@ export class AgentRuntime {
 ================================================================================
 FILE: src/main/agent/agent-tools.ts
 --------------------------------------------------------------------------------
+import { stat } from 'node:fs/promises';
+import { relative } from 'node:path';
 import { tool } from '@openai/agents';
 import { z } from 'zod';
 import {
@@ -3317,11 +3454,13 @@ import {
   writeProjectFile,
 } from '../projects/file.service';
 import { buildUnifiedDiff } from '../projects/diff.service';
+import { resolveReadPath } from '../projects/path-guard';
+import { runTerminalCommand, type TerminalStream } from '../terminal/terminal-runner';
 import { wrapDiff } from '@shared/constants/diff';
 import { readSkill, type AgenticwayBundle } from './agenticway-loader';
 import type { ApprovalBridge } from './approval-bridge';
 
-const MAX_TOOL_CHARS = 40_000;
+const MAX_TOOL_CHARS = 100_000;
 const MAX_READ_LINES = 400;
 
 function cap(text: string): string {
@@ -3338,6 +3477,7 @@ export type ToolContext = {
   runId: string;
   approvals: ApprovalBridge;
   bundle: AgenticwayBundle;
+  emitTerminalOutput?: (toolId: string, stream: TerminalStream, chunk: string) => void;
 };
 
 export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[] {
@@ -3450,7 +3590,76 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
     },
   });
 
-  return [listDirectory, readFile, searchText, writeFile, loadSkill];
+  const runCommand = tool({
+    name: 'run_command',
+    description:
+      'Run a shell command inside the project. Every command requires explicit user approval. Uses bash on Linux, zsh on macOS, and PowerShell on Windows. Output is capped and the command is killed after the timeout.',
+    parameters: z.object({
+      command: z.string().min(1).max(4000).describe('Shell command to run.'),
+      cwd: z.string().max(400).optional().describe('Relative directory inside the project. Defaults to the root.'),
+      timeoutSeconds: z.number().int().min(1).max(300).optional().describe('Timeout in seconds, default 120.'),
+    }),
+    execute: async ({ command, cwd, timeoutSeconds }, _context, details) => {
+      const timeout = timeoutSeconds ?? 120;
+      let directory = context.projectRoot;
+      if (cwd && cwd.trim().length > 0) {
+        try {
+          const resolved = await resolveReadPath(context.projectRoot, cwd);
+          const info = await stat(resolved);
+          if (!info.isDirectory()) {
+            return 'Error: cwd is not a directory inside the project';
+          }
+          directory = resolved;
+        } catch (error) {
+          return `Error: ${errorText(error)}`;
+        }
+      }
+      const displayCwd = relative(context.projectRoot, directory).split('\\').join('/') || '.';
+      const approved = await context.approvals.requestCommand(
+        context.runId,
+        command,
+        displayCwd,
+        timeout,
+      );
+      if (!approved) {
+        return 'The user denied this command.';
+      }
+      const toolId = details?.toolCall?.callId ?? '';
+      try {
+        const result = await runTerminalCommand({
+          command,
+          cwd: directory,
+          timeoutSeconds: timeout,
+          ...(details?.signal ? { signal: details.signal } : {}),
+          onData: (stream, chunk) => context.emitTerminalOutput?.(toolId, stream, chunk),
+        });
+        const summary = [
+          `$ ${result.command}`,
+          `exit ${result.exitCode} · ${(result.durationMs / 1000).toFixed(1)}s · cwd ${displayCwd}`,
+          result.timedOut ? 'status: timed out' : '',
+          result.aborted ? 'status: aborted' : '',
+          result.truncated ? 'output: truncated' : '',
+        ]
+          .filter((line) => line.length > 0)
+          .join('\n');
+        const sections = [summary];
+        if (result.stdout.length > 0) {
+          sections.push(`stdout:\n${result.stdout}`);
+        }
+        if (result.stderr.length > 0) {
+          sections.push(`stderr:\n${result.stderr}`);
+        }
+        if (result.stdout.length === 0 && result.stderr.length === 0) {
+          sections.push('(no output)');
+        }
+        return cap(sections.join('\n\n'));
+      } catch (error) {
+        return `Error: ${errorText(error)}`;
+      }
+    },
+  });
+
+  return [listDirectory, readFile, searchText, writeFile, runCommand, loadSkill];
 }
 
 ================================================================================
@@ -3600,23 +3809,42 @@ export class ApprovalBridge {
 
   constructor(private readonly emit: (request: ApprovalRequest) => void) {}
 
+  private ask(payload: ApprovalRequest): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(payload.approvalId);
+        resolve(false);
+      }, APPROVAL_TIMEOUT_MS);
+      this.pending.set(payload.approvalId, { resolve, timer, runId: payload.runId });
+      this.emit(payload);
+    });
+  }
+
   async request(runId: string, path: string, content: string, diff?: string): Promise<boolean> {
-    const approvalId = randomUUID();
-    const payload: ApprovalRequest = {
-      approvalId,
+    return this.ask({
+      approvalId: randomUUID(),
       runId,
+      kind: 'file_write',
       path,
       bytes: Buffer.byteLength(content, 'utf8'),
       preview: content.slice(0, 2000),
       ...(diff ? { diff } : {}),
-    };
-    return new Promise<boolean>((resolve) => {
-      const timer = setTimeout(() => {
-        this.pending.delete(approvalId);
-        resolve(false);
-      }, APPROVAL_TIMEOUT_MS);
-      this.pending.set(approvalId, { resolve, timer, runId });
-      this.emit(payload);
+    });
+  }
+
+  async requestCommand(
+    runId: string,
+    command: string,
+    cwd: string,
+    timeoutSeconds: number,
+  ): Promise<boolean> {
+    return this.ask({
+      approvalId: randomUUID(),
+      runId,
+      kind: 'command',
+      command,
+      cwd,
+      timeoutSeconds,
     });
   }
 
@@ -5029,6 +5257,10 @@ function registerSystemHandlers(): void {
 }
 
 function bootstrap(): void {
+  if (process.platform === 'win32') {
+    app.setAppUserModelId('com.mayastranawaloka.mayacode');
+  }
+
   const lock = app.requestSingleInstanceLock();
   if (!lock) {
     app.quit();
@@ -5634,11 +5866,16 @@ function xdg(envName: string, fallback: string): string {
 }
 
 const home = homedir();
+const isWindows = process.platform === 'win32';
+const localAppData = join(home, 'AppData', 'Local');
+const roamingAppData = join(home, 'AppData', 'Roaming');
 
 export const paths = {
-  dataHome: xdg('XDG_DATA_HOME', join(home, '.local', 'share')),
-  configHome: xdg('XDG_CONFIG_HOME', join(home, '.config')),
-  stateHome: xdg('XDG_STATE_HOME', join(home, '.local', 'state')),
+  dataHome: isWindows ? xdg('LOCALAPPDATA', localAppData) : xdg('XDG_DATA_HOME', join(home, '.local', 'share')),
+  configHome: isWindows ? xdg('APPDATA', roamingAppData) : xdg('XDG_CONFIG_HOME', join(home, '.config')),
+  stateHome: isWindows
+    ? xdg('LOCALAPPDATA', localAppData)
+    : xdg('XDG_STATE_HOME', join(home, '.local', 'state')),
   get appData(): string {
     return join(this.dataHome, 'mayacode');
   },
@@ -6916,6 +7153,186 @@ export function resolveTheme(theme: ThemeMode, systemIsDark: boolean): ResolvedT
 }
 
 ================================================================================
+FILE: src/main/terminal/shell-adapter.ts
+--------------------------------------------------------------------------------
+export type ShellAdapter = {
+  id: 'bash' | 'zsh' | 'powershell';
+  label: string;
+  file: string;
+  args: (command: string) => string[];
+};
+
+export function resolveShell(platform: NodeJS.Platform = process.platform): ShellAdapter {
+  if (platform === 'win32') {
+    return {
+      id: 'powershell',
+      label: 'PowerShell',
+      file: 'powershell.exe',
+      args: (command) => ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', command],
+    };
+  }
+  if (platform === 'darwin') {
+    return {
+      id: 'zsh',
+      label: 'zsh',
+      file: '/bin/zsh',
+      args: (command) => ['-lc', command],
+    };
+  }
+  return {
+    id: 'bash',
+    label: 'bash',
+    file: '/bin/bash',
+    args: (command) => ['-lc', command],
+  };
+}
+
+================================================================================
+FILE: src/main/terminal/terminal-runner.ts
+--------------------------------------------------------------------------------
+import { spawn, type ChildProcess } from 'node:child_process';
+import { resolveShell, type ShellAdapter } from './shell-adapter';
+
+export type TerminalStream = 'stdout' | 'stderr';
+
+export type TerminalRunResult = {
+  command: string;
+  cwd: string;
+  exitCode: number;
+  durationMs: number;
+  stdout: string;
+  stderr: string;
+  timedOut: boolean;
+  aborted: boolean;
+  truncated: boolean;
+  shell: string;
+};
+
+export type TerminalRunInput = {
+  command: string;
+  cwd: string;
+  timeoutSeconds: number;
+  signal?: AbortSignal;
+  onData?: (stream: TerminalStream, chunk: string) => void;
+  shell?: ShellAdapter;
+};
+
+const MAX_OUTPUT_CHARS = 100_000;
+const SENSITIVE_ENV = /(^|_)(TOKEN|SECRET|PASSWORD|PASSWD|KEY|CREDENTIAL|AUTH|COOKIE|SESSION)(_|$)/i;
+
+export function sanitizedEnvironment(source: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const environment: NodeJS.ProcessEnv = {};
+  for (const [key, value] of Object.entries(source)) {
+    if (value === undefined || SENSITIVE_ENV.test(key)) {
+      continue;
+    }
+    environment[key] = value;
+  }
+  return environment;
+}
+
+function killTree(child: ChildProcess, platform: NodeJS.Platform): void {
+  if (!child.pid) {
+    return;
+  }
+  if (platform === 'win32') {
+    spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true });
+    return;
+  }
+  try {
+    process.kill(-child.pid, 'SIGTERM');
+  } catch {
+    child.kill('SIGTERM');
+  }
+  setTimeout(() => {
+    if (child.exitCode === null) {
+      try {
+        process.kill(-child.pid!, 'SIGKILL');
+      } catch {
+        child.kill('SIGKILL');
+      }
+    }
+  }, 800).unref();
+}
+
+export async function runTerminalCommand(input: TerminalRunInput): Promise<TerminalRunResult> {
+  const command = input.command.trim();
+  if (command.length === 0) {
+    throw new Error('Command cannot be empty');
+  }
+  const shell = input.shell ?? resolveShell();
+  const timeoutMs = Math.min(Math.max(input.timeoutSeconds, 1), 300) * 1000;
+  const startedAt = Date.now();
+  let stdout = '';
+  let stderr = '';
+  let truncated = false;
+  let timedOut = false;
+  let aborted = false;
+
+  return new Promise<TerminalRunResult>((resolve) => {
+    const child = spawn(shell.file, shell.args(command), {
+      cwd: input.cwd,
+      env: sanitizedEnvironment(),
+      detached: process.platform !== 'win32',
+      windowsHide: true,
+      shell: false,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+
+    const append = (stream: TerminalStream, chunk: Buffer): void => {
+      const text = chunk.toString('utf8');
+      if (stdout.length + stderr.length >= MAX_OUTPUT_CHARS) {
+        truncated = true;
+        return;
+      }
+      if (stream === 'stdout') {
+        stdout += text;
+      } else {
+        stderr += text;
+      }
+      input.onData?.(stream, text);
+    };
+
+    child.stdout?.on('data', (chunk: Buffer) => append('stdout', chunk));
+    child.stderr?.on('data', (chunk: Buffer) => append('stderr', chunk));
+
+    const timer = setTimeout(() => {
+      timedOut = true;
+      killTree(child, process.platform);
+    }, timeoutMs);
+
+    const abortListener = (): void => {
+      aborted = true;
+      killTree(child, process.platform);
+    };
+    input.signal?.addEventListener('abort', abortListener, { once: true });
+
+    const finish = (exitCode: number | null): void => {
+      clearTimeout(timer);
+      input.signal?.removeEventListener('abort', abortListener);
+      resolve({
+        command,
+        cwd: input.cwd,
+        exitCode: exitCode ?? -1,
+        durationMs: Date.now() - startedAt,
+        stdout,
+        stderr,
+        timedOut,
+        aborted,
+        truncated,
+        shell: shell.label,
+      });
+    };
+
+    child.on('error', (error) => {
+      stderr += error.message;
+      finish(-1);
+    });
+    child.on('close', (code) => finish(code));
+  });
+}
+
+================================================================================
 FILE: src/main/windows/main-window.ts
 --------------------------------------------------------------------------------
 import { join } from 'node:path';
@@ -7234,13 +7651,19 @@ export type ToolActivity = {
   usage?: TokenUsage;
 };
 
+export type ApprovalKind = 'file_write' | 'command';
+
 export type ApprovalRequest = {
   approvalId: string;
   runId: string;
-  path: string;
-  bytes: number;
-  preview: string;
+  kind: ApprovalKind;
+  path?: string;
+  bytes?: number;
+  preview?: string;
   diff?: string;
+  command?: string;
+  cwd?: string;
+  timeoutSeconds?: number;
 };
 
 export type ChatStreamEvent =
@@ -7251,6 +7674,7 @@ export type ChatStreamEvent =
   | { runId: string; sessionId: string; type: 'tool_finished'; tool: ToolActivity }
   | { runId: string; sessionId: string; type: 'message_committed'; message: ChatMessage }
   | { runId: string; sessionId: string; type: 'turn_usage'; turn: number; usage: TokenUsage }
+  | { runId: string; sessionId: string; type: 'terminal_output'; toolId: string; stream: 'stdout' | 'stderr'; chunk: string }
   | { runId: string | null; sessionId: string; type: 'compaction_started'; reason: 'auto' | 'manual' }
   | {
       runId: string | null;
@@ -7830,7 +8254,7 @@ export {};
 ================================================================================
 FILE: src/renderer/src/features/approvals/approval-dialog.tsx
 --------------------------------------------------------------------------------
-import { ShieldAlert } from 'lucide-react';
+import { ShieldAlert, Terminal } from 'lucide-react';
 import type { ApprovalRequest } from '@shared/contracts/chat.contract';
 import { useWorkspaceStore } from '../../stores/store';
 import { formatBytes } from '../../lib/format';
@@ -7838,25 +8262,53 @@ import { DiffView } from '../chat/diff-view';
 
 export function ApprovalDialog({ request }: { request: ApprovalRequest }): React.JSX.Element {
   const respond = useWorkspaceStore((state) => state.respondApproval);
+  const isCommand = request.kind === 'command';
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Approve file write"
+      aria-label={isCommand ? 'Approve command' : 'Approve file write'}
       className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-6 backdrop-blur-[2px]"
     >
       <div className="w-[720px] max-w-full overflow-hidden rounded-[14px] border border-line bg-surface">
         <div className="flex items-start gap-3 border-b border-line px-5 py-4">
-          <ShieldAlert size={18} className="mt-0.5 shrink-0 text-danger" />
+          {isCommand ? (
+            <Terminal size={18} className="mt-0.5 shrink-0 text-ink-muted" />
+          ) : (
+            <ShieldAlert size={18} className="mt-0.5 shrink-0 text-danger" />
+          )}
           <div className="min-w-0">
-            <h2 className="text-[14.5px] font-semibold tracking-[-0.01em]">Approve file write</h2>
-            <p className="mt-0.5 truncate font-mono text-[11.5px] text-ink-muted">
-              {request.path} · {formatBytes(request.bytes)}
-            </p>
+            <h2 className="text-[14.5px] font-semibold tracking-[-0.01em]">
+              {isCommand ? 'Run command' : 'Approve file write'}
+            </h2>
+            {isCommand ? (
+              <p className="mt-0.5 font-mono text-[11.5px] text-ink-muted">
+                cwd {request.cwd ?? '.'} · timeout {request.timeoutSeconds ?? 120}s
+              </p>
+            ) : (
+              <p className="mt-0.5 truncate font-mono text-[11.5px] text-ink-muted">
+                {request.path} · {formatBytes(request.bytes ?? 0)}
+              </p>
+            )}
           </div>
         </div>
-        {request.diff ? (
+
+        {isCommand ? (
+          <div className="border-b border-line px-5 py-4">
+            <div className="rounded-md border border-line bg-[var(--code-bg)] px-3 py-2">
+              <div className="flex gap-2 font-mono text-[11.5px] leading-relaxed">
+                <span className="shrink-0 text-ink-faint">$</span>
+                <pre className="min-w-0 whitespace-pre-wrap break-words text-ink" data-testid="approval-command">
+                  {request.command}
+                </pre>
+              </div>
+            </div>
+            <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
+              This runs with your user permissions in the project directory. Review the command before allowing it.
+            </p>
+          </div>
+        ) : request.diff ? (
           <div className="border-b border-line">
             <DiffView diff={request.diff} />
           </div>
@@ -7865,6 +8317,7 @@ export function ApprovalDialog({ request }: { request: ApprovalRequest }): React
             {request.preview || '(empty file)'}
           </pre>
         )}
+
         <div className="flex justify-end gap-2 px-5 py-3.5">
           <button
             type="button"
@@ -7878,7 +8331,7 @@ export function ApprovalDialog({ request }: { request: ApprovalRequest }): React
             onClick={() => void respond(true)}
             className="h-8 rounded-md bg-inverse px-3 text-[12.5px] font-medium text-inverse-text transition-opacity hover:opacity-90"
           >
-            Approve write
+            {isCommand ? 'Run command' : 'Approve write'}
           </button>
         </div>
       </div>
@@ -8499,7 +8952,7 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
         continue;
       }
       const index = message.toolCallId ? indexByCall.get(message.toolCallId) : undefined;
-      const detail = message.text.slice(0, 60_000);
+      const detail = message.text.slice(0, 100_000);
       if (index !== undefined) {
         const entry = entries[index];
         if (entry?.kind === 'tool') {
@@ -8812,8 +9265,8 @@ export function ModelPicker(): React.JSX.Element {
 ================================================================================
 FILE: src/renderer/src/features/chat/tool-row.tsx
 --------------------------------------------------------------------------------
-import { useState } from 'react';
-import { Check, ChevronDown, Loader2, Wrench, X } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Check, ChevronDown, Loader2, Terminal, Wrench, X } from 'lucide-react';
 import type { ToolActivity } from '@shared/contracts/chat.contract';
 import { extractDiff } from '@shared/constants/diff';
 import { formatTokens } from '../../lib/format';
@@ -8821,12 +9274,14 @@ import { DiffView } from './diff-view';
 
 export function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
   const [open, setOpen] = useState(false);
+  const bottomRef = useRef<HTMLDivElement | null>(null);
   const { text: output, diff } = extractDiff(tool.detail);
   const expandable = !diff && output.length > 0;
+  const ToolIcon = tool.name === 'run_command' ? Terminal : Wrench;
 
   const header = (
     <>
-      <Wrench size={11} className="shrink-0 text-ink-faint" />
+      <ToolIcon size={11} className="shrink-0 text-ink-faint" />
       <span className="font-mono text-[11.5px] text-ink">{tool.name}</span>
       {tool.target ? (
         <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink-faint">{tool.target}</span>
@@ -8864,7 +9319,13 @@ export function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
       {expandable ? (
         <button
           type="button"
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => {
+            const next = !open;
+            setOpen(next);
+            if (next) {
+              requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ block: 'nearest' }));
+            }
+          }}
           className="flex h-8 w-full items-center gap-2 px-2.5 text-left"
         >
           {header}
@@ -8884,6 +9345,7 @@ export function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
           {output}
         </pre>
       ) : null}
+      <div ref={bottomRef} />
     </div>
   );
 }
@@ -10473,6 +10935,22 @@ export function createChatActions(
         });
         return;
       }
+      if (event.type === 'terminal_output') {
+        const target = state.streaming.tools.find((tool) => tool.id === event.toolId);
+        if (!target) {
+          return;
+        }
+        const detail = `${target.detail ?? ''}${event.chunk}`.slice(-100_000);
+        set({
+          streaming: {
+            ...state.streaming,
+            tools: state.streaming.tools.map((tool) =>
+              tool.id === event.toolId ? { ...tool, detail } : tool,
+            ),
+          },
+        });
+        return;
+      }
       if (event.type === 'turn_usage') {
         const hasTurnText = Boolean(state.streaming.turnHasText);
         set({
@@ -11578,8 +12056,12 @@ export class MockProvider {
       );
       const hasToolAfterUser = messages.slice(lastUserIndex + 1).some((message) => message.role === 'tool');
       const wantsWrite = /write/i.test(userText) && !hasToolAfterUser;
+      const isCommandPrompt = /command|terminal/i.test(userText);
+      const wantsCommand = isCommandPrompt && !hasToolAfterUser;
       const content = hasToolResult
-        ? 'Write request handled.'
+        ? isCommandPrompt
+          ? 'Command finished.'
+          : 'Write request handled.'
         : largeContext
           ? 'Context marked.'
           : /continue after compaction/i.test(userText)
@@ -11596,6 +12078,44 @@ export class MockProvider {
         model: 'mock-chat',
         choices: [{ index: 0, delta: { role: 'assistant', content: '' }, finish_reason: null }],
       });
+
+      if (wantsCommand) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_command',
+                    type: 'function',
+                    function: {
+                      name: 'run_command',
+                      arguments: '{"command":"printf terminal-ok","cwd":".","timeoutSeconds":30}',
+                    },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
 
       if (wantsWrite) {
         writeEvent(response, {
@@ -11821,6 +12341,20 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByText('Write request handled.').last()).toBeVisible();
     await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
     expect(await readFile(join(fixture.projectDir, 'note.txt'), 'utf8')).toBe('hello from mock');
+
+    await composer.fill('run a terminal command');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    const commandApproval = window.getByRole('dialog', { name: 'Approve command' });
+    await expect(commandApproval).toBeVisible({ timeout: 30_000 });
+    await expect(commandApproval.getByTestId('approval-command')).toContainText('printf terminal-ok');
+    await screenshot(window, '15-terminal-approval.png');
+    await commandApproval.getByRole('button', { name: 'Run command' }).click();
+    await expect(window.getByText('Command finished.')).toBeVisible();
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    const commandRow = window.getByRole('button', { name: /run_command/ });
+    await commandRow.click();
+    await expect(window.getByText('terminal-ok')).toBeVisible();
+    await screenshot(window, '16-terminal-output.png');
 
     const toolUsageCount = await window.evaluate(async () => {
       const projects = await globalThis.window.mayacode.project.list();
@@ -12438,6 +12972,97 @@ describe('provider repository', () => {
 
     clearCachedModels(db, provider.id);
     expect(listCachedModels(db, provider.id)).toHaveLength(0);
+  });
+});
+
+================================================================================
+FILE: tests/unit/terminal.test.ts
+--------------------------------------------------------------------------------
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { resolveShell } from '@main/terminal/shell-adapter';
+import { runTerminalCommand, sanitizedEnvironment } from '@main/terminal/terminal-runner';
+
+let directory = '';
+
+beforeEach(async () => {
+  directory = await mkdtemp(join(tmpdir(), 'mayacode-terminal-'));
+});
+
+afterEach(async () => {
+  await rm(directory, { recursive: true, force: true });
+});
+
+describe('shell adapter', () => {
+  it('selects the platform shell', () => {
+    expect(resolveShell('linux').id).toBe('bash');
+    expect(resolveShell('linux').args('echo hi')).toEqual(['-lc', 'echo hi']);
+    expect(resolveShell('darwin').id).toBe('zsh');
+    expect(resolveShell('win32').id).toBe('powershell');
+    expect(resolveShell('win32').file).toBe('powershell.exe');
+  });
+});
+
+describe('sanitized environment', () => {
+  it('removes secret shaped variables and keeps runtime variables', () => {
+    const environment = sanitizedEnvironment({
+      PATH: '/usr/bin',
+      HOME: '/home/user',
+      GITHUB_TOKEN: 'secret',
+      OPENAI_API_KEY: 'secret',
+      NPM_TOKEN: 'secret',
+      MAYACODE_SUDO_PASSWORD: 'secret',
+      NORMAL_VALUE: 'keep',
+    });
+    expect(environment['PATH']).toBe('/usr/bin');
+    expect(environment['HOME']).toBe('/home/user');
+    expect(environment['NORMAL_VALUE']).toBe('keep');
+    expect(environment['GITHUB_TOKEN']).toBeUndefined();
+    expect(environment['OPENAI_API_KEY']).toBeUndefined();
+    expect(environment['NPM_TOKEN']).toBeUndefined();
+    expect(environment['MAYACODE_SUDO_PASSWORD']).toBeUndefined();
+  });
+});
+
+describe('terminal runner', () => {
+  it('captures stdout, stderr, and the exit code', async () => {
+    const chunks: string[] = [];
+    const result = await runTerminalCommand({
+      command: 'printf "hello"; printf "warn" >&2; exit 3',
+      cwd: directory,
+      timeoutSeconds: 10,
+      onData: (_stream, chunk) => chunks.push(chunk),
+    });
+    expect(result.exitCode).toBe(3);
+    expect(result.stdout).toBe('hello');
+    expect(result.stderr).toBe('warn');
+    expect(result.timedOut).toBe(false);
+    expect(result.aborted).toBe(false);
+    expect(chunks.join('')).toContain('hello');
+  });
+
+  it('kills a command that exceeds the timeout', async () => {
+    const result = await runTerminalCommand({
+      command: 'sleep 5',
+      cwd: directory,
+      timeoutSeconds: 1,
+    });
+    expect(result.timedOut).toBe(true);
+    expect(result.durationMs).toBeLessThan(4000);
+  });
+
+  it('kills a command when the run is aborted', async () => {
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(), 200);
+    const result = await runTerminalCommand({
+      command: 'sleep 5',
+      cwd: directory,
+      timeoutSeconds: 30,
+      signal: controller.signal,
+    });
+    expect(result.aborted).toBe(true);
   });
 });
 
