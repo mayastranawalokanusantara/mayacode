@@ -85,9 +85,15 @@ let approvals = 0;
 let timedOut = false;
 
 while (Date.now() < deadline) {
-  const dialog = page.getByRole('dialog', { name: 'Approve file write' });
+  const dialog = page.getByRole('dialog', { name: /Approve file write|Approve command/ });
   if (await dialog.isVisible().catch(() => false)) {
-    await dialog.getByRole('button', { name: 'Approve write' }).click();
+    const write = dialog.getByRole('button', { name: 'Approve write' });
+    const command = dialog.getByRole('button', { name: 'Run command' });
+    if (await write.isVisible().catch(() => false)) {
+      await write.click();
+    } else if (await command.isVisible().catch(() => false)) {
+      await command.click();
+    }
     approvals += 1;
   }
   if (!(await stop.isVisible().catch(() => false))) {

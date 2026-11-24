@@ -20,6 +20,7 @@ Stress the harness with realistic web engineering work instead of mocked respons
 | TC-03 | Read three files and summarize the architecture, without edits | [`prompts/03-read-only-review.md`](./prompts/03-read-only-review.md) |
 | TC-04 | Independent browser verification of the generated app | Playwright with Google Chrome |
 | TC-05 | Delete confirmation behavior | Playwright dialog handling |
+| TC-06 | Real terminal command with approval | `run_command` with `node --version` |
 
 The harness auto-approves file writes so the run can finish unattended. The generated project is a disposable fixture under `/tmp`.
 
@@ -38,6 +39,13 @@ The harness auto-approves file writes so the run can finish unattended. The gene
 - It fixed the form so Save and Cancel close it, reset fields, and return focus to the New card button.
 - It produced a 12,292 byte `README.md` and a 9,245 byte `docs/manual-test.md`.
 - Verified form close and focus restoration independently.
+
+### TC-06 Real terminal command
+
+- Prompt: run `node --version` through `run_command` and report only the output.
+- One command approval, command completed in 0.2 seconds, and the model answered `v22.22.1`.
+- Output stayed collapsed in the command card until expanded, and the approval card showed the exact command, cwd, and timeout.
+- No page errors, no secret environment variables exposed.
 
 ### TC-03 Read only review
 
@@ -96,6 +104,7 @@ Use only disposable projects. The driver approves writes automatically.
 
 - [`after-turn2.png`](./after-turn2.png): Mayacode after the repair and documentation turn.
 - [`per-card-tokens.png`](./per-card-tokens.png): per-card token counters during a read-only review.
+- [`live-terminal.png`](./live-terminal.png): real terminal command after approval with the version output.
 - [`generated-empty.png`](./generated-empty.png): generated app, empty state.
 - [`generated-populated-dark.png`](./generated-populated-dark.png): generated app with a card in dark theme.
 - [`generated-mobile.png`](./generated-mobile.png): generated app at 360 px.
