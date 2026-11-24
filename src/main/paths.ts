@@ -25,6 +25,10 @@ export const paths = {
     return join(this.stateHome, 'mayacode', 'logs');
   },
   get agenticway(): string {
-    return process.env['MAYACODE_AGENTICWAY_HOME'] ?? join(this.dataHome, 'mayaagenticway');
+    return (
+      process.env['MAYACODE_AGENTICWAY_HOME'] ??
+      process.env['MAYAAGENTICWAY_HOME'] ??
+      join(this.dataHome, 'mayaagenticway')
+    );
   },
 };

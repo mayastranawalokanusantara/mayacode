@@ -2,8 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { AgenticwayBundle } from './agenticway-loader';
 
-const MAX_INSTRUCTIONS = 60_000;
-const MAX_RULES = 40_000;
+const MAX_INSTRUCTIONS = 90_000;
+const MAX_RULES = 55_000;
 const MAX_PROJECT_RULES = 12_000;
 
 export type InstructionContext = {
