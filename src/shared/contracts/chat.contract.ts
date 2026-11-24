@@ -38,6 +38,7 @@ export type ChatMessage = {
   usage?: TokenUsage;
   images?: ImageAttachment[];
   compaction?: CompactionInfo;
+  interrupted?: boolean;
 };
 
 export type Session = {

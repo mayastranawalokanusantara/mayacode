@@ -218,6 +218,12 @@ Compaction procedure:
 7. Reset stored context usage to the estimated summary size, then let the next provider response correct it.
 8. Emit `compaction_started`, `compaction_finished`, or `compaction_failed` so the interface can show progress and the summary card.
 
+Interruption rules:
+
+- When a stream fails after emitting text, the runtime persists the partial assistant text with an `interrupted` flag.
+- The interface shows the partial text with an `Interrupted` label and a recovery message.
+- The next user message continues from the preserved output.
+
 Compaction rules:
 
 - Never invent paths, commands, results, or decisions.
@@ -304,9 +310,9 @@ Tool output policy:
 | Provider has no key | Composer disabled with a prompt to add a key |
 | Model missing | Model picker opens and the run does not start |
 | Unauthorized | Inline error with a link to provider settings |
-| Network failure | Inline error with retry |
+| Network failure | Inline error, partial text kept and marked interrupted, prompt to continue |
 | Context length error | Inline error that suggests a smaller context or a new session |
-| Aborted | Partial output stays, stop state clears |
+| Aborted | Partial output is persisted and marked interrupted, stop state clears |
 | Tool error | Tool row shows failure, run continues |
 
 ## 9. Privacy

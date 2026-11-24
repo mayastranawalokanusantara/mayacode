@@ -38,14 +38,17 @@ describe('model list parsing', () => {
     const models = parseModelPayload({
       data: [
         { id: 'deepseek-v4.1-flash', name: 'DeepSeek V4.1 Flash 1017', context_window: 200000 },
+        { id: 'limit-model', limit: { context: 1000000 } },
         { id: 'plain-model' },
+        { id: 'limit-model', limit: { context: 1000000 } },
         { id: 'plain-model' },
         { nonsense: true },
       ],
     });
-    expect(models).toHaveLength(2);
+    expect(models).toHaveLength(3);
     expect(models[0]).toEqual({ id: 'deepseek-v4.1-flash', name: 'DeepSeek V4.1 Flash 1017', contextWindow: 200000 });
-    expect(models[1]).toEqual({ id: 'plain-model', name: 'plain-model' });
+    expect(models[1]).toEqual({ id: 'limit-model', name: 'limit-model', contextWindow: 1000000 });
+    expect(models[2]).toEqual({ id: 'plain-model', name: 'plain-model' });
   });
 
   it('accepts a bare array and rejects invalid payloads', () => {

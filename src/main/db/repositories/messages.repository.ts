@@ -30,6 +30,7 @@ export type InsertMessageInput = {
   images?: ImageAttachment[];
   compaction?: CompactionInfo;
   isCompaction?: boolean;
+  interrupted?: boolean;
 };
 
 function toChatMessage(row: MessageRow): ChatMessage {
@@ -66,6 +67,9 @@ function toChatMessage(row: MessageRow): ChatMessage {
   const compaction = payload['displayCompaction'] as CompactionInfo | undefined;
   if (compaction) {
     message.compaction = compaction;
+  }
+  if (payload['displayInterrupted'] === true) {
+    message.interrupted = true;
   }
   return message;
 }
@@ -107,6 +111,7 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     displayUsage: input.usage,
     displayImages: input.images,
     displayCompaction: input.compaction,
+    displayInterrupted: input.interrupted,
   };
   const id = randomUUID();
   db.prepare(
@@ -124,6 +129,7 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     ...(input.usage ? { usage: input.usage } : {}),
     ...(input.images && input.images.length > 0 ? { images: input.images } : {}),
     ...(input.compaction ? { compaction: input.compaction } : {}),
+    ...(input.interrupted ? { interrupted: true } : {}),
   };
 }
 

@@ -179,7 +179,7 @@ export async function listProviderModels(db: Database, id: string, refresh: bool
   }
   if (!refresh) {
     const cached = listCachedModels(db, id);
-    if (cached.length > 0) {
+    if (cached.length > 0 && cached.some((model) => model.contextWindow)) {
       return cached;
     }
   }

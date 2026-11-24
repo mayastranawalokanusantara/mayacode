@@ -7,6 +7,8 @@ type ModelPayload = {
   display_name?: unknown;
   context_window?: unknown;
   context_length?: unknown;
+  limit?: { context?: unknown };
+  top_provider?: { context_length?: unknown };
 };
 
 export function normalizeBaseUrl(baseUrl: string): string {
@@ -44,7 +46,11 @@ export function parseModelPayload(payload: unknown): ModelInfo[] {
       continue;
     }
     seen.add(entry.id);
-    const context = entry.context_window ?? entry.context_length;
+    const context =
+      entry.context_window ??
+      entry.context_length ??
+      entry.limit?.context ??
+      entry.top_provider?.context_length;
     models.push({
       id: entry.id,
       name: modelName(entry, entry.id),

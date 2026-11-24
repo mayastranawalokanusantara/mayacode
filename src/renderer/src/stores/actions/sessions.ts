@@ -55,6 +55,9 @@ export function createSessionActions(
       set({ selectedProviderId: providerId, selectedModel: model });
 
       const needsContextWindow = session.contextWindow === null;
+      if (providerId && needsContextWindow) {
+        await get().loadModels(providerId, false, true);
+      }
       if (
         providerId &&
         model &&

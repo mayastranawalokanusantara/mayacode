@@ -11,6 +11,7 @@ import type { AppError } from '@shared/contracts/common.contract';
 import type { ChatStreamEvent, ImageAttachment, TokenUsage, ToolActivity } from '@shared/contracts/chat.contract';
 import type { Database } from '../db/database';
 import { findProject } from '../db/repositories/projects.repository';
+import { appendMessage, listMessages } from '../db/repositories/messages.repository';
 import {
   findSession,
   maybeSetInitialTitle,
@@ -62,7 +63,20 @@ function mapError(error: unknown): AppError {
   if (error instanceof ServiceError) {
     return { code: error.code, message: error.message, ...(error.detail ? { detail: error.detail } : {}) };
   }
-  return { code: 'INTERNAL', message: error instanceof Error ? error.message : 'Run failed' };
+  const name = (error as { name?: string }).name ?? '';
+  const message = error instanceof Error ? error.message : 'Run failed';
+  if (
+    name.includes('APIConnection') ||
+    /connection error|fetch failed|socket hang up|econnreset|etimedout|terminated|premature close|other side closed|und_err/i.test(message)
+  ) {
+    return {
+      code: 'PROVIDER_UNREACHABLE',
+      message:
+        'The provider connection was interrupted. Partial output is kept. Send a follow up message to continue.',
+      detail: message,
+    };
+  }
+  return { code: 'INTERNAL', message };
 }
 
 export class AgentRuntime {
@@ -297,6 +311,7 @@ export class AgentRuntime {
     const { runId, sessionId, controller, runner, agent } = input;
     const tools = new Map<string, ToolActivity>();
     let usage: TokenUsage | undefined;
+    let collectedText = '';
     let turn = 0;
     const sessionStore = new SqliteAgentSession(this.db, sessionId);
     const onUsage = (next: TokenUsage): void => {
@@ -315,11 +330,37 @@ export class AgentRuntime {
       });
 
       for await (const event of result as AsyncIterable<RunStreamEvent>) {
+        if (event.type === 'raw_model_stream_event') {
+          const data = event.data as RawEvent;
+          if (data.type === 'output_text_delta' && typeof data.delta === 'string') {
+            collectedText += data.delta;
+          }
+        }
         this.handleEvent(runId, sessionId, event, tools, onUsage);
       }
 
       this.emit({ runId, sessionId, type: 'run_finished', ...(usage ? { usage } : {}) });
     } catch (error) {
+      const partial = collectedText.trim();
+      if (partial.length > 0) {
+        const recent = listMessages(this.db, sessionId);
+        const last = recent[recent.length - 1];
+        const alreadyPersisted = last?.role === 'assistant' && last.text.trim() === partial;
+        if (!alreadyPersisted) {
+          appendMessage(this.db, {
+            sessionId,
+            role: 'assistant',
+            payload: {
+              type: 'message',
+              role: 'assistant',
+              content: [{ type: 'output_text', text: partial }],
+            },
+            text: partial,
+            ...(usage ? { usage } : {}),
+            interrupted: true,
+          });
+        }
+      }
       if (controller.signal.aborted) {
         this.emit({ runId, sessionId, type: 'run_cancelled' });
       } else {

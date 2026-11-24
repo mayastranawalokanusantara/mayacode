@@ -116,6 +116,16 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByRole('status').filter({ hasText: 'Context compacted' })).toBeVisible();
     await window.getByRole('button', { name: 'Dismiss notification' }).click();
 
+    await composer.fill('drop the connection mid stream');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('Partial answer kept.')).toBeVisible();
+    await expect(window.getByText('Interrupted', { exact: true })).toBeVisible();
+    await expect(
+      window.getByRole('status').filter({ hasText: 'The provider connection was interrupted' }),
+    ).toBeVisible();
+    await screenshot(window, '14-interrupted-partial.png');
+    await window.getByRole('button', { name: 'Dismiss notification' }).click();
+
     await window.evaluate(() => {
       const row = [...document.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'README.md');
       row?.click();

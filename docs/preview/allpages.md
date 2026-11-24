@@ -79,3 +79,9 @@ The bar above the composer shows 120k of a 128k window at 94 percent and turns r
 ![Context compaction](./screenshots/13-context-compaction.png)
 
 Automatic compaction summarizes six messages, resets usage, and keeps the run going with a structured handoff card.
+
+## 14. Interrupted stream
+
+![Interrupted stream](./screenshots/14-interrupted-partial.png)
+
+A dropped provider stream keeps the partial answer, marks it interrupted, and shows a recovery message instead of discarding the work.

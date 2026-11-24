@@ -142,6 +142,7 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
           <div key={entry.message.id} className="group">
             <Markdown content={entry.message.text} />
             <div className="mt-1 flex h-3 items-center gap-2 text-[10px] text-ink-faint">
+              {entry.message.interrupted ? <span className="font-medium text-danger">Interrupted</span> : null}
               {entry.message.usage ? (
                 <span className="tabular-nums">
                   ↑ {formatTokens(entry.message.usage.inputTokens)} ↓ {formatTokens(entry.message.usage.outputTokens)}

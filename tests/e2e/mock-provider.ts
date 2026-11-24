@@ -165,6 +165,27 @@ export class MockProvider {
         return;
       }
 
+      if (/drop the connection/i.test(userText)) {
+        startStream(response);
+        writeEvent(response, {
+          id: 'mock-drop',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: { role: 'assistant', content: 'Partial answer kept. ' }, finish_reason: null }],
+        });
+        writeEvent(response, {
+          id: 'mock-drop',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: { content: 'This part must survive the interruption.' }, finish_reason: null }],
+        });
+        response.socket?.setNoDelay(true);
+        setTimeout(() => response.destroy(), 400);
+        return;
+      }
+
       const wantsWrite = /write/i.test(userText) && !hasToolResult;
       const content = hasToolResult
         ? 'Write request handled.'

@@ -132,6 +132,7 @@ Mayacode solves this with a single reading surface:
 - FR-49: When context usage reaches 80 percent of the model window, the next send compacts the conversation before calling the model.
 - FR-50: The user can compact context manually at any time between runs.
 - FR-51: A compaction summary preserves the objective, constraints, decisions, files, commands, tool outcomes, errors, open tasks, and next steps.
+- FR-52: A provider connection failure or a user stop keeps the partial assistant output, marks it interrupted, and lets the user continue from there.
 
 ## 8. Non functional requirements
 

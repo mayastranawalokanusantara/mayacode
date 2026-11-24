@@ -10,8 +10,8 @@ export function createProviderClient(
   return new OpenAI({
     apiKey,
     baseURL: provider.baseUrl,
-    timeout: 120_000,
-    maxRetries: 1,
+    timeout: 600_000,
+    maxRetries: 2,
     defaultHeaders: {
       'User-Agent': userAgent(),
       ...(provider.presetKey === 'opencode-go' ? { 'x-opencode-session': sessionId } : {}),
