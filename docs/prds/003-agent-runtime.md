@@ -1,0 +1,278 @@
+# PRD 003: Agent Runtime, Providers, and Mayaagenticway
+
+- Product: Mayacode
+- Status: Approved for implementation
+- Version: 1.0
+- Last updated: 2026-11-24
+
+## 1. Purpose
+
+This document specifies how Mayacode talks to models, how a run executes, how tools are authorized, and how the Mayaagenticway bundle is loaded without being vendored into this repository.
+
+## 2. Provider model
+
+### 2.1 Provider record
+
+```ts
+type Provider = {
+  id: string;
+  name: string;
+  baseUrl: string;
+  apiKeyCipher: string | null;
+  extraHeaders: Record<string, string>;
+  presetKey: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+```
+
+The renderer receives a reduced view:
+
+```ts
+type ProviderView = {
+  id: string;
+  name: string;
+  baseUrl: string;
+  hasKey: boolean;
+  maskedKey: string | null;
+  extraHeaders: Record<string, string>;
+  presetKey: string | null;
+  isEditable: boolean;
+};
+```
+
+### 2.2 Presets
+
+| Preset key | Name | Base URL | Notes |
+| --- | --- | --- | --- |
+| `opencode-go` | OpenCode Go | `https://opencode.ai/inference/go/openai/v1` | Requires `x-opencode-session` per conversation |
+| `deepseek` | DeepSeek | `https://api.deepseek.com/v1` | OpenAI compatible |
+| `openai` | OpenAI | `https://api.openai.com/v1` | Responses API is not used |
+
+Presets are seeded on first launch without keys. A preset can be edited, renamed, or deleted. Deleting a preset does not remove models already cached for other providers.
+
+Custom providers are allowed. Any endpoint that implements `GET /models` and `POST /chat/completions` is compatible.
+
+### 2.3 Key handling
+
+- Keys are encrypted with `safeStorage.encryptString` and stored as base64 in `providers.api_key_cipher`.
+- Decryption happens only inside the main process at request time.
+- The renderer receives `hasKey` and a masked preview such as `oc_sk_....MsX`.
+- Updating a provider without a new key keeps the stored key.
+- Clearing a key is explicit through a dedicated action.
+- Logs redact `Authorization`, `api-key`, and any value matching `sk-`, `oc_sk-`, or a bearer header.
+- A pre release scan rejects any committed key material.
+
+### 2.4 Model discovery
+
+- `GET {baseUrl}/models` with the decrypted key.
+- The parser accepts the OpenAI envelope `{ data: Model[] }` and a bare array.
+- Fields read: `id`, `name`, `display_name`, `context_window`, `context_length`.
+- Models are cached in `provider_models` with `fetched_at`.
+- The UI refreshes on demand and on provider creation.
+- If discovery fails, the error is surfaced with the provider name and HTTP status.
+- The model picker always allows manual model entry as a fallback.
+
+### 2.5 Connection test
+
+`providers:test` performs `GET /models` with a 15 second timeout and maps results:
+
+- `401` or `403` to `UNAUTHORIZED`
+- DNS and TCP failures to `PROVIDER_UNREACHABLE`
+- Non JSON bodies to `PROVIDER_ERROR`
+- Success to `{ ok: true, modelCount }`
+
+## 3. Run lifecycle
+
+### 3.1 Inputs
+
+```ts
+type SendMessageInput = {
+  sessionId: string;
+  text: string;
+};
+```
+
+The main process:
+
+1. Loads the session and its project.
+2. Loads the provider and decrypts the key.
+3. Resolves the model from the session, or falls back to the default model in preferences.
+4. Builds the agent instructions.
+5. Builds tools scoped to the project.
+6. Creates a provider client with a per run `AbortController`.
+7. Streams the run and emits events to the renderer.
+
+### 3.2 Agent construction
+
+```ts
+const provider = new OpenAIProvider({
+  apiKey,
+  baseURL,
+  useResponses: false,
+  defaultHeaders: {
+    'User-Agent': `mayacode/${appVersion}`,
+    'x-opencode-session': session.id,
+    ...extraHeaders,
+  },
+});
+
+const runner = new Runner({
+  modelProvider: provider,
+  modelSettings: { temperature: 0.2 },
+});
+
+const agent = new Agent({
+  name: 'Mayacode',
+  model,
+  instructions,
+  tools,
+});
+```
+
+- `setTracingDisabled(true)` is called once at startup.
+- `useResponses: false` keeps compatibility with OpenAI Chat Completions providers.
+- The `x-opencode-session` header is only sent to providers created from the OpenCode Go preset. For other providers, session headers come from `extraHeaders`.
+- The run passes a SQLite backed `Session` implementation so the SDK persists and replays history.
+
+### 3.3 Session persistence
+
+`SqliteAgentSession` implements the Agents SDK `Session` interface:
+
+- `getSessionId()` returns the Mayacode session id.
+- `getItems(limit?)` returns stored `AgentInputItem` payloads in sequence order.
+- `addItems(items)` inserts one row per item in a transaction and derives display fields.
+- `popItem()` deletes the last row and returns its payload.
+- `clearSession()` deletes all rows for the session.
+
+Display derivation:
+
+- `message` with role `user` maps to role `user`.
+- `message` with role `assistant` maps to role `assistant`.
+- `function_call` maps to role `tool` with `toolCalls`.
+- `function_call_result` maps to role `tool` with `toolCallId` and serialized output.
+- Unknown item types are stored but hidden from the UI.
+
+The UI reads messages from the same table. Persistence and rendering therefore cannot drift.
+
+### 3.4 Streaming events
+
+| SDK event | UI event |
+| --- | --- |
+| `raw_model_stream_event` with output text delta | `text_delta` |
+| raw reasoning delta when present | `reasoning_delta` |
+| `run_item_stream_event` with tool call started | `tool_started` |
+| tool result | `tool_finished` |
+| run completion | `run_finished` with usage |
+| abort | `run_cancelled` |
+| error | `run_failed` |
+
+Only one active run per session is allowed. A second send while streaming is rejected with `RUN_IN_PROGRESS`.
+
+### 3.5 Cancellation
+
+- Each run owns an `AbortController`.
+- `chat:stop` aborts the controller and resolves the run as cancelled.
+- Partial assistant text already persisted by the SDK remains in history.
+- The UI keeps partial text and marks the run as stopped.
+
+## 4. Instructions composition
+
+The system instructions are assembled in this order:
+
+1. Product identity and behavior contract.
+2. Workspace facts: project name, absolute path, active file if any.
+3. Mayaagenticway global rules from `AGENTS.md`.
+4. Project level `AGENTS.md` if present at the project root.
+5. Skill index from Mayaagenticway.
+6. Tool usage policy and approval policy.
+
+Composition rules:
+
+- Global rules are included before project rules so project rules take precedence.
+- Total instruction size is capped at 60,000 characters. When exceeded, the project rules and skill index are preserved and the global rules are truncated with a marker.
+- The runtime never invents rules when the bundle is absent. It shows a warning in the UI and continues with built in guidance.
+
+## 5. Mayaagenticway integration
+
+### 5.1 Location
+
+Resolution order:
+
+1. `MAYACODE_AGENTICWAY_HOME` environment variable.
+2. `${XDG_DATA_HOME:-$HOME/.local/share}/mayaagenticway`.
+
+The directory must contain `AGENTS.md` and a `skills/` folder to be considered installed.
+
+### 5.2 Reading
+
+- `agenticway-loader.ts` reads `AGENTS.md`.
+- It scans `skills/*/SKILL.md` frontmatter for `name` and `description`.
+- It exposes a skill index to the model, not the full text of every skill.
+- The agent can call `load_skill` with a skill name to read the full `SKILL.md` on demand.
+- Skill paths are resolved inside the bundle and cannot escape it.
+
+### 5.3 Ownership boundaries
+
+- Mayacode does not include Mayaagenticway files in its source tree or build artefacts.
+- The repository contains no copy of the rules.
+- Installation fetches the bundle from its own repository.
+- The application degrades cleanly when the bundle is missing.
+
+## 6. Tool definitions
+
+All tools run in the main process inside the project root.
+
+| Tool | Input | Behavior |
+| --- | --- | --- |
+| `list_directory` | `{ path?: string }` | Lists up to 500 entries with type and size, skips generated folders |
+| `read_file` | `{ path: string, startLine?: number, endLine?: number }` | Returns numbered lines, max 400 lines per call, 2 MB file cap |
+| `search_text` | `{ query: string, path?: string, maxResults?: number }` | Literal, case insensitive search over text files, max 100 results |
+| `write_file` | `{ path: string, content: string }` | Requires approval, writes only inside the project, creates parent directories |
+| `load_skill` | `{ name: string }` | Reads a Mayaagenticway skill by name |
+
+Tool output policy:
+
+- Outputs are plain text with a hard cap of 40,000 characters.
+- Binary and oversized files return a structured refusal instead of content.
+- Failures return a short reason so the model can correct itself.
+
+## 7. Approval policy
+
+- Read only tools execute without approval.
+- `write_file` sends `agent:approval-request` to the renderer and waits up to 120 seconds.
+- The approval request includes path, byte size, and a content preview capped at 2,000 characters.
+- Denial returns a tool result stating that the user denied the write.
+- Timeout is treated as denial.
+- Only one approval can be pending per run.
+- Approvals are scoped to a single call and never remembered.
+
+## 8. Failure handling
+
+| Condition | Behavior |
+| --- | --- |
+| No provider configured | Composer disabled with a prompt to add a provider |
+| Provider has no key | Composer disabled with a prompt to add a key |
+| Model missing | Model picker opens and the run does not start |
+| Unauthorized | Inline error with a link to provider settings |
+| Network failure | Inline error with retry |
+| Context length error | Inline error that suggests a smaller context or a new session |
+| Aborted | Partial output stays, stop state clears |
+| Tool error | Tool row shows failure, run continues |
+
+## 9. Privacy
+
+- No telemetry, crash reporting, or analytics.
+- Only the active provider receives prompt content.
+- Embedding the rules is local. No rule content is uploaded anywhere except as part of the prompt to the selected provider.
+- The application never sends file contents unless the agent explicitly calls a read tool or the user includes them.
+
+## 10. Test requirements
+
+- Session store round trip with mixed item types.
+- Instruction composition with and without Mayaagenticway.
+- Skill index parsing and path confinement.
+- Tool guard behavior for traversal, symlink escape, binary files, and large files.
+- Streaming mapping through a mock SSE server.
+- Approval flow accepts and denies writes.
+- Abort leaves the session in a consistent state.

@@ -1,0 +1,259 @@
+# PRD 004: Interface Design and Layout Behavior
+
+- Product: Mayacode
+- Status: Approved for implementation
+- Version: 1.0
+- Last updated: 2026-11-24
+
+## 1. Design direction
+
+Mayacode uses a monochrome design system. The interface is quiet, dense, and reading first. Color is reserved for semantic states: failure, approval, and connection status. Everything else is ink, paper, and layered graphite.
+
+The reference quality bar is Linear, Raycast, and Figma: precise spacing, crisp one pixel borders, restrained motion, and no decorative gradients.
+
+Constraints:
+
+- No emojis.
+- No em dash characters in UI copy.
+- No neon accents, glassmorphism, or floating cards that waste space.
+- Icons use Lucide with a 16 pixel stroke grid.
+- All interactive elements have hover, focus visible, active, and disabled states.
+
+## 2. Design tokens
+
+### 2.1 Light theme
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--canvas` | `#fafafa` | Window background |
+| `--surface` | `#ffffff` | Panels, sidebar, composer |
+| `--surface-muted` | `#f4f4f5` | Hover, chips, code background |
+| `--surface-sunken` | `#efeff1` | Pressed states |
+| `--border` | `#e4e4e7` | Hairline borders |
+| `--border-strong` | `#d4d4d8` | Focused borders |
+| `--text` | `#111113` | Primary text |
+| `--text-muted` | `#6b6b74` | Secondary text |
+| `--text-faint` | `#9a9aa3` | Metadata |
+| `--inverse` | `#111113` | Primary button background |
+| `--inverse-text` | `#fafafa` | Primary button label |
+| `--danger` | `#b42318` | Errors |
+| `--success` | `#3f6212` | Connected state |
+| `--focus` | `#111113` at 24 percent | Focus ring |
+
+### 2.2 Dark theme
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--canvas` | `#050505` | Window background |
+| `--surface` | `#0b0b0c` | Panels |
+| `--surface-muted` | `#141416` | Hover, chips |
+| `--surface-sunken` | `#1b1b1e` | Pressed states |
+| `--border` | `#232326` | Hairline borders |
+| `--border-strong` | `#34343a` | Focused borders |
+| `--text` | `#d6d6d9` | Primary text |
+| `--text-muted` | `#8d8d95` | Secondary text |
+| `--text-faint` | `#66666e` | Metadata |
+| `--inverse` | `#d6d6d9` | Primary button background |
+| `--inverse-text` | `#0a0a0a` | Primary button label |
+| `--danger` | `#f97066` | Errors |
+| `--success` | `#a3c47a` | Connected state |
+| `--focus` | `#d6d6d9` at 20 percent | Focus ring |
+
+Dark theme must not use pure white for text. Light theme must not use pure black for text.
+
+### 2.3 Typography
+
+- UI: `Geist Variable`, fallback `Inter`, `Segoe UI`, system sans.
+- Code: `Geist Mono Variable`, fallback `JetBrains Mono`, `SF Mono`, monospace.
+- Display sizes: 28 px welcome title, 20 px section title.
+- Body: 13.5 px with 1.65 line height in chat, 13 px UI labels.
+- Metadata: 11.5 px uppercase tracking 0.08em.
+- Chat code blocks: 12.5 px with 1.6 line height.
+- Maximum chat measure: 720 px.
+
+### 2.4 Spacing and shape
+
+- Base scale: 4, 8, 12, 16, 20, 24, 32, 40, 56.
+- Radii: 6 px controls, 10 px cards, 14 px modals, 999 px pills.
+- Borders: exactly 1 px on panels and separators.
+- Shadows: only the settings modal uses `0 24px 80px rgba(0,0,0,0.35)`. No card shadows.
+
+## 3. Window chrome
+
+- Frameless window with a 44 px title bar.
+- Left: application mark (inline SVG lotus) and the word Mayacode in 12.5 px medium.
+- Center: project name in muted text when a project is open.
+- Right: theme toggle, settings button, minimize, maximize, close.
+- Window controls are 40 px wide and show a subtle surface on hover. Close hover uses the danger color.
+- The title bar is draggable except for buttons.
+- On Linux the close button sits on the right. The layout works unchanged on Windows.
+
+## 4. Layout states
+
+```text
+State A: project open, no file selected
+
++------------------------------------------------------------------+
+| title bar                                                        |
++----------+-------------------------------------------------------+
+| explorer |                    chat column                        |
+|          |                (max 720 px centered)                  |
+| sessions |                                                       |
+|          |                                                       |
+|          |                composer at bottom                     |
++----------+-------------------------------------------------------+
+
+State B: file selected
+
++------------------------------------------------------------------+
+| title bar                                                        |
++----------+---------------------------+---------------------------+
+| explorer |   read only Monaco viewer |       chat rail           |
+|          |                           |      (380 px fixed)       |
+| sessions |                           |                           |
+|          |                           |       composer            |
++----------+---------------------------+---------------------------+
+```
+
+Rules:
+
+- The explorer is 264 px wide in both states.
+- The chat rail in State B is 380 px wide with a 1 px left border.
+- The viewer receives the remaining width and a 1 px right border.
+- Transition duration is 180 ms with `cubic-bezier(0.22, 1, 0.36, 1)`. Only width and opacity animate, never layout jumps.
+- Chat scroll position is preserved across state changes.
+- The composer keeps focus after a state change.
+- Below 1100 px window width, the right rail becomes 340 px. Below 900 px, the viewer hides the chat rail behind a toggle. The desktop minimum window size is 960 by 640.
+
+## 5. Welcome surface
+
+Shown when no project is open or when the user chooses to switch.
+
+- Centered column, 560 px max.
+- Lotus mark at 40 px, muted.
+- Title: `Open a project to begin`.
+- Supporting text: one sentence about local projects and BYOK.
+- Primary button: `Open project` with a folder icon.
+- Secondary text link: `Recent projects` list of up to five entries with path and last opened time.
+- Footer: version and a link to the repository.
+- If no provider is configured, a muted inline notice links to provider settings.
+
+## 6. Sidebar
+
+### 6.1 Structure
+
+- Header: project switcher. Shows project name and a chevron. Opens a popover with the recent projects and an `Open another project` action.
+- Explorer section: collapsible tree. Section label `Explorer` with a refresh action.
+- Sessions section: label `Chats` with a new chat action. List ordered by `updated_at` descending.
+- Footer: Mayaagenticway status row. Shows `Rules active`, `Rules not installed`, or `Rules unreadable` with a settings link.
+
+### 6.2 File tree rows
+
+- Height 26 px, 8 px horizontal padding, 6 px radius.
+- Directory rows show a chevron, folder icon, and name. Clicking toggles expansion.
+- File rows show a file icon and name. The selected row uses `--surface-muted` and `--text`.
+- Hover reveals no extra controls. Right click is not required in the first release.
+- Icons are muted. Selected row icon uses the primary text color.
+- Indentation is 12 px per depth with a maximum rendered depth of 12.
+
+### 6.3 Session rows
+
+- Height 34 px, title truncated with ellipsis, timestamp in metadata.
+- Active session uses `--surface-muted` with a 2 px left indicator.
+- Hover reveals rename and delete actions.
+- Deleting asks for confirmation in a dialog.
+
+## 7. Chat surface
+
+### 7.1 Header
+
+- Left: session title, editable inline on double click.
+- Right: provider and model picker as a single compact control with a chevron.
+- The picker opens a popover grouped by provider, with a search field and manual model entry.
+
+### 7.2 Messages
+
+- User messages: right aligned, max 80 percent width, `--surface-muted` background, 10 px radius, 12 px padding.
+- Assistant messages: full width, no bubble. Markdown typography with 13.5 px body.
+- Metadata row per message: role label and relative time in 11 px muted, visible on hover for assistant messages.
+- Code blocks: `--surface-muted` background, 1 px border, 8 px radius, language label, copy action.
+- Inline code: `--surface-muted`, 4 px radius, monospace.
+- Tables in Markdown use hairline borders and no zebra striping.
+- Tool rows: 32 px high, icon, tool name in medium, target in muted, spinner while running, check or cross on completion. Clicking expands raw output in a monospace block.
+- Reasoning output is collapsed by default under a `Reasoning` disclosure. Streaming reasoning shows a subtle pulsing label.
+
+### 7.3 Empty state
+
+- Centered within the chat column.
+- Lotus mark at 28 px.
+- Title: `Ask about this project`.
+- Three suggestion chips derived from the project name: `Summarize the repository`, `Find the entry point`, `Explain the structure`.
+- Chips insert text into the composer, they do not auto send.
+
+### 7.4 Composer
+
+- Fixed to the bottom of the chat column with a 1 px top border and a surface background.
+- Textarea grows from 2 to 8 rows, then scrolls.
+- Bottom row: model control on the left, send or stop button on the right.
+- Send button is a 30 px square with an arrow icon. Disabled when input is empty or a run is active.
+- Stop button uses a square icon and the danger color on hover.
+- Enter sends. Shift plus Enter inserts a newline. Escape cancels an active run after confirmation by holding Escape for 600 ms.
+- Draft text is preserved per session.
+- Character counter appears after 4,000 characters.
+
+## 8. Viewer
+
+- Header 44 px: file icon, relative path in monospace, language pill, line count, close button.
+- Monaco uses `vs` for light and `vs-dark` overridden to monochrome surfaces. Minimap disabled, line numbers on, word wrap off, read only, folding on, glyph margin off.
+- Font size 12.5 px, line height 20 px, font family Geist Mono.
+- The viewer background must match `--surface`.
+- Opening a file scrolls to the top and sets the language from the extension.
+- Closing the viewer clears the selection and returns chat to the center.
+- If the file cannot be read, the viewer shows an inline error panel with the file path and reason.
+
+## 9. Settings
+
+- Modal 760 px wide, 600 px max height, centered, with a dim backdrop.
+- Left navigation: `Providers`, `Appearance`, `Rules`, `About`.
+- Providers page:
+  - List of provider cards with name, base URL, key state, default badge, test action, edit and delete.
+  - `Add provider` button opens a form with name, base URL, API key, and optional headers.
+  - Presets appear as quick add chips.
+  - Test result renders inline with success or failure color.
+- Appearance page: theme segmented control with `System`, `Light`, `Dark` and a live preview swatch.
+- Rules page: Mayaagenticway status, resolved path, rule size, skill count, reload action, and installation instructions.
+- About page: version, Electron version, license, repository link.
+- The modal traps focus, closes on Escape, and restores focus on close.
+
+## 10. Dialogs and feedback
+
+- Confirmation dialog: 420 px wide, title, one sentence, cancel and destructive action.
+- Toasts: bottom right, 320 px max, 4 second lifetime, one action maximum. Errors persist until dismissed.
+- Loading uses skeleton rows, not spinners, for list surfaces. Spinners are reserved for tool activity and connection tests.
+
+## 11. Accessibility
+
+- Minimum contrast ratio 4.5:1 for body text in both themes.
+- All icon buttons have `aria-label`.
+- Focus ring is 2 px with a 2 px offset and is never removed.
+- The explorer supports arrow keys, Home, End, Enter, and Space.
+- The composer supports screen reader announcements for streaming completion.
+- Reduced motion preference disables layout transitions.
+- Dialogs use `role="dialog"`, `aria-modal="true"`, and a labelled title.
+
+## 12. Visual evidence matrix
+
+Every release captures the following at 1440 by 900 device pixels:
+
+1. Welcome, light theme, no project.
+2. Welcome, dark theme.
+3. Workspace chat, light theme.
+4. Workspace chat, dark theme.
+5. Split viewer with a source file, light theme.
+6. Split viewer, dark theme.
+7. Provider settings with three presets.
+8. Add provider form validation state.
+9. Session list with multiple sessions.
+10. Agent approval dialog.
+
+Screenshots live under `docs/preview/screenshots` with chronological names and are attached to the release notes.
