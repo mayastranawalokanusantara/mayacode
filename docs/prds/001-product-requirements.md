@@ -152,7 +152,7 @@ Mayacode solves this with a single reading surface:
 
 - M1: A new user opens a project and sends a first prompt in under 60 seconds.
 - M2: Switching between a file and chat never loses conversation scroll position.
-- M3: A Linux installation from a clean Ubuntu machine completes with `bash install.sh` without manual steps.
+- M3: A Linux installation from a clean Ubuntu machine completes with `bash scripts/sh/install.sh` without manual steps.
 - M4: Zero secrets committed to the repository, verified by a pre release scan.
 - M5: All automated tests pass on every release candidate.
 

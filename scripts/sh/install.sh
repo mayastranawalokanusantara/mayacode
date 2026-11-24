@@ -2,9 +2,11 @@
 set -euo pipefail
 
 SCRIPT_PATH="${BASH_SOURCE[0]:-}"
+SCRIPT_DIR=""
 ROOT_DIR=""
 if [[ -n "${SCRIPT_PATH}" && -f "${SCRIPT_PATH}" ]]; then
-  ROOT_DIR="$(cd "$(dirname "${SCRIPT_PATH}")" && pwd)"
+  SCRIPT_DIR="$(cd "$(dirname "${SCRIPT_PATH}")" && pwd)"
+  ROOT_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 fi
 
 SOURCE_TEMP=""
@@ -32,7 +34,7 @@ usage() {
 Mayacode installer
 
 Usage:
-  bash install.sh [options]
+  bash scripts/sh/install.sh [options]
 
 Options:
   --deb <path>            Install a specific .deb file
@@ -88,7 +90,7 @@ banner() {
 }
 
 prepare_source() {
-  if [[ -n "${ROOT_DIR}" && -f "${ROOT_DIR}/package.json" && -f "${ROOT_DIR}/build.sh" ]]; then
+  if [[ -n "${ROOT_DIR}" && -f "${ROOT_DIR}/package.json" && -f "${ROOT_DIR}/scripts/sh/build.sh" ]]; then
     return 0
   fi
   command -v git >/dev/null 2>&1 || die "git is required for a terminal install"
@@ -106,10 +108,10 @@ prepare_source() {
 }
 
 prepare_source
-# shellcheck source=scripts/lib/common.sh
-source "${ROOT_DIR}/scripts/lib/common.sh"
-# shellcheck source=scripts/lib/sudo.sh
-source "${ROOT_DIR}/scripts/lib/sudo.sh"
+# shellcheck source=scripts/sh/common.sh
+source "${ROOT_DIR}/scripts/sh/common.sh"
+# shellcheck source=scripts/sh/sudo.sh
+source "${ROOT_DIR}/scripts/sh/sudo.sh"
 
 assert_not_root
 banner "Mayacode installer"
@@ -141,7 +143,7 @@ if [[ -z "${DEB_PATH}" ]]; then
     die "No .deb available and --skip-build was passed"
   fi
   log "No package found, building from source"
-  bash "${ROOT_DIR}/build.sh"
+  bash "${ROOT_DIR}/scripts/sh/build.sh"
   DEB_PATH="$(find "${ROOT_DIR}/dist" -maxdepth 1 -name 'mayacode_*_amd64.deb' -type f | head -n 1)"
 fi
 
@@ -176,7 +178,7 @@ if [[ "${SKIP_AGENTICWAY}" -eq 0 ]]; then
   if [[ -n "${AGENTICWAY_DIR}" ]]; then
     BOOTSTRAP_ARGS=(--dir "${AGENTICWAY_DIR}")
   fi
-  bash "${ROOT_DIR}/scripts/bootstrap/agenticway.sh" "${BOOTSTRAP_ARGS[@]}"
+  bash "${ROOT_DIR}/scripts/sh/agenticway.sh" "${BOOTSTRAP_ARGS[@]}"
 else
   warn "Skipping Mayaagenticway bootstrap"
 fi

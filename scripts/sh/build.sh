@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=scripts/lib/common.sh
-source "${ROOT_DIR}/scripts/lib/common.sh"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+# shellcheck source=scripts/sh/common.sh
+source "${SCRIPT_DIR}/common.sh"
 
 SKIP_TESTS=0
 FRESH_INSTALL=0
@@ -19,7 +20,7 @@ for arg in "$@"; do
 Mayacode build pipeline
 
 Usage:
-  bash build.sh [options]
+  bash scripts/sh/build.sh [options]
 
 Options:
   --skip-tests   Skip the Vitest phase for fast local iteration
@@ -123,10 +124,14 @@ SHA_FILE="dist/SHA256SUMS"
 ok "Package: ${DEB_FILE} ($(du -h "${DEB_FILE}" | cut -f1))"
 ok "Checksum: ${SHA_FILE}"
 
+log "Generating the source listing"
+bash "${SCRIPT_DIR}/generate-listing.sh"
+ok "Source listing refreshed at docs/listing/listing.txt"
+
 printf '\n'
-printf 'Next step: bash install.sh\n'
+printf 'Next step: bash scripts/sh/install.sh\n'
 printf '\n'
 
 if [[ "${RUN_INSTALL}" -eq 1 ]]; then
-  bash "${ROOT_DIR}/install.sh"
+  bash "${SCRIPT_DIR}/install.sh"
 fi

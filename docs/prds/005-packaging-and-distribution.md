@@ -27,14 +27,15 @@ The Linux package is built on the same Ubuntu generation as the target runner to
 ## 3. Repository scripts
 
 ```text
-build.sh        clean build pipeline that produces dist/mayacode_<version>_amd64.deb
-install.sh      installation pipeline for the local machine
 scripts/
-  lib/
-    common.sh   logging, guards, temp management
-    sudo.sh     askpass handling and privilege checks
-  bootstrap/
+  sh/
+    build.sh       clean build pipeline that produces dist/mayacode_<version>_amd64.deb
+    install.sh     installation pipeline for the local machine
+    uninstall.sh   package and data removal
+    common.sh      logging, guards, temp management
+    sudo.sh        askpass handling and privilege checks
     agenticway.sh  installs Mayaagenticway from its own repository
+    generate-listing.sh  regenerates docs/listing/listing.txt
   windows/
     install.ps1    terminal installer for phase two
 ```
@@ -76,6 +77,7 @@ All scripts are POSIX bash with `set -euo pipefail`. They print ASCII section ba
 - `npx electron-builder --linux deb --x64`.
 - Output: `dist/mayacode_<version>_amd64.deb`.
 - Generate `dist/SHA256SUMS`.
+- Regenerate `docs/listing/listing.txt` from the current source snapshot.
 - Print package size, version, and checksum.
 
 ### 4.6 Flags
@@ -130,7 +132,7 @@ Installation paths:
 2. Remove the previous package when present with `apt-get remove -y mayacode`.
 3. Install the new package with `apt-get install -y ./dist/mayacode_<version>_amd64.deb`.
 4. Verify `/opt/Mayacode/mayacode` exists and is executable.
-5. Install Mayaagenticway through `scripts/bootstrap/agenticway.sh`.
+5. Install Mayaagenticway through `scripts/sh/agenticway.sh`.
 6. Verify the rules bundle at the resolved path.
 7. Print the launch command and the resolved rules path.
 
@@ -170,7 +172,7 @@ Boundary rule: the application source contains no Mayaagenticway rule text. Only
 Linux:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mayastranawalokanusantara/mayacode/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/mayastranawalokanusantara/mayacode/main/scripts/sh/install.sh | bash
 ```
 
 When invoked through a pipe, the script detects that it has no local checkout and performs:
@@ -199,15 +201,15 @@ The PowerShell installer resolves the latest NSIS artefact from the releases API
 ## 9. Release process
 
 1. Version bump in `package.json` and `docs/changelog.md`.
-2. `bash build.sh` on a clean Ubuntu runner.
+2. `bash scripts/sh/build.sh` on a clean Ubuntu runner.
 3. Verify `dist/SHA256SUMS`.
 4. Tag `v<version>` and push the tag.
 5. Create a GitHub release with the `.deb`, `SHA256SUMS`, and screenshots.
-6. Run `bash install.sh` on a clean Ubuntu machine and confirm the rules bundle installs.
+6. Run `bash scripts/sh/install.sh` on a clean Ubuntu machine and confirm the rules bundle installs.
 
 ## 10. Uninstall
 
-`bash scripts/uninstall.sh`:
+`bash scripts/sh/uninstall.sh`:
 
 - Removes the `mayacode` package.
 - Leaves user data in place by default.
@@ -225,10 +227,10 @@ The PowerShell installer resolves the latest NSIS artefact from the releases API
 
 ## 12. Acceptance criteria
 
-- A clean Ubuntu machine with Docker and Node installed produces a `.deb` through `bash build.sh`.
-- `bash install.sh` installs or upgrades the application and reports the Mayaagenticway path.
+- A clean Ubuntu machine with Docker and Node installed produces a `.deb` through `bash scripts/sh/build.sh`.
+- `bash scripts/sh/install.sh` installs or upgrades the application and reports the Mayaagenticway path.
 - `curl | bash` installs the same version on a machine without the repository.
 - The application launches from the desktop entry and from `/opt/Mayacode/mayacode`.
 - A second install run succeeds without manual cleanup.
-- `scripts/uninstall.sh` removes the package and leaves user data unless `--purge` is passed.
+- `scripts/sh/uninstall.sh` removes the package and leaves user data unless `--purge` is passed.
 - No secret material appears in the built artefact or the repository history.

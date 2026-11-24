@@ -34,8 +34,8 @@ npm run typecheck
 npm test
 npm run e2e
 npm run build
-bash build.sh
-bash install.sh
+bash scripts/sh/build.sh
+bash scripts/sh/install.sh
 ```
 
 ## Architecture
@@ -59,7 +59,7 @@ bash install.sh
 
 - Typecheck, unit tests, and Electron end to end tests must pass before a release commit.
 - Visual changes require fresh screenshots in `docs/preview/screenshots` and a review of every image.
-- Packaging changes require a successful `bash build.sh` and `bash install.sh` on Ubuntu.
+- Packaging changes require a successful `bash scripts/sh/build.sh` and `bash scripts/sh/install.sh` on Ubuntu.
 
 ## Language
 

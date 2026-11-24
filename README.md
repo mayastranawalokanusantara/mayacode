@@ -46,14 +46,14 @@ Version 0.1.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 Terminal install:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mayastranawalokanusantara/mayacode/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/mayastranawalokanusantara/mayacode/main/scripts/sh/install.sh | bash
 ```
 
 From a checkout:
 
 ```bash
-bash build.sh
-bash install.sh
+bash scripts/sh/build.sh
+bash scripts/sh/install.sh
 ```
 
 The installer removes a previous package, installs the new Debian package, and then installs Mayaagenticway through its own installer. Use `--no-agenticway` to skip the rules bootstrap or `--agenticway-dir <path>` to use a local rules checkout.
@@ -83,7 +83,7 @@ npm run typecheck
 npm test
 npm run build
 npm run e2e
-bash build.sh
+bash scripts/sh/build.sh
 ```
 
 ## Providers
