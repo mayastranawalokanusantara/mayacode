@@ -1,13 +1,13 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-11-24T07:51:07Z
+Generated at: 2026-11-24T08:23:05Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: a82ca1f
+Commit: 301e015
 Version: 0.1.0
-Files: 137
-Total bytes: 439401
+Files: 152
+Total bytes: 484399
 Regenerate: bash scripts/sh/generate-listing.sh
 ================================================================================
 
@@ -36,125 +36,140 @@ TABLE OF CONTENTS
 016. docs/prds/004-interface-design.md
 017. docs/prds/005-packaging-and-distribution.md
 018. docs/prds/006-multi-platform.md
-019. scripts/sh/agenticway.sh
-020. scripts/sh/build.sh
-021. scripts/sh/common.sh
-022. scripts/sh/generate-listing.sh
-023. scripts/sh/install.sh
-024. scripts/sh/sudo.sh
-025. scripts/sh/uninstall.sh
-026. src/main/agent/agent-runtime.ts
-027. src/main/agent/agent-tools.ts
-028. src/main/agent/agenticway-loader.ts
-029. src/main/agent/agenticway-service.ts
-030. src/main/agent/approval-bridge.ts
-031. src/main/agent/compaction.service.ts
-032. src/main/agent/instructions.ts
-033. src/main/agent/sqlite-session.ts
-034. src/main/app-version.ts
-035. src/main/db/database.ts
-036. src/main/db/migrations.ts
-037. src/main/db/repositories/messages.repository.ts
-038. src/main/db/repositories/projects.repository.ts
-039. src/main/db/repositories/provider-models.repository.ts
-040. src/main/db/repositories/providers.repository.ts
-041. src/main/db/repositories/sessions.repository.ts
-042. src/main/db/repositories/settings.repository.ts
-043. src/main/errors.ts
-044. src/main/index.ts
-045. src/main/ipc/chat.ipc.ts
-046. src/main/ipc/files.ipc.ts
-047. src/main/ipc/projects.ipc.ts
-048. src/main/ipc/providers.ipc.ts
-049. src/main/ipc/result.ts
-050. src/main/ipc/sessions.ipc.ts
-051. src/main/ipc/settings.ipc.ts
-052. src/main/ipc/system.ipc.ts
-053. src/main/logging/logger.ts
-054. src/main/paths.ts
-055. src/main/projects/diff.service.ts
-056. src/main/projects/file.service.ts
-057. src/main/projects/path-guard.ts
-058. src/main/projects/project.service.ts
-059. src/main/projects/session.service.ts
-060. src/main/providers/client.factory.ts
-061. src/main/providers/key-mask.ts
-062. src/main/providers/key-vault.ts
-063. src/main/providers/model-catalog.service.ts
-064. src/main/providers/model-parser.ts
-065. src/main/providers/provider.service.ts
-066. src/main/settings/settings.service.ts
-067. src/main/terminal/shell-adapter.ts
-068. src/main/terminal/terminal-runner.ts
-069. src/main/windows/main-window.ts
-070. src/preload/index.ts
-071. src/shared/constants/diff.ts
-072. src/shared/contracts/bridge.ts
-073. src/shared/contracts/chat.contract.ts
-074. src/shared/contracts/common.contract.ts
-075. src/shared/contracts/ipc-channels.ts
-076. src/shared/contracts/project.contract.ts
-077. src/shared/contracts/provider.contract.ts
-078. src/renderer/index.html
-079. src/renderer/src/app/App.tsx
-080. src/renderer/src/app/use-bootstrap.ts
-081. src/renderer/src/components/confirm-dialog.tsx
-082. src/renderer/src/components/logo.tsx
-083. src/renderer/src/components/title-bar.tsx
-084. src/renderer/src/components/toasts.tsx
-085. src/renderer/src/components/window-controls.tsx
-086. src/renderer/src/env.d.ts
-087. src/renderer/src/features/approvals/approval-dialog.tsx
-088. src/renderer/src/features/chat/chat-header.tsx
-089. src/renderer/src/features/chat/chat-panel.tsx
-090. src/renderer/src/features/chat/compaction-card.tsx
-091. src/renderer/src/features/chat/composer.tsx
-092. src/renderer/src/features/chat/context-bar.tsx
-093. src/renderer/src/features/chat/diff-view.tsx
-094. src/renderer/src/features/chat/markdown.tsx
-095. src/renderer/src/features/chat/message-list.tsx
-096. src/renderer/src/features/chat/model-picker.tsx
-097. src/renderer/src/features/chat/tool-row.tsx
-098. src/renderer/src/features/explorer/explorer-panel.tsx
-099. src/renderer/src/features/explorer/file-icon.tsx
-100. src/renderer/src/features/explorer/file-tree.tsx
-101. src/renderer/src/features/providers/provider-form.tsx
-102. src/renderer/src/features/providers/providers-panel.tsx
-103. src/renderer/src/features/sessions/session-list.tsx
-104. src/renderer/src/features/settings/about-panel.tsx
-105. src/renderer/src/features/settings/appearance-panel.tsx
-106. src/renderer/src/features/settings/rules-panel.tsx
-107. src/renderer/src/features/settings/settings-modal.tsx
-108. src/renderer/src/features/viewer/monaco-setup.ts
-109. src/renderer/src/features/viewer/source-viewer.tsx
-110. src/renderer/src/features/welcome/welcome-screen.tsx
-111. src/renderer/src/features/workspace/sidebar.tsx
-112. src/renderer/src/features/workspace/workspace-screen.tsx
-113. src/renderer/src/lib/bridge.ts
-114. src/renderer/src/lib/format.ts
-115. src/renderer/src/lib/images.ts
-116. src/renderer/src/main.tsx
-117. src/renderer/src/stores/actions/bootstrap.ts
-118. src/renderer/src/stores/actions/chat.ts
-119. src/renderer/src/stores/actions/files.ts
-120. src/renderer/src/stores/actions/projects.ts
-121. src/renderer/src/stores/actions/providers.ts
-122. src/renderer/src/stores/actions/sessions.ts
-123. src/renderer/src/stores/actions/ui.ts
-124. src/renderer/src/stores/initial.ts
-125. src/renderer/src/stores/store.ts
-126. src/renderer/src/stores/types.ts
-127. src/renderer/src/styles/globals.css
-128. tests/e2e/env.d.ts
-129. tests/e2e/helpers.ts
-130. tests/e2e/mock-provider.ts
-131. tests/e2e/workspace.spec.ts
-132. tests/unit/agent.test.ts
-133. tests/unit/db.test.ts
-134. tests/unit/diff.test.ts
-135. tests/unit/files.test.ts
-136. tests/unit/providers.test.ts
-137. tests/unit/terminal.test.ts
+019. docs/prds/007-lightweight-agent-capabilities.md
+020. scripts/sh/agenticway.sh
+021. scripts/sh/build.sh
+022. scripts/sh/common.sh
+023. scripts/sh/generate-listing.sh
+024. scripts/sh/install.sh
+025. scripts/sh/sudo.sh
+026. scripts/sh/uninstall.sh
+027. src/main/agent/agent-runtime.ts
+028. src/main/agent/agent-tools.ts
+029. src/main/agent/agenticway-loader.ts
+030. src/main/agent/agenticway-service.ts
+031. src/main/agent/approval-bridge.ts
+032. src/main/agent/compaction.service.ts
+033. src/main/agent/git-tools.ts
+034. src/main/agent/instructions.ts
+035. src/main/agent/sqlite-session.ts
+036. src/main/app-version.ts
+037. src/main/db/database.ts
+038. src/main/db/migrations.ts
+039. src/main/db/repositories/messages.repository.ts
+040. src/main/db/repositories/projects.repository.ts
+041. src/main/db/repositories/provider-models.repository.ts
+042. src/main/db/repositories/providers.repository.ts
+043. src/main/db/repositories/sessions.repository.ts
+044. src/main/db/repositories/settings.repository.ts
+045. src/main/errors.ts
+046. src/main/index.ts
+047. src/main/ipc/chat.ipc.ts
+048. src/main/ipc/files.ipc.ts
+049. src/main/ipc/projects.ipc.ts
+050. src/main/ipc/providers.ipc.ts
+051. src/main/ipc/result.ts
+052. src/main/ipc/sessions.ipc.ts
+053. src/main/ipc/settings.ipc.ts
+054. src/main/ipc/system.ipc.ts
+055. src/main/logging/logger.ts
+056. src/main/paths.ts
+057. src/main/preview/preview-policy.ts
+058. src/main/preview/preview.service.ts
+059. src/main/preview/static-server.ts
+060. src/main/projects/diff.service.ts
+061. src/main/projects/file.service.ts
+062. src/main/projects/git.service.ts
+063. src/main/projects/patch.service.ts
+064. src/main/projects/path-guard.ts
+065. src/main/projects/project.service.ts
+066. src/main/projects/session.service.ts
+067. src/main/projects/symbol.service.ts
+068. src/main/providers/client.factory.ts
+069. src/main/providers/key-mask.ts
+070. src/main/providers/key-vault.ts
+071. src/main/providers/model-catalog.service.ts
+072. src/main/providers/model-parser.ts
+073. src/main/providers/provider.service.ts
+074. src/main/settings/settings.service.ts
+075. src/main/terminal/command-policy.ts
+076. src/main/terminal/shell-adapter.ts
+077. src/main/terminal/terminal-runner.ts
+078. src/main/windows/main-window.ts
+079. src/preload/index.ts
+080. src/shared/constants/diff.ts
+081. src/shared/contracts/bridge.ts
+082. src/shared/contracts/chat.contract.ts
+083. src/shared/contracts/common.contract.ts
+084. src/shared/contracts/ipc-channels.ts
+085. src/shared/contracts/project.contract.ts
+086. src/shared/contracts/provider.contract.ts
+087. src/renderer/index.html
+088. src/renderer/src/app/App.tsx
+089. src/renderer/src/app/use-bootstrap.ts
+090. src/renderer/src/components/confirm-dialog.tsx
+091. src/renderer/src/components/logo.tsx
+092. src/renderer/src/components/title-bar.tsx
+093. src/renderer/src/components/toasts.tsx
+094. src/renderer/src/components/window-controls.tsx
+095. src/renderer/src/env.d.ts
+096. src/renderer/src/features/approvals/approval-dialog.tsx
+097. src/renderer/src/features/chat/chat-header.tsx
+098. src/renderer/src/features/chat/chat-panel.tsx
+099. src/renderer/src/features/chat/compaction-card.tsx
+100. src/renderer/src/features/chat/composer.tsx
+101. src/renderer/src/features/chat/context-bar.tsx
+102. src/renderer/src/features/chat/diff-view.tsx
+103. src/renderer/src/features/chat/markdown.tsx
+104. src/renderer/src/features/chat/message-list.tsx
+105. src/renderer/src/features/chat/model-picker.tsx
+106. src/renderer/src/features/chat/tool-row.tsx
+107. src/renderer/src/features/explorer/explorer-panel.tsx
+108. src/renderer/src/features/explorer/file-icon.tsx
+109. src/renderer/src/features/explorer/file-tree.tsx
+110. src/renderer/src/features/providers/provider-form.tsx
+111. src/renderer/src/features/providers/providers-panel.tsx
+112. src/renderer/src/features/sessions/session-list.tsx
+113. src/renderer/src/features/settings/about-panel.tsx
+114. src/renderer/src/features/settings/appearance-panel.tsx
+115. src/renderer/src/features/settings/rules-panel.tsx
+116. src/renderer/src/features/settings/safety-panel.tsx
+117. src/renderer/src/features/settings/settings-modal.tsx
+118. src/renderer/src/features/viewer/monaco-setup.ts
+119. src/renderer/src/features/viewer/source-viewer.tsx
+120. src/renderer/src/features/welcome/welcome-screen.tsx
+121. src/renderer/src/features/workspace/sidebar.tsx
+122. src/renderer/src/features/workspace/workspace-screen.tsx
+123. src/renderer/src/lib/bridge.ts
+124. src/renderer/src/lib/format.ts
+125. src/renderer/src/lib/images.ts
+126. src/renderer/src/main.tsx
+127. src/renderer/src/stores/actions/bootstrap.ts
+128. src/renderer/src/stores/actions/chat.ts
+129. src/renderer/src/stores/actions/files.ts
+130. src/renderer/src/stores/actions/projects.ts
+131. src/renderer/src/stores/actions/providers.ts
+132. src/renderer/src/stores/actions/sessions.ts
+133. src/renderer/src/stores/actions/ui.ts
+134. src/renderer/src/stores/initial.ts
+135. src/renderer/src/stores/store.ts
+136. src/renderer/src/stores/types.ts
+137. src/renderer/src/styles/globals.css
+138. tests/e2e/env.d.ts
+139. tests/e2e/helpers.ts
+140. tests/e2e/mock-provider.ts
+141. tests/e2e/workspace.spec.ts
+142. tests/unit/agent.test.ts
+143. tests/unit/command-policy.test.ts
+144. tests/unit/db.test.ts
+145. tests/unit/diff.test.ts
+146. tests/unit/files.test.ts
+147. tests/unit/git.test.ts
+148. tests/unit/patch.test.ts
+149. tests/unit/preview-policy.test.ts
+150. tests/unit/providers.test.ts
+151. tests/unit/symbols.test.ts
+152. tests/unit/terminal.test.ts
 ================================================================================
 
 ================================================================================
@@ -286,6 +301,9 @@ The application never embeds the rules. If the bundle is missing, Mayacode still
 - `.git` is never readable or writable by the agent.
 - Agent writes require explicit approval and time out as denied after 120 seconds.
 - A guarded terminal tool runs commands inside the project with per command approval, environment scrubbing, output limits, and process tree termination.
+- Surgical `apply_patch` edits, Git status/diff/log/commit tools, and lightweight symbol search without a language server.
+- Local page preview uses the bundled Electron Chromium, captures a screenshot, DOM text, and console warnings.
+- Read-only command prefixes can be trusted in Settings to reduce approval friction while keeping writes and commits guarded.
 - Linux is the supported package today. Windows terminal, path, icon, NSIS, build, and install scaffolding is present for the next release.
 - Every write shows an expanded line diff. Additions use translucent green, removals use translucent red, and other tool output stays collapsed.
 - Logs redact bearer tokens and key shaped strings.
@@ -723,6 +741,11 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - Automatic and manual context compaction with a structured handoff summary card.
 - Runs without an artificial turn limit, leaving provider limits in control.
 - Guarded terminal tool with per command approval, live streaming output, environment scrubbing, timeout, and process tree termination.
+- Surgical `apply_patch` edits with ambiguity checks and diffs.
+- Git status, diff, log, and commit tools through the system binary, with commit approval and no push.
+- Lightweight cross language symbol search without a language server.
+- Hidden Electron page preview with screenshot, DOM text, and console warnings, restricted to project files and loopback URLs.
+- Safety settings for trusted read-only command prefixes.
 - Windows platform scaffolding: PowerShell shell adapter, Windows paths, ICO icon, NSIS config, and Windows build script.
 - Expanded line diffs for every write, with translucent green additions and translucent red removals in chat and approval dialogs.
 - Partial assistant output preserved and marked interrupted when a stream drops or is stopped.
@@ -1611,7 +1634,12 @@ All tools run in the main process inside the project root.
 | `read_file` | `{ path: string, startLine?: number, endLine?: number }` | Returns numbered lines, max 400 lines per call, 2 MB file cap |
 | `search_text` | `{ query: string, path?: string, maxResults?: number }` | Literal, case insensitive search over text files, max 100 results |
 | `write_file` | `{ path: string, content: string }` | Requires approval with a unified diff, writes only inside the project, creates parent directories, returns the diff for display |
-| `run_command` | `{ command, cwd?, timeoutSeconds? }` | Requires approval, runs in the project root or a subdirectory, uses bash on Linux, zsh on macOS, PowerShell on Windows, kills the process tree on timeout or stop |
+| `run_command` | `{ command, cwd?, timeoutSeconds? }` | Requires approval unless the command matches the trusted read-only policy, runs in the project root or a subdirectory, uses bash on Linux, zsh on macOS, PowerShell on Windows, kills the process tree on timeout or stop |
+| `apply_patch` | `{ path, edits }` | Exact text replacements with ambiguity checks, approval, and a unified diff |
+| `search_symbols` | `{ query, maxResults? }` | On demand regex symbol search without a language server |
+| `git_status`, `git_diff`, `git_log` | small parameter objects | Read only Git inspection through the system binary |
+| `git_commit` | `{ message, files? }` | Stages files or the project and commits after approval. Never pushes |
+| `preview_page` | `{ path? , url? , width?, height?, waitMs? }` | Captures a hidden Electron preview of a project HTML file or a loopback URL |
 | `load_skill` | `{ name: string }` | Reads a Mayaagenticway skill by name |
 
 Tool output policy:
@@ -1626,7 +1654,8 @@ Tool output policy:
 ## 7. Approval policy
 
 - Read only tools execute without approval.
-- `run_command` requires per command approval. The approval card shows the exact command, working directory, and timeout.
+- `run_command` requires approval unless the command matches a trusted prefix and contains no shell operators or absolute paths. The approval card shows the exact command, working directory, and timeout.
+- `apply_patch`, `write_file`, and `git_commit` always require approval.
 - `write_file` sends `agent:approval-request` to the renderer and waits up to 120 seconds.
 - The approval request includes path, byte size, a unified diff against the current file, and a content preview capped at 2,000 characters.
 - The diff marks additions and removals and is expanded by default in the approval dialog.
@@ -1853,6 +1882,8 @@ Shown when no project is open or when the user chooses to switch.
 - Write tools show a `diff` badge and an always expanded unified diff. Added lines use a translucent green background and green text. Removed lines use a translucent red background and red text. Hunk headers stay muted.
 - Terminal tool rows use a terminal icon, show the command as the target, and keep output collapsed until clicked. Output streams into the row while the command runs.
 - Command approvals show the exact command, working directory, timeout, and a warning that it runs with the user's permissions.
+- Preview tool rows show the captured page screenshot expanded, with body text and console warnings available in the output detail.
+- Safety settings list trusted command prefixes and explain that operators and absolute paths bypass auto-approval.
 - Approval dialogs show the same expanded diff before the user approves or denies.
 - Reasoning output is collapsed by default under a `Reasoning` disclosure. Streaming reasoning shows a subtle pulsing label.
 
@@ -2275,6 +2306,82 @@ Not yet verified:
 - Platform specific UI forks.
 - Native installers beyond Debian and NSIS.
 - Sandboxed command execution through containers on Windows.
+
+================================================================================
+FILE: docs/prds/007-lightweight-agent-capabilities.md
+--------------------------------------------------------------------------------
+# PRD 007: Lightweight Agent Capabilities
+
+- Product: Mayacode
+- Status: Implemented
+- Version: 1.0
+- Last updated: 2026-11-24
+
+## 1. Objective
+
+Reach high end monolith productivity without adding language servers, a bundled browser engine, database indexes, or heavy native dependencies. Mayacode stays a small Electron application that uses the runtime it already ships.
+
+## 2. Design principles
+
+- Use Electron Chromium for previews. No second browser runtime.
+- Use the system Git binary. No Git library.
+- Use exact text patches for edits. No AST parser per language.
+- Use on demand symbol scanning. No persistent symbol index and no language server.
+- Keep the terminal guarded by approvals and a trust policy.
+- Keep every feature usable offline except provider calls.
+
+## 3. Delivered capabilities
+
+| Capability | Implementation | Added weight |
+| --- | --- | --- |
+| Surgical edits | `apply_patch` with exact text replacements and a unified diff | negligible |
+| Git workflow | `git_status`, `git_diff`, `git_log`, `git_commit` through the system binary | negligible |
+| Terminal | `run_command` with approval, output streaming, timeout, process tree kill, environment scrubbing | negligible |
+| Local preview | Hidden Electron BrowserWindow, internal static server for project HTML, screenshot, DOM text, console warnings | none beyond Electron |
+| Code navigation | `search_symbols` regex scanner for TypeScript, JavaScript, Python, Go, Rust, PHP, Java, C#, Ruby, Swift, Lua | negligible |
+| Approval friction | Trusted command prefixes in Settings with shell operator and absolute path rejection | negligible |
+
+## 4. Why no LSP
+
+Language servers add hundreds of megabytes per language, separate processes, workspace indexes, and platform specific binaries. For a monolith this increases install size, memory pressure, and failure surface. Mayacode instead combines:
+
+1. Literal text search for text and configuration.
+2. Regex symbol search for declarations across languages.
+3. File reads with explicit line ranges.
+4. Terminal commands for compiler, typechecker, and test feedback.
+5. Preview capture for rendered UI.
+
+This covers navigation and verification without a language server. Compiler output remains the source of truth for type errors.
+
+## 5. Preview design
+
+- `path` serves a project HTML file through an internal loopback static server.
+- `url` accepts only localhost, 127.0.0.1, or ::1. Remote URLs and credentials are rejected.
+- The hidden window uses sandbox, context isolation, and no Node integration.
+- The tool returns title, body text, page size, console warnings, and captures a JPEG screenshot.
+- The screenshot appears in the tool card while the run is active. The text remains in history after restart.
+
+## 6. Trusted commands
+
+- Default trusted prefixes: `git status`, `git log --oneline`, `pwd`.
+- Users can edit the list under Settings, Safety.
+- Auto-approval applies only when the command matches a prefix, contains no shell operators (`;`, `&`, `|`, backticks, `$`, `<`, `>`, backslash, newline), and contains no absolute path.
+- Write tools, patches, git commits, and all other commands still require approval.
+
+## 7. Weight budget
+
+- No new runtime dependency for patch, Git, symbols, or preview.
+- Preview uses the existing Electron Chromium process.
+- Symbol scanning is capped at 3,000 files, 512 KB per file, and 100 results.
+- Preview screenshots are JPEG quality 72 and capped by the hidden window viewport.
+- Terminal output is capped at 100,000 characters.
+
+## 8. Acceptance
+
+- A complex monolith can be read, patched, tested, previewed, and committed without a language server.
+- Safe read-only commands do not interrupt the flow.
+- Every mutating action remains observable and approved.
+- The application remains a single Electron dependency tree with the Deb package size effectively unchanged.
 
 ================================================================================
 FILE: scripts/sh/agenticway.sh
@@ -3051,7 +3158,8 @@ type RawEvent = {
 function toolTarget(args: string): string {
   try {
     const parsed = JSON.parse(args) as Record<string, unknown>;
-    const candidate = parsed['path'] ?? parsed['query'] ?? parsed['command'] ?? parsed['name'];
+    const candidate =
+      parsed['path'] ?? parsed['url'] ?? parsed['query'] ?? parsed['command'] ?? parsed['message'] ?? parsed['name'];
     return typeof candidate === 'string' ? candidate : '';
   } catch {
     return '';
@@ -3218,8 +3326,12 @@ export class AgentRuntime {
       runId,
       approvals: this.approvals,
       bundle,
+      trustedCommands: prefs.trustedCommands,
       emitTerminalOutput: (toolId, stream, chunk) => {
         this.emit({ runId, sessionId: session.id, type: 'terminal_output', toolId, stream, chunk });
+      },
+      emitPreviewImage: (toolId, dataUrl) => {
+        this.emit({ runId, sessionId: session.id, type: 'preview_image', toolId, dataUrl });
       },
     });
     const agent = new Agent({
@@ -3454,10 +3566,15 @@ import {
   writeProjectFile,
 } from '../projects/file.service';
 import { buildUnifiedDiff } from '../projects/diff.service';
+import { applyEdits, type PatchEdit } from '../projects/patch.service';
 import { resolveReadPath } from '../projects/path-guard';
 import { runTerminalCommand, type TerminalStream } from '../terminal/terminal-runner';
+import { isTrustedCommand } from '../terminal/command-policy';
+import { capturePreview } from '../preview/preview.service';
+import { searchSymbols } from '../projects/symbol.service';
 import { wrapDiff } from '@shared/constants/diff';
 import { readSkill, type AgenticwayBundle } from './agenticway-loader';
+import { buildGitTools } from './git-tools';
 import type { ApprovalBridge } from './approval-bridge';
 
 const MAX_TOOL_CHARS = 100_000;
@@ -3477,7 +3594,9 @@ export type ToolContext = {
   runId: string;
   approvals: ApprovalBridge;
   bundle: AgenticwayBundle;
+  trustedCommands: string[];
   emitTerminalOutput?: (toolId: string, stream: TerminalStream, chunk: string) => void;
+  emitPreviewImage?: (toolId: string, dataUrl: string) => void;
 };
 
 export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[] {
@@ -3548,6 +3667,29 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
     },
   });
 
+  const searchSymbolsTool = tool({
+    name: 'search_symbols',
+    description:
+      'Find function, class, interface, type, enum, and declaration names across source files. Fast lightweight symbol search without a language server.',
+    parameters: z.object({
+      query: z.string().min(2).max(120),
+      maxResults: z.number().int().min(1).max(100).optional(),
+    }),
+    execute: async ({ query, maxResults }) => {
+      try {
+        const matches = await searchSymbols(context.projectRoot, query, maxResults ?? 60);
+        if (matches.length === 0) {
+          return 'No matching symbols found.';
+        }
+        return cap(
+          matches.map((match) => `${match.path}:${match.line} [${match.kind}] ${match.name} :: ${match.preview}`).join('\n'),
+        );
+      } catch (error) {
+        return `Error: ${errorText(error)}`;
+      }
+    },
+  });
+
   const writeFile = tool({
     name: 'write_file',
     description:
@@ -3572,6 +3714,50 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
     },
   });
 
+  const previewPage = tool({
+    name: 'preview_page',
+    description:
+      'Open a local page in a hidden Chromium window, capture a screenshot, and return the title, body text, and console warnings. Use a project HTML path or a localhost URL. Remote URLs are rejected.',
+    parameters: z.object({
+      path: z.string().max(400).optional().describe('Project relative HTML path, for example index.html.'),
+      url: z.string().max(2000).optional().describe('Localhost URL, for example http://localhost:5173.'),
+      width: z.number().int().min(800).max(1600).optional(),
+      height: z.number().int().min(600).max(1200).optional(),
+      waitMs: z.number().int().min(0).max(5000).optional(),
+    }),
+    execute: async ({ path, url, width, height, waitMs }, _context, details) => {
+      if ((path ? 1 : 0) + (url ? 1 : 0) !== 1) {
+        return 'Error: provide exactly one of path or url';
+      }
+      try {
+        const capture = await capturePreview({
+          projectRoot: context.projectRoot,
+          ...(path ? { path } : {}),
+          ...(url ? { url } : {}),
+          ...(width ? { width } : {}),
+          ...(height ? { height } : {}),
+          ...(waitMs !== undefined ? { waitMs } : {}),
+        });
+        const toolId =
+        details?.toolCall?.callId ?? (details?.toolCall as { id?: string } | undefined)?.id ?? '';
+        context.emitPreviewImage?.(toolId, capture.screenshotDataUrl);
+        const sections = [
+          `Preview: ${capture.title || '(untitled)'}`,
+          `URL: ${capture.url}`,
+          `Page size: ${capture.pageSize.width}x${capture.pageSize.height}`,
+          capture.consoleMessages.length > 0
+            ? `Console warnings and errors:\n${capture.consoleMessages.join('\n')}`
+            : 'Console warnings and errors: none',
+          `Visible text:\n${capture.bodyText || '(empty)'}`,
+          'Screenshot captured.',
+        ];
+        return cap(sections.join('\n\n'));
+      } catch (error) {
+        return `Error: ${errorText(error)}`;
+      }
+    },
+  });
+
   const loadSkill = tool({
     name: 'load_skill',
     description: 'Load the full instructions of an installed Mayaagenticway skill by name.',
@@ -3584,6 +3770,46 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
       }
       try {
         return cap(await readSkill(context.bundle, name));
+      } catch (error) {
+        return `Error: ${errorText(error)}`;
+      }
+    },
+  });
+
+  const applyPatch = tool({
+    name: 'apply_patch',
+    description:
+      'Apply surgical text edits to an existing file. Each edit replaces exact oldText with newText. oldText must match once unless replaceAll is true. Requires approval and shows a diff. Prefer this over rewriting a whole file.',
+    parameters: z.object({
+      path: z.string().min(1).max(400),
+      edits: z
+        .array(
+          z.object({
+            oldText: z.string().min(1).max(40_000),
+            newText: z.string().max(40_000),
+            replaceAll: z.boolean().optional(),
+          }),
+        )
+        .min(1)
+        .max(20),
+    }),
+    execute: async ({ path, edits }) => {
+      try {
+        const previous = await readExistingText(context.projectRoot, path);
+        if (previous === null) {
+          return 'Error: file does not exist or is binary. Use write_file to create it.';
+        }
+        const result = applyEdits(previous, edits as PatchEdit[]);
+        if (!result.ok) {
+          return `Error: ${result.error}`;
+        }
+        const diff = buildUnifiedDiff(previous, result.content, path);
+        const approved = await context.approvals.request(context.runId, path, result.content, diff);
+        if (!approved) {
+          return 'The user denied this patch.';
+        }
+        const written = await writeProjectFile(context.projectRoot, path, result.content);
+        return `Patched ${result.applied} edit(s) in ${written.path}\n\n${wrapDiff(diff)}`;
       } catch (error) {
         return `Error: ${errorText(error)}`;
       }
@@ -3615,16 +3841,15 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
         }
       }
       const displayCwd = relative(context.projectRoot, directory).split('\\').join('/') || '.';
-      const approved = await context.approvals.requestCommand(
-        context.runId,
-        command,
-        displayCwd,
-        timeout,
-      );
-      if (!approved) {
-        return 'The user denied this command.';
+      const autoApproved = isTrustedCommand(command, context.trustedCommands);
+      if (!autoApproved) {
+        const approved = await context.approvals.requestCommand(context.runId, command, displayCwd, timeout);
+        if (!approved) {
+          return 'The user denied this command.';
+        }
       }
-      const toolId = details?.toolCall?.callId ?? '';
+      const toolId =
+        details?.toolCall?.callId ?? (details?.toolCall as { id?: string } | undefined)?.id ?? '';
       try {
         const result = await runTerminalCommand({
           command,
@@ -3635,7 +3860,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
         });
         const summary = [
           `$ ${result.command}`,
-          `exit ${result.exitCode} · ${(result.durationMs / 1000).toFixed(1)}s · cwd ${displayCwd}`,
+          `exit ${result.exitCode} · ${(result.durationMs / 1000).toFixed(1)}s · cwd ${displayCwd} · ${autoApproved ? 'auto-approved read-only' : 'approved by user'}`,
           result.timedOut ? 'status: timed out' : '',
           result.aborted ? 'status: aborted' : '',
           result.truncated ? 'output: truncated' : '',
@@ -3659,7 +3884,18 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
     },
   });
 
-  return [listDirectory, readFile, searchText, writeFile, runCommand, loadSkill];
+  return [
+    listDirectory,
+    readFile,
+    searchText,
+    searchSymbolsTool,
+    writeFile,
+    applyPatch,
+    runCommand,
+    previewPage,
+    ...buildGitTools({ projectRoot: context.projectRoot, runId: context.runId, approvals: context.approvals }),
+    loadSkill,
+  ];
 }
 
 ================================================================================
@@ -4059,6 +4295,104 @@ export async function compactSession(input: {
   recordContextUsage(input.db, input.sessionId, estimatedTokens);
 
   return { summary: content, usage, estimatedTokens, beforeMessages };
+}
+
+================================================================================
+FILE: src/main/agent/git-tools.ts
+--------------------------------------------------------------------------------
+import { relative } from 'node:path';
+import { tool } from '@openai/agents';
+import { z } from 'zod';
+import { gitCommit, gitDiff, gitLog, gitStatus } from '../projects/git.service';
+import { resolveReadPath } from '../projects/path-guard';
+import type { ApprovalBridge } from './approval-bridge';
+
+const MAX_TOOL_CHARS = 100_000;
+
+function cap(text: string): string {
+  return text.length > MAX_TOOL_CHARS ? `${text.slice(0, MAX_TOOL_CHARS)}\n[output truncated]` : text;
+}
+
+export type GitToolContext = {
+  projectRoot: string;
+  runId: string;
+  approvals: ApprovalBridge;
+};
+
+export function buildGitTools(context: GitToolContext): ReturnType<typeof tool>[] {
+  const status = tool({
+    name: 'git_status',
+    description: 'Show git branch and working tree status.',
+    parameters: z.object({}),
+    execute: async () => cap(await gitStatus(context.projectRoot)),
+  });
+
+  const diff = tool({
+    name: 'git_diff',
+    description: 'Show git diff stat and patch for unstaged or staged changes, optionally limited to one path.',
+    parameters: z.object({
+      staged: z.boolean().optional(),
+      path: z.string().max(400).optional(),
+    }),
+    execute: async ({ staged, path }) => {
+      let relativePath: string | undefined;
+      if (path) {
+        try {
+          const resolved = await resolveReadPath(context.projectRoot, path);
+          relativePath = relative(context.projectRoot, resolved);
+        } catch (error) {
+          return `Error: ${error instanceof Error ? error.message : 'Invalid path'}`;
+        }
+      }
+      return cap(await gitDiff(context.projectRoot, { staged: staged ?? false, ...(relativePath ? { path: relativePath } : {}) }));
+    },
+  });
+
+  const log = tool({
+    name: 'git_log',
+    description: 'Show recent commits as one line each.',
+    parameters: z.object({ limit: z.number().int().min(1).max(50).optional() }),
+    execute: async ({ limit }) => cap(await gitLog(context.projectRoot, limit ?? 20)),
+  });
+
+  const commit = tool({
+    name: 'git_commit',
+    description:
+      'Stage the project or selected files and create a git commit. Requires approval showing the exact command. Never pushes.',
+    parameters: z.object({
+      message: z.string().min(1).max(200),
+      files: z.array(z.string().max(400)).max(50).optional(),
+    }),
+    execute: async ({ message, files }) => {
+      const cleanMessage = message.trim();
+      if (cleanMessage.length === 0) {
+        return 'Error: commit message cannot be empty';
+      }
+      let relativeFiles: string[] = [];
+      if (files && files.length > 0) {
+        try {
+          const resolved = await Promise.all(
+            files.map((file) => resolveReadPath(context.projectRoot, file)),
+          );
+          relativeFiles = resolved.map((file) => relative(context.projectRoot, file));
+        } catch (error) {
+          return `Error: ${error instanceof Error ? error.message : 'Invalid path'}`;
+        }
+      }
+      const command =
+        relativeFiles.length > 0
+          ? `git add -- ${relativeFiles.join(' ')} && git commit -m "${cleanMessage}"`
+          : `git add -A && git commit -m "${cleanMessage}"`;
+      const approved = await context.approvals.requestCommand(context.runId, command, '.', 60);
+      if (!approved) {
+        return 'The user denied this commit.';
+      }
+      const result = await gitCommit(context.projectRoot, cleanMessage, relativeFiles);
+      return result.ok ? cap(result.output) : `Error: ${result.output}`;
+    },
+  });
+
+  return [status, diff, log, commit];
 }
 
 ================================================================================
@@ -5716,6 +6050,7 @@ const themeSchema = z.enum(['system', 'light', 'dark']);
 
 const patchSchema = z.object({
   theme: themeSchema.optional(),
+  trustedCommands: z.array(z.string().max(200)).max(50).optional(),
   defaultProviderId: z.string().max(200).nullable().optional(),
   defaultModel: z.string().max(200).nullable().optional(),
   lastProjectId: z.string().max(200).nullable().optional(),
@@ -5893,6 +6228,217 @@ export const paths = {
     );
   },
 };
+
+================================================================================
+FILE: src/main/preview/preview-policy.ts
+--------------------------------------------------------------------------------
+export function isAllowedPreviewUrl(raw: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return false;
+  }
+  if (url.username || url.password) {
+    return false;
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    return false;
+  }
+  const hostname = url.hostname.toLowerCase();
+  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' || hostname === '::1';
+}
+
+================================================================================
+FILE: src/main/preview/preview.service.ts
+--------------------------------------------------------------------------------
+import { BrowserWindow } from 'electron';
+import { stat } from 'node:fs/promises';
+import { resolveReadPath } from '../projects/path-guard';
+import { isAllowedPreviewUrl } from './preview-policy';
+import { startStaticPreviewServer } from './static-server';
+
+export type PreviewCapture = {
+  url: string;
+  title: string;
+  pageSize: { width: number; height: number };
+  bodyText: string;
+  consoleMessages: string[];
+  screenshotDataUrl: string;
+};
+
+export type PreviewInput = {
+  projectRoot: string;
+  path?: string;
+  url?: string;
+  width?: number;
+  height?: number;
+  waitMs?: number;
+};
+
+const MAX_TEXT = 10_000;
+
+export async function capturePreview(input: PreviewInput): Promise<PreviewCapture> {
+  const width = Math.min(Math.max(input.width ?? 1280, 800), 1600);
+  const height = Math.min(Math.max(input.height ?? 900, 600), 1200);
+  const waitMs = Math.min(Math.max(input.waitMs ?? 700, 0), 5000);
+
+  let targetUrl = input.url ?? '';
+  let server: Awaited<ReturnType<typeof startStaticPreviewServer>> | null = null;
+
+  if (input.path) {
+    const resolved = await resolveReadPath(input.projectRoot, input.path);
+    const info = await stat(resolved);
+    if (!info.isFile()) {
+      throw new Error('Preview path is not a file');
+    }
+    const relative = input.path.replace(/^\.\/+/, '');
+    server = await startStaticPreviewServer(input.projectRoot, relative);
+    targetUrl = server.url;
+  }
+
+  if (!isAllowedPreviewUrl(targetUrl)) {
+    await server?.close();
+    throw new Error('Preview URL must point to localhost or 127.0.0.1');
+  }
+
+  const window = new BrowserWindow({
+    show: false,
+    width,
+    height,
+    webPreferences: {
+      sandbox: true,
+      contextIsolation: true,
+      nodeIntegration: false,
+      webSecurity: true,
+    },
+  });
+  window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+
+  const consoleMessages: string[] = [];
+  window.webContents.on('console-message', (_details, level, message) => {
+    if (level >= 2) {
+      consoleMessages.push(`${level === 3 ? 'error' : 'warning'}: ${message}`);
+    }
+  });
+
+  const timeout = setTimeout(() => {
+    if (!window.isDestroyed()) {
+      window.destroy();
+    }
+  }, 20_000);
+
+  try {
+    await window.loadURL(targetUrl);
+    if (waitMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+    }
+    const info = (await window.webContents.executeJavaScript(
+      `(() => ({
+        title: document.title,
+        url: location.href,
+        text: (document.body ? document.body.innerText : '').slice(0, ${MAX_TEXT}),
+        width: document.documentElement.scrollWidth,
+        height: document.documentElement.scrollHeight
+      }))()`,
+    )) as { title: string; url: string; text: string; width: number; height: number };
+
+    const image = await window.webContents.capturePage();
+    const screenshotDataUrl = `data:image/jpeg;base64,${image.toJPEG(72).toString('base64')}`;
+
+    return {
+      url: info.url,
+      title: info.title,
+      pageSize: { width: info.width, height: info.height },
+      bodyText: info.text,
+      consoleMessages: consoleMessages.slice(0, 40),
+      screenshotDataUrl,
+    };
+  } finally {
+    clearTimeout(timeout);
+    if (!window.isDestroyed()) {
+      window.destroy();
+    }
+    await server?.close();
+  }
+}
+
+================================================================================
+FILE: src/main/preview/static-server.ts
+--------------------------------------------------------------------------------
+import { createServer, type Server } from 'node:http';
+import { readFile, stat } from 'node:fs/promises';
+import { extname, join, normalize, sep } from 'node:path';
+
+const MIME: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.htm': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ico': 'image/x-icon',
+  '.txt': 'text/plain; charset=utf-8',
+};
+
+export type StaticPreviewServer = {
+  url: string;
+  close: () => Promise<void>;
+};
+
+export async function startStaticPreviewServer(root: string, relativePath: string): Promise<StaticPreviewServer> {
+  const server: Server = createServer(async (request, response) => {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      response.writeHead(405);
+      response.end('Method not allowed');
+      return;
+    }
+    const url = new URL(request.url ?? '/', 'http://127.0.0.1');
+    const decoded = decodeURIComponent(url.pathname);
+    const target = normalize(join(root, decoded === '/' ? relativePath : decoded));
+    if (!target.startsWith(root.endsWith(sep) ? root : `${root}${sep}`) && target !== root) {
+      response.writeHead(403);
+      response.end('Forbidden');
+      return;
+    }
+    try {
+      const info = await stat(target);
+      if (!info.isFile()) {
+        response.writeHead(404);
+        response.end('Not found');
+        return;
+      }
+      const body = await readFile(target);
+      response.writeHead(200, {
+        'Content-Type': MIME[extname(target).toLowerCase()] ?? 'application/octet-stream',
+        'Cache-Control': 'no-store',
+      });
+      response.end(request.method === 'HEAD' ? undefined : body);
+    } catch {
+      response.writeHead(404);
+      response.end('Not found');
+    }
+  });
+
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  if (!address || typeof address === 'string') {
+    throw new Error('Preview server failed to bind');
+  }
+  const encoded = relativePath.split('/').map((part) => encodeURIComponent(part)).join('/');
+  return {
+    url: `http://127.0.0.1:${address.port}/${encoded}`,
+    close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+  };
+}
 
 ================================================================================
 FILE: src/main/projects/diff.service.ts
@@ -6348,6 +6894,175 @@ export async function writeProjectFile(
 }
 
 ================================================================================
+FILE: src/main/projects/git.service.ts
+--------------------------------------------------------------------------------
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { sanitizedEnvironment } from '../terminal/terminal-runner';
+
+const exec = promisify(execFile);
+const MAX_CHARS = 100_000;
+
+type GitResult = {
+  ok: boolean;
+  code: number;
+  stdout: string;
+  stderr: string;
+};
+
+async function runGit(
+  root: string,
+  args: string[],
+  options: { timeoutMs?: number } = {},
+): Promise<GitResult> {
+  try {
+    const { stdout, stderr } = await exec('git', args, {
+      cwd: root,
+      timeout: options.timeoutMs ?? 20_000,
+      maxBuffer: 4 * 1024 * 1024,
+      env: {
+        ...sanitizedEnvironment(),
+        GIT_PAGER: 'cat',
+        GIT_TERMINAL_PROMPT: '0',
+      },
+    });
+    return { ok: true, code: 0, stdout: stdout.slice(0, MAX_CHARS), stderr: stderr.slice(0, MAX_CHARS) };
+  } catch (error) {
+    const record = error as { code?: number; stdout?: string; stderr?: string; message?: string };
+    return {
+      ok: false,
+      code: typeof record.code === 'number' ? record.code : 1,
+      stdout: String(record.stdout ?? '').slice(0, MAX_CHARS),
+      stderr: String(record.stderr ?? record.message ?? '').slice(0, MAX_CHARS),
+    };
+  }
+}
+
+export async function isGitRepository(root: string): Promise<boolean> {
+  const result = await runGit(root, ['rev-parse', '--is-inside-work-tree']);
+  return result.ok && result.stdout.trim() === 'true';
+}
+
+export async function gitStatus(root: string): Promise<string> {
+  if (!(await isGitRepository(root))) {
+    return 'This project is not a git repository.';
+  }
+  const result = await runGit(root, ['status', '--porcelain=v1', '--branch']);
+  return (result.stdout.trim() || 'Working tree clean.').slice(0, MAX_CHARS);
+}
+
+export async function gitDiff(
+  root: string,
+  options: { staged?: boolean; path?: string } = {},
+): Promise<string> {
+  if (!(await isGitRepository(root))) {
+    return 'This project is not a git repository.';
+  }
+  const args = ['diff', '--no-color', '--stat'];
+  if (options.staged) {
+    args.push('--cached');
+  }
+  if (options.path) {
+    args.push('--', options.path);
+  }
+  const stat = await runGit(root, args);
+  const patchArgs = ['diff', '--no-color'];
+  if (options.staged) {
+    patchArgs.push('--cached');
+  }
+  if (options.path) {
+    patchArgs.push('--', options.path);
+  }
+  const patch = await runGit(root, patchArgs);
+  const body = [stat.stdout.trim(), patch.stdout.trim()].filter((part) => part.length > 0).join('\n\n');
+  return (body || 'No changes.').slice(0, MAX_CHARS);
+}
+
+export async function gitLog(root: string, limit = 20): Promise<string> {
+  if (!(await isGitRepository(root))) {
+    return 'This project is not a git repository.';
+  }
+  const result = await runGit(root, ['log', `-n${Math.min(Math.max(limit, 1), 50)}`, '--oneline', '--decorate']);
+  return (result.stdout.trim() || 'No commits yet.').slice(0, MAX_CHARS);
+}
+
+export async function gitCommit(
+  root: string,
+  message: string,
+  files: string[],
+): Promise<{ ok: boolean; output: string }> {
+  if (!(await isGitRepository(root))) {
+    return { ok: false, output: 'This project is not a git repository.' };
+  }
+  const addArgs = files.length > 0 ? ['add', '--', ...files] : ['add', '-A'];
+  const add = await runGit(root, addArgs);
+  if (!add.ok) {
+    return { ok: false, output: add.stderr || 'git add failed' };
+  }
+  const commit = await runGit(root, ['-c', 'commit.gpgsign=false', 'commit', '-m', message]);
+  if (!commit.ok) {
+    return { ok: false, output: [commit.stdout, commit.stderr].filter(Boolean).join('\n') || 'git commit failed' };
+  }
+  const summary = await runGit(root, ['show', '--stat', '--oneline', '--no-color', 'HEAD']);
+  return {
+    ok: true,
+    output: [commit.stdout, summary.stdout].filter((part) => part.trim().length > 0).join('\n'),
+  };
+}
+
+================================================================================
+FILE: src/main/projects/patch.service.ts
+--------------------------------------------------------------------------------
+export type PatchEdit = {
+  oldText: string;
+  newText: string;
+  replaceAll?: boolean;
+};
+
+export type PatchResult =
+  | { ok: true; content: string; applied: number }
+  | { ok: false; error: string };
+
+function countOccurrences(source: string, needle: string): number {
+  let count = 0;
+  let index = source.indexOf(needle);
+  while (index !== -1) {
+    count += 1;
+    index = source.indexOf(needle, index + needle.length);
+  }
+  return count;
+}
+
+export function applyEdits(source: string, edits: PatchEdit[]): PatchResult {
+  let content = source;
+  let applied = 0;
+  for (let index = 0; index < edits.length; index += 1) {
+    const edit = edits[index]!;
+    if (edit.oldText.length === 0) {
+      return { ok: false, error: `Edit ${index + 1}: oldText cannot be empty` };
+    }
+    const occurrences = countOccurrences(content, edit.oldText);
+    if (occurrences === 0) {
+      return { ok: false, error: `Edit ${index + 1}: oldText was not found in the file` };
+    }
+    if (occurrences > 1 && !edit.replaceAll) {
+      return {
+        ok: false,
+        error: `Edit ${index + 1}: oldText matches ${occurrences} places. Add more context or set replaceAll.`,
+      };
+    }
+    content = edit.replaceAll
+      ? content.split(edit.oldText).join(edit.newText)
+      : content.replace(edit.oldText, edit.newText);
+    applied += 1;
+  }
+  if (content === source) {
+    return { ok: false, error: 'Patch produced no changes' };
+  }
+  return { ok: true, content, applied };
+}
+
+================================================================================
 FILE: src/main/projects/path-guard.ts
 --------------------------------------------------------------------------------
 import { realpath, stat } from 'node:fs/promises';
@@ -6645,6 +7360,131 @@ export function recordContextUsage(db: Database, sessionId: string, tokens: numb
 
 export function suggestSessionTitle(db: Database, sessionId: string, text: string): void {
   maybeSetInitialTitle(db, sessionId, text);
+}
+
+================================================================================
+FILE: src/main/projects/symbol.service.ts
+--------------------------------------------------------------------------------
+import { readdir, readFile, stat } from 'node:fs/promises';
+import { relative } from 'node:path';
+import { resolveReadPath } from './path-guard';
+
+export type SymbolMatch = {
+  path: string;
+  line: number;
+  kind: string;
+  name: string;
+  preview: string;
+};
+
+const MAX_FILES = 3000;
+const MAX_FILE_BYTES = 512 * 1024;
+const MAX_RESULTS = 100;
+const SKIPPED = new Set([
+  '.git',
+  'node_modules',
+  'dist',
+  'build',
+  'out',
+  '.next',
+  'target',
+  '.venv',
+  'venv',
+  '__pycache__',
+  '.cache',
+  'coverage',
+  'test-results',
+]);
+const SOURCE_EXTENSIONS = /\.(ts|tsx|js|jsx|mjs|cjs|py|go|rs|php|java|kt|kts|cs|rb|swift|lua)$/i;
+
+const PATTERNS: Array<{ kind: string; regex: RegExp }> = [
+  { kind: 'function', regex: /\b(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/g },
+  { kind: 'class', regex: /\b(?:export\s+)?(?:default\s+)?class\s+([A-Za-z_$][\w$]*)/g },
+  { kind: 'interface', regex: /\b(?:export\s+)?interface\s+([A-Za-z_$][\w$]*)/g },
+  { kind: 'type', regex: /\b(?:export\s+)?type\s+([A-Za-z_$][\w$]*)/g },
+  { kind: 'enum', regex: /\b(?:export\s+)?enum\s+([A-Za-z_$][\w$]*)/g },
+  { kind: 'const', regex: /\b(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*=/g },
+  { kind: 'def', regex: /^\s*def\s+([A-Za-z_][\w]*)/g },
+  { kind: 'go', regex: /^\s*(?:func|type)\s+(?:\([^)]*\)\s*)?([A-Za-z_][\w]*)/g },
+  { kind: 'rust', regex: /^\s*(?:pub\s+)?(?:fn|struct|enum|trait)\s+([A-Za-z_][\w]*)/g },
+  { kind: 'php', regex: /\b(?:function|class)\s+([A-Za-z_][\w]*)/g },
+  { kind: 'java', regex: /\b(?:class|interface|enum|record)\s+([A-Za-z_][\w]*)/g },
+];
+
+export async function searchSymbols(rootReal: string, query: string, maxResults = 60): Promise<SymbolMatch[]> {
+  const needle = query.trim().toLowerCase();
+  if (needle.length < 2) {
+    throw new Error('Symbol query must contain at least two characters');
+  }
+  const root = await resolveReadPath(rootReal, '');
+  const limit = Math.min(Math.max(maxResults, 1), MAX_RESULTS);
+  const results: SymbolMatch[] = [];
+  let scanned = 0;
+
+  async function walk(directory: string, depth: number): Promise<void> {
+    if (results.length >= limit || scanned >= MAX_FILES || depth > 20) {
+      return;
+    }
+    const entries = await readdir(directory, { withFileTypes: true });
+    for (const entry of entries) {
+      if (results.length >= limit || scanned >= MAX_FILES) {
+        return;
+      }
+      if (entry.isSymbolicLink()) {
+        continue;
+      }
+      const absolute = `${directory}/${entry.name}`;
+      if (entry.isDirectory()) {
+        if (!SKIPPED.has(entry.name)) {
+          await walk(absolute, depth + 1);
+        }
+        continue;
+      }
+      if (!entry.isFile() || !SOURCE_EXTENSIONS.test(entry.name)) {
+        continue;
+      }
+      const info = await stat(absolute);
+      if (info.size > MAX_FILE_BYTES) {
+        continue;
+      }
+      scanned += 1;
+      let source: string;
+      try {
+        source = await readFile(absolute, 'utf8');
+      } catch {
+        continue;
+      }
+      if (source.includes('\0')) {
+        continue;
+      }
+      const lines = source.split('\n');
+      for (let index = 0; index < lines.length; index += 1) {
+        const line = lines[index] ?? '';
+        for (const pattern of PATTERNS) {
+          pattern.regex.lastIndex = 0;
+          let match: RegExpExecArray | null;
+          while ((match = pattern.regex.exec(line)) !== null) {
+            const name = match[1];
+            if (name && name.toLowerCase().includes(needle)) {
+              results.push({
+                path: relative(rootReal, absolute).split('\\').join('/'),
+                line: index + 1,
+                kind: pattern.kind,
+                name,
+                preview: line.trim().slice(0, 180),
+              });
+              if (results.length >= limit) {
+                return;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  await walk(root, 0);
+  return results.sort((a, b) => a.path.localeCompare(b.path) || a.line - b.line);
 }
 
 ================================================================================
@@ -7105,8 +7945,11 @@ import type { Preferences, ResolvedTheme, ThemeMode } from '@shared/contracts/co
 import type { Database } from '../db/database';
 import { readAllPreferences, writePreference } from '../db/repositories/settings.repository';
 
+export const DEFAULT_TRUSTED_COMMANDS = ['git status', 'git log --oneline', 'pwd'];
+
 export const DEFAULT_PREFERENCES: Preferences = {
   theme: 'system',
+  trustedCommands: DEFAULT_TRUSTED_COMMANDS,
   defaultProviderId: null,
   defaultModel: null,
   lastProjectId: null,
@@ -7121,10 +7964,26 @@ function asNullable(value: string | null): string | null {
   return value && value.trim().length > 0 ? value : null;
 }
 
+function asTrustedCommands(value: string | null): string[] {
+  if (!value) {
+    return [...DEFAULT_TRUSTED_COMMANDS];
+  }
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    if (Array.isArray(parsed)) {
+      return parsed.filter((entry): entry is string => typeof entry === 'string' && entry.trim().length > 0);
+    }
+  } catch {
+    return [...DEFAULT_TRUSTED_COMMANDS];
+  }
+  return [...DEFAULT_TRUSTED_COMMANDS];
+}
+
 export function getPreferences(db: Database): Preferences {
   const raw = readAllPreferences(db);
   return {
     theme: asTheme(raw['theme'] ?? null),
+    trustedCommands: asTrustedCommands(raw['trustedCommands'] ?? null),
     defaultProviderId: asNullable(raw['defaultProviderId'] ?? null),
     defaultModel: asNullable(raw['defaultModel'] ?? null),
     lastProjectId: asNullable(raw['lastProjectId'] ?? null),
@@ -7138,6 +7997,7 @@ export function updatePreferences(db: Database, patch: Partial<Preferences>): Pr
     next.theme = 'system';
   }
   writePreference(db, 'theme', next.theme);
+  writePreference(db, 'trustedCommands', JSON.stringify(next.trustedCommands));
   writePreference(db, 'defaultProviderId', next.defaultProviderId ?? '');
   writePreference(db, 'defaultModel', next.defaultModel ?? '');
   writePreference(db, 'lastProjectId', next.lastProjectId ?? '');
@@ -7150,6 +8010,26 @@ export function resolveTheme(theme: ThemeMode, systemIsDark: boolean): ResolvedT
     return systemIsDark ? 'dark' : 'light';
   }
   return theme;
+}
+
+================================================================================
+FILE: src/main/terminal/command-policy.ts
+--------------------------------------------------------------------------------
+const SHELL_OPERATORS = /[;&|`$<>\\\n\r]/;
+const ABSOLUTE_PATH = /(^|\s)(\/|~\/|[A-Za-z]:\\)/;
+
+export function isTrustedCommand(command: string, trustedPrefixes: string[]): boolean {
+  const normalized = command.trim().replace(/\s+/g, ' ');
+  if (normalized.length === 0 || SHELL_OPERATORS.test(normalized) || ABSOLUTE_PATH.test(normalized)) {
+    return false;
+  }
+  return trustedPrefixes.some((prefix) => {
+    const clean = prefix.trim().replace(/\s+/g, ' ');
+    if (clean.length === 0) {
+      return false;
+    }
+    return normalized === clean || normalized.startsWith(`${clean} `);
+  });
 }
 
 ================================================================================
@@ -7649,6 +8529,7 @@ export type ToolActivity = {
   status: 'running' | 'completed' | 'failed';
   detail?: string;
   usage?: TokenUsage;
+  previewDataUrl?: string;
 };
 
 export type ApprovalKind = 'file_write' | 'command';
@@ -7675,6 +8556,7 @@ export type ChatStreamEvent =
   | { runId: string; sessionId: string; type: 'message_committed'; message: ChatMessage }
   | { runId: string; sessionId: string; type: 'turn_usage'; turn: number; usage: TokenUsage }
   | { runId: string; sessionId: string; type: 'terminal_output'; toolId: string; stream: 'stdout' | 'stderr'; chunk: string }
+  | { runId: string; sessionId: string; type: 'preview_image'; toolId: string; dataUrl: string }
   | { runId: string | null; sessionId: string; type: 'compaction_started'; reason: 'auto' | 'manual' }
   | {
       runId: string | null;
@@ -7737,6 +8619,7 @@ export type ResolvedTheme = 'light' | 'dark';
 
 export type Preferences = {
   theme: ThemeMode;
+  trustedCommands: string[];
   defaultProviderId: string | null;
   defaultModel: string | null;
   lastProjectId: string | null;
@@ -9266,18 +10149,24 @@ export function ModelPicker(): React.JSX.Element {
 FILE: src/renderer/src/features/chat/tool-row.tsx
 --------------------------------------------------------------------------------
 import { useRef, useState } from 'react';
-import { Check, ChevronDown, Loader2, Terminal, Wrench, X } from 'lucide-react';
+import { Check, ChevronDown, Loader2, Monitor, Terminal, Wrench, X } from 'lucide-react';
 import type { ToolActivity } from '@shared/contracts/chat.contract';
 import { extractDiff } from '@shared/constants/diff';
 import { formatTokens } from '../../lib/format';
+import { useWorkspaceStore } from '../../stores/store';
 import { DiffView } from './diff-view';
 
 export function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
   const [open, setOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const cachedPreview = useWorkspaceStore(
+    (state) => state.previewImages[`${tool.name}|${tool.target}`],
+  );
+  const previewDataUrl = tool.previewDataUrl ?? cachedPreview;
   const { text: output, diff } = extractDiff(tool.detail);
   const expandable = !diff && output.length > 0;
-  const ToolIcon = tool.name === 'run_command' ? Terminal : Wrench;
+  const ToolIcon =
+    tool.name === 'run_command' ? Terminal : tool.name === 'preview_page' ? Monitor : Wrench;
 
   const header = (
     <>
@@ -9333,6 +10222,16 @@ export function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
       ) : (
         <div className="flex h-8 w-full items-center gap-2 px-2.5">{header}</div>
       )}
+
+      {previewDataUrl ? (
+        <div className="border-t border-line bg-[var(--code-bg)] p-2">
+          <img
+            src={previewDataUrl}
+            alt="Preview screenshot"
+            className="mx-auto max-h-[320px] w-auto max-w-full rounded border border-line object-contain"
+          />
+        </div>
+      ) : null}
 
       {diff ? (
         <div className="border-t border-line">
@@ -10162,19 +11061,91 @@ export function RulesPanel(): React.JSX.Element {
 }
 
 ================================================================================
+FILE: src/renderer/src/features/settings/safety-panel.tsx
+--------------------------------------------------------------------------------
+import { useEffect, useState } from 'react';
+import { call, errorMessage } from '../../lib/bridge';
+import { useWorkspaceStore } from '../../stores/store';
+
+export function SafetyPanel(): React.JSX.Element {
+  const pushNotice = useWorkspaceStore((state) => state.pushNotice);
+  const [commands, setCommands] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    call(window.mayacode.settings.get())
+      .then((preferences) => setCommands(preferences.trustedCommands.join('\n')))
+      .catch((error) => pushNotice('error', errorMessage(error)));
+  }, [pushNotice]);
+
+  async function save(): Promise<void> {
+    setSaving(true);
+    try {
+      const trustedCommands = commands
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0);
+      await call(window.mayacode.settings.update({ trustedCommands }));
+      pushNotice('success', 'Command trust list saved');
+    } catch (error) {
+      pushNotice('error', errorMessage(error));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="p-5">
+      <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Safety</h2>
+      <p className="mt-1 text-[12px] text-ink-muted">
+        Commands listed here run without an approval dialog. Everything else still asks first.
+      </p>
+
+      <label className="mt-5 grid gap-1 text-[11px] text-ink-muted">
+        Trusted command prefixes, one per line
+        <textarea
+          value={commands}
+          onChange={(event) => setCommands(event.target.value)}
+          rows={6}
+          spellCheck={false}
+          className="rounded-md border border-line bg-surface px-2.5 py-2 font-mono text-[11px] text-ink outline-none focus:border-line-strong"
+        />
+      </label>
+
+      <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
+        A command is auto-approved only when it starts with one of these prefixes, has no shell operators such as
+        pipes, semicolons, redirection, or command chaining, and contains no absolute path. Write commands, patches,
+        and git commits still require approval.
+      </p>
+
+      <button
+        type="button"
+        onClick={() => void save()}
+        disabled={saving}
+        className="mt-3 h-8 rounded-md bg-inverse px-3 text-[12px] font-medium text-inverse-text transition-opacity hover:opacity-90 disabled:opacity-40"
+      >
+        {saving ? 'Saving' : 'Save trust list'}
+      </button>
+    </div>
+  );
+}
+
+================================================================================
 FILE: src/renderer/src/features/settings/settings-modal.tsx
 --------------------------------------------------------------------------------
-import { Info, Palette, Server, ShieldCheck, X } from 'lucide-react';
+import { Info, Palette, Server, Shield, ShieldCheck, X } from 'lucide-react';
 import { useWorkspaceStore } from '../../stores/store';
 import type { SettingsTab } from '../../stores/types';
 import { ProvidersPanel } from '../providers/providers-panel';
 import { AppearancePanel } from '../settings/appearance-panel';
+import { SafetyPanel } from '../settings/safety-panel';
 import { RulesPanel } from '../settings/rules-panel';
 import { AboutPanel } from '../settings/about-panel';
 
 const TABS: Array<{ id: SettingsTab; label: string; icon: typeof Server }> = [
   { id: 'providers', label: 'Providers', icon: Server },
   { id: 'appearance', label: 'Appearance', icon: Palette },
+  { id: 'safety', label: 'Safety', icon: Shield },
   { id: 'rules', label: 'Rules', icon: ShieldCheck },
   { id: 'about', label: 'About', icon: Info },
 ];
@@ -10231,6 +11202,7 @@ export function SettingsModal(): React.JSX.Element {
         <div className="min-w-0 flex-1 overflow-y-auto">
           {tab === 'providers' ? <ProvidersPanel /> : null}
           {tab === 'appearance' ? <AppearancePanel /> : null}
+          {tab === 'safety' ? <SafetyPanel /> : null}
           {tab === 'rules' ? <RulesPanel /> : null}
           {tab === 'about' ? <AboutPanel /> : null}
         </div>
@@ -10935,8 +11907,29 @@ export function createChatActions(
         });
         return;
       }
+      const findTool = (toolId: string): (typeof state.streaming.tools)[number] | undefined =>
+        state.streaming.tools.find((tool) => tool.id === toolId) ??
+        [...state.streaming.tools].reverse().find((tool) => tool.status === 'running') ??
+        state.streaming.tools[state.streaming.tools.length - 1];
+
+      if (event.type === 'preview_image') {
+        const target = findTool(event.toolId);
+        if (!target) {
+          return;
+        }
+        set({
+          previewImages: { ...state.previewImages, [`${target.name}|${target.target}`]: event.dataUrl },
+          streaming: {
+            ...state.streaming,
+            tools: state.streaming.tools.map((tool) =>
+              tool.id === target.id ? { ...tool, previewDataUrl: event.dataUrl } : tool,
+            ),
+          },
+        });
+        return;
+      }
       if (event.type === 'terminal_output') {
-        const target = state.streaming.tools.find((tool) => tool.id === event.toolId);
+        const target = findTool(event.toolId);
         if (!target) {
           return;
         }
@@ -10945,7 +11938,7 @@ export function createChatActions(
           streaming: {
             ...state.streaming,
             tools: state.streaming.tools.map((tool) =>
-              tool.id === event.toolId ? { ...tool, detail } : tool,
+              tool.id === target.id ? { ...tool, detail } : tool,
             ),
           },
         });
@@ -11456,6 +12449,7 @@ export const initialState: WorkspaceState = {
   loadingFile: false,
   streaming: { runId: null, text: '', reasoning: '', tools: [], compacting: false },
   contextTokens: 0,
+  previewImages: {},
   themeMode: 'system',
   theme: preferredTheme(),
   settingsOpen: false,
@@ -11508,7 +12502,7 @@ import type {
 import type { FileContent, FileNode, Project } from '@shared/contracts/project.contract';
 import type { ModelInfo, ProviderView } from '@shared/contracts/provider.contract';
 
-export type SettingsTab = 'providers' | 'appearance' | 'rules' | 'about';
+export type SettingsTab = 'providers' | 'appearance' | 'safety' | 'rules' | 'about';
 
 export type Notice = {
   id: string;
@@ -11547,6 +12541,7 @@ export type WorkspaceState = {
   loadingFile: boolean;
   streaming: StreamingState;
   contextTokens: number;
+  previewImages: Record<string, string>;
   themeMode: ThemeMode;
   theme: ResolvedTheme;
   settingsOpen: boolean;
@@ -11814,6 +12809,10 @@ export async function createWorkspaceFixture(): Promise<{ projectDir: string; bu
   await writeFile(join(projectDir, 'README.md'), '# Fixture project\n\nA small project for end to end tests.\n');
   await writeFile(join(projectDir, 'src', 'index.ts'), 'export const answer = 42;\nconsole.log(answer);\n');
   await writeFile(join(projectDir, 'package.json'), '{\n  "name": "fixture-project",\n  "version": "0.0.0"\n}\n');
+  await writeFile(
+    join(projectDir, 'preview.html'),
+    '<!doctype html><html><head><title>Preview Fixture</title></head><body><h1>Preview works</h1><p>Local capture.</p><script>console.warn("fixture warning")</script></body></html>\n',
+  );
 
   await mkdir(join(bundleDir, 'skills', 'mock-skill'), { recursive: true });
   await writeFile(join(bundleDir, 'AGENTS.md'), '# Test rules\n\nBe precise and verify before claiming success.\n');
@@ -12057,11 +13056,15 @@ export class MockProvider {
       const hasToolAfterUser = messages.slice(lastUserIndex + 1).some((message) => message.role === 'tool');
       const wantsWrite = /write/i.test(userText) && !hasToolAfterUser;
       const isCommandPrompt = /command|terminal/i.test(userText);
+      const isPreviewPrompt = /preview/i.test(userText);
+      const wantsPreview = isPreviewPrompt && !hasToolAfterUser;
       const wantsCommand = isCommandPrompt && !hasToolAfterUser;
       const content = hasToolResult
-        ? isCommandPrompt
-          ? 'Command finished.'
-          : 'Write request handled.'
+        ? isPreviewPrompt
+          ? 'Preview ready.'
+          : isCommandPrompt
+            ? 'Command finished.'
+            : 'Write request handled.'
         : largeContext
           ? 'Context marked.'
           : /continue after compaction/i.test(userText)
@@ -12078,6 +13081,41 @@ export class MockProvider {
         model: 'mock-chat',
         choices: [{ index: 0, delta: { role: 'assistant', content: '' }, finish_reason: null }],
       });
+
+      if (wantsPreview) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_preview',
+                    type: 'function',
+                    function: { name: 'preview_page', arguments: '{"path":"preview.html","width":1024,"height":720}' },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
 
       if (wantsCommand) {
         writeEvent(response, {
@@ -12243,6 +13281,8 @@ test.describe.serial('mayacode workspace', () => {
     await screenshot(window, '07-providers-settings.png');
     await settings.getByRole('button', { name: 'Appearance' }).click();
     await screenshot(window, '10-appearance-settings.png');
+    await settings.getByRole('button', { name: 'Safety' }).click();
+    await screenshot(window, '18-safety-settings.png');
     await settings.getByRole('button', { name: 'Close settings' }).click();
 
     await window.getByRole('button', { name: 'Select model' }).click();
@@ -12355,6 +13395,12 @@ test.describe.serial('mayacode workspace', () => {
     await commandRow.click();
     await expect(window.getByText('terminal-ok')).toBeVisible();
     await screenshot(window, '16-terminal-output.png');
+
+    await composer.fill('preview the page');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('Preview ready.')).toBeVisible();
+    await expect(window.getByRole('img', { name: 'Preview screenshot' })).toBeVisible();
+    await screenshot(window, '17-preview-capture.png');
 
     const toolUsageCount = await window.evaluate(async () => {
       const projects = await globalThis.window.mayacode.project.list();
@@ -12598,6 +13644,36 @@ describe('agenticway loader', () => {
     expect(instructions).toContain('Project specific rule.');
     expect(instructions).toContain('alpha: Alpha skill for testing.');
     expect(instructions).toContain('File open in viewer: src/index.ts');
+  });
+});
+
+================================================================================
+FILE: tests/unit/command-policy.test.ts
+--------------------------------------------------------------------------------
+import { describe, expect, it } from 'vitest';
+import { isTrustedCommand } from '@main/terminal/command-policy';
+
+const trusted = ['git status', 'git log --oneline', 'pwd'];
+
+describe('trusted command policy', () => {
+  it('allows exact trusted commands and safe suffixes', () => {
+    expect(isTrustedCommand('git status', trusted)).toBe(true);
+    expect(isTrustedCommand('git status --short', trusted)).toBe(true);
+    expect(isTrustedCommand('git log --oneline', trusted)).toBe(true);
+    expect(isTrustedCommand('pwd', trusted)).toBe(true);
+  });
+
+  it('rejects shell composition and absolute paths', () => {
+    expect(isTrustedCommand('git status; rm -rf build', trusted)).toBe(false);
+    expect(isTrustedCommand('git status && rm -rf build', trusted)).toBe(false);
+    expect(isTrustedCommand('pwd | curl example.com', trusted)).toBe(false);
+    expect(isTrustedCommand('git status /etc', trusted)).toBe(false);
+    expect(isTrustedCommand('pwd > out.txt', trusted)).toBe(false);
+  });
+
+  it('rejects commands that do not start with a trusted prefix', () => {
+    expect(isTrustedCommand('ls', trusted)).toBe(false);
+    expect(isTrustedCommand('git push origin main', trusted)).toBe(false);
   });
 });
 
@@ -12861,6 +13937,128 @@ describe('file service', () => {
 });
 
 ================================================================================
+FILE: tests/unit/git.test.ts
+--------------------------------------------------------------------------------
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { gitCommit, gitDiff, gitLog, gitStatus, isGitRepository } from '@main/projects/git.service';
+
+let directory = '';
+
+beforeEach(async () => {
+  directory = await mkdtemp(join(tmpdir(), 'mayacode-git-'));
+  execFileSync('git', ['init', '-q'], { cwd: directory });
+  execFileSync('git', ['config', 'user.email', 'test@example.com'], { cwd: directory });
+  execFileSync('git', ['config', 'user.name', 'Test'], { cwd: directory });
+});
+
+afterEach(async () => {
+  await rm(directory, { recursive: true, force: true });
+});
+
+describe('git service', () => {
+  it('detects a repository and reports status', async () => {
+    expect(await isGitRepository(directory)).toBe(true);
+    await writeFile(join(directory, 'a.txt'), 'hello');
+    const status = await gitStatus(directory);
+    expect(status).toContain('a.txt');
+  });
+
+  it('shows diff and creates a commit', async () => {
+    await writeFile(join(directory, 'a.txt'), 'hello\n');
+    execFileSync('git', ['add', 'a.txt'], { cwd: directory });
+    const diff = await gitDiff(directory, { staged: true });
+    expect(diff).toContain('a.txt');
+    const commit = await gitCommit(directory, 'add a', []);
+    expect(commit.ok).toBe(true);
+    const log = await gitLog(directory);
+    expect(log).toContain('add a');
+  });
+
+  it('reports when a directory is not a repository', async () => {
+    const other = await mkdtemp(join(tmpdir(), 'mayacode-nogit-'));
+    try {
+      expect(await isGitRepository(other)).toBe(false);
+      expect(await gitStatus(other)).toContain('not a git repository');
+    } finally {
+      await rm(other, { recursive: true, force: true });
+    }
+  });
+});
+
+================================================================================
+FILE: tests/unit/patch.test.ts
+--------------------------------------------------------------------------------
+import { describe, expect, it } from 'vitest';
+import { applyEdits } from '@main/projects/patch.service';
+
+describe('apply patch edits', () => {
+  it('replaces a unique block and keeps the rest intact', () => {
+    const result = applyEdits('a\nb\nc\n', [{ oldText: 'b', newText: 'B' }]);
+    expect(result).toEqual({ ok: true, content: 'a\nB\nc\n', applied: 1 });
+  });
+
+  it('applies multiple edits in order', () => {
+    const result = applyEdits('const a = 1;\nconst b = 2;\n', [
+      { oldText: 'const a = 1;', newText: 'const a = 10;' },
+      { oldText: 'const b = 2;', newText: 'const b = 20;' },
+    ]);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.content).toContain('const a = 10;');
+      expect(result.content).toContain('const b = 20;');
+      expect(result.applied).toBe(2);
+    }
+  });
+
+  it('rejects missing and ambiguous matches', () => {
+    const missing = applyEdits('abc', [{ oldText: 'zzz', newText: 'x' }]);
+    expect(missing.ok).toBe(false);
+    if (!missing.ok) expect(missing.error).toContain('not found');
+
+    const ambiguous = applyEdits('x\nx\n', [{ oldText: 'x', newText: 'y' }]);
+    expect(ambiguous.ok).toBe(false);
+    if (!ambiguous.ok) expect(ambiguous.error).toContain('matches 2 places');
+  });
+
+  it('supports replaceAll', () => {
+    const result = applyEdits('x\nx\n', [{ oldText: 'x', newText: 'y', replaceAll: true }]);
+    expect(result).toEqual({ ok: true, content: 'y\ny\n', applied: 1 });
+  });
+
+  it('rejects no-op patches', () => {
+    const result = applyEdits('same', [{ oldText: 'same', newText: 'same' }]);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toContain('no changes');
+  });
+});
+
+================================================================================
+FILE: tests/unit/preview-policy.test.ts
+--------------------------------------------------------------------------------
+import { describe, expect, it } from 'vitest';
+import { isAllowedPreviewUrl } from '@main/preview/preview-policy';
+
+describe('preview URL policy', () => {
+  it('allows localhost and loopback addresses', () => {
+    expect(isAllowedPreviewUrl('http://localhost:3000/')).toBe(true);
+    expect(isAllowedPreviewUrl('http://127.0.0.1:5173/index.html')).toBe(true);
+    expect(isAllowedPreviewUrl('https://localhost/path')).toBe(true);
+  });
+
+  it('rejects remote hosts, credentials, and non-http protocols', () => {
+    expect(isAllowedPreviewUrl('https://example.com')).toBe(false);
+    expect(isAllowedPreviewUrl('http://user:pass@localhost:3000')).toBe(false);
+    expect(isAllowedPreviewUrl('file:///etc/passwd')).toBe(false);
+    expect(isAllowedPreviewUrl('javascript:alert(1)')).toBe(false);
+    expect(isAllowedPreviewUrl('not a url')).toBe(false);
+  });
+});
+
+================================================================================
 FILE: tests/unit/providers.test.ts
 --------------------------------------------------------------------------------
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -12972,6 +14170,41 @@ describe('provider repository', () => {
 
     clearCachedModels(db, provider.id);
     expect(listCachedModels(db, provider.id)).toHaveLength(0);
+  });
+});
+
+================================================================================
+FILE: tests/unit/symbols.test.ts
+--------------------------------------------------------------------------------
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { searchSymbols } from '@main/projects/symbol.service';
+
+let root = '';
+
+beforeEach(async () => {
+  root = await mkdtemp(join(tmpdir(), 'mayacode-symbols-'));
+  await mkdir(join(root, 'src'), { recursive: true });
+  await writeFile(
+    join(root, 'src', 'app.ts'),
+    'export function createUser() {}\nexport interface UserProfile {}\nconst helper = 1;\n',
+  );
+  await writeFile(join(root, 'src', 'server.py'), 'class UserService:\n    def create_user(self):\n        pass\n');
+});
+
+afterEach(async () => {
+  await rm(root, { recursive: true, force: true });
+});
+
+describe('symbol search', () => {
+  it('finds declarations across languages without an index', async () => {
+    const matches = await searchSymbols(root, 'user');
+    expect(matches.some((match) => match.name === 'createUser' && match.kind === 'function')).toBe(true);
+    expect(matches.some((match) => match.name === 'UserProfile' && match.kind === 'interface')).toBe(true);
+    expect(matches.some((match) => match.name === 'UserService' && match.kind === 'class')).toBe(true);
+    expect(matches.some((match) => match.name === 'create_user' && match.kind === 'def')).toBe(true);
   });
 });
 
