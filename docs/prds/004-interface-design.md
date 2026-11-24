@@ -109,7 +109,7 @@ State B: file selected
 | title bar                                                        |
 +----------+---------------------------+---------------------------+
 | explorer |   read only Monaco viewer |       chat rail           |
-|          |                           |      (380 px fixed)       |
+|          |                           |      (440 px fixed)       |
 | sessions |                           |                           |
 |          |                           |       composer            |
 +----------+---------------------------+---------------------------+
@@ -118,12 +118,12 @@ State B: file selected
 Rules:
 
 - The explorer is 264 px wide in both states.
-- The chat rail in State B is 380 px wide with a 1 px left border.
+- The chat rail in State B is 440 px wide with a 1 px left border.
 - The viewer receives the remaining width and a 1 px right border.
 - Transition duration is 180 ms with `cubic-bezier(0.22, 1, 0.36, 1)`. Only width and opacity animate, never layout jumps.
 - Chat scroll position is preserved across state changes.
 - The composer keeps focus after a state change.
-- Below 1100 px window width, the right rail becomes 340 px. Below 900 px, the viewer hides the chat rail behind a toggle. The desktop minimum window size is 960 by 640.
+- Below 1100 px window width, the right rail becomes 400 px. Below 900 px, the viewer hides the chat rail behind a toggle. The desktop minimum window size is 960 by 640.
 
 ## 5. Welcome surface
 
@@ -192,7 +192,8 @@ Shown when no project is open or when the user chooses to switch.
 
 ### 7.4 Composer
 
-- Fixed to the bottom of the chat column with a 1 px top border and a surface background.
+- Anchored to the bottom of the chat column with no top border and no panel background, so it blends into the chat canvas.
+- A transparent gradient fades the message list above the composer. The input keeps a single hairline border for affordance.
 - Textarea grows from 2 to 8 rows, then scrolls.
 - Bottom row: model control on the left, send or stop button on the right.
 - Send button is a 30 px square with an arrow icon. Disabled when input is empty or a run is active.

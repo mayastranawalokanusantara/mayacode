@@ -34,9 +34,13 @@ export function Composer({ value, onChange, onSend }: ComposerProps): React.JSX.
   }
 
   return (
-    <div className="border-t border-line bg-surface px-4 py-3">
-      <div className="mx-auto w-full max-w-[760px]">
-        <div className="rounded-xl border border-line bg-surface transition-shadow focus-within:border-line-strong focus-within:shadow-[0_0_0_3px_var(--focus)]">
+    <div className="relative px-4 pb-3 pt-2">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -top-12 h-12 bg-[linear-gradient(to_top,var(--canvas),transparent)]"
+      />
+      <div className="relative mx-auto w-full max-w-[760px]">
+        <div className="rounded-xl border border-line bg-transparent transition-shadow focus-within:border-line-strong focus-within:shadow-[0_0_0_3px_var(--focus)]">
           <textarea
             ref={textareaRef}
             value={value}

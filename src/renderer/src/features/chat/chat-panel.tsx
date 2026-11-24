@@ -15,7 +15,7 @@ export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Elem
 
   const containerClass =
     mode === 'rail'
-      ? 'flex h-full w-[380px] shrink-0 flex-col border-l border-line bg-canvas'
+      ? 'flex h-full w-[440px] shrink-0 flex-col border-l border-line bg-canvas'
       : 'flex h-full min-w-0 flex-1 flex-col bg-canvas';
 
   function setDraft(value: string): void {
