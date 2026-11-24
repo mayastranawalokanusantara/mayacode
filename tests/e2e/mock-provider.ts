@@ -186,7 +186,12 @@ export class MockProvider {
         return;
       }
 
-      const wantsWrite = /write/i.test(userText) && !hasToolResult;
+      const lastUserIndex = messages.reduce(
+        (index, message, current) => (message.role === 'user' ? current : index),
+        -1,
+      );
+      const hasToolAfterUser = messages.slice(lastUserIndex + 1).some((message) => message.role === 'tool');
+      const wantsWrite = /write/i.test(userText) && !hasToolAfterUser;
       const content = hasToolResult
         ? 'Write request handled.'
         : largeContext
@@ -235,6 +240,7 @@ export class MockProvider {
           created: Math.floor(Date.now() / 1000),
           model: 'mock-chat',
           choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
         });
         finish(response);
         return;

@@ -2,10 +2,13 @@ import { tool } from '@openai/agents';
 import { z } from 'zod';
 import {
   listProjectDirectory,
+  readExistingText,
   readProjectFile,
   searchProjectText,
   writeProjectFile,
 } from '../projects/file.service';
+import { buildUnifiedDiff } from '../projects/diff.service';
+import { wrapDiff } from '@shared/constants/diff';
 import { readSkill, type AgenticwayBundle } from './agenticway-loader';
 import type { ApprovalBridge } from './approval-bridge';
 
@@ -105,13 +108,15 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
       content: z.string().max(400_000),
     }),
     execute: async ({ path, content }) => {
-      const approved = await context.approvals.request(context.runId, path, content);
-      if (!approved) {
-        return 'The user denied this write request.';
-      }
       try {
+        const previous = await readExistingText(context.projectRoot, path);
+        const diff = buildUnifiedDiff(previous ?? '', content, path);
+        const approved = await context.approvals.request(context.runId, path, content, diff);
+        if (!approved) {
+          return 'The user denied this write request.';
+        }
         const result = await writeProjectFile(context.projectRoot, path, content);
-        return `Wrote ${result.bytes} bytes to ${result.path}`;
+        return `Wrote ${result.bytes} bytes to ${result.path}\n\n${wrapDiff(diff)}`;
       } catch (error) {
         return `Error: ${errorText(error)}`;
       }

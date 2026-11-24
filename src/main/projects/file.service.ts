@@ -242,6 +242,22 @@ export async function searchProjectText(
   return results;
 }
 
+export async function readExistingText(rootReal: string, relativePathValue: string): Promise<string | null> {
+  try {
+    const target = await resolveReadPath(rootReal, relativePathValue);
+    const info = await stat(target);
+    if (!info.isFile() || info.size > MAX_FILE_BYTES) {
+      return null;
+    }
+    if (await isBinary(target)) {
+      return null;
+    }
+    return await readFile(target, 'utf8');
+  } catch {
+    return null;
+  }
+}
+
 export async function writeProjectFile(
   rootReal: string,
   relativePathValue: string,

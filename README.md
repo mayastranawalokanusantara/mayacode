@@ -122,6 +122,7 @@ The application never embeds the rules. If the bundle is missing, Mayacode still
 - File reads and writes are confined to the project root with real path checks.
 - `.git` is never readable or writable by the agent.
 - Agent writes require explicit approval and time out as denied after 120 seconds.
+- Every write shows an expanded line diff. Additions use translucent green, removals use translucent red, and other tool output stays collapsed.
 - Logs redact bearer tokens and key shaped strings.
 
 ## Architecture

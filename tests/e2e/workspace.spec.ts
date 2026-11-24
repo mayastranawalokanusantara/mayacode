@@ -1,5 +1,4 @@
-import { existsSync } from 'node:fs';
-import { rm } from 'node:fs/promises';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { MockProvider } from './mock-provider';
@@ -137,14 +136,29 @@ test.describe.serial('mayacode workspace', () => {
     await window.getByRole('button', { name: 'Switch to light theme' }).click();
     await window.getByRole('button', { name: 'Close file viewer' }).click();
 
+    await writeFile(join(fixture.projectDir, 'note.txt'), 'old note\n');
     await composer.fill('write a note to the project');
     await window.getByRole('button', { name: 'Send message' }).click();
     const approval = window.getByRole('dialog', { name: 'Approve file write' });
     await expect(approval).toBeVisible({ timeout: 30_000 });
+    await expect(approval.locator('[data-diff-kind="removed"]').filter({ hasText: '-old note' })).toBeVisible();
+    await expect(approval.locator('[data-diff-kind="added"]').filter({ hasText: '+hello from mock' })).toBeVisible();
     await screenshot(window, '08-approval-dialog.png');
-    await approval.getByRole('button', { name: 'Deny' }).click();
+    await approval.getByRole('button', { name: 'Approve write' }).click();
     await expect(window.getByText('Write request handled.')).toBeVisible();
-    expect(existsSync(join(fixture.projectDir, 'note.txt'))).toBe(false);
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    expect(await readFile(join(fixture.projectDir, 'note.txt'), 'utf8')).toBe('hello from mock');
+    await expect(
+      window.locator('[data-diff-kind="added"]').filter({ hasText: '+hello from mock' }),
+    ).toBeVisible();
+
+    await composer.fill('write a note to the project again');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(approval).toBeVisible({ timeout: 30_000 });
+    await approval.getByRole('button', { name: 'Deny' }).click();
+    await expect(window.getByText('Write request handled.').last()).toBeVisible();
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    expect(await readFile(join(fixture.projectDir, 'note.txt'), 'utf8')).toBe('hello from mock');
 
     const toolUsageCount = await window.evaluate(async () => {
       const projects = await globalThis.window.mayacode.project.list();

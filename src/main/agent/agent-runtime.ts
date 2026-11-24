@@ -419,7 +419,7 @@ export class AgentRuntime {
         name: existing?.name ?? 'tool',
         target: existing?.target ?? '',
         status: output.startsWith('Error:') || output.startsWith('The user denied') ? 'failed' : 'completed',
-        ...(output ? { detail: output.slice(0, 500) } : {}),
+        ...(output ? { detail: output.slice(0, 60_000) } : {}),
       };
       tools.set(tool.id, tool);
       this.emit({ runId, sessionId, type: 'tool_finished', tool });

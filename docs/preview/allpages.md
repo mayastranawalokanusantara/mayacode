@@ -48,13 +48,13 @@ Provider registry with the three presets and a custom OpenAI compatible endpoint
 
 ![Approval dialog](./screenshots/08-approval-dialog.png)
 
-Agent initiated file write waits for explicit approval. Denying leaves the project untouched.
+Agent initiated file write waits for explicit approval with an expanded diff. Added lines are translucent green, removed lines are translucent red. Denying leaves the project untouched.
 
 ## 09. Restored session
 
 ![Restored session](./screenshots/09-restored-session.png)
 
-The same session after restarting the application. Messages, tool activity, provider, and model are restored from SQLite.
+The same session after restarting the application. Messages, expanded write diffs, token counters, provider, and model are restored from SQLite.
 
 ## 10. Appearance settings
 

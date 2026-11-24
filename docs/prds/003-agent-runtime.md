@@ -283,7 +283,7 @@ All tools run in the main process inside the project root.
 | `list_directory` | `{ path?: string }` | Lists up to 500 entries with type and size, skips generated folders |
 | `read_file` | `{ path: string, startLine?: number, endLine?: number }` | Returns numbered lines, max 400 lines per call, 2 MB file cap |
 | `search_text` | `{ query: string, path?: string, maxResults?: number }` | Literal, case insensitive search over text files, max 100 results |
-| `write_file` | `{ path: string, content: string }` | Requires approval, writes only inside the project, creates parent directories |
+| `write_file` | `{ path: string, content: string }` | Requires approval with a unified diff, writes only inside the project, creates parent directories, returns the diff for display |
 | `load_skill` | `{ name: string }` | Reads a Mayaagenticway skill by name |
 
 Tool output policy:
@@ -296,7 +296,8 @@ Tool output policy:
 
 - Read only tools execute without approval.
 - `write_file` sends `agent:approval-request` to the renderer and waits up to 120 seconds.
-- The approval request includes path, byte size, and a content preview capped at 2,000 characters.
+- The approval request includes path, byte size, a unified diff against the current file, and a content preview capped at 2,000 characters.
+- The diff marks additions and removals and is expanded by default in the approval dialog.
 - Denial returns a tool result stating that the user denied the write.
 - Timeout is treated as denial.
 - Only one approval can be pending per run.

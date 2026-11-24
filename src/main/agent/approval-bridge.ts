@@ -14,7 +14,7 @@ export class ApprovalBridge {
 
   constructor(private readonly emit: (request: ApprovalRequest) => void) {}
 
-  async request(runId: string, path: string, content: string): Promise<boolean> {
+  async request(runId: string, path: string, content: string, diff?: string): Promise<boolean> {
     const approvalId = randomUUID();
     const payload: ApprovalRequest = {
       approvalId,
@@ -22,6 +22,7 @@ export class ApprovalBridge {
       path,
       bytes: Buffer.byteLength(content, 'utf8'),
       preview: content.slice(0, 2000),
+      ...(diff ? { diff } : {}),
     };
     return new Promise<boolean>((resolve) => {
       const timer = setTimeout(() => {

@@ -23,6 +23,7 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - Per turn token counters attached to each tool or assistant card, plus a context usage bar against the model context window.
 - Automatic and manual context compaction with a structured handoff summary card.
 - Runs without an artificial turn limit, leaving provider limits in control.
+- Expanded line diffs for every write, with translucent green additions and translucent red removals in chat and approval dialogs.
 - Partial assistant output preserved and marked interrupted when a stream drops or is stopped.
 - Provider model metadata reads context limits from nested `limit.context` fields.
 - Provider client timeout raised to ten minutes with two transient retries.

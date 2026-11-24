@@ -24,6 +24,10 @@
   --logo-tile: #111113;
   --logo-ink: #fafafa;
   --logo-border: transparent;
+  --diff-add-bg: rgba(22, 163, 74, 0.1);
+  --diff-add-text: #16794a;
+  --diff-del-bg: rgba(220, 38, 38, 0.09);
+  --diff-del-text: #b42318;
 }
 
 [data-theme='dark'] {
@@ -46,6 +50,10 @@
   --logo-tile: #d6d6d9;
   --logo-ink: #0a0a0a;
   --logo-border: transparent;
+  --diff-add-bg: rgba(74, 222, 128, 0.12);
+  --diff-add-text: #86efac;
+  --diff-del-bg: rgba(248, 113, 113, 0.12);
+  --diff-del-text: #fca5a5;
 }
 
 @theme inline {

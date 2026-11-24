@@ -68,6 +68,7 @@ export type ApprovalRequest = {
   path: string;
   bytes: number;
   preview: string;
+  diff?: string;
 };
 
 export type ChatStreamEvent =

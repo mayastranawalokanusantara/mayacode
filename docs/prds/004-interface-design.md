@@ -179,7 +179,9 @@ Shown when no project is open or when the user chooses to switch.
 - Code blocks: `--surface-muted` background, 1 px border, 8 px radius, language label, copy action.
 - Inline code: `--surface-muted`, 4 px radius, monospace.
 - Tables in Markdown use hairline borders and no zebra striping.
-- Tool rows: 32 px high, icon, tool name in medium, target in muted, spinner while running, check or cross on completion. Clicking expands raw output in a monospace block.
+- Tool rows: 32 px high, icon, tool name in medium, target in muted, spinner while running, check or cross on completion. Other tool output expands on click and stays collapsed by default.
+- Write tools show a `diff` badge and an always expanded unified diff. Added lines use a translucent green background and green text. Removed lines use a translucent red background and red text. Hunk headers stay muted.
+- Approval dialogs show the same expanded diff before the user approves or denies.
 - Reasoning output is collapsed by default under a `Reasoning` disclosure. Streaming reasoning shows a subtle pulsing label.
 
 ### 7.3 Empty state
