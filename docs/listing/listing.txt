@@ -1,13 +1,13 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-11-24T06:51:45Z
+Generated at: 2026-11-24T07:22:10Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: 98097ac
+Commit: 0f8eed2
 Version: 0.1.0
-Files: 129
-Total bytes: 403284
+Files: 133
+Total bytes: 417228
 Regenerate: bash scripts/sh/generate-listing.sh
 ================================================================================
 
@@ -71,82 +71,86 @@ TABLE OF CONTENTS
 051. src/main/ipc/system.ipc.ts
 052. src/main/logging/logger.ts
 053. src/main/paths.ts
-054. src/main/projects/file.service.ts
-055. src/main/projects/path-guard.ts
-056. src/main/projects/project.service.ts
-057. src/main/projects/session.service.ts
-058. src/main/providers/client.factory.ts
-059. src/main/providers/key-mask.ts
-060. src/main/providers/key-vault.ts
-061. src/main/providers/model-catalog.service.ts
-062. src/main/providers/model-parser.ts
-063. src/main/providers/provider.service.ts
-064. src/main/settings/settings.service.ts
-065. src/main/windows/main-window.ts
-066. src/preload/index.ts
-067. src/shared/contracts/bridge.ts
-068. src/shared/contracts/chat.contract.ts
-069. src/shared/contracts/common.contract.ts
-070. src/shared/contracts/ipc-channels.ts
-071. src/shared/contracts/project.contract.ts
-072. src/shared/contracts/provider.contract.ts
-073. src/renderer/index.html
-074. src/renderer/src/app/App.tsx
-075. src/renderer/src/app/use-bootstrap.ts
-076. src/renderer/src/components/confirm-dialog.tsx
-077. src/renderer/src/components/logo.tsx
-078. src/renderer/src/components/title-bar.tsx
-079. src/renderer/src/components/toasts.tsx
-080. src/renderer/src/components/window-controls.tsx
-081. src/renderer/src/env.d.ts
-082. src/renderer/src/features/approvals/approval-dialog.tsx
-083. src/renderer/src/features/chat/chat-header.tsx
-084. src/renderer/src/features/chat/chat-panel.tsx
-085. src/renderer/src/features/chat/compaction-card.tsx
-086. src/renderer/src/features/chat/composer.tsx
-087. src/renderer/src/features/chat/context-bar.tsx
-088. src/renderer/src/features/chat/markdown.tsx
-089. src/renderer/src/features/chat/message-list.tsx
-090. src/renderer/src/features/chat/model-picker.tsx
-091. src/renderer/src/features/chat/tool-row.tsx
-092. src/renderer/src/features/explorer/explorer-panel.tsx
-093. src/renderer/src/features/explorer/file-icon.tsx
-094. src/renderer/src/features/explorer/file-tree.tsx
-095. src/renderer/src/features/providers/provider-form.tsx
-096. src/renderer/src/features/providers/providers-panel.tsx
-097. src/renderer/src/features/sessions/session-list.tsx
-098. src/renderer/src/features/settings/about-panel.tsx
-099. src/renderer/src/features/settings/appearance-panel.tsx
-100. src/renderer/src/features/settings/rules-panel.tsx
-101. src/renderer/src/features/settings/settings-modal.tsx
-102. src/renderer/src/features/viewer/monaco-setup.ts
-103. src/renderer/src/features/viewer/source-viewer.tsx
-104. src/renderer/src/features/welcome/welcome-screen.tsx
-105. src/renderer/src/features/workspace/sidebar.tsx
-106. src/renderer/src/features/workspace/workspace-screen.tsx
-107. src/renderer/src/lib/bridge.ts
-108. src/renderer/src/lib/format.ts
-109. src/renderer/src/lib/images.ts
-110. src/renderer/src/main.tsx
-111. src/renderer/src/stores/actions/bootstrap.ts
-112. src/renderer/src/stores/actions/chat.ts
-113. src/renderer/src/stores/actions/files.ts
-114. src/renderer/src/stores/actions/projects.ts
-115. src/renderer/src/stores/actions/providers.ts
-116. src/renderer/src/stores/actions/sessions.ts
-117. src/renderer/src/stores/actions/ui.ts
-118. src/renderer/src/stores/initial.ts
-119. src/renderer/src/stores/store.ts
-120. src/renderer/src/stores/types.ts
-121. src/renderer/src/styles/globals.css
-122. tests/e2e/env.d.ts
-123. tests/e2e/helpers.ts
-124. tests/e2e/mock-provider.ts
-125. tests/e2e/workspace.spec.ts
-126. tests/unit/agent.test.ts
-127. tests/unit/db.test.ts
-128. tests/unit/files.test.ts
-129. tests/unit/providers.test.ts
+054. src/main/projects/diff.service.ts
+055. src/main/projects/file.service.ts
+056. src/main/projects/path-guard.ts
+057. src/main/projects/project.service.ts
+058. src/main/projects/session.service.ts
+059. src/main/providers/client.factory.ts
+060. src/main/providers/key-mask.ts
+061. src/main/providers/key-vault.ts
+062. src/main/providers/model-catalog.service.ts
+063. src/main/providers/model-parser.ts
+064. src/main/providers/provider.service.ts
+065. src/main/settings/settings.service.ts
+066. src/main/windows/main-window.ts
+067. src/preload/index.ts
+068. src/shared/constants/diff.ts
+069. src/shared/contracts/bridge.ts
+070. src/shared/contracts/chat.contract.ts
+071. src/shared/contracts/common.contract.ts
+072. src/shared/contracts/ipc-channels.ts
+073. src/shared/contracts/project.contract.ts
+074. src/shared/contracts/provider.contract.ts
+075. src/renderer/index.html
+076. src/renderer/src/app/App.tsx
+077. src/renderer/src/app/use-bootstrap.ts
+078. src/renderer/src/components/confirm-dialog.tsx
+079. src/renderer/src/components/logo.tsx
+080. src/renderer/src/components/title-bar.tsx
+081. src/renderer/src/components/toasts.tsx
+082. src/renderer/src/components/window-controls.tsx
+083. src/renderer/src/env.d.ts
+084. src/renderer/src/features/approvals/approval-dialog.tsx
+085. src/renderer/src/features/chat/chat-header.tsx
+086. src/renderer/src/features/chat/chat-panel.tsx
+087. src/renderer/src/features/chat/compaction-card.tsx
+088. src/renderer/src/features/chat/composer.tsx
+089. src/renderer/src/features/chat/context-bar.tsx
+090. src/renderer/src/features/chat/diff-view.tsx
+091. src/renderer/src/features/chat/markdown.tsx
+092. src/renderer/src/features/chat/message-list.tsx
+093. src/renderer/src/features/chat/model-picker.tsx
+094. src/renderer/src/features/chat/tool-row.tsx
+095. src/renderer/src/features/explorer/explorer-panel.tsx
+096. src/renderer/src/features/explorer/file-icon.tsx
+097. src/renderer/src/features/explorer/file-tree.tsx
+098. src/renderer/src/features/providers/provider-form.tsx
+099. src/renderer/src/features/providers/providers-panel.tsx
+100. src/renderer/src/features/sessions/session-list.tsx
+101. src/renderer/src/features/settings/about-panel.tsx
+102. src/renderer/src/features/settings/appearance-panel.tsx
+103. src/renderer/src/features/settings/rules-panel.tsx
+104. src/renderer/src/features/settings/settings-modal.tsx
+105. src/renderer/src/features/viewer/monaco-setup.ts
+106. src/renderer/src/features/viewer/source-viewer.tsx
+107. src/renderer/src/features/welcome/welcome-screen.tsx
+108. src/renderer/src/features/workspace/sidebar.tsx
+109. src/renderer/src/features/workspace/workspace-screen.tsx
+110. src/renderer/src/lib/bridge.ts
+111. src/renderer/src/lib/format.ts
+112. src/renderer/src/lib/images.ts
+113. src/renderer/src/main.tsx
+114. src/renderer/src/stores/actions/bootstrap.ts
+115. src/renderer/src/stores/actions/chat.ts
+116. src/renderer/src/stores/actions/files.ts
+117. src/renderer/src/stores/actions/projects.ts
+118. src/renderer/src/stores/actions/providers.ts
+119. src/renderer/src/stores/actions/sessions.ts
+120. src/renderer/src/stores/actions/ui.ts
+121. src/renderer/src/stores/initial.ts
+122. src/renderer/src/stores/store.ts
+123. src/renderer/src/stores/types.ts
+124. src/renderer/src/styles/globals.css
+125. tests/e2e/env.d.ts
+126. tests/e2e/helpers.ts
+127. tests/e2e/mock-provider.ts
+128. tests/e2e/workspace.spec.ts
+129. tests/unit/agent.test.ts
+130. tests/unit/db.test.ts
+131. tests/unit/diff.test.ts
+132. tests/unit/files.test.ts
+133. tests/unit/providers.test.ts
 ================================================================================
 
 ================================================================================
@@ -276,6 +280,7 @@ The application never embeds the rules. If the bundle is missing, Mayacode still
 - File reads and writes are confined to the project root with real path checks.
 - `.git` is never readable or writable by the agent.
 - Agent writes require explicit approval and time out as denied after 120 seconds.
+- Every write shows an expanded line diff. Additions use translucent green, removals use translucent red, and other tool output stays collapsed.
 - Logs redact bearer tokens and key shaped strings.
 
 ## Architecture
@@ -696,6 +701,7 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - Per turn token counters attached to each tool or assistant card, plus a context usage bar against the model context window.
 - Automatic and manual context compaction with a structured handoff summary card.
 - Runs without an artificial turn limit, leaving provider limits in control.
+- Expanded line diffs for every write, with translucent green additions and translucent red removals in chat and approval dialogs.
 - Partial assistant output preserved and marked interrupted when a stream drops or is stopped.
 - Provider model metadata reads context limits from nested `limit.context` fields.
 - Provider client timeout raised to ten minutes with two transient retries.
@@ -1581,7 +1587,7 @@ All tools run in the main process inside the project root.
 | `list_directory` | `{ path?: string }` | Lists up to 500 entries with type and size, skips generated folders |
 | `read_file` | `{ path: string, startLine?: number, endLine?: number }` | Returns numbered lines, max 400 lines per call, 2 MB file cap |
 | `search_text` | `{ query: string, path?: string, maxResults?: number }` | Literal, case insensitive search over text files, max 100 results |
-| `write_file` | `{ path: string, content: string }` | Requires approval, writes only inside the project, creates parent directories |
+| `write_file` | `{ path: string, content: string }` | Requires approval with a unified diff, writes only inside the project, creates parent directories, returns the diff for display |
 | `load_skill` | `{ name: string }` | Reads a Mayaagenticway skill by name |
 
 Tool output policy:
@@ -1594,7 +1600,8 @@ Tool output policy:
 
 - Read only tools execute without approval.
 - `write_file` sends `agent:approval-request` to the renderer and waits up to 120 seconds.
-- The approval request includes path, byte size, and a content preview capped at 2,000 characters.
+- The approval request includes path, byte size, a unified diff against the current file, and a content preview capped at 2,000 characters.
+- The diff marks additions and removals and is expanded by default in the approval dialog.
 - Denial returns a tool result stating that the user denied the write.
 - Timeout is treated as denial.
 - Only one approval can be pending per run.
@@ -1814,7 +1821,9 @@ Shown when no project is open or when the user chooses to switch.
 - Code blocks: `--surface-muted` background, 1 px border, 8 px radius, language label, copy action.
 - Inline code: `--surface-muted`, 4 px radius, monospace.
 - Tables in Markdown use hairline borders and no zebra striping.
-- Tool rows: 32 px high, icon, tool name in medium, target in muted, spinner while running, check or cross on completion. Clicking expands raw output in a monospace block.
+- Tool rows: 32 px high, icon, tool name in medium, target in muted, spinner while running, check or cross on completion. Other tool output expands on click and stays collapsed by default.
+- Write tools show a `diff` badge and an always expanded unified diff. Added lines use a translucent green background and green text. Removed lines use a translucent red background and red text. Hunk headers stay muted.
+- Approval dialogs show the same expanded diff before the user approves or denies.
 - Reasoning output is collapsed by default under a `Reasoning` disclosure. Streaming reasoning shows a subtle pulsing label.
 
 ### 7.3 Empty state
@@ -3287,7 +3296,7 @@ export class AgentRuntime {
         name: existing?.name ?? 'tool',
         target: existing?.target ?? '',
         status: output.startsWith('Error:') || output.startsWith('The user denied') ? 'failed' : 'completed',
-        ...(output ? { detail: output.slice(0, 500) } : {}),
+        ...(output ? { detail: output.slice(0, 60_000) } : {}),
       };
       tools.set(tool.id, tool);
       this.emit({ runId, sessionId, type: 'tool_finished', tool });
@@ -3302,10 +3311,13 @@ import { tool } from '@openai/agents';
 import { z } from 'zod';
 import {
   listProjectDirectory,
+  readExistingText,
   readProjectFile,
   searchProjectText,
   writeProjectFile,
 } from '../projects/file.service';
+import { buildUnifiedDiff } from '../projects/diff.service';
+import { wrapDiff } from '@shared/constants/diff';
 import { readSkill, type AgenticwayBundle } from './agenticway-loader';
 import type { ApprovalBridge } from './approval-bridge';
 
@@ -3405,13 +3417,15 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
       content: z.string().max(400_000),
     }),
     execute: async ({ path, content }) => {
-      const approved = await context.approvals.request(context.runId, path, content);
-      if (!approved) {
-        return 'The user denied this write request.';
-      }
       try {
+        const previous = await readExistingText(context.projectRoot, path);
+        const diff = buildUnifiedDiff(previous ?? '', content, path);
+        const approved = await context.approvals.request(context.runId, path, content, diff);
+        if (!approved) {
+          return 'The user denied this write request.';
+        }
         const result = await writeProjectFile(context.projectRoot, path, content);
-        return `Wrote ${result.bytes} bytes to ${result.path}`;
+        return `Wrote ${result.bytes} bytes to ${result.path}\n\n${wrapDiff(diff)}`;
       } catch (error) {
         return `Error: ${errorText(error)}`;
       }
@@ -3586,7 +3600,7 @@ export class ApprovalBridge {
 
   constructor(private readonly emit: (request: ApprovalRequest) => void) {}
 
-  async request(runId: string, path: string, content: string): Promise<boolean> {
+  async request(runId: string, path: string, content: string, diff?: string): Promise<boolean> {
     const approvalId = randomUUID();
     const payload: ApprovalRequest = {
       approvalId,
@@ -3594,6 +3608,7 @@ export class ApprovalBridge {
       path,
       bytes: Buffer.byteLength(content, 'utf8'),
       preview: content.slice(0, 2000),
+      ...(diff ? { diff } : {}),
     };
     return new Promise<boolean>((resolve) => {
       const timer = setTimeout(() => {
@@ -5643,6 +5658,184 @@ export const paths = {
 };
 
 ================================================================================
+FILE: src/main/projects/diff.service.ts
+--------------------------------------------------------------------------------
+type Op = {
+  kind: 'context' | 'added' | 'removed';
+  text: string;
+  oldLine: number;
+  newLine: number;
+};
+
+const MAX_LCS_CELLS = 4_000_000;
+const MAX_DIFF_CHARS = 60_000;
+
+function splitLines(text: string): string[] {
+  if (text.length === 0) {
+    return [];
+  }
+  const normalized = text.replace(/\r\n/g, '\n');
+  const lines = normalized.split('\n');
+  if (lines[lines.length - 1] === '') {
+    lines.pop();
+  }
+  return lines;
+}
+
+function buildOps(oldLines: string[], newLines: string[]): Op[] {
+  if (oldLines.length * newLines.length > MAX_LCS_CELLS) {
+    return buildPrefixSuffixOps(oldLines, newLines);
+  }
+  const rows = oldLines.length;
+  const cols = newLines.length;
+  const lcs: Uint32Array[] = Array.from({ length: rows + 1 }, () => new Uint32Array(cols + 1));
+  for (let row = rows - 1; row >= 0; row -= 1) {
+    for (let col = cols - 1; col >= 0; col -= 1) {
+      lcs[row]![col] =
+        oldLines[row] === newLines[col]
+          ? 1 + lcs[row + 1]![col + 1]!
+          : Math.max(lcs[row + 1]![col]!, lcs[row]![col + 1]!);
+    }
+  }
+
+  const ops: Op[] = [];
+  let oldIndex = 0;
+  let newIndex = 0;
+  let oldNo = 1;
+  let newNo = 1;
+  while (oldIndex < rows && newIndex < cols) {
+    if (oldLines[oldIndex] === newLines[newIndex]) {
+      ops.push({ kind: 'context', text: oldLines[oldIndex]!, oldLine: oldNo, newLine: newNo });
+      oldIndex += 1;
+      newIndex += 1;
+      oldNo += 1;
+      newNo += 1;
+      continue;
+    }
+    if (lcs[oldIndex + 1]![newIndex]! >= lcs[oldIndex]![newIndex + 1]!) {
+      ops.push({ kind: 'removed', text: oldLines[oldIndex]!, oldLine: oldNo, newLine: newNo });
+      oldIndex += 1;
+      oldNo += 1;
+    } else {
+      ops.push({ kind: 'added', text: newLines[newIndex]!, oldLine: oldNo, newLine: newNo });
+      newIndex += 1;
+      newNo += 1;
+    }
+  }
+  while (oldIndex < rows) {
+    ops.push({ kind: 'removed', text: oldLines[oldIndex]!, oldLine: oldNo, newLine: newNo });
+    oldIndex += 1;
+    oldNo += 1;
+  }
+  while (newIndex < cols) {
+    ops.push({ kind: 'added', text: newLines[newIndex]!, oldLine: oldNo, newLine: newNo });
+    newIndex += 1;
+    newNo += 1;
+  }
+  return ops;
+}
+
+function buildPrefixSuffixOps(oldLines: string[], newLines: string[]): Op[] {
+  let prefix = 0;
+  while (prefix < oldLines.length && prefix < newLines.length && oldLines[prefix] === newLines[prefix]) {
+    prefix += 1;
+  }
+  let suffix = 0;
+  while (
+    suffix < oldLines.length - prefix &&
+    suffix < newLines.length - prefix &&
+    oldLines[oldLines.length - 1 - suffix] === newLines[newLines.length - 1 - suffix]
+  ) {
+    suffix += 1;
+  }
+  const ops: Op[] = [];
+  let oldNo = 1;
+  let newNo = 1;
+  for (let index = 0; index < prefix; index += 1) {
+    ops.push({ kind: 'context', text: oldLines[index]!, oldLine: oldNo, newLine: newNo });
+    oldNo += 1;
+    newNo += 1;
+  }
+  for (let index = prefix; index < oldLines.length - suffix; index += 1) {
+    ops.push({ kind: 'removed', text: oldLines[index]!, oldLine: oldNo, newLine: newNo });
+    oldNo += 1;
+  }
+  for (let index = prefix; index < newLines.length - suffix; index += 1) {
+    ops.push({ kind: 'added', text: newLines[index]!, oldLine: oldNo, newLine: newNo });
+    newNo += 1;
+  }
+  for (let index = oldLines.length - suffix; index < oldLines.length; index += 1) {
+    ops.push({ kind: 'context', text: oldLines[index]!, oldLine: oldNo, newLine: newNo });
+    oldNo += 1;
+    newNo += 1;
+  }
+  return ops;
+}
+
+function hunkRanges(ops: Op[], context: number): Array<{ start: number; end: number }> {
+  const changes: number[] = [];
+  ops.forEach((op, index) => {
+    if (op.kind !== 'context') {
+      changes.push(index);
+    }
+  });
+  if (changes.length === 0) {
+    return [];
+  }
+  const ranges: Array<{ start: number; end: number }> = [];
+  for (const index of changes) {
+    const start = Math.max(0, index - context);
+    const end = Math.min(ops.length, index + context + 1);
+    const previous = ranges[ranges.length - 1];
+    if (previous && start <= previous.end) {
+      previous.end = Math.max(previous.end, end);
+    } else {
+      ranges.push({ start, end });
+    }
+  }
+  return ranges;
+}
+
+function formatHunk(range: { start: number; end: number }, ops: Op[]): string {
+  const slice = ops.slice(range.start, range.end);
+  const first = slice[0]!;
+  const oldCount = slice.filter((op) => op.kind !== 'added').length;
+  const newCount = slice.filter((op) => op.kind !== 'removed').length;
+  const oldStart = oldCount === 0 ? 0 : first.oldLine;
+  const newStart = newCount === 0 ? 0 : first.newLine;
+  const header = `@@ -${oldStart},${oldCount} +${newStart},${newCount} @@`;
+  const body = slice.map((op) => {
+    const prefix = op.kind === 'added' ? '+' : op.kind === 'removed' ? '-' : ' ';
+    return `${prefix}${op.text}`;
+  });
+  return [header, ...body].join('\n');
+}
+
+export function buildUnifiedDiff(oldText: string, newText: string, filePath: string): string {
+  const oldLines = splitLines(oldText);
+  const newLines = splitLines(newText);
+  const header = `--- a/${filePath}\n+++ b/${filePath}`;
+  const ops = buildOps(oldLines, newLines);
+  const ranges = hunkRanges(ops, 3);
+  if (ranges.length === 0) {
+    return `${header}\n(no changes)`;
+  }
+
+  const chunks: string[] = [header];
+  let size = header.length;
+  for (const range of ranges) {
+    const chunk = formatHunk(range, ops);
+    if (size + chunk.length > MAX_DIFF_CHARS) {
+      chunks.push('[... diff truncated ...]');
+      break;
+    }
+    chunks.push(chunk);
+    size += chunk.length + 1;
+  }
+  return chunks.join('\n');
+}
+
+================================================================================
 FILE: src/main/projects/file.service.ts
 --------------------------------------------------------------------------------
 import { open, readdir, readFile, stat, writeFile, mkdir } from 'node:fs/promises';
@@ -5887,6 +6080,22 @@ export async function searchProjectText(
 
   await walk(root, 0);
   return results;
+}
+
+export async function readExistingText(rootReal: string, relativePathValue: string): Promise<string | null> {
+  try {
+    const target = await resolveReadPath(rootReal, relativePathValue);
+    const info = await stat(target);
+    if (!info.isFile() || info.size > MAX_FILE_BYTES) {
+      return null;
+    }
+    if (await isBinary(target)) {
+      return null;
+    }
+    return await readFile(target, 'utf8');
+  } catch {
+    return null;
+  }
 }
 
 export async function writeProjectFile(
@@ -6855,6 +7064,35 @@ const bridge: MayacodeBridge = {
 contextBridge.exposeInMainWorld('mayacode', Object.freeze(bridge));
 
 ================================================================================
+FILE: src/shared/constants/diff.ts
+--------------------------------------------------------------------------------
+export const DIFF_START = '<<<MAYACODE_DIFF';
+export const DIFF_END = 'MAYACODE_DIFF>>>';
+
+export function wrapDiff(diff: string): string {
+  return `${DIFF_START}\n${diff}\n${DIFF_END}`;
+}
+
+export function extractDiff(text: string | undefined | null): { text: string; diff: string | null } {
+  if (!text) {
+    return { text: '', diff: null };
+  }
+  const start = text.indexOf(DIFF_START);
+  if (start === -1) {
+    return { text, diff: null };
+  }
+  const end = text.indexOf(DIFF_END, start + DIFF_START.length);
+  if (end === -1) {
+    return { text, diff: null };
+  }
+  const before = text.slice(0, start).trimEnd();
+  const after = text.slice(end + DIFF_END.length).trimStart();
+  const body = text.slice(start + DIFF_START.length, end).trim();
+  const remaining = [before, after].filter((part) => part.length > 0).join('\n');
+  return { text: remaining, diff: body };
+}
+
+================================================================================
 FILE: src/shared/contracts/bridge.ts
 --------------------------------------------------------------------------------
 import type {
@@ -7002,6 +7240,7 @@ export type ApprovalRequest = {
   path: string;
   bytes: number;
   preview: string;
+  diff?: string;
 };
 
 export type ChatStreamEvent =
@@ -7595,6 +7834,7 @@ import { ShieldAlert } from 'lucide-react';
 import type { ApprovalRequest } from '@shared/contracts/chat.contract';
 import { useWorkspaceStore } from '../../stores/store';
 import { formatBytes } from '../../lib/format';
+import { DiffView } from '../chat/diff-view';
 
 export function ApprovalDialog({ request }: { request: ApprovalRequest }): React.JSX.Element {
   const respond = useWorkspaceStore((state) => state.respondApproval);
@@ -7606,7 +7846,7 @@ export function ApprovalDialog({ request }: { request: ApprovalRequest }): React
       aria-label="Approve file write"
       className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-6 backdrop-blur-[2px]"
     >
-      <div className="w-[560px] overflow-hidden rounded-[14px] border border-line bg-surface">
+      <div className="w-[720px] max-w-full overflow-hidden rounded-[14px] border border-line bg-surface">
         <div className="flex items-start gap-3 border-b border-line px-5 py-4">
           <ShieldAlert size={18} className="mt-0.5 shrink-0 text-danger" />
           <div className="min-w-0">
@@ -7616,9 +7856,15 @@ export function ApprovalDialog({ request }: { request: ApprovalRequest }): React
             </p>
           </div>
         </div>
-        <pre className="max-h-[280px] overflow-auto border-b border-line bg-[var(--code-bg)] px-5 py-3 font-mono text-[11.5px] leading-relaxed text-ink-muted">
-          {request.preview || '(empty file)'}
-        </pre>
+        {request.diff ? (
+          <div className="border-b border-line">
+            <DiffView diff={request.diff} />
+          </div>
+        ) : (
+          <pre className="max-h-[280px] overflow-auto border-b border-line bg-[var(--code-bg)] px-5 py-3 font-mono text-[11.5px] leading-relaxed text-ink-muted">
+            {request.preview || '(empty file)'}
+          </pre>
+        )}
         <div className="flex justify-end gap-2 px-5 py-3.5">
           <button
             type="button"
@@ -8053,6 +8299,72 @@ export function ContextBar(): React.JSX.Element | null {
 }
 
 ================================================================================
+FILE: src/renderer/src/features/chat/diff-view.tsx
+--------------------------------------------------------------------------------
+type DiffLineKind = 'file' | 'hunk' | 'added' | 'removed' | 'context';
+
+function lineKind(line: string): DiffLineKind {
+  if (line.startsWith('+++') || line.startsWith('---')) {
+    return 'file';
+  }
+  if (line.startsWith('@@')) {
+    return 'hunk';
+  }
+  if (line.startsWith('+')) {
+    return 'added';
+  }
+  if (line.startsWith('-')) {
+    return 'removed';
+  }
+  return 'context';
+}
+
+const LINE_CLASS: Record<DiffLineKind, string> = {
+  file: 'text-ink-faint',
+  hunk: 'text-ink-muted bg-surface-muted/40',
+  added: 'bg-[var(--diff-add-bg)] text-[var(--diff-add-text)]',
+  removed: 'bg-[var(--diff-del-bg)] text-[var(--diff-del-text)]',
+  context: 'text-ink-muted',
+};
+
+export function DiffView({ diff, className = '' }: { diff: string; className?: string }): React.JSX.Element {
+  const lines = diff.split('\n');
+  let added = 0;
+  let removed = 0;
+  for (const line of lines) {
+    if (lineKind(line) === 'added') {
+      added += 1;
+    } else if (lineKind(line) === 'removed') {
+      removed += 1;
+    }
+  }
+
+  return (
+    <div className={`overflow-hidden bg-[var(--code-bg)] ${className}`}>
+      <div className="flex h-7 items-center gap-3 border-b border-line px-3 text-[10px] uppercase tracking-[0.06em]">
+        <span className="text-ink-faint">diff</span>
+        <span className="tabular-nums text-[var(--diff-add-text)]">+{added}</span>
+        <span className="tabular-nums text-[var(--diff-del-text)]">-{removed}</span>
+      </div>
+      <div className="max-h-[380px] overflow-auto py-1 font-mono text-[11px] leading-[1.65]">
+        {lines.map((line, index) => {
+          const kind = lineKind(line);
+          return (
+            <div
+              key={`${index}-${kind}`}
+              data-diff-kind={kind}
+              className={`whitespace-pre px-3 ${LINE_CLASS[kind]}`}
+            >
+              {line.length > 0 ? line : ' '}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+================================================================================
 FILE: src/renderer/src/features/chat/markdown.tsx
 --------------------------------------------------------------------------------
 import { useState } from 'react';
@@ -8187,7 +8499,7 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
         continue;
       }
       const index = message.toolCallId ? indexByCall.get(message.toolCallId) : undefined;
-      const detail = message.text.slice(0, 4000);
+      const detail = message.text.slice(0, 60_000);
       if (index !== undefined) {
         const entry = entries[index];
         if (entry?.kind === 'tool') {
@@ -8503,38 +8815,73 @@ FILE: src/renderer/src/features/chat/tool-row.tsx
 import { useState } from 'react';
 import { Check, ChevronDown, Loader2, Wrench, X } from 'lucide-react';
 import type { ToolActivity } from '@shared/contracts/chat.contract';
+import { extractDiff } from '@shared/constants/diff';
 import { formatTokens } from '../../lib/format';
+import { DiffView } from './diff-view';
 
 export function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
   const [open, setOpen] = useState(false);
+  const { text: output, diff } = extractDiff(tool.detail);
+  const expandable = !diff && output.length > 0;
+
+  const header = (
+    <>
+      <Wrench size={11} className="shrink-0 text-ink-faint" />
+      <span className="font-mono text-[11.5px] text-ink">{tool.name}</span>
+      {tool.target ? (
+        <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink-faint">{tool.target}</span>
+      ) : (
+        <span className="flex-1" />
+      )}
+      {diff ? (
+        <span className="shrink-0 rounded border border-line px-1 py-[1px] text-[9px] uppercase tracking-[0.06em] text-ink-faint">
+          diff
+        </span>
+      ) : null}
+      {tool.usage ? (
+        <span className="shrink-0 tabular-nums text-[10px] text-ink-faint">
+          ↑ {formatTokens(tool.usage.inputTokens)} ↓ {formatTokens(tool.usage.outputTokens)}
+        </span>
+      ) : null}
+      {tool.status === 'running' ? (
+        <Loader2 size={12} className="shrink-0 animate-spin text-ink-faint" />
+      ) : tool.status === 'failed' ? (
+        <X size={12} className="shrink-0 text-danger" />
+      ) : (
+        <Check size={12} className="shrink-0 text-[var(--success)]" />
+      )}
+      {expandable ? (
+        <ChevronDown
+          size={11}
+          className={`shrink-0 text-ink-faint transition-transform ${open ? 'rotate-180' : ''}`}
+        />
+      ) : null}
+    </>
+  );
 
   return (
     <div className="my-1.5 overflow-hidden rounded-md border border-line bg-surface-muted/60">
-      <button
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        className="flex h-8 w-full items-center gap-2 px-2.5 text-left"
-      >
-        <Wrench size={11} className="shrink-0 text-ink-faint" />
-        <span className="font-mono text-[11.5px] text-ink">{tool.name}</span>
-        {tool.target ? <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink-faint">{tool.target}</span> : <span className="flex-1" />}
-        {tool.usage ? (
-          <span className="shrink-0 tabular-nums text-[10px] text-ink-faint">
-            ↑ {formatTokens(tool.usage.inputTokens)} ↓ {formatTokens(tool.usage.outputTokens)}
-          </span>
-        ) : null}
-        {tool.status === 'running' ? (
-          <Loader2 size={12} className="shrink-0 animate-spin text-ink-faint" />
-        ) : tool.status === 'failed' ? (
-          <X size={12} className="shrink-0 text-danger" />
-        ) : (
-          <Check size={12} className="shrink-0 text-[var(--success)]" />
-        )}
-        <ChevronDown size={11} className={`shrink-0 text-ink-faint transition-transform ${open ? 'rotate-180' : ''}`} />
-      </button>
-      {open && tool.detail ? (
+      {expandable ? (
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          className="flex h-8 w-full items-center gap-2 px-2.5 text-left"
+        >
+          {header}
+        </button>
+      ) : (
+        <div className="flex h-8 w-full items-center gap-2 px-2.5">{header}</div>
+      )}
+
+      {diff ? (
+        <div className="border-t border-line">
+          <DiffView diff={diff} />
+        </div>
+      ) : null}
+
+      {open && expandable ? (
         <pre className="max-h-[240px] overflow-auto border-t border-line px-2.5 py-2 font-mono text-[11px] leading-relaxed text-ink-muted">
-          {tool.detail}
+          {output}
         </pre>
       ) : null}
     </div>
@@ -10799,6 +11146,10 @@ FILE: src/renderer/src/styles/globals.css
   --logo-tile: #111113;
   --logo-ink: #fafafa;
   --logo-border: transparent;
+  --diff-add-bg: rgba(22, 163, 74, 0.1);
+  --diff-add-text: #16794a;
+  --diff-del-bg: rgba(220, 38, 38, 0.09);
+  --diff-del-text: #b42318;
 }
 
 [data-theme='dark'] {
@@ -10821,6 +11172,10 @@ FILE: src/renderer/src/styles/globals.css
   --logo-tile: #d6d6d9;
   --logo-ink: #0a0a0a;
   --logo-border: transparent;
+  --diff-add-bg: rgba(74, 222, 128, 0.12);
+  --diff-add-text: #86efac;
+  --diff-del-bg: rgba(248, 113, 113, 0.12);
+  --diff-del-text: #fca5a5;
 }
 
 @theme inline {
@@ -11217,7 +11572,12 @@ export class MockProvider {
         return;
       }
 
-      const wantsWrite = /write/i.test(userText) && !hasToolResult;
+      const lastUserIndex = messages.reduce(
+        (index, message, current) => (message.role === 'user' ? current : index),
+        -1,
+      );
+      const hasToolAfterUser = messages.slice(lastUserIndex + 1).some((message) => message.role === 'tool');
+      const wantsWrite = /write/i.test(userText) && !hasToolAfterUser;
       const content = hasToolResult
         ? 'Write request handled.'
         : largeContext
@@ -11266,6 +11626,7 @@ export class MockProvider {
           created: Math.floor(Date.now() / 1000),
           model: 'mock-chat',
           choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
         });
         finish(response);
         return;
@@ -11299,8 +11660,7 @@ export class MockProvider {
 ================================================================================
 FILE: tests/e2e/workspace.spec.ts
 --------------------------------------------------------------------------------
-import { existsSync } from 'node:fs';
-import { rm } from 'node:fs/promises';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { MockProvider } from './mock-provider';
@@ -11438,14 +11798,29 @@ test.describe.serial('mayacode workspace', () => {
     await window.getByRole('button', { name: 'Switch to light theme' }).click();
     await window.getByRole('button', { name: 'Close file viewer' }).click();
 
+    await writeFile(join(fixture.projectDir, 'note.txt'), 'old note\n');
     await composer.fill('write a note to the project');
     await window.getByRole('button', { name: 'Send message' }).click();
     const approval = window.getByRole('dialog', { name: 'Approve file write' });
     await expect(approval).toBeVisible({ timeout: 30_000 });
+    await expect(approval.locator('[data-diff-kind="removed"]').filter({ hasText: '-old note' })).toBeVisible();
+    await expect(approval.locator('[data-diff-kind="added"]').filter({ hasText: '+hello from mock' })).toBeVisible();
     await screenshot(window, '08-approval-dialog.png');
-    await approval.getByRole('button', { name: 'Deny' }).click();
+    await approval.getByRole('button', { name: 'Approve write' }).click();
     await expect(window.getByText('Write request handled.')).toBeVisible();
-    expect(existsSync(join(fixture.projectDir, 'note.txt'))).toBe(false);
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    expect(await readFile(join(fixture.projectDir, 'note.txt'), 'utf8')).toBe('hello from mock');
+    await expect(
+      window.locator('[data-diff-kind="added"]').filter({ hasText: '+hello from mock' }),
+    ).toBeVisible();
+
+    await composer.fill('write a note to the project again');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(approval).toBeVisible({ timeout: 30_000 });
+    await approval.getByRole('button', { name: 'Deny' }).click();
+    await expect(window.getByText('Write request handled.').last()).toBeVisible();
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    expect(await readFile(join(fixture.projectDir, 'note.txt'), 'utf8')).toBe('hello from mock');
 
     const toolUsageCount = await window.evaluate(async () => {
       const projects = await globalThis.window.mayacode.project.list();
@@ -11813,6 +12188,43 @@ describe('preferences', () => {
     expect(resolveTheme('system', true)).toBe('dark');
     expect(resolveTheme('system', false)).toBe('light');
     expect(resolveTheme('light', true)).toBe('light');
+  });
+});
+
+================================================================================
+FILE: tests/unit/diff.test.ts
+--------------------------------------------------------------------------------
+import { describe, expect, it } from 'vitest';
+import { buildUnifiedDiff } from '@main/projects/diff.service';
+
+describe('unified diff', () => {
+  it('renders a new file as additions only', () => {
+    const diff = buildUnifiedDiff('', 'alpha\nbeta\n', 'notes.txt');
+    expect(diff).toContain('--- a/notes.txt');
+    expect(diff).toContain('+++ b/notes.txt');
+    expect(diff).toContain('@@ -0,0 +1,2 @@');
+    expect(diff).toContain('+alpha');
+    expect(diff).toContain('+beta');
+    expect(diff).not.toContain('\n-alpha');
+  });
+
+  it('renders edited lines with removals and additions', () => {
+    const diff = buildUnifiedDiff('one\ntwo\nthree\n', 'one\nTWO\nthree\n', 'src/app.ts');
+    expect(diff).toContain('-two');
+    expect(diff).toContain('+TWO');
+    expect(diff).toContain(' one');
+    expect(diff).toContain(' three');
+  });
+
+  it('reports no changes for identical content', () => {
+    expect(buildUnifiedDiff('same\n', 'same\n', 'file.txt')).toContain('(no changes)');
+  });
+
+  it('handles append and delete operations', () => {
+    const appended = buildUnifiedDiff('a\n', 'a\nb\n', 'f.txt');
+    expect(appended).toContain('+b');
+    const deleted = buildUnifiedDiff('a\nb\n', 'a\n', 'f.txt');
+    expect(deleted).toContain('-b');
   });
 });
 
