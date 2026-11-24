@@ -48,7 +48,7 @@ type RawEvent = {
 function toolTarget(args: string): string {
   try {
     const parsed = JSON.parse(args) as Record<string, unknown>;
-    const candidate = parsed['path'] ?? parsed['query'] ?? parsed['name'];
+    const candidate = parsed['path'] ?? parsed['query'] ?? parsed['command'] ?? parsed['name'];
     return typeof candidate === 'string' ? candidate : '';
   } catch {
     return '';
@@ -215,6 +215,9 @@ export class AgentRuntime {
       runId,
       approvals: this.approvals,
       bundle,
+      emitTerminalOutput: (toolId, stream, chunk) => {
+        this.emit({ runId, sessionId: session.id, type: 'terminal_output', toolId, stream, chunk });
+      },
     });
     const agent = new Agent({
       name: 'Mayacode',
@@ -418,8 +421,14 @@ export class AgentRuntime {
         id: raw.callId ?? randomUUID(),
         name: existing?.name ?? 'tool',
         target: existing?.target ?? '',
-        status: output.startsWith('Error:') || output.startsWith('The user denied') ? 'failed' : 'completed',
-        ...(output ? { detail: output.slice(0, 60_000) } : {}),
+        status:
+          output.startsWith('Error:') ||
+          output.startsWith('The user denied') ||
+          /(^|\n)exit [1-9]\d*/.test(output) ||
+          /status: (timed out|aborted)/.test(output)
+            ? 'failed'
+            : 'completed',
+        ...(output ? { detail: output.slice(0, 100_000) } : {}),
       };
       tools.set(tool.id, tool);
       this.emit({ runId, sessionId, type: 'tool_finished', tool });

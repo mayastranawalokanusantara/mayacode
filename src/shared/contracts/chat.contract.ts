@@ -62,13 +62,19 @@ export type ToolActivity = {
   usage?: TokenUsage;
 };
 
+export type ApprovalKind = 'file_write' | 'command';
+
 export type ApprovalRequest = {
   approvalId: string;
   runId: string;
-  path: string;
-  bytes: number;
-  preview: string;
+  kind: ApprovalKind;
+  path?: string;
+  bytes?: number;
+  preview?: string;
   diff?: string;
+  command?: string;
+  cwd?: string;
+  timeoutSeconds?: number;
 };
 
 export type ChatStreamEvent =
@@ -79,6 +85,7 @@ export type ChatStreamEvent =
   | { runId: string; sessionId: string; type: 'tool_finished'; tool: ToolActivity }
   | { runId: string; sessionId: string; type: 'message_committed'; message: ChatMessage }
   | { runId: string; sessionId: string; type: 'turn_usage'; turn: number; usage: TokenUsage }
+  | { runId: string; sessionId: string; type: 'terminal_output'; toolId: string; stream: 'stdout' | 'stderr'; chunk: string }
   | { runId: string | null; sessionId: string; type: 'compaction_started'; reason: 'auto' | 'manual' }
   | {
       runId: string | null;

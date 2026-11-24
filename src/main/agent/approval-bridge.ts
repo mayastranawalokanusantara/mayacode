@@ -14,23 +14,42 @@ export class ApprovalBridge {
 
   constructor(private readonly emit: (request: ApprovalRequest) => void) {}
 
+  private ask(payload: ApprovalRequest): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(payload.approvalId);
+        resolve(false);
+      }, APPROVAL_TIMEOUT_MS);
+      this.pending.set(payload.approvalId, { resolve, timer, runId: payload.runId });
+      this.emit(payload);
+    });
+  }
+
   async request(runId: string, path: string, content: string, diff?: string): Promise<boolean> {
-    const approvalId = randomUUID();
-    const payload: ApprovalRequest = {
-      approvalId,
+    return this.ask({
+      approvalId: randomUUID(),
       runId,
+      kind: 'file_write',
       path,
       bytes: Buffer.byteLength(content, 'utf8'),
       preview: content.slice(0, 2000),
       ...(diff ? { diff } : {}),
-    };
-    return new Promise<boolean>((resolve) => {
-      const timer = setTimeout(() => {
-        this.pending.delete(approvalId);
-        resolve(false);
-      }, APPROVAL_TIMEOUT_MS);
-      this.pending.set(approvalId, { resolve, timer, runId });
-      this.emit(payload);
+    });
+  }
+
+  async requestCommand(
+    runId: string,
+    command: string,
+    cwd: string,
+    timeoutSeconds: number,
+  ): Promise<boolean> {
+    return this.ask({
+      approvalId: randomUUID(),
+      runId,
+      kind: 'command',
+      command,
+      cwd,
+      timeoutSeconds,
     });
   }
 

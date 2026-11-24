@@ -1,3 +1,5 @@
+import { stat } from 'node:fs/promises';
+import { relative } from 'node:path';
 import { tool } from '@openai/agents';
 import { z } from 'zod';
 import {
@@ -8,11 +10,13 @@ import {
   writeProjectFile,
 } from '../projects/file.service';
 import { buildUnifiedDiff } from '../projects/diff.service';
+import { resolveReadPath } from '../projects/path-guard';
+import { runTerminalCommand, type TerminalStream } from '../terminal/terminal-runner';
 import { wrapDiff } from '@shared/constants/diff';
 import { readSkill, type AgenticwayBundle } from './agenticway-loader';
 import type { ApprovalBridge } from './approval-bridge';
 
-const MAX_TOOL_CHARS = 40_000;
+const MAX_TOOL_CHARS = 100_000;
 const MAX_READ_LINES = 400;
 
 function cap(text: string): string {
@@ -29,6 +33,7 @@ export type ToolContext = {
   runId: string;
   approvals: ApprovalBridge;
   bundle: AgenticwayBundle;
+  emitTerminalOutput?: (toolId: string, stream: TerminalStream, chunk: string) => void;
 };
 
 export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[] {
@@ -141,5 +146,74 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
     },
   });
 
-  return [listDirectory, readFile, searchText, writeFile, loadSkill];
+  const runCommand = tool({
+    name: 'run_command',
+    description:
+      'Run a shell command inside the project. Every command requires explicit user approval. Uses bash on Linux, zsh on macOS, and PowerShell on Windows. Output is capped and the command is killed after the timeout.',
+    parameters: z.object({
+      command: z.string().min(1).max(4000).describe('Shell command to run.'),
+      cwd: z.string().max(400).optional().describe('Relative directory inside the project. Defaults to the root.'),
+      timeoutSeconds: z.number().int().min(1).max(300).optional().describe('Timeout in seconds, default 120.'),
+    }),
+    execute: async ({ command, cwd, timeoutSeconds }, _context, details) => {
+      const timeout = timeoutSeconds ?? 120;
+      let directory = context.projectRoot;
+      if (cwd && cwd.trim().length > 0) {
+        try {
+          const resolved = await resolveReadPath(context.projectRoot, cwd);
+          const info = await stat(resolved);
+          if (!info.isDirectory()) {
+            return 'Error: cwd is not a directory inside the project';
+          }
+          directory = resolved;
+        } catch (error) {
+          return `Error: ${errorText(error)}`;
+        }
+      }
+      const displayCwd = relative(context.projectRoot, directory).split('\\').join('/') || '.';
+      const approved = await context.approvals.requestCommand(
+        context.runId,
+        command,
+        displayCwd,
+        timeout,
+      );
+      if (!approved) {
+        return 'The user denied this command.';
+      }
+      const toolId = details?.toolCall?.callId ?? '';
+      try {
+        const result = await runTerminalCommand({
+          command,
+          cwd: directory,
+          timeoutSeconds: timeout,
+          ...(details?.signal ? { signal: details.signal } : {}),
+          onData: (stream, chunk) => context.emitTerminalOutput?.(toolId, stream, chunk),
+        });
+        const summary = [
+          `$ ${result.command}`,
+          `exit ${result.exitCode} · ${(result.durationMs / 1000).toFixed(1)}s · cwd ${displayCwd}`,
+          result.timedOut ? 'status: timed out' : '',
+          result.aborted ? 'status: aborted' : '',
+          result.truncated ? 'output: truncated' : '',
+        ]
+          .filter((line) => line.length > 0)
+          .join('\n');
+        const sections = [summary];
+        if (result.stdout.length > 0) {
+          sections.push(`stdout:\n${result.stdout}`);
+        }
+        if (result.stderr.length > 0) {
+          sections.push(`stderr:\n${result.stderr}`);
+        }
+        if (result.stdout.length === 0 && result.stderr.length === 0) {
+          sections.push('(no output)');
+        }
+        return cap(sections.join('\n\n'));
+      } catch (error) {
+        return `Error: ${errorText(error)}`;
+      }
+    },
+  });
+
+  return [listDirectory, readFile, searchText, writeFile, runCommand, loadSkill];
 }

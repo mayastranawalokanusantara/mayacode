@@ -43,7 +43,7 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
         continue;
       }
       const index = message.toolCallId ? indexByCall.get(message.toolCallId) : undefined;
-      const detail = message.text.slice(0, 60_000);
+      const detail = message.text.slice(0, 100_000);
       if (index !== undefined) {
         const entry = entries[index];
         if (entry?.kind === 'tool') {

@@ -37,6 +37,7 @@ scripts/
     agenticway.sh  installs Mayaagenticway from its own repository
     generate-listing.sh  regenerates docs/listing/listing.txt
   windows/
+    build.ps1      Windows build scaffold
     install.ps1    terminal installer for phase two
 ```
 

@@ -108,6 +108,22 @@ export function createChatActions(
         });
         return;
       }
+      if (event.type === 'terminal_output') {
+        const target = state.streaming.tools.find((tool) => tool.id === event.toolId);
+        if (!target) {
+          return;
+        }
+        const detail = `${target.detail ?? ''}${event.chunk}`.slice(-100_000);
+        set({
+          streaming: {
+            ...state.streaming,
+            tools: state.streaming.tools.map((tool) =>
+              tool.id === event.toolId ? { ...tool, detail } : tool,
+            ),
+          },
+        });
+        return;
+      }
       if (event.type === 'turn_usage') {
         const hasTurnText = Boolean(state.streaming.turnHasText);
         set({

@@ -284,17 +284,22 @@ All tools run in the main process inside the project root.
 | `read_file` | `{ path: string, startLine?: number, endLine?: number }` | Returns numbered lines, max 400 lines per call, 2 MB file cap |
 | `search_text` | `{ query: string, path?: string, maxResults?: number }` | Literal, case insensitive search over text files, max 100 results |
 | `write_file` | `{ path: string, content: string }` | Requires approval with a unified diff, writes only inside the project, creates parent directories, returns the diff for display |
+| `run_command` | `{ command, cwd?, timeoutSeconds? }` | Requires approval, runs in the project root or a subdirectory, uses bash on Linux, zsh on macOS, PowerShell on Windows, kills the process tree on timeout or stop |
 | `load_skill` | `{ name: string }` | Reads a Mayaagenticway skill by name |
 
 Tool output policy:
 
-- Outputs are plain text with a hard cap of 40,000 characters.
+- Command output is capped at 100,000 characters.
+- The terminal environment removes token, secret, password, key, credential, auth, cookie, and session variables before spawn.
+- Commands time out after 120 seconds by default and 300 seconds maximum.
+- Outputs are plain text with a hard cap of 100,000 characters.
 - Binary and oversized files return a structured refusal instead of content.
 - Failures return a short reason so the model can correct itself.
 
 ## 7. Approval policy
 
 - Read only tools execute without approval.
+- `run_command` requires per command approval. The approval card shows the exact command, working directory, and timeout.
 - `write_file` sends `agent:approval-request` to the renderer and waits up to 120 seconds.
 - The approval request includes path, byte size, a unified diff against the current file, and a content preview capped at 2,000 characters.
 - The diff marks additions and removals and is expanded by default in the approval dialog.

@@ -192,8 +192,12 @@ export class MockProvider {
       );
       const hasToolAfterUser = messages.slice(lastUserIndex + 1).some((message) => message.role === 'tool');
       const wantsWrite = /write/i.test(userText) && !hasToolAfterUser;
+      const isCommandPrompt = /command|terminal/i.test(userText);
+      const wantsCommand = isCommandPrompt && !hasToolAfterUser;
       const content = hasToolResult
-        ? 'Write request handled.'
+        ? isCommandPrompt
+          ? 'Command finished.'
+          : 'Write request handled.'
         : largeContext
           ? 'Context marked.'
           : /continue after compaction/i.test(userText)
@@ -210,6 +214,44 @@ export class MockProvider {
         model: 'mock-chat',
         choices: [{ index: 0, delta: { role: 'assistant', content: '' }, finish_reason: null }],
       });
+
+      if (wantsCommand) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_command',
+                    type: 'function',
+                    function: {
+                      name: 'run_command',
+                      arguments: '{"command":"printf terminal-ok","cwd":".","timeoutSeconds":30}',
+                    },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
 
       if (wantsWrite) {
         writeEvent(response, {

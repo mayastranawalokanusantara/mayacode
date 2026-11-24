@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Check, ChevronDown, Loader2, Wrench, X } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Check, ChevronDown, Loader2, Terminal, Wrench, X } from 'lucide-react';
 import type { ToolActivity } from '@shared/contracts/chat.contract';
 import { extractDiff } from '@shared/constants/diff';
 import { formatTokens } from '../../lib/format';
@@ -7,12 +7,14 @@ import { DiffView } from './diff-view';
 
 export function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
   const [open, setOpen] = useState(false);
+  const bottomRef = useRef<HTMLDivElement | null>(null);
   const { text: output, diff } = extractDiff(tool.detail);
   const expandable = !diff && output.length > 0;
+  const ToolIcon = tool.name === 'run_command' ? Terminal : Wrench;
 
   const header = (
     <>
-      <Wrench size={11} className="shrink-0 text-ink-faint" />
+      <ToolIcon size={11} className="shrink-0 text-ink-faint" />
       <span className="font-mono text-[11.5px] text-ink">{tool.name}</span>
       {tool.target ? (
         <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink-faint">{tool.target}</span>
@@ -50,7 +52,13 @@ export function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
       {expandable ? (
         <button
           type="button"
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => {
+            const next = !open;
+            setOpen(next);
+            if (next) {
+              requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ block: 'nearest' }));
+            }
+          }}
           className="flex h-8 w-full items-center gap-2 px-2.5 text-left"
         >
           {header}
@@ -70,6 +78,7 @@ export function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
           {output}
         </pre>
       ) : null}
+      <div ref={bottomRef} />
     </div>
   );
 }

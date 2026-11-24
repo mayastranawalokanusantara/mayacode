@@ -10,11 +10,16 @@ function xdg(envName: string, fallback: string): string {
 }
 
 const home = homedir();
+const isWindows = process.platform === 'win32';
+const localAppData = join(home, 'AppData', 'Local');
+const roamingAppData = join(home, 'AppData', 'Roaming');
 
 export const paths = {
-  dataHome: xdg('XDG_DATA_HOME', join(home, '.local', 'share')),
-  configHome: xdg('XDG_CONFIG_HOME', join(home, '.config')),
-  stateHome: xdg('XDG_STATE_HOME', join(home, '.local', 'state')),
+  dataHome: isWindows ? xdg('LOCALAPPDATA', localAppData) : xdg('XDG_DATA_HOME', join(home, '.local', 'share')),
+  configHome: isWindows ? xdg('APPDATA', roamingAppData) : xdg('XDG_CONFIG_HOME', join(home, '.config')),
+  stateHome: isWindows
+    ? xdg('LOCALAPPDATA', localAppData)
+    : xdg('XDG_STATE_HOME', join(home, '.local', 'state')),
   get appData(): string {
     return join(this.dataHome, 'mayacode');
   },

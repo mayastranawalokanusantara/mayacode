@@ -85,3 +85,15 @@ Automatic compaction summarizes six messages, resets usage, and keeps the run go
 ![Interrupted stream](./screenshots/14-interrupted-partial.png)
 
 A dropped provider stream keeps the partial answer, marks it interrupted, and shows a recovery message instead of discarding the work.
+
+## 15. Command approval
+
+![Command approval](./screenshots/15-terminal-approval.png)
+
+A terminal command waits for explicit approval and shows the exact command, working directory, and timeout.
+
+## 16. Terminal output
+
+![Terminal output](./screenshots/16-terminal-output.png)
+
+The command result card keeps output collapsed by default and expands on demand. Output streams into the card while the command runs.

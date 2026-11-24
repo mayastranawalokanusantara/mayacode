@@ -37,7 +37,8 @@ Version 0.1.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 
 ## Requirements
 
-- Ubuntu 24.04 or 26.04, x86_64
+- Ubuntu 24.04 or 26.04, x86_64 for the supported package
+- Windows 10 and 11 x64 support is scaffolded and not yet released
 - Node 22 or newer only when building from source
 - A provider API key for the model you want to use
 
@@ -122,6 +123,8 @@ The application never embeds the rules. If the bundle is missing, Mayacode still
 - File reads and writes are confined to the project root with real path checks.
 - `.git` is never readable or writable by the agent.
 - Agent writes require explicit approval and time out as denied after 120 seconds.
+- A guarded terminal tool runs commands inside the project with per command approval, environment scrubbing, output limits, and process tree termination.
+- Linux is the supported package today. Windows terminal, path, icon, NSIS, build, and install scaffolding is present for the next release.
 - Every write shows an expanded line diff. Additions use translucent green, removals use translucent red, and other tool output stays collapsed.
 - Logs redact bearer tokens and key shaped strings.
 

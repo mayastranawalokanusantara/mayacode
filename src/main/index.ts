@@ -45,6 +45,10 @@ function registerSystemHandlers(): void {
 }
 
 function bootstrap(): void {
+  if (process.platform === 'win32') {
+    app.setAppUserModelId('com.mayastranawaloka.mayacode');
+  }
+
   const lock = app.requestSingleInstanceLock();
   if (!lock) {
     app.quit();

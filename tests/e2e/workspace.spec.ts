@@ -160,6 +160,20 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
     expect(await readFile(join(fixture.projectDir, 'note.txt'), 'utf8')).toBe('hello from mock');
 
+    await composer.fill('run a terminal command');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    const commandApproval = window.getByRole('dialog', { name: 'Approve command' });
+    await expect(commandApproval).toBeVisible({ timeout: 30_000 });
+    await expect(commandApproval.getByTestId('approval-command')).toContainText('printf terminal-ok');
+    await screenshot(window, '15-terminal-approval.png');
+    await commandApproval.getByRole('button', { name: 'Run command' }).click();
+    await expect(window.getByText('Command finished.')).toBeVisible();
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    const commandRow = window.getByRole('button', { name: /run_command/ });
+    await commandRow.click();
+    await expect(window.getByText('terminal-ok')).toBeVisible();
+    await screenshot(window, '16-terminal-output.png');
+
     const toolUsageCount = await window.evaluate(async () => {
       const projects = await globalThis.window.mayacode.project.list();
       const project = projects.ok ? projects.data[0] : undefined;
