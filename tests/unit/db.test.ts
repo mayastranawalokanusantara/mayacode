@@ -25,7 +25,7 @@ describe('database migrations', () => {
     const db = createDatabase();
     migrate(db);
     const rows = db.prepare('SELECT COUNT(*) AS total FROM schema_migrations').get() as { total: number };
-    expect(Number(rows.total)).toBe(1);
+    expect(Number(rows.total)).toBe(2);
     db.close();
   });
 });

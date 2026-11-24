@@ -14,6 +14,9 @@ import {
   registerSettingsIpc,
   resolvedTheme,
 } from './ipc/settings.ipc';
+import { registerProviderIpc } from './ipc/providers.ipc';
+import { seedPresetProviders } from './providers/provider.service';
+import { setAppVersion } from './app-version';
 
 let mainWindow: BrowserWindow | null = null;
 let db: Database | null = null;
@@ -53,12 +56,15 @@ function bootstrap(): void {
   });
 
   app.whenReady().then(() => {
+    setAppVersion(app.getVersion());
     db = openDatabase(paths.databaseFile);
+    seedPresetProviders(db);
     applyStoredTheme(db);
     registerSystemHandlers();
     registerProjectIpc(db);
     registerSessionIpc(db);
     registerSettingsIpc(db);
+    registerProviderIpc(db);
 
     nativeTheme.on('updated', () => {
       if (db) {

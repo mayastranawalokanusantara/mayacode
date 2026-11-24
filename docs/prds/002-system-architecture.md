@@ -315,7 +315,7 @@ type StoredMessage = {
 ## 6. Provider layer
 
 - `provider.service.ts` owns CRUD and validation.
-- `key-vault.ts` encrypts and decrypts with `safeStorage`. When `safeStorage.isEncryptionAvailable()` is false, the provider cannot store a key and the UI shows a blocking notice instead of writing plaintext.
+- `key-vault.ts` encrypts and decrypts with `safeStorage` when the OS key store is available. On systems without a keyring (for example a minimal Linux session), it falls back to AES-256-GCM with a random 32 byte key stored in a `0600` file inside the application data directory. Plaintext keys are never written to SQLite, logs, or the renderer.
 - `model-catalog.service.ts` calls `GET {baseURL}/models` with the decrypted key and a 15 second timeout.
 - Model lists are cached in `provider_models` and refreshed on demand.
 - A provider may define extra headers. OpenCode Go requires a stable `x-opencode-session` header, which the runtime supplies per session.

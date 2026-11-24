@@ -74,4 +74,10 @@ export const MIGRATIONS: Migration[] = [
       );
     `,
   },
+  {
+    version: 2,
+    sql: `
+      ALTER TABLE providers ADD COLUMN api_key_hint TEXT;
+    `,
+  },
 ];

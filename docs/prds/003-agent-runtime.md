@@ -55,7 +55,9 @@ Custom providers are allowed. Any endpoint that implements `GET /models` and `PO
 
 ### 2.3 Key handling
 
-- Keys are encrypted with `safeStorage.encryptString` and stored as base64 in `providers.api_key_cipher`.
+- Keys are encrypted with `safeStorage.encryptString` when the OS key store is available and stored as base64 in `providers.api_key_cipher` with an `os:` prefix.
+- When the OS key store is unavailable, keys are encrypted with AES-256-GCM using a random 32 byte key file with mode `0600` in the application data directory and stored with a `local:` prefix.
+- The decrypted value never leaves the main process.
 - Decryption happens only inside the main process at request time.
 - The renderer receives `hasKey` and a masked preview such as `oc_sk_....MsX`.
 - Updating a provider without a new key keeps the stored key.
