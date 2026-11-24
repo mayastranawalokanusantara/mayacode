@@ -21,6 +21,9 @@
   --success: #3f6212;
   --focus: rgba(17, 17, 19, 0.24);
   --code-bg: #f4f4f5;
+  --logo-tile: #111113;
+  --logo-ink: #fafafa;
+  --logo-border: transparent;
 }
 
 [data-theme='dark'] {
@@ -40,6 +43,9 @@
   --success: #a3c47a;
   --focus: rgba(214, 214, 217, 0.2);
   --code-bg: #141416;
+  --logo-tile: #d6d6d9;
+  --logo-ink: #0a0a0a;
+  --logo-border: transparent;
 }
 
 @theme inline {

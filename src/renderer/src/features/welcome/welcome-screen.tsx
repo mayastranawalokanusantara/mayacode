@@ -1,5 +1,5 @@
 import { FolderOpen, KeyRound } from 'lucide-react';
-import lotus from '../../assets/lotus.png';
+import { Logo } from '../../components/logo';
 import { useWorkspaceStore } from '../../stores/store';
 import { relativeTime } from '../../lib/format';
 
@@ -15,7 +15,7 @@ export function WelcomeScreen(): React.JSX.Element {
   return (
     <div className="flex h-full items-center justify-center overflow-y-auto px-8 py-10">
       <div className="w-full max-w-[600px]">
-        <img src={lotus} alt="" aria-hidden="true" className="mb-7 h-10 w-10 opacity-90 dark:[filter:invert(1)]" />
+        <Logo size={40} className="mb-7" />
         <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.03em]">Open a project to begin</h1>
         <p className="mt-3 max-w-[460px] text-[13.5px] leading-relaxed text-ink-muted">
           Mayacode reads your local files, keeps conversation history on this machine, and connects to the provider

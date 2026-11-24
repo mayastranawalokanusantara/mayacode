@@ -81,7 +81,7 @@ Dark theme must not use pure white for text. Light theme must not use pure black
 ## 3. Window chrome
 
 - Frameless window with a 44 px title bar.
-- Left: application mark (inline SVG lotus) and the word Mayacode in 12.5 px medium.
+- Left: inverted triangle mark on an adaptive tile rendered as inline SVG, and the word Mayacode in 12.5 px medium.
 - Center: project name in muted text when a project is open.
 - Right: theme toggle, settings button, minimize, maximize, close.
 - Window controls are 40 px wide and show a subtle surface on hover. Close hover uses the danger color.
@@ -130,7 +130,7 @@ Rules:
 Shown when no project is open or when the user chooses to switch.
 
 - Centered column, 560 px max.
-- Lotus mark at 40 px, muted.
+- Inverted triangle mark at 40 px on an adaptive black or white tile.
 - Title: `Open a project to begin`.
 - Supporting text: one sentence about local projects and BYOK.
 - Primary button: `Open project` with a folder icon.

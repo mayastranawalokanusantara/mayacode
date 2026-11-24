@@ -1,6 +1,7 @@
 import type { ResolvedTheme } from '@shared/contracts/common.contract';
 import { Moon, Settings, Sun } from 'lucide-react';
 import { WindowControls } from './window-controls';
+import { Logo } from './logo';
 
 type TitleBarProps = {
   projectName?: string | null;
@@ -13,9 +14,7 @@ export function TitleBar({ projectName, theme, onToggleTheme, onOpenSettings }: 
   return (
     <header className="titlebar-drag flex h-11 shrink-0 items-center justify-between border-b border-line bg-surface pl-4">
       <div className="flex min-w-0 items-center gap-2.5">
-        <span className="grid h-5 w-5 place-items-center rounded-[5px] bg-inverse">
-          <span className="block h-1.5 w-1.5 rounded-[1px] bg-inverse-text" />
-        </span>
+        <Logo size={20} />
         <span className="text-[12.5px] font-medium tracking-[-0.01em]">Mayacode</span>
         {projectName ? <span className="truncate text-[12px] text-ink-faint">/ {projectName}</span> : null}
       </div>
