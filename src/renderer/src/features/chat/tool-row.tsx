@@ -1,16 +1,22 @@
 import { useRef, useState } from 'react';
-import { Check, ChevronDown, Loader2, Terminal, Wrench, X } from 'lucide-react';
+import { Check, ChevronDown, Loader2, Monitor, Terminal, Wrench, X } from 'lucide-react';
 import type { ToolActivity } from '@shared/contracts/chat.contract';
 import { extractDiff } from '@shared/constants/diff';
 import { formatTokens } from '../../lib/format';
+import { useWorkspaceStore } from '../../stores/store';
 import { DiffView } from './diff-view';
 
 export function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
   const [open, setOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const cachedPreview = useWorkspaceStore(
+    (state) => state.previewImages[`${tool.name}|${tool.target}`],
+  );
+  const previewDataUrl = tool.previewDataUrl ?? cachedPreview;
   const { text: output, diff } = extractDiff(tool.detail);
   const expandable = !diff && output.length > 0;
-  const ToolIcon = tool.name === 'run_command' ? Terminal : Wrench;
+  const ToolIcon =
+    tool.name === 'run_command' ? Terminal : tool.name === 'preview_page' ? Monitor : Wrench;
 
   const header = (
     <>
@@ -66,6 +72,16 @@ export function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
       ) : (
         <div className="flex h-8 w-full items-center gap-2 px-2.5">{header}</div>
       )}
+
+      {previewDataUrl ? (
+        <div className="border-t border-line bg-[var(--code-bg)] p-2">
+          <img
+            src={previewDataUrl}
+            alt="Preview screenshot"
+            className="mx-auto max-h-[320px] w-auto max-w-full rounded border border-line object-contain"
+          />
+        </div>
+      ) : null}
 
       {diff ? (
         <div className="border-t border-line">

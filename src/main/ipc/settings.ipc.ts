@@ -10,6 +10,7 @@ const themeSchema = z.enum(['system', 'light', 'dark']);
 
 const patchSchema = z.object({
   theme: themeSchema.optional(),
+  trustedCommands: z.array(z.string().max(200)).max(50).optional(),
   defaultProviderId: z.string().max(200).nullable().optional(),
   defaultModel: z.string().max(200).nullable().optional(),
   lastProjectId: z.string().max(200).nullable().optional(),

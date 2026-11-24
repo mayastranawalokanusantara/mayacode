@@ -32,6 +32,7 @@ export type ResolvedTheme = 'light' | 'dark';
 
 export type Preferences = {
   theme: ThemeMode;
+  trustedCommands: string[];
   defaultProviderId: string | null;
   defaultModel: string | null;
   lastProjectId: string | null;

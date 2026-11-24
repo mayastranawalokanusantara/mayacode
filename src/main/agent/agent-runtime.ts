@@ -48,7 +48,8 @@ type RawEvent = {
 function toolTarget(args: string): string {
   try {
     const parsed = JSON.parse(args) as Record<string, unknown>;
-    const candidate = parsed['path'] ?? parsed['query'] ?? parsed['command'] ?? parsed['name'];
+    const candidate =
+      parsed['path'] ?? parsed['url'] ?? parsed['query'] ?? parsed['command'] ?? parsed['message'] ?? parsed['name'];
     return typeof candidate === 'string' ? candidate : '';
   } catch {
     return '';
@@ -215,8 +216,12 @@ export class AgentRuntime {
       runId,
       approvals: this.approvals,
       bundle,
+      trustedCommands: prefs.trustedCommands,
       emitTerminalOutput: (toolId, stream, chunk) => {
         this.emit({ runId, sessionId: session.id, type: 'terminal_output', toolId, stream, chunk });
+      },
+      emitPreviewImage: (toolId, dataUrl) => {
+        this.emit({ runId, sessionId: session.id, type: 'preview_image', toolId, dataUrl });
       },
     });
     const agent = new Agent({

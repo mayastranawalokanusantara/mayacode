@@ -97,3 +97,15 @@ A terminal command waits for explicit approval and shows the exact command, work
 ![Terminal output](./screenshots/16-terminal-output.png)
 
 The command result card keeps output collapsed by default and expands on demand. Output streams into the card while the command runs.
+
+## 17. Page preview
+
+![Page preview](./screenshots/17-preview-capture.png)
+
+A local page is rendered in a hidden Electron window. The screenshot appears in the tool card with DOM text and console warnings available to the agent.
+
+## 18. Safety settings
+
+![Safety settings](./screenshots/18-safety-settings.png)
+
+Trusted read-only command prefixes reduce approval friction. Writes, patches, commits, shell operators, and absolute paths stay guarded.

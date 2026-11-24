@@ -24,6 +24,7 @@ export const initialState: WorkspaceState = {
   loadingFile: false,
   streaming: { runId: null, text: '', reasoning: '', tools: [], compacting: false },
   contextTokens: 0,
+  previewImages: {},
   themeMode: 'system',
   theme: preferredTheme(),
   settingsOpen: false,

@@ -2,8 +2,11 @@ import type { Preferences, ResolvedTheme, ThemeMode } from '@shared/contracts/co
 import type { Database } from '../db/database';
 import { readAllPreferences, writePreference } from '../db/repositories/settings.repository';
 
+export const DEFAULT_TRUSTED_COMMANDS = ['git status', 'git log --oneline', 'pwd'];
+
 export const DEFAULT_PREFERENCES: Preferences = {
   theme: 'system',
+  trustedCommands: DEFAULT_TRUSTED_COMMANDS,
   defaultProviderId: null,
   defaultModel: null,
   lastProjectId: null,
@@ -18,10 +21,26 @@ function asNullable(value: string | null): string | null {
   return value && value.trim().length > 0 ? value : null;
 }
 
+function asTrustedCommands(value: string | null): string[] {
+  if (!value) {
+    return [...DEFAULT_TRUSTED_COMMANDS];
+  }
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    if (Array.isArray(parsed)) {
+      return parsed.filter((entry): entry is string => typeof entry === 'string' && entry.trim().length > 0);
+    }
+  } catch {
+    return [...DEFAULT_TRUSTED_COMMANDS];
+  }
+  return [...DEFAULT_TRUSTED_COMMANDS];
+}
+
 export function getPreferences(db: Database): Preferences {
   const raw = readAllPreferences(db);
   return {
     theme: asTheme(raw['theme'] ?? null),
+    trustedCommands: asTrustedCommands(raw['trustedCommands'] ?? null),
     defaultProviderId: asNullable(raw['defaultProviderId'] ?? null),
     defaultModel: asNullable(raw['defaultModel'] ?? null),
     lastProjectId: asNullable(raw['lastProjectId'] ?? null),
@@ -35,6 +54,7 @@ export function updatePreferences(db: Database, patch: Partial<Preferences>): Pr
     next.theme = 'system';
   }
   writePreference(db, 'theme', next.theme);
+  writePreference(db, 'trustedCommands', JSON.stringify(next.trustedCommands));
   writePreference(db, 'defaultProviderId', next.defaultProviderId ?? '');
   writePreference(db, 'defaultModel', next.defaultModel ?? '');
   writePreference(db, 'lastProjectId', next.lastProjectId ?? '');

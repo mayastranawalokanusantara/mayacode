@@ -183,6 +183,8 @@ Shown when no project is open or when the user chooses to switch.
 - Write tools show a `diff` badge and an always expanded unified diff. Added lines use a translucent green background and green text. Removed lines use a translucent red background and red text. Hunk headers stay muted.
 - Terminal tool rows use a terminal icon, show the command as the target, and keep output collapsed until clicked. Output streams into the row while the command runs.
 - Command approvals show the exact command, working directory, timeout, and a warning that it runs with the user's permissions.
+- Preview tool rows show the captured page screenshot expanded, with body text and console warnings available in the output detail.
+- Safety settings list trusted command prefixes and explain that operators and absolute paths bypass auto-approval.
 - Approval dialogs show the same expanded diff before the user approves or denies.
 - Reasoning output is collapsed by default under a `Reasoning` disclosure. Streaming reasoning shows a subtle pulsing label.
 

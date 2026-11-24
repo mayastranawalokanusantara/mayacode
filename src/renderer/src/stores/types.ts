@@ -9,7 +9,7 @@ import type {
 import type { FileContent, FileNode, Project } from '@shared/contracts/project.contract';
 import type { ModelInfo, ProviderView } from '@shared/contracts/provider.contract';
 
-export type SettingsTab = 'providers' | 'appearance' | 'rules' | 'about';
+export type SettingsTab = 'providers' | 'appearance' | 'safety' | 'rules' | 'about';
 
 export type Notice = {
   id: string;
@@ -48,6 +48,7 @@ export type WorkspaceState = {
   loadingFile: boolean;
   streaming: StreamingState;
   contextTokens: number;
+  previewImages: Record<string, string>;
   themeMode: ThemeMode;
   theme: ResolvedTheme;
   settingsOpen: boolean;

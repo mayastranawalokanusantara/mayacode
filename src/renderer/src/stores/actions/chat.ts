@@ -108,8 +108,29 @@ export function createChatActions(
         });
         return;
       }
+      const findTool = (toolId: string): (typeof state.streaming.tools)[number] | undefined =>
+        state.streaming.tools.find((tool) => tool.id === toolId) ??
+        [...state.streaming.tools].reverse().find((tool) => tool.status === 'running') ??
+        state.streaming.tools[state.streaming.tools.length - 1];
+
+      if (event.type === 'preview_image') {
+        const target = findTool(event.toolId);
+        if (!target) {
+          return;
+        }
+        set({
+          previewImages: { ...state.previewImages, [`${target.name}|${target.target}`]: event.dataUrl },
+          streaming: {
+            ...state.streaming,
+            tools: state.streaming.tools.map((tool) =>
+              tool.id === target.id ? { ...tool, previewDataUrl: event.dataUrl } : tool,
+            ),
+          },
+        });
+        return;
+      }
       if (event.type === 'terminal_output') {
-        const target = state.streaming.tools.find((tool) => tool.id === event.toolId);
+        const target = findTool(event.toolId);
         if (!target) {
           return;
         }
@@ -118,7 +139,7 @@ export function createChatActions(
           streaming: {
             ...state.streaming,
             tools: state.streaming.tools.map((tool) =>
-              tool.id === event.toolId ? { ...tool, detail } : tool,
+              tool.id === target.id ? { ...tool, detail } : tool,
             ),
           },
         });

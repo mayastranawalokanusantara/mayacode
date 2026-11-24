@@ -124,6 +124,9 @@ The application never embeds the rules. If the bundle is missing, Mayacode still
 - `.git` is never readable or writable by the agent.
 - Agent writes require explicit approval and time out as denied after 120 seconds.
 - A guarded terminal tool runs commands inside the project with per command approval, environment scrubbing, output limits, and process tree termination.
+- Surgical `apply_patch` edits, Git status/diff/log/commit tools, and lightweight symbol search without a language server.
+- Local page preview uses the bundled Electron Chromium, captures a screenshot, DOM text, and console warnings.
+- Read-only command prefixes can be trusted in Settings to reduce approval friction while keeping writes and commits guarded.
 - Linux is the supported package today. Windows terminal, path, icon, NSIS, build, and install scaffolding is present for the next release.
 - Every write shows an expanded line diff. Additions use translucent green, removals use translucent red, and other tool output stays collapsed.
 - Logs redact bearer tokens and key shaped strings.

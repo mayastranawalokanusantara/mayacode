@@ -284,7 +284,12 @@ All tools run in the main process inside the project root.
 | `read_file` | `{ path: string, startLine?: number, endLine?: number }` | Returns numbered lines, max 400 lines per call, 2 MB file cap |
 | `search_text` | `{ query: string, path?: string, maxResults?: number }` | Literal, case insensitive search over text files, max 100 results |
 | `write_file` | `{ path: string, content: string }` | Requires approval with a unified diff, writes only inside the project, creates parent directories, returns the diff for display |
-| `run_command` | `{ command, cwd?, timeoutSeconds? }` | Requires approval, runs in the project root or a subdirectory, uses bash on Linux, zsh on macOS, PowerShell on Windows, kills the process tree on timeout or stop |
+| `run_command` | `{ command, cwd?, timeoutSeconds? }` | Requires approval unless the command matches the trusted read-only policy, runs in the project root or a subdirectory, uses bash on Linux, zsh on macOS, PowerShell on Windows, kills the process tree on timeout or stop |
+| `apply_patch` | `{ path, edits }` | Exact text replacements with ambiguity checks, approval, and a unified diff |
+| `search_symbols` | `{ query, maxResults? }` | On demand regex symbol search without a language server |
+| `git_status`, `git_diff`, `git_log` | small parameter objects | Read only Git inspection through the system binary |
+| `git_commit` | `{ message, files? }` | Stages files or the project and commits after approval. Never pushes |
+| `preview_page` | `{ path? , url? , width?, height?, waitMs? }` | Captures a hidden Electron preview of a project HTML file or a loopback URL |
 | `load_skill` | `{ name: string }` | Reads a Mayaagenticway skill by name |
 
 Tool output policy:
@@ -299,7 +304,8 @@ Tool output policy:
 ## 7. Approval policy
 
 - Read only tools execute without approval.
-- `run_command` requires per command approval. The approval card shows the exact command, working directory, and timeout.
+- `run_command` requires approval unless the command matches a trusted prefix and contains no shell operators or absolute paths. The approval card shows the exact command, working directory, and timeout.
+- `apply_patch`, `write_file`, and `git_commit` always require approval.
 - `write_file` sends `agent:approval-request` to the renderer and waits up to 120 seconds.
 - The approval request includes path, byte size, a unified diff against the current file, and a content preview capped at 2,000 characters.
 - The diff marks additions and removals and is expanded by default in the approval dialog.

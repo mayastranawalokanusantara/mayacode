@@ -61,6 +61,8 @@ test.describe.serial('mayacode workspace', () => {
     await screenshot(window, '07-providers-settings.png');
     await settings.getByRole('button', { name: 'Appearance' }).click();
     await screenshot(window, '10-appearance-settings.png');
+    await settings.getByRole('button', { name: 'Safety' }).click();
+    await screenshot(window, '18-safety-settings.png');
     await settings.getByRole('button', { name: 'Close settings' }).click();
 
     await window.getByRole('button', { name: 'Select model' }).click();
@@ -173,6 +175,12 @@ test.describe.serial('mayacode workspace', () => {
     await commandRow.click();
     await expect(window.getByText('terminal-ok')).toBeVisible();
     await screenshot(window, '16-terminal-output.png');
+
+    await composer.fill('preview the page');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('Preview ready.')).toBeVisible();
+    await expect(window.getByRole('img', { name: 'Preview screenshot' })).toBeVisible();
+    await screenshot(window, '17-preview-capture.png');
 
     const toolUsageCount = await window.evaluate(async () => {
       const projects = await globalThis.window.mayacode.project.list();

@@ -21,6 +21,10 @@ export async function createWorkspaceFixture(): Promise<{ projectDir: string; bu
   await writeFile(join(projectDir, 'README.md'), '# Fixture project\n\nA small project for end to end tests.\n');
   await writeFile(join(projectDir, 'src', 'index.ts'), 'export const answer = 42;\nconsole.log(answer);\n');
   await writeFile(join(projectDir, 'package.json'), '{\n  "name": "fixture-project",\n  "version": "0.0.0"\n}\n');
+  await writeFile(
+    join(projectDir, 'preview.html'),
+    '<!doctype html><html><head><title>Preview Fixture</title></head><body><h1>Preview works</h1><p>Local capture.</p><script>console.warn("fixture warning")</script></body></html>\n',
+  );
 
   await mkdir(join(bundleDir, 'skills', 'mock-skill'), { recursive: true });
   await writeFile(join(bundleDir, 'AGENTS.md'), '# Test rules\n\nBe precise and verify before claiming success.\n');

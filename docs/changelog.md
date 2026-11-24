@@ -24,6 +24,11 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - Automatic and manual context compaction with a structured handoff summary card.
 - Runs without an artificial turn limit, leaving provider limits in control.
 - Guarded terminal tool with per command approval, live streaming output, environment scrubbing, timeout, and process tree termination.
+- Surgical `apply_patch` edits with ambiguity checks and diffs.
+- Git status, diff, log, and commit tools through the system binary, with commit approval and no push.
+- Lightweight cross language symbol search without a language server.
+- Hidden Electron page preview with screenshot, DOM text, and console warnings, restricted to project files and loopback URLs.
+- Safety settings for trusted read-only command prefixes.
 - Windows platform scaffolding: PowerShell shell adapter, Windows paths, ICO icon, NSIS config, and Windows build script.
 - Expanded line diffs for every write, with translucent green additions and translucent red removals in chat and approval dialogs.
 - Partial assistant output preserved and marked interrupted when a stream drops or is stopped.

@@ -10,10 +10,15 @@ import {
   writeProjectFile,
 } from '../projects/file.service';
 import { buildUnifiedDiff } from '../projects/diff.service';
+import { applyEdits, type PatchEdit } from '../projects/patch.service';
 import { resolveReadPath } from '../projects/path-guard';
 import { runTerminalCommand, type TerminalStream } from '../terminal/terminal-runner';
+import { isTrustedCommand } from '../terminal/command-policy';
+import { capturePreview } from '../preview/preview.service';
+import { searchSymbols } from '../projects/symbol.service';
 import { wrapDiff } from '@shared/constants/diff';
 import { readSkill, type AgenticwayBundle } from './agenticway-loader';
+import { buildGitTools } from './git-tools';
 import type { ApprovalBridge } from './approval-bridge';
 
 const MAX_TOOL_CHARS = 100_000;
@@ -33,7 +38,9 @@ export type ToolContext = {
   runId: string;
   approvals: ApprovalBridge;
   bundle: AgenticwayBundle;
+  trustedCommands: string[];
   emitTerminalOutput?: (toolId: string, stream: TerminalStream, chunk: string) => void;
+  emitPreviewImage?: (toolId: string, dataUrl: string) => void;
 };
 
 export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[] {
@@ -104,6 +111,29 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
     },
   });
 
+  const searchSymbolsTool = tool({
+    name: 'search_symbols',
+    description:
+      'Find function, class, interface, type, enum, and declaration names across source files. Fast lightweight symbol search without a language server.',
+    parameters: z.object({
+      query: z.string().min(2).max(120),
+      maxResults: z.number().int().min(1).max(100).optional(),
+    }),
+    execute: async ({ query, maxResults }) => {
+      try {
+        const matches = await searchSymbols(context.projectRoot, query, maxResults ?? 60);
+        if (matches.length === 0) {
+          return 'No matching symbols found.';
+        }
+        return cap(
+          matches.map((match) => `${match.path}:${match.line} [${match.kind}] ${match.name} :: ${match.preview}`).join('\n'),
+        );
+      } catch (error) {
+        return `Error: ${errorText(error)}`;
+      }
+    },
+  });
+
   const writeFile = tool({
     name: 'write_file',
     description:
@@ -128,6 +158,50 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
     },
   });
 
+  const previewPage = tool({
+    name: 'preview_page',
+    description:
+      'Open a local page in a hidden Chromium window, capture a screenshot, and return the title, body text, and console warnings. Use a project HTML path or a localhost URL. Remote URLs are rejected.',
+    parameters: z.object({
+      path: z.string().max(400).optional().describe('Project relative HTML path, for example index.html.'),
+      url: z.string().max(2000).optional().describe('Localhost URL, for example http://localhost:5173.'),
+      width: z.number().int().min(800).max(1600).optional(),
+      height: z.number().int().min(600).max(1200).optional(),
+      waitMs: z.number().int().min(0).max(5000).optional(),
+    }),
+    execute: async ({ path, url, width, height, waitMs }, _context, details) => {
+      if ((path ? 1 : 0) + (url ? 1 : 0) !== 1) {
+        return 'Error: provide exactly one of path or url';
+      }
+      try {
+        const capture = await capturePreview({
+          projectRoot: context.projectRoot,
+          ...(path ? { path } : {}),
+          ...(url ? { url } : {}),
+          ...(width ? { width } : {}),
+          ...(height ? { height } : {}),
+          ...(waitMs !== undefined ? { waitMs } : {}),
+        });
+        const toolId =
+        details?.toolCall?.callId ?? (details?.toolCall as { id?: string } | undefined)?.id ?? '';
+        context.emitPreviewImage?.(toolId, capture.screenshotDataUrl);
+        const sections = [
+          `Preview: ${capture.title || '(untitled)'}`,
+          `URL: ${capture.url}`,
+          `Page size: ${capture.pageSize.width}x${capture.pageSize.height}`,
+          capture.consoleMessages.length > 0
+            ? `Console warnings and errors:\n${capture.consoleMessages.join('\n')}`
+            : 'Console warnings and errors: none',
+          `Visible text:\n${capture.bodyText || '(empty)'}`,
+          'Screenshot captured.',
+        ];
+        return cap(sections.join('\n\n'));
+      } catch (error) {
+        return `Error: ${errorText(error)}`;
+      }
+    },
+  });
+
   const loadSkill = tool({
     name: 'load_skill',
     description: 'Load the full instructions of an installed Mayaagenticway skill by name.',
@@ -140,6 +214,46 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
       }
       try {
         return cap(await readSkill(context.bundle, name));
+      } catch (error) {
+        return `Error: ${errorText(error)}`;
+      }
+    },
+  });
+
+  const applyPatch = tool({
+    name: 'apply_patch',
+    description:
+      'Apply surgical text edits to an existing file. Each edit replaces exact oldText with newText. oldText must match once unless replaceAll is true. Requires approval and shows a diff. Prefer this over rewriting a whole file.',
+    parameters: z.object({
+      path: z.string().min(1).max(400),
+      edits: z
+        .array(
+          z.object({
+            oldText: z.string().min(1).max(40_000),
+            newText: z.string().max(40_000),
+            replaceAll: z.boolean().optional(),
+          }),
+        )
+        .min(1)
+        .max(20),
+    }),
+    execute: async ({ path, edits }) => {
+      try {
+        const previous = await readExistingText(context.projectRoot, path);
+        if (previous === null) {
+          return 'Error: file does not exist or is binary. Use write_file to create it.';
+        }
+        const result = applyEdits(previous, edits as PatchEdit[]);
+        if (!result.ok) {
+          return `Error: ${result.error}`;
+        }
+        const diff = buildUnifiedDiff(previous, result.content, path);
+        const approved = await context.approvals.request(context.runId, path, result.content, diff);
+        if (!approved) {
+          return 'The user denied this patch.';
+        }
+        const written = await writeProjectFile(context.projectRoot, path, result.content);
+        return `Patched ${result.applied} edit(s) in ${written.path}\n\n${wrapDiff(diff)}`;
       } catch (error) {
         return `Error: ${errorText(error)}`;
       }
@@ -171,16 +285,15 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
         }
       }
       const displayCwd = relative(context.projectRoot, directory).split('\\').join('/') || '.';
-      const approved = await context.approvals.requestCommand(
-        context.runId,
-        command,
-        displayCwd,
-        timeout,
-      );
-      if (!approved) {
-        return 'The user denied this command.';
+      const autoApproved = isTrustedCommand(command, context.trustedCommands);
+      if (!autoApproved) {
+        const approved = await context.approvals.requestCommand(context.runId, command, displayCwd, timeout);
+        if (!approved) {
+          return 'The user denied this command.';
+        }
       }
-      const toolId = details?.toolCall?.callId ?? '';
+      const toolId =
+        details?.toolCall?.callId ?? (details?.toolCall as { id?: string } | undefined)?.id ?? '';
       try {
         const result = await runTerminalCommand({
           command,
@@ -191,7 +304,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
         });
         const summary = [
           `$ ${result.command}`,
-          `exit ${result.exitCode} · ${(result.durationMs / 1000).toFixed(1)}s · cwd ${displayCwd}`,
+          `exit ${result.exitCode} · ${(result.durationMs / 1000).toFixed(1)}s · cwd ${displayCwd} · ${autoApproved ? 'auto-approved read-only' : 'approved by user'}`,
           result.timedOut ? 'status: timed out' : '',
           result.aborted ? 'status: aborted' : '',
           result.truncated ? 'output: truncated' : '',
@@ -215,5 +328,16 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
     },
   });
 
-  return [listDirectory, readFile, searchText, writeFile, runCommand, loadSkill];
+  return [
+    listDirectory,
+    readFile,
+    searchText,
+    searchSymbolsTool,
+    writeFile,
+    applyPatch,
+    runCommand,
+    previewPage,
+    ...buildGitTools({ projectRoot: context.projectRoot, runId: context.runId, approvals: context.approvals }),
+    loadSkill,
+  ];
 }

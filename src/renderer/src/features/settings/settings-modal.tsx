@@ -1,14 +1,16 @@
-import { Info, Palette, Server, ShieldCheck, X } from 'lucide-react';
+import { Info, Palette, Server, Shield, ShieldCheck, X } from 'lucide-react';
 import { useWorkspaceStore } from '../../stores/store';
 import type { SettingsTab } from '../../stores/types';
 import { ProvidersPanel } from '../providers/providers-panel';
 import { AppearancePanel } from '../settings/appearance-panel';
+import { SafetyPanel } from '../settings/safety-panel';
 import { RulesPanel } from '../settings/rules-panel';
 import { AboutPanel } from '../settings/about-panel';
 
 const TABS: Array<{ id: SettingsTab; label: string; icon: typeof Server }> = [
   { id: 'providers', label: 'Providers', icon: Server },
   { id: 'appearance', label: 'Appearance', icon: Palette },
+  { id: 'safety', label: 'Safety', icon: Shield },
   { id: 'rules', label: 'Rules', icon: ShieldCheck },
   { id: 'about', label: 'About', icon: Info },
 ];
@@ -65,6 +67,7 @@ export function SettingsModal(): React.JSX.Element {
         <div className="min-w-0 flex-1 overflow-y-auto">
           {tab === 'providers' ? <ProvidersPanel /> : null}
           {tab === 'appearance' ? <AppearancePanel /> : null}
+          {tab === 'safety' ? <SafetyPanel /> : null}
           {tab === 'rules' ? <RulesPanel /> : null}
           {tab === 'about' ? <AboutPanel /> : null}
         </div>
