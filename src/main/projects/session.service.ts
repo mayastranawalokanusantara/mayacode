@@ -1,6 +1,7 @@
 import type { ChatMessage, Session } from '@shared/contracts/chat.contract';
 import type { Database } from '../db/database';
 import { findProject } from '../db/repositories/projects.repository';
+import { findProviderRecord } from '../db/repositories/providers.repository';
 import {
   createSession,
   deleteSession,
@@ -8,6 +9,7 @@ import {
   listSessions,
   maybeSetInitialTitle,
   renameSession,
+  updateSessionSelection,
 } from '../db/repositories/sessions.repository';
 import { listMessages } from '../db/repositories/messages.repository';
 import { updatePreferences } from '../settings/settings.service';
@@ -56,6 +58,30 @@ export function listSessionMessages(db: Database, sessionId: string): ChatMessag
     throw new ServiceError('NOT_FOUND', 'Session not found', sessionId);
   }
   return listMessages(db, sessionId);
+}
+
+export function setSessionSelection(
+  db: Database,
+  sessionId: string,
+  providerId: string,
+  model: string,
+): Session {
+  if (!findSession(db, sessionId)) {
+    throw new ServiceError('NOT_FOUND', 'Session not found', sessionId);
+  }
+  if (!findProviderRecord(db, providerId)) {
+    throw new ServiceError('NOT_FOUND', 'Provider not found', providerId);
+  }
+  const cleanModel = model.trim();
+  if (cleanModel.length === 0) {
+    throw new ServiceError('INVALID_INPUT', 'Model cannot be empty');
+  }
+  const session = updateSessionSelection(db, sessionId, providerId, cleanModel);
+  if (!session) {
+    throw new ServiceError('NOT_FOUND', 'Session not found', sessionId);
+  }
+  updatePreferences(db, { defaultProviderId: providerId, defaultModel: cleanModel });
+  return session;
 }
 
 export function suggestSessionTitle(db: Database, sessionId: string, text: string): void {

@@ -29,6 +29,7 @@ export type MayacodeBridge = {
     rename(sessionId: string, title: string): Promise<IpcResult<Session>>;
     remove(sessionId: string): Promise<IpcResult<null>>;
     messages(sessionId: string): Promise<IpcResult<ChatMessage[]>>;
+    updateSelection(sessionId: string, providerId: string, model: string): Promise<IpcResult<Session>>;
   };
   providers: {
     list(): Promise<IpcResult<ProviderView[]>>;

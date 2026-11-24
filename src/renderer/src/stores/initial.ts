@@ -1,0 +1,33 @@
+import type { WorkspaceState } from './types';
+
+function preferredTheme(): 'light' | 'dark' {
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+export const initialState: WorkspaceState = {
+  initialized: false,
+  bootError: null,
+  projects: [],
+  project: null,
+  sessions: [],
+  activeSessionId: null,
+  messages: [],
+  providers: [],
+  models: {},
+  selectedProviderId: null,
+  selectedModel: null,
+  tree: {},
+  expanded: {},
+  loadingDirs: {},
+  viewerFile: null,
+  openFilePath: null,
+  loadingFile: false,
+  streaming: { runId: null, text: '', reasoning: '', tools: [] },
+  themeMode: 'system',
+  theme: preferredTheme(),
+  settingsOpen: false,
+  settingsTab: 'providers',
+  approval: null,
+  agenticway: null,
+  notices: [],
+};

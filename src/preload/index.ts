@@ -37,6 +37,8 @@ const bridge: MayacodeBridge = {
     remove: (sessionId: string): Promise<IpcResult<null>> => ipcRenderer.invoke(IPC.sessionsDelete, sessionId),
     messages: (sessionId: string): Promise<IpcResult<ChatMessage[]>> =>
       ipcRenderer.invoke(IPC.sessionsMessages, sessionId),
+    updateSelection: (sessionId: string, providerId: string, model: string): Promise<IpcResult<Session>> =>
+      ipcRenderer.invoke(IPC.sessionsSelection, { sessionId, providerId, model }),
   },
   providers: {
     list: (): Promise<IpcResult<ProviderView[]>> => ipcRenderer.invoke(IPC.providersList),

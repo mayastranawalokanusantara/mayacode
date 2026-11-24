@@ -1,0 +1,42 @@
+import { ipcMain } from 'electron';
+import { z } from 'zod';
+import { IPC } from '@shared/contracts/ipc-channels';
+import type { Database } from '../db/database';
+import { findProject } from '../db/repositories/projects.repository';
+import { listProjectDirectory, readProjectFile } from '../projects/file.service';
+import { ServiceError } from '../errors';
+import { asIpc, parseInput } from './result';
+
+const listSchema = z.object({
+  projectId: z.string().min(1).max(200),
+  relativePath: z.string().max(1000),
+});
+
+const readSchema = z.object({
+  projectId: z.string().min(1).max(200),
+  relativePath: z.string().min(1).max(1000),
+});
+
+function projectRoot(db: Database, projectId: string): string {
+  const project = findProject(db, projectId);
+  if (!project) {
+    throw new ServiceError('NOT_FOUND', 'Project not found', projectId);
+  }
+  return project.path;
+}
+
+export function registerFileIpc(db: Database): void {
+  ipcMain.handle(IPC.filesList, (_event, raw) =>
+    asIpc(() => {
+      const input = parseInput(listSchema, raw);
+      return listProjectDirectory(projectRoot(db, input.projectId), input.relativePath);
+    }),
+  );
+
+  ipcMain.handle(IPC.filesRead, (_event, raw) =>
+    asIpc(() => {
+      const input = parseInput(readSchema, raw);
+      return readProjectFile(projectRoot(db, input.projectId), input.relativePath);
+    }),
+  );
+}

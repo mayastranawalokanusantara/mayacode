@@ -8,6 +8,7 @@ import {
   listProjectSessions,
   listSessionMessages,
   renameChatSession,
+  setSessionSelection,
 } from '../projects/session.service';
 import { asIpc, parseInput } from './result';
 
@@ -23,6 +24,12 @@ const renameSchema = z.object({
 });
 
 const idSchema = z.string().min(1).max(200);
+
+const selectionSchema = z.object({
+  sessionId: z.string().min(1).max(200),
+  providerId: z.string().min(1).max(200),
+  model: z.string().min(1).max(200),
+});
 
 export function registerSessionIpc(db: Database): void {
   ipcMain.handle(IPC.sessionsList, (_event, raw) =>
@@ -49,5 +56,12 @@ export function registerSessionIpc(db: Database): void {
 
   ipcMain.handle(IPC.sessionsMessages, (_event, raw) =>
     asIpc(() => listSessionMessages(db, parseInput(idSchema, raw))),
+  );
+
+  ipcMain.handle(IPC.sessionsSelection, (_event, raw) =>
+    asIpc(() => {
+      const input = parseInput(selectionSchema, raw);
+      return setSessionSelection(db, input.sessionId, input.providerId, input.model);
+    }),
   );
 }

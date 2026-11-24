@@ -15,6 +15,7 @@ import {
   resolvedTheme,
 } from './ipc/settings.ipc';
 import { registerProviderIpc } from './ipc/providers.ipc';
+import { registerFileIpc } from './ipc/files.ipc';
 import { broadcastApprovalRequest, broadcastChatEvent, registerChatIpc } from './ipc/chat.ipc';
 import { AgenticwayService } from './agent/agenticway-service';
 import { ApprovalBridge } from './agent/approval-bridge';
@@ -69,6 +70,7 @@ function bootstrap(): void {
     registerSessionIpc(db);
     registerSettingsIpc(db);
     registerProviderIpc(db);
+    registerFileIpc(db);
 
     const agenticway = new AgenticwayService(paths.agenticway);
     const approvals = new ApprovalBridge(broadcastApprovalRequest);

@@ -1,55 +1,72 @@
-import { useEffect, useState } from 'react';
-import type { Project } from '@shared/contracts/project.contract';
-import type { ResolvedTheme } from '@shared/contracts/common.contract';
+import { useEffect } from 'react';
 import { TitleBar } from '../components/title-bar';
+import { Toasts } from '../components/toasts';
 import { WelcomeScreen } from '../features/welcome/welcome-screen';
-
-function initialTheme(): ResolvedTheme {
-  const stored = window.localStorage.getItem('mayacode.theme');
-  if (stored === 'light' || stored === 'dark') {
-    return stored;
-  }
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
+import { WorkspaceScreen } from '../features/workspace/workspace-screen';
+import { SettingsModal } from '../features/settings/settings-modal';
+import { ApprovalDialog } from '../features/approvals/approval-dialog';
+import { useWorkspaceStore } from '../stores/store';
+import { useBootstrap } from './use-bootstrap';
 
 export function App(): React.JSX.Element {
-  const [theme, setTheme] = useState<ResolvedTheme>(initialTheme);
-  const [project, setProject] = useState<Project | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  useBootstrap();
+  const initialized = useWorkspaceStore((state) => state.initialized);
+  const project = useWorkspaceStore((state) => state.project);
+  const theme = useWorkspaceStore((state) => state.theme);
+  const settingsOpen = useWorkspaceStore((state) => state.settingsOpen);
+  const approval = useWorkspaceStore((state) => state.approval);
+  const openSettings = useWorkspaceStore((state) => state.openSettings);
+  const closeSettings = useWorkspaceStore((state) => state.closeSettings);
+  const setTheme = useWorkspaceStore((state) => state.setTheme);
+  const openProjectDialog = useWorkspaceStore((state) => state.openProjectDialog);
+  const closeFile = useWorkspaceStore((state) => state.closeFile);
 
   useEffect(() => {
-    document.documentElement.dataset['theme'] = theme;
-    window.localStorage.setItem('mayacode.theme', theme);
-  }, [theme]);
-
-  async function openProject(): Promise<void> {
-    setError(null);
-    try {
-      const result = await window.mayacode.project.openDialog();
-      if (!result.ok) {
-        setError(result.error.message);
+    const handler = (event: KeyboardEvent): void => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'o') {
+        event.preventDefault();
+        void openProjectDialog();
         return;
       }
-      if (result.data) {
-        setProject(result.data);
+      if ((event.ctrlKey || event.metaKey) && event.key === ',') {
+        event.preventDefault();
+        openSettings();
+        return;
       }
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to open the project');
-    }
-  }
+      if (event.key === 'Escape') {
+        if (useWorkspaceStore.getState().settingsOpen) {
+          closeSettings();
+        } else if (useWorkspaceStore.getState().approval) {
+          void useWorkspaceStore.getState().respondApproval(false);
+        } else if (useWorkspaceStore.getState().openFilePath) {
+          closeFile();
+        }
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [openProjectDialog, openSettings, closeSettings, closeFile]);
 
   return (
     <div className="flex h-full flex-col bg-canvas text-ink">
-      <TitleBar projectName={project?.name} theme={theme} onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))} />
+      <TitleBar
+        projectName={project?.name ?? null}
+        theme={theme}
+        onToggleTheme={() => void setTheme(theme === 'dark' ? 'light' : 'dark')}
+        onOpenSettings={() => openSettings()}
+      />
       <main className="min-h-0 flex-1">
-        {project ? (
-          <div className="grid h-full place-items-center text-[13px] text-ink-muted">
-            Workspace for {project.name} is being prepared.
-          </div>
+        {!initialized ? (
+          <div className="grid h-full place-items-center text-[12.5px] text-ink-faint">Loading workspace</div>
+        ) : project ? (
+          <WorkspaceScreen />
         ) : (
-          <WelcomeScreen error={error} onOpenProject={openProject} />
+          <WelcomeScreen />
         )}
       </main>
+      {settingsOpen ? <SettingsModal /> : null}
+      {approval ? <ApprovalDialog request={approval} /> : null}
+      <Toasts />
     </div>
   );
 }
