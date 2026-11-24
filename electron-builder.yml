@@ -16,7 +16,8 @@ linux:
       arch:
         - x64
   category: Development
-  icon: build/icon.png
+  icon: build/icons
+  syncDesktopName: true
   maintainer: Mayastra Nawaloka Nusantara <developer.mayastranawaloka@gmail.com>
   vendor: Mayastra Nawaloka Nusantara
   synopsis: Monochrome local-first AI coding harness

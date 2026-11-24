@@ -74,13 +74,17 @@ fi
 ok "Electron runtime present at node_modules/electron/dist/electron"
 
 log "Scanning the working tree for committed secrets"
-if git grep -nIE '(oc_sk_[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{32,}|ghp_[A-Za-z0-9]{30,}|BEGIN [A-Z ]*PRIVATE KEY)' -- . ':!package-lock.json' >/tmp/mayacode-secret-scan.$$.txt 2>/dev/null; then
-  cat /tmp/mayacode-secret-scan.$$.txt
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  if git grep -nIE '(oc_sk_[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{32,}|ghp_[A-Za-z0-9]{30,}|BEGIN [A-Z ]*PRIVATE KEY)' -- . ':!package-lock.json' >/tmp/mayacode-secret-scan.$$.txt 2>/dev/null; then
+    cat /tmp/mayacode-secret-scan.$$.txt
+    rm -f /tmp/mayacode-secret-scan.$$.txt
+    die "Potential secret material found in the repository"
+  fi
   rm -f /tmp/mayacode-secret-scan.$$.txt
-  die "Potential secret material found in the repository"
+  ok "Secret scan clean"
+else
+  warn "Not a git checkout, skipping the committed secret scan"
 fi
-rm -f /tmp/mayacode-secret-scan.$$.txt
-ok "Secret scan clean"
 
 log "Running the dependency audit"
 if npm audit --audit-level=high --omit=dev >/tmp/mayacode-audit.$$.txt 2>&1; then

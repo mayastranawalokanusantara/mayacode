@@ -192,7 +192,7 @@ The system instructions are assembled in this order:
 Composition rules:
 
 - Global rules are included before project rules so project rules take precedence.
-- Total instruction size is capped at 60,000 characters. When exceeded, the project rules and skill index are preserved and the global rules are truncated with a marker.
+- Total instruction size is capped at 90,000 characters. When exceeded, the project rules and skill index are preserved and the global rules are truncated with a marker.
 - The runtime never invents rules when the bundle is absent. It shows a warning in the UI and continues with built in guidance.
 
 ## 5. Mayaagenticway integration
