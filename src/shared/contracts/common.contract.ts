@@ -1,0 +1,53 @@
+export type AppErrorCode =
+  | 'INVALID_INPUT'
+  | 'NOT_FOUND'
+  | 'PROJECT_UNREADABLE'
+  | 'PATH_OUTSIDE_PROJECT'
+  | 'FILE_TOO_LARGE'
+  | 'BINARY_FILE'
+  | 'NO_PROVIDER'
+  | 'NO_API_KEY'
+  | 'UNAUTHORIZED'
+  | 'PROVIDER_UNREACHABLE'
+  | 'PROVIDER_ERROR'
+  | 'RUN_ABORTED'
+  | 'RUN_IN_PROGRESS'
+  | 'KEY_STORE_UNAVAILABLE'
+  | 'AGENTICWAY_MISSING'
+  | 'INTERNAL';
+
+export type AppError = {
+  code: AppErrorCode;
+  message: string;
+  detail?: string;
+};
+
+export type IpcResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; error: AppError };
+
+export type ThemeMode = 'system' | 'light' | 'dark';
+export type ResolvedTheme = 'light' | 'dark';
+
+export type Preferences = {
+  theme: ThemeMode;
+  defaultProviderId: string | null;
+  defaultModel: string | null;
+  lastProjectId: string | null;
+  lastSessionId: string | null;
+};
+
+export type AppInfo = {
+  name: string;
+  version: string;
+  electron: string;
+  platform: string;
+};
+
+export type AgenticwayStatus = {
+  installed: boolean;
+  path: string;
+  ruleBytes: number;
+  skillCount: number;
+  error?: string;
+};

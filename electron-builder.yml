@@ -1,0 +1,36 @@
+appId: com.mayastranawaloka.mayacode
+productName: Mayacode
+copyright: Copyright (c) 2026 Mayastra Nawaloka Nusantara
+directories:
+  output: dist
+  buildResources: build
+asar: true
+npmRebuild: false
+files:
+  - out/**/*
+  - package.json
+  - "!**/*.map"
+linux:
+  target:
+    - target: deb
+      arch:
+        - x64
+  category: Development
+  icon: build/icon.png
+  maintainer: Mayastra Nawaloka Nusantara <developer.mayastranawaloka@gmail.com>
+  vendor: Mayastra Nawaloka Nusantara
+  synopsis: Monochrome local-first AI coding harness
+  description: |
+    Mayacode pairs a local project explorer with a focused AI chat surface and a
+    read-only Monaco source viewer. Provider keys stay on your machine and all
+    state lives in local SQLite.
+  artifactName: mayacode_${version}_${arch}.deb
+  desktop:
+    entry:
+      Name: Mayacode
+      Comment: Monochrome local-first AI coding harness
+      Categories: Development;IDE;
+      StartupWMClass: Mayacode
+deb:
+  priority: optional
+  compression: xz

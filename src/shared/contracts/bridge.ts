@@ -1,0 +1,64 @@
+import type {
+  AppError,
+  AgenticwayStatus,
+  AppInfo,
+  IpcResult,
+  Preferences,
+  ThemeMode,
+} from './common.contract';
+import type { ChatMessage, ChatStreamEvent, ApprovalRequest, Session, ToolActivity } from './chat.contract';
+import type { FileContent, FileNode, Project } from './project.contract';
+import type { ModelInfo, ProviderInput, ProviderTestResult, ProviderUpdate, ProviderView } from './provider.contract';
+
+export type Unsubscribe = () => void;
+
+export type MayacodeBridge = {
+  project: {
+    openDialog(): Promise<IpcResult<Project | null>>;
+    list(): Promise<IpcResult<Project[]>>;
+    activate(projectId: string): Promise<IpcResult<Project>>;
+    remove(projectId: string): Promise<IpcResult<null>>;
+  };
+  files: {
+    list(projectId: string, relativePath: string): Promise<IpcResult<FileNode[]>>;
+    read(projectId: string, relativePath: string): Promise<IpcResult<FileContent>>;
+  };
+  sessions: {
+    list(projectId: string): Promise<IpcResult<Session[]>>;
+    create(projectId: string, providerId: string | null, model: string | null): Promise<IpcResult<Session>>;
+    rename(sessionId: string, title: string): Promise<IpcResult<Session>>;
+    remove(sessionId: string): Promise<IpcResult<null>>;
+    messages(sessionId: string): Promise<IpcResult<ChatMessage[]>>;
+  };
+  providers: {
+    list(): Promise<IpcResult<ProviderView[]>>;
+    create(input: ProviderInput): Promise<IpcResult<ProviderView>>;
+    update(id: string, patch: ProviderUpdate): Promise<IpcResult<ProviderView>>;
+    remove(id: string): Promise<IpcResult<null>>;
+    test(id: string): Promise<IpcResult<ProviderTestResult>>;
+    models(providerId: string, refresh: boolean): Promise<IpcResult<ModelInfo[]>>;
+  };
+  chat: {
+    send(sessionId: string, text: string): Promise<IpcResult<{ runId: string }>>;
+    stop(runId: string): Promise<IpcResult<null>>;
+    respondToApproval(approvalId: string, approved: boolean): Promise<IpcResult<null>>;
+    onEvent(listener: (event: ChatStreamEvent) => void): Unsubscribe;
+    onApproval(listener: (request: ApprovalRequest) => void): Unsubscribe;
+    onToolActivity(listener: (tool: ToolActivity) => void): Unsubscribe;
+  };
+  settings: {
+    get(): Promise<IpcResult<Preferences>>;
+    update(patch: Partial<Preferences>): Promise<IpcResult<Preferences>>;
+    setTheme(theme: ThemeMode): Promise<IpcResult<Preferences>>;
+  };
+  system: {
+    appInfo(): Promise<IpcResult<AppInfo>>;
+    agenticway(): Promise<IpcResult<AgenticwayStatus>>;
+    reloadAgenticway(): Promise<IpcResult<AgenticwayStatus>>;
+    windowAction(action: 'minimize' | 'maximize' | 'close'): Promise<IpcResult<null>>;
+    onThemeChanged(listener: (theme: 'light' | 'dark') => void): Unsubscribe;
+  };
+};
+
+export type BridgeResult<T> = IpcResult<T>;
+export type BridgeError = AppError;
