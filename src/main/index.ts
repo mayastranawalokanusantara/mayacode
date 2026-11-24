@@ -15,6 +15,10 @@ import {
   resolvedTheme,
 } from './ipc/settings.ipc';
 import { registerProviderIpc } from './ipc/providers.ipc';
+import { broadcastApprovalRequest, broadcastChatEvent, registerChatIpc } from './ipc/chat.ipc';
+import { AgenticwayService } from './agent/agenticway-service';
+import { ApprovalBridge } from './agent/approval-bridge';
+import { AgentRuntime } from './agent/agent-runtime';
 import { seedPresetProviders } from './providers/provider.service';
 import { setAppVersion } from './app-version';
 
@@ -65,6 +69,11 @@ function bootstrap(): void {
     registerSessionIpc(db);
     registerSettingsIpc(db);
     registerProviderIpc(db);
+
+    const agenticway = new AgenticwayService(paths.agenticway);
+    const approvals = new ApprovalBridge(broadcastApprovalRequest);
+    const runtime = new AgentRuntime(db, agenticway, approvals, broadcastChatEvent);
+    registerChatIpc(runtime, agenticway);
 
     nativeTheme.on('updated', () => {
       if (db) {

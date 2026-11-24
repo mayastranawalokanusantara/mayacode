@@ -1,0 +1,129 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import type { AgentInputItem } from '@openai/agents';
+import { migrate } from '@main/db/database';
+import { upsertProject } from '@main/db/repositories/projects.repository';
+import { createSession } from '@main/db/repositories/sessions.repository';
+import { listMessages } from '@main/db/repositories/messages.repository';
+import { SqliteAgentSession, describeItem } from '@main/agent/sqlite-session';
+import { loadAgenticway, readSkill, toAgenticwayStatus } from '@main/agent/agenticway-loader';
+import { buildInstructions } from '@main/agent/instructions';
+
+function createDatabase(): DatabaseSync {
+  const db = new DatabaseSync(':memory:');
+  db.exec('PRAGMA foreign_keys = ON');
+  migrate(db);
+  return db;
+}
+
+function userItem(text: string): AgentInputItem {
+  return { type: 'message', role: 'user', content: [{ type: 'input_text', text }] } as AgentInputItem;
+}
+
+describe('sqlite agent session', () => {
+  it('derives display rows for messages, tool calls, and results', () => {
+    expect(describeItem(userItem('hello'))).toEqual({ role: 'user', text: 'hello' });
+    expect(
+      describeItem({
+        type: 'message',
+        role: 'assistant',
+        content: [{ type: 'output_text', text: 'hi there' }],
+      } as AgentInputItem),
+    ).toEqual({ role: 'assistant', text: 'hi there' });
+    expect(
+      describeItem({
+        type: 'function_call',
+        callId: 'call-1',
+        name: 'read_file',
+        arguments: '{"path":"src/index.ts"}',
+      } as unknown as AgentInputItem),
+    ).toEqual({
+      role: 'tool',
+      text: '',
+      toolCalls: [{ id: 'call-1', name: 'read_file', arguments: '{"path":"src/index.ts"}' }],
+    });
+    expect(
+      describeItem({
+        type: 'function_call_result',
+        callId: 'call-1',
+        output: { type: 'text', text: 'result body' },
+      } as unknown as AgentInputItem),
+    ).toEqual({ role: 'tool', text: 'result body', toolCallId: 'call-1' });
+  });
+
+  it('round trips items and pops the latest one', async () => {
+    const db = createDatabase();
+    const project = upsertProject(db, 'demo', '/tmp/demo');
+    const session = createSession(db, { projectId: project.id, providerId: null, model: null });
+    const store = new SqliteAgentSession(db, session.id);
+
+    const items = [userItem('one'), userItem('two')];
+    await store.addItems(items);
+    const stored = await store.getItems();
+    expect(stored).toHaveLength(2);
+    expect(await store.getSessionId()).toBe(session.id);
+
+    const popped = await store.popItem();
+    expect(popped).toEqual(items[1]);
+    expect(listMessages(db, session.id)).toHaveLength(1);
+
+    await store.clearSession();
+    expect(await store.getItems()).toHaveLength(0);
+    db.close();
+  });
+});
+
+describe('agenticway loader', () => {
+  let root = '';
+
+  beforeEach(async () => {
+    root = await mkdtemp(join(tmpdir(), 'mayacode-agenticway-'));
+    await mkdir(join(root, 'skills', 'alpha'), { recursive: true });
+    await writeFile(join(root, 'AGENTS.md'), '# Rules\nFollow the house rules.\n');
+    await writeFile(
+      join(root, 'skills', 'alpha', 'SKILL.md'),
+      '---\nname: alpha\ndescription: Alpha skill for testing.\n---\n\n# Alpha\nDo the thing.\n',
+    );
+  });
+
+  afterEach(async () => {
+    await rm(root, { recursive: true, force: true });
+  });
+
+  it('loads rules, skill metadata, and status', async () => {
+    const bundle = await loadAgenticway(root);
+    expect(bundle.installed).toBe(true);
+    expect(bundle.skills).toHaveLength(1);
+    expect(bundle.skills[0]?.name).toBe('alpha');
+
+    const status = toAgenticwayStatus(bundle);
+    expect(status.skillCount).toBe(1);
+    expect(status.ruleBytes).toBeGreaterThan(0);
+
+    const skill = await readSkill(bundle, 'alpha');
+    expect(skill).toContain('Do the thing');
+    await expect(readSkill(bundle, 'missing')).rejects.toThrowError(/Unknown skill/);
+  });
+
+  it('reports a missing bundle without throwing', async () => {
+    const bundle = await loadAgenticway(join(root, 'does-not-exist'));
+    expect(bundle.installed).toBe(false);
+    expect(bundle.error).toBeTruthy();
+  });
+
+  it('composes instructions with project rules and the skill index', async () => {
+    const bundle = await loadAgenticway(root);
+    await writeFile(join(root, 'AGENTS.md'), '# Rules\nProject specific rule.\n');
+    const instructions = await buildInstructions(
+      { projectName: 'demo', projectPath: root, activeFilePath: 'src/index.ts' },
+      bundle,
+    );
+    expect(instructions).toContain('You are Mayacode');
+    expect(instructions).toContain('Project specific rule.');
+    expect(instructions).toContain('alpha: Alpha skill for testing.');
+    expect(instructions).toContain('File open in viewer: src/index.ts');
+  });
+});

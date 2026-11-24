@@ -39,7 +39,7 @@ export type MayacodeBridge = {
     models(providerId: string, refresh: boolean): Promise<IpcResult<ModelInfo[]>>;
   };
   chat: {
-    send(sessionId: string, text: string): Promise<IpcResult<{ runId: string }>>;
+    send(sessionId: string, text: string, activeFilePath?: string | null): Promise<IpcResult<{ runId: string }>>;
     stop(runId: string): Promise<IpcResult<null>>;
     respondToApproval(approvalId: string, approved: boolean): Promise<IpcResult<null>>;
     onEvent(listener: (event: ChatStreamEvent) => void): Unsubscribe;

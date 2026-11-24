@@ -116,6 +116,21 @@ export function popLastMessage(db: Database, sessionId: string): ChatMessage | n
   return toChatMessage(row);
 }
 
+export function popLastPayload(db: Database, sessionId: string): unknown | null {
+  const row = db
+    .prepare('SELECT id, payload FROM messages WHERE session_id = ? ORDER BY sequence DESC LIMIT 1')
+    .get(sessionId) as unknown as { id: string; payload: string } | undefined;
+  if (!row) {
+    return null;
+  }
+  db.prepare('DELETE FROM messages WHERE id = ?').run(row.id);
+  try {
+    return JSON.parse(row.payload) as unknown;
+  } catch {
+    return null;
+  }
+}
+
 export function clearMessages(db: Database, sessionId: string): void {
   db.prepare('DELETE FROM messages WHERE session_id = ?').run(sessionId);
 }

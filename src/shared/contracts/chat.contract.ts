@@ -63,6 +63,7 @@ export type ChatStreamEvent =
 export type SendMessageInput = {
   sessionId: string;
   text: string;
+  activeFilePath?: string | null;
 };
 
 export type RunHandle = {

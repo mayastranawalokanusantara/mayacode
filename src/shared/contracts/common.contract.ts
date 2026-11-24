@@ -6,6 +6,7 @@ export type AppErrorCode =
   | 'FILE_TOO_LARGE'
   | 'BINARY_FILE'
   | 'NO_PROVIDER'
+  | 'NO_MODEL'
   | 'NO_API_KEY'
   | 'UNAUTHORIZED'
   | 'PROVIDER_UNREACHABLE'
