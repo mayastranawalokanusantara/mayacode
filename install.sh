@@ -149,9 +149,9 @@ fi
 DEB_ABS="$(cd "$(dirname "${DEB_PATH}")" && pwd)/$(basename "${DEB_PATH}")"
 ok "Package ready: ${DEB_ABS}"
 
-if pgrep -f '/opt/Mayacode/mayacode' >/dev/null 2>&1; then
+if pgrep -f '^/opt/Mayacode/mayacode( |$)' >/dev/null 2>&1; then
   log "Stopping a running Mayacode instance"
-  pkill -f '/opt/Mayacode/mayacode' || true
+  pkill -f '^/opt/Mayacode/mayacode( |$)' || true
   sleep 1
 fi
 
