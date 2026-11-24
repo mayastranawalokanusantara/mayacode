@@ -1,2 +1,148 @@
-# mayacode
-The harness to help u build what in your imagination.
+# Mayacode
+
+Mayacode is a monochrome, local first AI coding harness for Linux. It pairs a project explorer with a focused chat surface and a read only source viewer, so you can read the real code while talking to a model in the same window.
+
+- The left rail always shows the opened project.
+- With no file open, chat takes the center.
+- Opening a file turns the center into a Monaco viewer and moves chat to the right rail.
+- Closing the file returns chat to the center.
+- Provider keys stay on your machine. History lives in local SQLite.
+- Global rules and skills come from [Mayaagenticway](https://github.com/mayastranawalokanusantara/mayaagenticway).
+
+## Preview
+
+![Mayacode workspace](./docs/preview/screenshots/03-chat-light.png)
+
+More states, including dark theme and the split viewer, live in the [visual catalogue](./docs/preview/allpages.md).
+
+## Status
+
+Version 0.1.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is planned for the next release.
+
+## Features
+
+- Open any local folder and browse it with a lazy, read only explorer.
+- Read source with Monaco in a dedicated viewer without leaving the conversation.
+- Chat with streaming output, tool activity rows, and Markdown rendering.
+- Bring your own key for OpenCode Go, DeepSeek, OpenAI, or any OpenAI compatible endpoint.
+- Discover models at runtime from the provider model list.
+- Keep projects, sessions, messages, providers, and preferences in SQLite.
+- Switch between monochrome light and dark themes.
+- Approve every agent file write explicitly.
+- Load Mayaagenticway rules and skills without vendoring them into this repository.
+
+## Requirements
+
+- Ubuntu 24.04 or 26.04, x86_64
+- Node 22 or newer only when building from source
+- A provider API key for the model you want to use
+
+## Install
+
+Terminal install:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/mayastranawalokanusantara/mayacode/main/install.sh | bash
+```
+
+From a checkout:
+
+```bash
+bash build.sh
+bash install.sh
+```
+
+The installer removes a previous package, installs the new Debian package, and then installs Mayaagenticway through its own installer. Use `--no-agenticway` to skip the rules bootstrap or `--agenticway-dir <path>` to use a local rules checkout.
+
+Installed paths:
+
+```text
+/opt/Mayacode/mayacode                  application binary
+/usr/bin/mayacode                       command line entry point
+/usr/share/applications/mayacode.desktop
+${XDG_DATA_HOME:-$HOME/.local/share}/mayacode/mayacode.db
+${XDG_DATA_HOME:-$HOME/.local/share}/mayaagenticway
+```
+
+## Development
+
+```bash
+npm ci --ignore-scripts
+node node_modules/electron/install.js
+npm run dev
+```
+
+Useful scripts:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run e2e
+bash build.sh
+```
+
+## Providers
+
+Mayacode seeds three presets on first launch:
+
+| Preset | Base URL |
+| --- | --- |
+| OpenCode Go | `https://opencode.ai/inference/go/openai/v1` |
+| DeepSeek | `https://api.deepseek.com/v1` |
+| OpenAI | `https://api.openai.com/v1` |
+
+Add a key in Settings, then pick a model in the composer. Any endpoint that supports `GET /models` and `POST /chat/completions` works through a custom provider.
+
+Keys are encrypted with the operating system key store when available. On systems without a keyring, Mayacode falls back to AES-256-GCM with a `0600` key file in the application data directory. Plaintext keys are never written to SQLite, logs, or the renderer.
+
+OpenCode Go requires a stable `x-opencode-session` header. Mayacode sends it per conversation together with a `mayacode/<version>` user agent.
+
+## Rules and skills
+
+Mayaagenticway is an independent repository. Mayacode reads `AGENTS.md` from the installed bundle, builds a skill index, and lets the agent load a full skill on demand through the `load_skill` tool.
+
+Resolution order:
+
+1. `MAYACODE_AGENTICWAY_HOME`
+2. `MAYAAGENTICWAY_HOME`
+3. `${XDG_DATA_HOME:-$HOME/.local/share}/mayaagenticway`
+
+The application never embeds the rules. If the bundle is missing, Mayacode still works with built in guidance and reports `Rules not installed`.
+
+## Security model
+
+- `contextIsolation` enabled, `nodeIntegration` disabled, renderer sandboxed.
+- All provider traffic runs in the Electron main process.
+- The renderer receives masked key previews only.
+- File reads and writes are confined to the project root with real path checks.
+- `.git` is never readable or writable by the agent.
+- Agent writes require explicit approval and time out as denied after 120 seconds.
+- Logs redact bearer tokens and key shaped strings.
+
+## Architecture
+
+The source follows a semantic atomic layout:
+
+```text
+src/main       Electron main process, SQLite, providers, agent runtime
+src/preload    typed context bridge
+src/renderer   React 19 interface
+src/shared     contracts shared by all processes
+docs/prds      product, architecture, agent, interface, and packaging specs
+```
+
+Design decisions and contracts live in [`docs/prds`](./docs/prds).
+
+## Testing
+
+Unit tests run with Vitest. End to end tests launch the real Electron window with Playwright against a local mock provider, so no credentials are required in CI. Visual evidence is stored under `docs/preview`.
+
+```bash
+npm test
+npm run e2e
+```
+
+## License
+
+MIT. Copyright (c) 2026 Mayastra Nawaloka Nusantara.

@@ -1,0 +1,109 @@
+import { existsSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { expect, test } from '@playwright/test';
+import { MockProvider } from './mock-provider';
+import {
+  createWorkspaceFixture,
+  launchMayacode,
+  screenshot,
+  stubProjectDialog,
+  type LaunchedApp,
+} from './helpers';
+
+let mock: MockProvider;
+let fixture: { projectDir: string; bundleDir: string; dataDir: string };
+let launched: LaunchedApp;
+const pageErrors: string[] = [];
+
+test.describe.serial('mayacode workspace', () => {
+  test.beforeAll(async () => {
+    mock = new MockProvider();
+    await mock.start();
+    fixture = await createWorkspaceFixture();
+    launched = await launchMayacode({ dataDir: fixture.dataDir, bundleDir: fixture.bundleDir });
+    launched.window.on('pageerror', (error) => pageErrors.push(error.message));
+    await stubProjectDialog(launched.app, fixture.projectDir);
+  });
+
+  test.afterAll(async () => {
+    await launched?.app.close();
+    await mock?.stop();
+    await rm(fixture.dataDir, { recursive: true, force: true });
+  });
+
+  test('welcome surface, project open, provider, chat, viewer, approval, restore', async () => {
+    const { window } = launched;
+
+    await expect(window.getByText('Open a project to begin')).toBeVisible();
+    await screenshot(window, '01-welcome-light.png');
+    await window.getByRole('button', { name: 'Switch to dark theme' }).click();
+    await screenshot(window, '02-welcome-dark.png');
+    await window.getByRole('button', { name: 'Switch to light theme' }).click();
+
+    await window.getByRole('button', { name: 'Open project' }).click();
+    await expect(window.getByText('Explorer')).toBeVisible();
+    await expect(window.getByText('Rules active')).toBeVisible();
+
+    await window.getByRole('button', { name: 'Open settings' }).click();
+    const settings = window.getByRole('dialog', { name: 'Settings' });
+    await expect(settings).toBeVisible();
+    await settings.getByRole('button', { name: 'Add provider' }).click();
+    await settings.getByLabel('Name').fill('Mock Provider');
+    await settings.getByLabel('Base URL').fill(mock.baseUrl);
+    await settings.getByLabel('API key').fill('test-key');
+    await settings.getByRole('button', { name: 'Add provider', exact: true }).click();
+    await expect(window.getByRole('status').filter({ hasText: 'Provider added' })).toBeVisible();
+    await expect(settings.getByText('Mock Provider')).toBeVisible();
+    await window.getByRole('button', { name: 'Dismiss notification' }).click();
+    await expect(window.getByRole('status')).toHaveCount(0);
+    await screenshot(window, '07-providers-settings.png');
+    await settings.getByRole('button', { name: 'Appearance' }).click();
+    await screenshot(window, '10-appearance-settings.png');
+    await settings.getByRole('button', { name: 'Close settings' }).click();
+
+    await window.getByRole('button', { name: 'Select model' }).click();
+    await window.getByRole('button', { name: 'Mock Provider' }).click();
+    const modelRow = window.getByRole('button', { name: /mock-chat/ });
+    await expect(modelRow).toBeVisible();
+    await modelRow.click();
+
+    const composer = window.getByRole('textbox', { name: 'Prompt' });
+    await composer.fill('Hello there');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('Hello from the mock provider.')).toBeVisible();
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    await screenshot(window, '03-chat-light.png');
+    await window.getByRole('button', { name: 'Switch to dark theme' }).click();
+    await screenshot(window, '04-chat-dark.png');
+    await window.getByRole('button', { name: 'Switch to light theme' }).click();
+
+    await window.evaluate(() => {
+      const row = [...document.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'README.md');
+      row?.click();
+    });
+    await expect(window.locator('.monaco-editor')).toBeVisible();
+    await screenshot(window, '05-viewer-light.png');
+    await window.getByRole('button', { name: 'Switch to dark theme' }).click();
+    await screenshot(window, '06-viewer-dark.png');
+    await window.getByRole('button', { name: 'Switch to light theme' }).click();
+    await window.getByRole('button', { name: 'Close file viewer' }).click();
+
+    await composer.fill('write a note to the project');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    const approval = window.getByRole('dialog', { name: 'Approve file write' });
+    await expect(approval).toBeVisible({ timeout: 30_000 });
+    await screenshot(window, '08-approval-dialog.png');
+    await approval.getByRole('button', { name: 'Deny' }).click();
+    await expect(window.getByText('Write request handled.')).toBeVisible();
+    expect(existsSync(join(fixture.projectDir, 'note.txt'))).toBe(false);
+
+    await launched.app.close();
+    launched = await launchMayacode({ dataDir: fixture.dataDir, bundleDir: fixture.bundleDir });
+    launched.window.on('pageerror', (error) => pageErrors.push(error.message));
+    await expect(launched.window.getByText('Hello from the mock provider.')).toBeVisible();
+    await screenshot(launched.window, '09-restored-session.png');
+
+    expect(pageErrors).toEqual([]);
+  });
+});

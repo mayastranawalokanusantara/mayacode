@@ -1,0 +1,63 @@
+# Mayacode Visual Catalogue
+
+All screenshots are captured at 1536 x 928 from the real Electron window during the Playwright end to end suite. The provider is a local mock server, so no credentials appear in any frame.
+
+## 01. Welcome, light theme
+
+![Welcome light](./screenshots/01-welcome-light.png)
+
+First launch with no project. The open project action, keyboard hint, and missing key notice are visible.
+
+## 02. Welcome, dark theme
+
+![Welcome dark](./screenshots/02-welcome-dark.png)
+
+The same surface after switching to the dark monochrome palette.
+
+## 03. Chat, light theme
+
+![Chat light](./screenshots/03-chat-light.png)
+
+Workspace with the project explorer, a restored session, streamed assistant output, and the composer with model selection.
+
+## 04. Chat, dark theme
+
+![Chat dark](./screenshots/04-chat-dark.png)
+
+The chat surface in dark theme.
+
+## 05. Split viewer, light theme
+
+![Viewer light](./screenshots/05-viewer-light.png)
+
+A README opened in the read only Monaco viewer. Chat moves to the right rail and keeps its state.
+
+## 06. Split viewer, dark theme
+
+![Viewer dark](./screenshots/06-viewer-dark.png)
+
+The split layout in dark theme with matching editor colors.
+
+## 07. Provider settings
+
+![Provider settings](./screenshots/07-providers-settings.png)
+
+Provider registry with the three presets and a custom OpenAI compatible endpoint.
+
+## 08. Write approval
+
+![Approval dialog](./screenshots/08-approval-dialog.png)
+
+Agent initiated file write waits for explicit approval. Denying leaves the project untouched.
+
+## 09. Restored session
+
+![Restored session](./screenshots/09-restored-session.png)
+
+The same session after restarting the application. Messages, tool activity, provider, and model are restored from SQLite.
+
+## 10. Appearance settings
+
+![Appearance settings](./screenshots/10-appearance-settings.png)
+
+Theme selection with System, Light, and Dark options and live swatches.

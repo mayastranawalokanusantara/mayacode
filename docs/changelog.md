@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to Mayacode are documented here. The format follows Keep a Changelog and the project uses semantic versioning.
+
+## 0.1.0 - 2026-11-24
+
+### Added
+
+- Electron 45 desktop shell with a frameless monochrome window.
+- React 19 workspace with welcome surface, recent projects, and provider warning.
+- Lazy project explorer with generated folder skipping and read only file access.
+- Chat surface that centers when idle and moves to a right rail when a file is open.
+- Monaco read only source viewer with language detection and monochrome themes.
+- Streaming agent runtime built on the OpenAI Agents SDK with text, reasoning, tool, usage, abort, and failure events.
+- SQLite persistence for projects, sessions, messages, providers, model cache, usage, and preferences.
+- BYOK provider registry for OpenCode Go, DeepSeek, OpenAI, and custom endpoints.
+- Runtime model discovery from the provider model list.
+- Encrypted key storage through the OS key store with an AES-256-GCM fallback.
+- Project tool suite: list directory, read file, search text, write file with approval, and load skill.
+- External Mayaagenticway rules and skill loading with no vendoring.
+- Provider, appearance, rules, and about settings panels.
+- Debian packaging, build pipeline, terminal installer, uninstaller, and Windows installer scaffold.
+- Vitest unit coverage and Playwright Electron end to end coverage with visual evidence.
+
+### Security
+
+- Renderer sandbox, context isolation, and disabled Node integration.
+- Path guard against traversal, symlink escape, and `.git` access.
+- Secret scanning in the build pipeline and redacted logging.

@@ -1,0 +1,184 @@
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+
+type ChatMessage = {
+  role?: string;
+  content?: unknown;
+};
+
+function textOf(content: unknown): string {
+  if (typeof content === 'string') {
+    return content;
+  }
+  if (Array.isArray(content)) {
+    return content
+      .map((part) => (part && typeof part === 'object' && 'text' in part ? String((part as { text?: unknown }).text ?? '') : ''))
+      .join(' ');
+  }
+  return '';
+}
+
+function lastUserText(messages: ChatMessage[]): string {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const message = messages[index];
+    if (message?.role === 'user') {
+      return textOf(message.content);
+    }
+  }
+  return '';
+}
+
+function readBody(request: IncomingMessage): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    request.on('data', (chunk: Buffer) => chunks.push(chunk));
+    request.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    request.on('error', reject);
+  });
+}
+
+function sendJson(response: ServerResponse, status: number, payload: unknown): void {
+  response.writeHead(status, { 'Content-Type': 'application/json' });
+  response.end(JSON.stringify(payload));
+}
+
+function writeEvent(response: ServerResponse, payload: unknown): void {
+  response.write(`data: ${JSON.stringify(payload)}\n\n`);
+}
+
+function startStream(response: ServerResponse): void {
+  response.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache',
+    Connection: 'keep-alive',
+  });
+}
+
+function finish(response: ServerResponse): void {
+  response.write('data: [DONE]\n\n');
+  response.end();
+}
+
+export class MockProvider {
+  private server: Server | null = null;
+  port = 0;
+
+  get baseUrl(): string {
+    return `http://127.0.0.1:${this.port}/v1`;
+  }
+
+  async start(): Promise<void> {
+    this.server = createServer((request, response) => {
+      void this.handle(request, response);
+    });
+    await new Promise<void>((resolve) => {
+      this.server?.listen(0, '127.0.0.1', () => resolve());
+    });
+    const address = this.server.address();
+    if (!address || typeof address === 'string') {
+      throw new Error('Mock provider failed to bind a port');
+    }
+    this.port = address.port;
+  }
+
+  async stop(): Promise<void> {
+    if (!this.server) {
+      return;
+    }
+    await new Promise<void>((resolve) => this.server?.close(() => resolve()));
+    this.server = null;
+  }
+
+  private async handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
+    if (request.method === 'GET' && request.url?.endsWith('/models')) {
+      sendJson(response, 200, {
+        object: 'list',
+        data: [
+          { id: 'mock-chat', name: 'Mock Chat', context_window: 128000 },
+          { id: 'mock-small', name: 'Mock Small', context_window: 32000 },
+        ],
+      });
+      return;
+    }
+
+    if (request.method === 'POST' && request.url?.endsWith('/chat/completions')) {
+      const raw = await readBody(request);
+      let body: { messages?: ChatMessage[]; stream?: boolean } = {};
+      try {
+        body = JSON.parse(raw) as { messages?: ChatMessage[]; stream?: boolean };
+      } catch {
+        sendJson(response, 400, { error: { message: 'Invalid JSON body' } });
+        return;
+      }
+      const messages = body.messages ?? [];
+      const hasToolResult = messages.some((message) => message.role === 'tool');
+      const userText = lastUserText(messages);
+      const wantsWrite = /write/i.test(userText) && !hasToolResult;
+      const content = hasToolResult ? 'Write request handled.' : 'Hello from the mock provider.';
+
+      startStream(response);
+      writeEvent(response, {
+        id: 'mock-1',
+        object: 'chat.completion.chunk',
+        created: Math.floor(Date.now() / 1000),
+        model: 'mock-chat',
+        choices: [{ index: 0, delta: { role: 'assistant', content: '' }, finish_reason: null }],
+      });
+
+      if (wantsWrite) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_write',
+                    type: 'function',
+                    function: { name: 'write_file', arguments: '{"path":"note.txt","content":"hello from mock"}' },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+        });
+        finish(response);
+        return;
+      }
+
+      for (const piece of content.split(' ')) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: { content: `${piece} ` }, finish_reason: null }],
+        });
+      }
+      writeEvent(response, {
+        id: 'mock-1',
+        object: 'chat.completion.chunk',
+        created: Math.floor(Date.now() / 1000),
+        model: 'mock-chat',
+        choices: [{ index: 0, delta: {}, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 12, completion_tokens: 6, total_tokens: 18 },
+      });
+      finish(response);
+      return;
+    }
+
+    sendJson(response, 404, { error: { message: 'Not found' } });
+  }
+}
