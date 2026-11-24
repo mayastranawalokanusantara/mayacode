@@ -33,6 +33,10 @@ const sendSchema = z
 
 const runSchema = z.string().min(1).max(200);
 
+const compactSchema = z.object({
+  sessionId: z.string().min(1).max(200),
+});
+
 const approvalSchema = z.object({
   approvalId: z.string().min(1).max(200),
   approved: z.boolean(),
@@ -65,6 +69,13 @@ export function registerChatIpc(
     asIpc(() => {
       runtime.stop(parseInput(runSchema, raw));
       return null;
+    }),
+  );
+
+  ipcMain.handle(IPC.chatCompact, (_event, raw) =>
+    asIpc(async () => {
+      const input = parseInput(compactSchema, raw);
+      return runtime.compactNow(input.sessionId);
     }),
   );
 

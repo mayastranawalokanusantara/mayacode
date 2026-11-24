@@ -4,6 +4,7 @@ import type { ImageAttachment } from '@shared/contracts/chat.contract';
 import { useWorkspaceStore } from '../../stores/store';
 import { MAX_IMAGES, imageFilesFromClipboard, toImageAttachments } from '../../lib/images';
 import { ModelPicker } from './model-picker';
+import { ContextBar } from './context-bar';
 
 type ComposerProps = {
   value: string;
@@ -74,6 +75,7 @@ export function Composer({
         className="pointer-events-none absolute inset-x-0 -top-12 h-12 bg-[linear-gradient(to_top,var(--canvas),transparent)]"
       />
       <div className="relative mx-auto w-full max-w-[760px]">
+        <ContextBar />
         <div className="rounded-xl border border-line bg-transparent transition-shadow focus-within:border-line-strong focus-within:shadow-[0_0_0_3px_var(--focus)]">
           {images.length > 0 ? (
             <div className="flex flex-wrap gap-2 px-3 pt-3">

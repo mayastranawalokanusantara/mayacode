@@ -7,7 +7,7 @@ import type { AgentInputItem } from '@openai/agents';
 import { migrate } from '@main/db/database';
 import { upsertProject } from '@main/db/repositories/projects.repository';
 import { createSession } from '@main/db/repositories/sessions.repository';
-import { listMessages } from '@main/db/repositories/messages.repository';
+import { appendMessage, listMessages } from '@main/db/repositories/messages.repository';
 import { SqliteAgentSession, describeItem } from '@main/agent/sqlite-session';
 import { loadAgenticway, readSkill, toAgenticwayStatus } from '@main/agent/agenticway-loader';
 import { buildInstructions } from '@main/agent/instructions';
@@ -72,6 +72,49 @@ describe('sqlite agent session', () => {
 
     await store.clearSession();
     expect(await store.getItems()).toHaveLength(0);
+    db.close();
+  });
+
+  it('attaches turn usage and replays history after a compaction marker', async () => {
+    const db = createDatabase();
+    const project = upsertProject(db, 'demo', '/tmp/demo');
+    const session = createSession(db, { projectId: project.id, providerId: null, model: null });
+    const store = new SqliteAgentSession(db, session.id);
+
+    store.setPendingUsage({ inputTokens: 1200, outputTokens: 80 });
+    await store.addItems([
+      {
+        type: 'message',
+        role: 'assistant',
+        content: [{ type: 'output_text', text: 'first answer' }],
+      } as AgentInputItem,
+    ]);
+    expect(listMessages(db, session.id)[0]?.usage).toEqual({ inputTokens: 1200, outputTokens: 80 });
+
+    appendMessage(db, {
+      sessionId: session.id,
+      role: 'system',
+      payload: {
+        type: 'message',
+        role: 'user',
+        content: [{ type: 'input_text', text: 'Context handoff summary' }],
+      },
+      text: 'Context handoff summary',
+      isCompaction: true,
+      compaction: {
+        summary: 'Context handoff summary',
+        createdAt: new Date().toISOString(),
+        reason: 'manual',
+        beforeMessages: 1,
+        estimatedTokens: 6,
+      },
+    });
+    await store.addItems([userItem('after compaction')]);
+
+    const replayed = await store.getItems();
+    expect(replayed).toHaveLength(2);
+    expect(JSON.stringify(replayed)).toContain('Context handoff summary');
+    expect(JSON.stringify(replayed)).not.toContain('first answer');
     db.close();
   });
 });

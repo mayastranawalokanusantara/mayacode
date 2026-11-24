@@ -18,6 +18,14 @@ export type TokenUsage = {
   outputTokens: number;
 };
 
+export type CompactionInfo = {
+  summary: string;
+  createdAt: string;
+  reason: 'auto' | 'manual';
+  beforeMessages: number;
+  estimatedTokens: number;
+};
+
 export type ChatMessage = {
   id: string;
   sessionId: string;
@@ -29,6 +37,7 @@ export type ChatMessage = {
   toolCallId?: string;
   usage?: TokenUsage;
   images?: ImageAttachment[];
+  compaction?: CompactionInfo;
 };
 
 export type Session = {
@@ -37,6 +46,8 @@ export type Session = {
   title: string;
   providerId: string | null;
   model: string | null;
+  contextTokens: number;
+  contextWindow: number | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -47,6 +58,7 @@ export type ToolActivity = {
   target: string;
   status: 'running' | 'completed' | 'failed';
   detail?: string;
+  usage?: TokenUsage;
 };
 
 export type ApprovalRequest = {
@@ -64,6 +76,17 @@ export type ChatStreamEvent =
   | { runId: string; sessionId: string; type: 'tool_started'; tool: ToolActivity }
   | { runId: string; sessionId: string; type: 'tool_finished'; tool: ToolActivity }
   | { runId: string; sessionId: string; type: 'message_committed'; message: ChatMessage }
+  | { runId: string; sessionId: string; type: 'turn_usage'; turn: number; usage: TokenUsage }
+  | { runId: string | null; sessionId: string; type: 'compaction_started'; reason: 'auto' | 'manual' }
+  | {
+      runId: string | null;
+      sessionId: string;
+      type: 'compaction_finished';
+      summary: string;
+      estimatedTokens: number;
+      usage?: TokenUsage;
+    }
+  | { runId: string | null; sessionId: string; type: 'compaction_failed'; error: { code: string; message: string } }
   | { runId: string; sessionId: string; type: 'run_finished'; usage?: TokenUsage }
   | { runId: string; sessionId: string; type: 'run_failed'; error: { code: string; message: string; detail?: string } }
   | { runId: string; sessionId: string; type: 'run_cancelled' };

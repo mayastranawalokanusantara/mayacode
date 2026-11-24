@@ -37,7 +37,12 @@ export function createSessionActions(
       if (!session) {
         return;
       }
-      set({ activeSessionId: session.id, messages: [], streaming: { runId: null, text: '', reasoning: '', tools: [] } });
+      set({
+        activeSessionId: session.id,
+        messages: [],
+        contextTokens: session.contextTokens,
+        streaming: { runId: null, text: '', reasoning: '', tools: [], turns: [], compacting: false },
+      });
       await get().loadMessages(session.id);
 
       let providerId =
@@ -49,10 +54,15 @@ export function createSessionActions(
       const model = session.model ?? get().selectedModel ?? null;
       set({ selectedProviderId: providerId, selectedModel: model });
 
-      if (providerId && model && (session.providerId !== providerId || session.model !== model)) {
+      const needsContextWindow = session.contextWindow === null;
+      if (
+        providerId &&
+        model &&
+        (needsContextWindow || session.providerId !== providerId || session.model !== model)
+      ) {
         try {
           const updated = await call(window.mayacode.sessions.updateSelection(session.id, providerId, model));
-          set({ sessions: upsertSession(get().sessions, updated) });
+          set({ sessions: upsertSession(get().sessions, updated), contextTokens: updated.contextTokens });
         } catch (error) {
           get().pushNotice('error', errorMessage(error));
         }
@@ -83,7 +93,7 @@ export function createSessionActions(
           if (sessions[0]) {
             await get().selectSession(sessions[0].id);
           } else {
-            set({ activeSessionId: null, messages: [] });
+            set({ activeSessionId: null, messages: [], contextTokens: 0 });
             await get().createSession();
           }
         }

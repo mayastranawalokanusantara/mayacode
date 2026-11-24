@@ -1,11 +1,15 @@
 import type { ChatStreamEvent } from '@shared/contracts/chat.contract';
 import { call, errorMessage } from '../../lib/bridge';
-import type { StoreGet, StoreSet, WorkspaceActions } from '../types';
+import type { StoreGet, StoreSet, WorkspaceActions, StreamingState } from '../types';
+
+function emptyStreaming(runId: string | null = null): StreamingState {
+  return { runId, text: '', reasoning: '', tools: [], turns: [], compacting: false };
+}
 
 export function createChatActions(
   set: StoreSet,
   get: StoreGet,
-): Pick<WorkspaceActions, 'send' | 'stop' | 'handleChatEvent'> {
+): Pick<WorkspaceActions, 'send' | 'stop' | 'compactContext' | 'handleChatEvent'> {
   return {
     send: async (text, images = []) => {
       const sessionId = get().activeSessionId;
@@ -29,9 +33,10 @@ export function createChatActions(
       }
       try {
         const handle = await call(window.mayacode.chat.send(sessionId, text, get().openFilePath, images));
-        set({ streaming: { runId: handle.runId, text: '', reasoning: '', tools: [] } });
+        set({ streaming: emptyStreaming(handle.runId) });
         await get().loadMessages(sessionId);
       } catch (error) {
+        set({ streaming: emptyStreaming() });
         get().pushNotice('error', errorMessage(error));
       }
     },
@@ -48,13 +53,34 @@ export function createChatActions(
       }
     },
 
+    compactContext: async () => {
+      const sessionId = get().activeSessionId;
+      if (!sessionId) {
+        return;
+      }
+      try {
+        const result = await call(window.mayacode.chat.compact(sessionId));
+        await get().loadMessages(sessionId);
+        const project = get().project;
+        if (project) {
+          const sessions = await call(window.mayacode.sessions.list(project.id));
+          set({ sessions });
+        }
+        set({ contextTokens: result.estimatedTokens });
+        get().pushNotice('success', 'Context compacted');
+      } catch (error) {
+        set((state) => ({ streaming: { ...state.streaming, compacting: false } }));
+        get().pushNotice('error', errorMessage(error));
+      }
+    },
+
     handleChatEvent: (event: ChatStreamEvent) => {
       const state = get();
       if (event.sessionId !== state.activeSessionId) {
         return;
       }
       if (event.type === 'run_started') {
-        set({ streaming: { runId: event.runId, text: '', reasoning: '', tools: [] } });
+        set({ streaming: emptyStreaming(event.runId) });
         return;
       }
       if (event.type === 'text_delta') {
@@ -70,26 +96,47 @@ export function createChatActions(
         set({ streaming: { ...state.streaming, tools: [...others, event.tool] } });
         return;
       }
+      if (event.type === 'turn_usage') {
+        set({
+          contextTokens: event.usage.inputTokens,
+          streaming: { ...state.streaming, turns: [...state.streaming.turns, { turn: event.turn, usage: event.usage }] },
+        });
+        return;
+      }
+      if (event.type === 'compaction_started') {
+        set({ streaming: { ...state.streaming, compacting: true } });
+        return;
+      }
+      if (event.type === 'compaction_finished') {
+        set({ contextTokens: event.estimatedTokens, streaming: { ...state.streaming, compacting: false } });
+        void get().loadMessages(event.sessionId);
+        return;
+      }
+      if (event.type === 'compaction_failed') {
+        set({ streaming: { ...state.streaming, compacting: false } });
+        return;
+      }
       if (event.type === 'run_failed') {
-        set({ streaming: { runId: null, text: '', reasoning: '', tools: [] } });
+        set({ streaming: emptyStreaming() });
         get().pushNotice('error', event.error.message);
         void get().loadMessages(event.sessionId);
         return;
       }
       if (event.type === 'run_cancelled') {
-        set({ streaming: { runId: null, text: '', reasoning: '', tools: [] } });
+        set({ streaming: emptyStreaming() });
         void get().loadMessages(event.sessionId);
         return;
       }
       if (event.type === 'run_finished') {
         void (async () => {
           await get().loadMessages(event.sessionId);
-          set({ streaming: { runId: null, text: '', reasoning: '', tools: [] } });
+          set({ streaming: emptyStreaming() });
           const project = get().project;
           if (project) {
             try {
               const sessions = await call(window.mayacode.sessions.list(project.id));
-              set({ sessions });
+              const active = sessions.find((session) => session.id === event.sessionId);
+              set({ sessions, ...(active ? { contextTokens: active.contextTokens } : {}) });
             } catch {
               /* session list refresh is best effort */
             }

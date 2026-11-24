@@ -2,10 +2,11 @@ import type { AgentInputItem, Session } from '@openai/agents';
 import type { Database } from '../db/database';
 import {
   appendMessage,
-  listMessagePayloads,
+  latestCompactionSequence,
+  listMessagePayloadsFrom,
   popLastPayload,
 } from '../db/repositories/messages.repository';
-import type { MessageRole, ToolCallSummary } from '@shared/contracts/chat.contract';
+import type { MessageRole, TokenUsage, ToolCallSummary } from '@shared/contracts/chat.contract';
 
 function contentText(content: unknown): string {
   if (typeof content === 'string') {
@@ -95,25 +96,42 @@ function stripDisplayFields(item: AgentInputItem): AgentInputItem {
 }
 
 export class SqliteAgentSession implements Session {
+  private pendingUsage: TokenUsage | null = null;
+
   constructor(
     private readonly db: Database,
     private readonly sessionId: string,
   ) {}
+
+  setPendingUsage(usage: TokenUsage): void {
+    this.pendingUsage = usage;
+  }
 
   async getSessionId(): Promise<string> {
     return this.sessionId;
   }
 
   async getItems(limit?: number): Promise<AgentInputItem[]> {
-    const payloads = listMessagePayloads(this.db, this.sessionId, limit);
+    const compactionSequence = latestCompactionSequence(this.db, this.sessionId);
+    const payloads = listMessagePayloadsFrom(this.db, this.sessionId, compactionSequence, limit);
     return payloads
       .filter((item): item is AgentInputItem => Boolean(item) && typeof item === 'object')
       .map(stripDisplayFields);
   }
 
   async addItems(items: AgentInputItem[]): Promise<void> {
+    const pending = this.pendingUsage;
+    this.pendingUsage = null;
+    let usageAttached = false;
     for (const item of items) {
       const display = describeItem(item);
+      const usage =
+        !usageAttached && pending && (display.role === 'assistant' || display.role === 'tool')
+          ? pending
+          : undefined;
+      if (usage) {
+        usageAttached = true;
+      }
       appendMessage(this.db, {
         sessionId: this.sessionId,
         role: display.role,
@@ -121,6 +139,7 @@ export class SqliteAgentSession implements Session {
         text: display.text,
         ...(display.toolCalls ? { toolCalls: display.toolCalls } : {}),
         ...(display.toolCallId ? { toolCallId: display.toolCallId } : {}),
+        ...(usage ? { usage } : {}),
       });
     }
   }

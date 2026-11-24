@@ -19,6 +19,7 @@ export const IPC = {
   modelsList: 'models:list',
   chatSend: 'chat:send',
   chatStop: 'chat:stop',
+  chatCompact: 'chat:compact',
   chatEvent: 'chat:event',
   approvalRequest: 'agent:approval-request',
   approvalResponse: 'agent:approval-response',

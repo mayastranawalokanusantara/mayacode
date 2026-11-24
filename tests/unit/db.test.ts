@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DatabaseSync } from 'node:sqlite';
 import { migrate } from '@main/db/database';
+import { MIGRATIONS } from '@main/db/migrations';
 import { upsertProject, listProjects, deleteProject, findProject } from '@main/db/repositories/projects.repository';
 import { createSession, listSessions, renameSession, findSession } from '@main/db/repositories/sessions.repository';
 import {
@@ -25,7 +26,7 @@ describe('database migrations', () => {
     const db = createDatabase();
     migrate(db);
     const rows = db.prepare('SELECT COUNT(*) AS total FROM schema_migrations').get() as { total: number };
-    expect(Number(rows.total)).toBe(2);
+    expect(Number(rows.total)).toBe(MIGRATIONS.length);
     db.close();
   });
 });

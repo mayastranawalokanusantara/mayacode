@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, ChevronDown, Loader2, Wrench, X } from 'lucide-react';
 import type { ToolActivity } from '@shared/contracts/chat.contract';
+import { formatTokens } from '../../lib/format';
 
 export function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
   const [open, setOpen] = useState(false);
@@ -15,6 +16,11 @@ export function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
         <Wrench size={11} className="shrink-0 text-ink-faint" />
         <span className="font-mono text-[11.5px] text-ink">{tool.name}</span>
         {tool.target ? <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink-faint">{tool.target}</span> : <span className="flex-1" />}
+        {tool.usage ? (
+          <span className="shrink-0 tabular-nums text-[10px] text-ink-faint">
+            ↑ {formatTokens(tool.usage.inputTokens)} ↓ {formatTokens(tool.usage.outputTokens)}
+          </span>
+        ) : null}
         {tool.status === 'running' ? (
           <Loader2 size={12} className="shrink-0 animate-spin text-ink-faint" />
         ) : tool.status === 'failed' ? (

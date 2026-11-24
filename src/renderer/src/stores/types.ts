@@ -22,6 +22,8 @@ export type StreamingState = {
   text: string;
   reasoning: string;
   tools: ToolActivity[];
+  turns: Array<{ turn: number; usage: import('@shared/contracts/chat.contract').TokenUsage }>;
+  compacting: boolean;
 };
 
 export type WorkspaceState = {
@@ -43,6 +45,7 @@ export type WorkspaceState = {
   openFilePath: string | null;
   loadingFile: boolean;
   streaming: StreamingState;
+  contextTokens: number;
   themeMode: ThemeMode;
   theme: ResolvedTheme;
   settingsOpen: boolean;
@@ -70,6 +73,7 @@ export type WorkspaceActions = {
   closeFile: () => void;
   send: (text: string, images?: ImageAttachment[]) => Promise<void>;
   stop: () => Promise<void>;
+  compactContext: () => Promise<void>;
   refreshProviders: () => Promise<void>;
   setTheme: (mode: ThemeMode) => Promise<void>;
   applyResolvedTheme: (theme: ResolvedTheme) => void;

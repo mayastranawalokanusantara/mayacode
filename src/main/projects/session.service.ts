@@ -2,6 +2,7 @@ import type { ChatMessage, Session } from '@shared/contracts/chat.contract';
 import type { Database } from '../db/database';
 import { findProject } from '../db/repositories/projects.repository';
 import { findProviderRecord } from '../db/repositories/providers.repository';
+import { findCachedModel } from '../db/repositories/provider-models.repository';
 import {
   createSession,
   deleteSession,
@@ -9,6 +10,8 @@ import {
   listSessions,
   maybeSetInitialTitle,
   renameSession,
+  setSessionContextTokens,
+  setSessionContextWindow,
   updateSessionSelection,
 } from '../db/repositories/sessions.repository';
 import { listMessages } from '../db/repositories/messages.repository';
@@ -27,8 +30,9 @@ export function createProjectSession(
     throw new ServiceError('NOT_FOUND', 'Project not found', input.projectId);
   }
   const session = createSession(db, input);
+  syncContextWindow(db, session.id, input.providerId, input.model);
   updatePreferences(db, { lastSessionId: session.id });
-  return session;
+  return findSession(db, session.id) ?? session;
 }
 
 export function renameChatSession(db: Database, sessionId: string, title: string): Session {
@@ -80,8 +84,26 @@ export function setSessionSelection(
   if (!session) {
     throw new ServiceError('NOT_FOUND', 'Session not found', sessionId);
   }
+  syncContextWindow(db, session.id, providerId, cleanModel);
   updatePreferences(db, { defaultProviderId: providerId, defaultModel: cleanModel });
-  return session;
+  return findSession(db, session.id) ?? session;
+}
+
+export function syncContextWindow(
+  db: Database,
+  sessionId: string,
+  providerId: string | null,
+  model: string | null,
+): void {
+  if (!providerId || !model) {
+    return;
+  }
+  const cached = findCachedModel(db, providerId, model);
+  setSessionContextWindow(db, sessionId, cached?.contextWindow ?? null);
+}
+
+export function recordContextUsage(db: Database, sessionId: string, tokens: number): void {
+  setSessionContextTokens(db, sessionId, tokens);
 }
 
 export function suggestSessionTitle(db: Database, sessionId: string, text: string): void {

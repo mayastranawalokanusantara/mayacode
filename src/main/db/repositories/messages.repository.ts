@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type {
   ChatMessage,
+  CompactionInfo,
   ImageAttachment,
   MessageRole,
   TokenUsage,
@@ -27,6 +28,8 @@ export type InsertMessageInput = {
   toolCallId?: string;
   usage?: TokenUsage;
   images?: ImageAttachment[];
+  compaction?: CompactionInfo;
+  isCompaction?: boolean;
 };
 
 function toChatMessage(row: MessageRow): ChatMessage {
@@ -59,6 +62,10 @@ function toChatMessage(row: MessageRow): ChatMessage {
   const images = payload['displayImages'] as ImageAttachment[] | undefined;
   if (images && images.length > 0) {
     message.images = images;
+  }
+  const compaction = payload['displayCompaction'] as CompactionInfo | undefined;
+  if (compaction) {
+    message.compaction = compaction;
   }
   return message;
 }
@@ -99,11 +106,12 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     displayToolCallId: input.toolCallId,
     displayUsage: input.usage,
     displayImages: input.images,
+    displayCompaction: input.compaction,
   };
   const id = randomUUID();
   db.prepare(
-    'INSERT INTO messages (id, session_id, sequence, role, payload, text, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-  ).run(id, input.sessionId, next.next, input.role, JSON.stringify(payload), input.text, now);
+    'INSERT INTO messages (id, session_id, sequence, role, payload, text, created_at, is_compaction) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+  ).run(id, input.sessionId, next.next, input.role, JSON.stringify(payload), input.text, now, input.isCompaction ? 1 : 0);
   return {
     id,
     sessionId: input.sessionId,
@@ -115,6 +123,7 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     ...(input.toolCallId ? { toolCallId: input.toolCallId } : {}),
     ...(input.usage ? { usage: input.usage } : {}),
     ...(input.images && input.images.length > 0 ? { images: input.images } : {}),
+    ...(input.compaction ? { compaction: input.compaction } : {}),
   };
 }
 
@@ -127,6 +136,36 @@ export function popLastMessage(db: Database, sessionId: string): ChatMessage | n
   }
   db.prepare('DELETE FROM messages WHERE id = ?').run(row.id);
   return toChatMessage(row);
+}
+
+export function listMessagePayloadsFrom(
+  db: Database,
+  sessionId: string,
+  minSequence: number,
+  limit?: number,
+): unknown[] {
+  const rows = limit
+    ? (db
+        .prepare('SELECT payload FROM messages WHERE session_id = ? AND sequence >= ? ORDER BY sequence DESC LIMIT ?')
+        .all(sessionId, minSequence, limit) as unknown as Array<{ payload: string }>)
+    : (db
+        .prepare('SELECT payload FROM messages WHERE session_id = ? AND sequence >= ? ORDER BY sequence ASC')
+        .all(sessionId, minSequence) as unknown as Array<{ payload: string }>);
+  const ordered = limit ? [...rows].reverse() : rows;
+  return ordered.map((row) => {
+    try {
+      return JSON.parse(row.payload) as unknown;
+    } catch {
+      return null;
+    }
+  });
+}
+
+export function latestCompactionSequence(db: Database, sessionId: string): number {
+  const row = db
+    .prepare('SELECT MAX(sequence) AS sequence FROM messages WHERE session_id = ? AND is_compaction = 1')
+    .get(sessionId) as unknown as { sequence: number | null };
+  return row.sequence === null ? 0 : Number(row.sequence);
 }
 
 export function popLastPayload(db: Database, sessionId: string): unknown | null {

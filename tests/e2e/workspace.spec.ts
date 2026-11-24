@@ -100,6 +100,22 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByRole('img', { name: 'pasted.png' })).toBeVisible();
     await screenshot(window, '11-image-paste.png');
 
+    await composer.fill('mark a large context window');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('Context marked.')).toBeVisible();
+    await expect(window.getByText(/120k \/ 128k/)).toBeVisible();
+    await screenshot(window, '12-context-usage.png');
+
+    await composer.fill('continue after compaction');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('Context compacted')).toBeVisible();
+    await expect(window.getByText('Compaction complete.')).toBeVisible();
+    await screenshot(window, '13-context-compaction.png');
+
+    await window.getByRole('button', { name: 'Compact' }).click();
+    await expect(window.getByRole('status').filter({ hasText: 'Context compacted' })).toBeVisible();
+    await window.getByRole('button', { name: 'Dismiss notification' }).click();
+
     await window.evaluate(() => {
       const row = [...document.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'README.md');
       row?.click();
@@ -119,6 +135,24 @@ test.describe.serial('mayacode workspace', () => {
     await approval.getByRole('button', { name: 'Deny' }).click();
     await expect(window.getByText('Write request handled.')).toBeVisible();
     expect(existsSync(join(fixture.projectDir, 'note.txt'))).toBe(false);
+
+    const toolUsageCount = await window.evaluate(async () => {
+      const projects = await globalThis.window.mayacode.project.list();
+      const project = projects.ok ? projects.data[0] : undefined;
+      if (!project) {
+        return 0;
+      }
+      const sessions = await globalThis.window.mayacode.sessions.list(project.id);
+      const session = sessions.ok ? sessions.data[0] : undefined;
+      if (!session) {
+        return 0;
+      }
+      const messages = await globalThis.window.mayacode.sessions.messages(session.id);
+      return messages.ok
+        ? messages.data.filter((message) => message.role === 'tool' && message.usage).length
+        : 0;
+    });
+    expect(toolUsageCount).toBeGreaterThan(0);
 
     await launched.app.close();
     launched = await launchMayacode({ dataDir: fixture.dataDir, bundleDir: fixture.bundleDir });

@@ -80,4 +80,12 @@ export const MIGRATIONS: Migration[] = [
       ALTER TABLE providers ADD COLUMN api_key_hint TEXT;
     `,
   },
+  {
+    version: 3,
+    sql: `
+      ALTER TABLE sessions ADD COLUMN context_tokens INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE sessions ADD COLUMN context_window INTEGER;
+      ALTER TABLE messages ADD COLUMN is_compaction INTEGER NOT NULL DEFAULT 0;
+    `,
+  },
 ];

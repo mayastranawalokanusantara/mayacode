@@ -67,3 +67,15 @@ Theme selection with System, Light, and Dark options and live swatches.
 ![Image paste](./screenshots/11-image-paste.png)
 
 A pasted image is sent as multimodal input, rendered in the user bubble, and restored with the session after a restart.
+
+## 12. Context usage near the limit
+
+![Context usage](./screenshots/12-context-usage.png)
+
+The bar above the composer shows 120k of a 128k window at 94 percent and turns red near the limit.
+
+## 13. Context compaction
+
+![Context compaction](./screenshots/13-context-compaction.png)
+
+Automatic compaction summarizes six messages, resets usage, and keeps the run going with a structured handoff card.

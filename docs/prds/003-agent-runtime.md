@@ -134,6 +134,9 @@ const runner = new Runner({
   modelSettings: { temperature: 0.2 },
 });
 
+// Runs are not capped by a turn limit. Provider limits still apply.
+const result = await runner.run(agent, [], { session, stream: true, maxTurns: null });
+
 const agent = new Agent({
   name: 'Mayacode',
   model,
@@ -175,6 +178,7 @@ The UI reads messages from the same table. Persistence and rendering therefore c
 | raw reasoning delta when present | `reasoning_delta` |
 | `run_item_stream_event` with tool call started | `tool_started` |
 | tool result | `tool_finished` |
+| model response completion | `turn_usage` with per turn input and output tokens |
 | run completion | `run_finished` with usage |
 | abort | `run_cancelled` |
 | error | `run_failed` |
@@ -187,6 +191,39 @@ Only one active run per session is allowed. A second send while streaming is rej
 - `chat:stop` aborts the controller and resolves the run as cancelled.
 - Partial assistant text already persisted by the SDK remains in history.
 - The UI keeps partial text and marks the run as stopped.
+
+## 3.6 Token accounting and context compaction
+
+Token accounting:
+
+- Every `response_done` event records `inputTokens` and `outputTokens` for that model turn.
+- The runtime emits `turn_usage` and persists the counts on the first assistant or tool row produced by that turn.
+- The latest input token count is stored on the session as the current context usage.
+- The renderer shows a token badge per turn and a context bar above the composer using the model context window from the provider catalog.
+
+Compaction trigger:
+
+- Automatic when stored context usage is at least 80 percent of the known model context window and the user sends a new prompt.
+- Manual through `chat:compact`, which is rejected while a run is active.
+- Unknown context windows disable automatic compaction but keep manual compaction available.
+
+Compaction procedure:
+
+1. Build a readable transcript from stored messages, including user text, assistant text, image names, tool calls with arguments, and tool results.
+2. Clip the transcript to a budget derived from the model window so the summary request fits.
+3. Call the active provider with a dedicated compactor system prompt.
+4. Require a structured Markdown handoff with objective, constraints, decisions, files and symbols, commands and tool outcomes, errors and fixes, open tasks and ordered next steps, and facts to preserve.
+5. Persist the summary as a compaction marker message. The marker payload is a user message containing the handoff, so the next model call sees it as authoritative context.
+6. Replay only items from the latest compaction marker onward.
+7. Reset stored context usage to the estimated summary size, then let the next provider response correct it.
+8. Emit `compaction_started`, `compaction_finished`, or `compaction_failed` so the interface can show progress and the summary card.
+
+Compaction rules:
+
+- Never invent paths, commands, results, or decisions.
+- Preserve exact file paths, symbols, versions, numbers, and error strings.
+- Merge an earlier summary when one exists.
+- Exclude secrets, tokens, and passwords.
 
 ## 4. Instructions composition
 

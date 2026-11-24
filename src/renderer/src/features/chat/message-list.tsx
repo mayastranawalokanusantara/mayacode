@@ -4,7 +4,8 @@ import type { ChatMessage, ToolActivity } from '@shared/contracts/chat.contract'
 import { useWorkspaceStore } from '../../stores/store';
 import { Markdown } from './markdown';
 import { ToolRow } from './tool-row';
-import { relativeTime } from '../../lib/format';
+import { CompactionCard } from './compaction-card';
+import { formatTokens, relativeTime } from '../../lib/format';
 
 type Entry =
   | { kind: 'message'; message: ChatMessage }
@@ -30,7 +31,13 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
           indexByCall.set(call.id, entries.length);
           entries.push({
             kind: 'tool',
-            tool: { id: call.id, name: call.name, target: toolTarget(call.arguments), status: 'completed' },
+            tool: {
+              id: call.id,
+              name: call.name,
+              target: toolTarget(call.arguments),
+              status: 'completed',
+              ...(message.usage ? { usage: message.usage } : {}),
+            },
           });
         }
         continue;
@@ -53,6 +60,9 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
       continue;
     }
     if (message.role === 'system') {
+      if (message.compaction) {
+        entries.push({ kind: 'message', message });
+      }
       continue;
     }
     entries.push({ kind: 'message', message });
@@ -104,6 +114,8 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
       {entries.map((entry) =>
         entry.kind === 'tool' ? (
           <ToolRow key={`tool-${entry.tool.id}`} tool={entry.tool} />
+        ) : entry.message.compaction ? (
+          <CompactionCard key={entry.message.id} compaction={entry.message.compaction} />
         ) : entry.message.role === 'user' ? (
           <div key={entry.message.id} className="flex justify-end">
             <div className="max-w-[85%] rounded-[10px] bg-surface-muted px-3 py-2 text-[13px] leading-relaxed">
@@ -129,8 +141,15 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
         ) : (
           <div key={entry.message.id} className="group">
             <Markdown content={entry.message.text} />
-            <div className="mt-1 h-3 text-[10px] text-ink-faint opacity-0 transition-opacity group-hover:opacity-100">
-              {relativeTime(entry.message.createdAt)}
+            <div className="mt-1 flex h-3 items-center gap-2 text-[10px] text-ink-faint">
+              {entry.message.usage ? (
+                <span className="tabular-nums">
+                  ↑ {formatTokens(entry.message.usage.inputTokens)} ↓ {formatTokens(entry.message.usage.outputTokens)}
+                </span>
+              ) : null}
+              <span className="opacity-0 transition-opacity group-hover:opacity-100">
+                {relativeTime(entry.message.createdAt)}
+              </span>
             </div>
           </div>
         ),
@@ -156,6 +175,19 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
 
       {streaming.runId && !streaming.text && streaming.tools.length === 0 ? (
         <p className="text-[12px] text-ink-faint">Thinking</p>
+      ) : null}
+
+      {streaming.turns.length > 0 ? (
+        <div className="flex flex-wrap gap-1.5 text-[10px] text-ink-faint">
+          {streaming.turns.map((turn) => (
+            <span
+              key={turn.turn}
+              className="rounded border border-line px-1.5 py-0.5 tabular-nums"
+            >
+              Turn {turn.turn} · ↑ {formatTokens(turn.usage.inputTokens)} ↓ {formatTokens(turn.usage.outputTokens)}
+            </span>
+          ))}
+        </div>
       ) : null}
 
       <div ref={bottomRef} />

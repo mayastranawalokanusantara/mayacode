@@ -194,6 +194,8 @@ Shown when no project is open or when the user chooses to switch.
 
 - Anchored to the bottom of the chat column with no top border and no panel background, so it blends into the chat canvas.
 - A transparent gradient fades the message list above the composer. The input keeps a single hairline border for affordance.
+- A context bar above the input shows used tokens, the model window, a percentage, and a Compact action. The fill turns red at 80 percent.
+- While compaction runs, the bar shows `Compacting context` with a subtle pulse.
 - Textarea grows from 2 to 8 rows, then scrolls.
 - Pasting an image attaches a thumbnail above the textarea. A message supports up to 4 images of 5 MB each.
 - Attached images can be removed before sending. Sent images render in the user bubble above the text.
@@ -258,5 +260,8 @@ Every release captures the following at 1440 by 900 device pixels:
 8. Add provider form validation state.
 9. Session list with multiple sessions.
 10. Agent approval dialog.
+11. Clipboard image paste.
+12. Context usage near the window limit.
+13. Context compaction card after an automatic summary.
 
 Screenshots live under `docs/preview/screenshots` with chronological names and are attached to the release notes.

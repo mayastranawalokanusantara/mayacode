@@ -113,6 +113,7 @@ Mayacode solves this with a single reading surface:
 ### 7.6 Agent behavior
 
 - FR-36: The agent runs in the Electron main process. The renderer only receives typed events.
+- FR-36a: The runtime imposes no artificial assistant turn limit. Provider limits, the stop control, and context management govern run length.
 - FR-37: The agent receives Mayaagenticway rules when the bundle is installed.
 - FR-38: The agent can list directories, read files, and search text inside the project.
 - FR-39: Any file mutation tool requires explicit user approval in the renderer.
@@ -126,6 +127,11 @@ Mayacode solves this with a single reading surface:
 - FR-44: The theme follows the system preference on first launch.
 - FR-45: The window is frameless with custom window controls on Linux.
 - FR-46: The application supports keyboard navigation for the explorer, session list, composer, and dialogs.
+- FR-47: Every model turn records input and output token counts and displays them with the turn.
+- FR-48: The composer shows a context usage bar against the active model context window.
+- FR-49: When context usage reaches 80 percent of the model window, the next send compacts the conversation before calling the model.
+- FR-50: The user can compact context manually at any time between runs.
+- FR-51: A compaction summary preserves the objective, constraints, decisions, files, commands, tool outcomes, errors, open tasks, and next steps.
 
 ## 8. Non functional requirements
 

@@ -182,6 +182,7 @@ Channels are grouped by domain. Each request returns `{ ok: true, data }` or `{ 
 | `models:list` | invoke | `{ providerId, refresh }` | `ModelInfo[]` |
 | `chat:send` | invoke | `{ sessionId, text }` | `RunHandle` |
 | `chat:stop` | invoke | `{ runId }` | `void` |
+| `chat:compact` | invoke | `{ sessionId }` | `{ summary, estimatedTokens }` |
 | `settings:get` | invoke | none | `Preferences` |
 | `settings:update` | invoke | `Partial<Preferences>` | `Preferences` |
 | `system:theme` | invoke | `{ theme }` | `void` |
@@ -201,6 +202,10 @@ type ChatStreamEvent =
   | { runId: string; type: 'tool_started'; tool: ToolActivity }
   | { runId: string; type: 'tool_finished'; tool: ToolActivity }
   | { runId: string; type: 'message_committed'; message: ChatMessage }
+  | { runId: string; type: 'turn_usage'; turn: number; usage: TokenUsage }
+  | { runId: string | null; type: 'compaction_started'; reason: 'auto' | 'manual' }
+  | { runId: string | null; type: 'compaction_finished'; summary: string; estimatedTokens: number }
+  | { runId: string | null; type: 'compaction_failed'; error: AppError }
   | { runId: string; type: 'run_finished'; usage?: TokenUsage }
   | { runId: string; type: 'run_failed'; error: AppError }
   | { runId: string; type: 'run_cancelled' };
@@ -236,6 +241,8 @@ CREATE TABLE sessions (
   title TEXT NOT NULL,
   provider_id TEXT REFERENCES providers(id) ON DELETE SET NULL,
   model TEXT,
+  context_tokens INTEGER NOT NULL DEFAULT 0,
+  context_window INTEGER,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
@@ -246,6 +253,7 @@ CREATE TABLE messages (
   sequence INTEGER NOT NULL,
   role TEXT NOT NULL,
   payload TEXT NOT NULL,
+  is_compaction INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
   UNIQUE(session_id, sequence)
 );

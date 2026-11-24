@@ -24,6 +24,9 @@ Version 0.1.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Open any local folder and browse it with a lazy, read only explorer.
 - Read source with Monaco in a dedicated viewer without leaving the conversation.
 - Chat with streaming output, tool activity rows, Markdown rendering, and clipboard image paste.
+- Per turn token counts, a live context usage bar, and a manual Compact action.
+- Automatic context compaction near the model window limit with a complete structured handoff.
+- No artificial assistant turn cap. Provider limits and the stop control govern run length.
 - Bring your own key for OpenCode Go, DeepSeek, OpenAI, or any OpenAI compatible endpoint.
 - Discover models at runtime from the provider model list.
 - Keep projects, sessions, messages, providers, and preferences in SQLite.

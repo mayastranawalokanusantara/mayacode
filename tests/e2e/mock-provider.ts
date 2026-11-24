@@ -125,12 +125,56 @@ export class MockProvider {
       const messages = body.messages ?? [];
       const hasToolResult = messages.some((message) => message.role === 'tool');
       const userText = lastUserText(messages);
+      const largeContext = /large context/i.test(userText);
+      const promptTokens = largeContext ? 120_000 : 12;
+      const isCompaction = messages.some(
+        (message) => message.role === 'system' && textOf(message.content).includes('Context compactor for Mayacode'),
+      );
+      const summary =
+        '# Objective and current state\n- Continue the active project work.\n\n# Open tasks and next steps\n- Resume the pending task after compaction.';
+
+      if (isCompaction) {
+        if (body.stream === false) {
+          sendJson(response, 200, {
+            id: 'mock-compact',
+            object: 'chat.completion',
+            created: Math.floor(Date.now() / 1000),
+            model: 'mock-chat',
+            choices: [{ index: 0, message: { role: 'assistant', content: summary }, finish_reason: 'stop' }],
+            usage: { prompt_tokens: 5000, completion_tokens: 300, total_tokens: 5300 },
+          });
+          return;
+        }
+        startStream(response);
+        writeEvent(response, {
+          id: 'mock-compact',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: { role: 'assistant', content: summary }, finish_reason: null }],
+        });
+        writeEvent(response, {
+          id: 'mock-compact',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'stop' }],
+          usage: { prompt_tokens: 5000, completion_tokens: 300, total_tokens: 5300 },
+        });
+        finish(response);
+        return;
+      }
+
       const wantsWrite = /write/i.test(userText) && !hasToolResult;
       const content = hasToolResult
         ? 'Write request handled.'
-        : hasImageContent(messages)
-          ? 'The image is red.'
-          : 'Hello from the mock provider.';
+        : largeContext
+          ? 'Context marked.'
+          : /continue after compaction/i.test(userText)
+            ? 'Compaction complete.'
+            : hasImageContent(messages)
+              ? 'The image is red.'
+              : 'Hello from the mock provider.';
 
       startStream(response);
       writeEvent(response, {
@@ -190,7 +234,7 @@ export class MockProvider {
         created: Math.floor(Date.now() / 1000),
         model: 'mock-chat',
         choices: [{ index: 0, delta: {}, finish_reason: 'stop' }],
-        usage: { prompt_tokens: 12, completion_tokens: 6, total_tokens: 18 },
+        usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
       });
       finish(response);
       return;

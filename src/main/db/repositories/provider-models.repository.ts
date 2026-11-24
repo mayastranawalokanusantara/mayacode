@@ -20,6 +20,20 @@ export function listCachedModels(db: Database, providerId: string): ModelInfo[] 
   }));
 }
 
+export function findCachedModel(db: Database, providerId: string, modelId: string): ModelInfo | null {
+  const row = db
+    .prepare('SELECT * FROM provider_models WHERE provider_id = ? AND model_id = ?')
+    .get(providerId, modelId) as unknown as ModelRow | undefined;
+  if (!row) {
+    return null;
+  }
+  return {
+    id: row.model_id,
+    name: row.display_name,
+    ...(row.context_window ? { contextWindow: Number(row.context_window) } : {}),
+  };
+}
+
 export function replaceCachedModels(db: Database, providerId: string, models: ModelInfo[]): void {
   const fetchedAt = new Date().toISOString();
   db.exec('BEGIN');

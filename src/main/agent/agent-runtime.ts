@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import OpenAI from 'openai';
 import {
   Agent,
   OpenAIProvider,
@@ -9,7 +8,7 @@ import {
   type RunStreamEvent,
 } from '@openai/agents';
 import type { AppError } from '@shared/contracts/common.contract';
-import type { ChatStreamEvent, ImageAttachment, ToolActivity } from '@shared/contracts/chat.contract';
+import type { ChatStreamEvent, ImageAttachment, TokenUsage, ToolActivity } from '@shared/contracts/chat.contract';
 import type { Database } from '../db/database';
 import { findProject } from '../db/repositories/projects.repository';
 import {
@@ -18,11 +17,14 @@ import {
   updateSessionSelection,
 } from '../db/repositories/sessions.repository';
 import { findProviderRecord } from '../db/repositories/providers.repository';
+import { findCachedModel } from '../db/repositories/provider-models.repository';
 import { getPreferences } from '../settings/settings.service';
 import { decryptSecret } from '../providers/key-vault';
-import { userAgent } from '../app-version';
+import { createProviderClient } from '../providers/client.factory';
 import { ServiceError } from '../errors';
 import { buildInstructions } from './instructions';
+import { compactSession } from './compaction.service';
+import { recordContextUsage } from '../projects/session.service';
 import { buildAgentTools } from './agent-tools';
 import { SqliteAgentSession } from './sqlite-session';
 import type { AgenticwayService } from './agenticway-service';
@@ -119,6 +121,39 @@ export class AgentRuntime {
     if (session.providerId === null || session.model === null) {
       updateSessionSelection(this.db, session.id, providerId, model);
     }
+    const refreshed = findSession(this.db, session.id) ?? session;
+    const contextWindow =
+      refreshed.contextWindow ?? findCachedModel(this.db, providerId, model)?.contextWindow ?? null;
+
+    if (contextWindow && refreshed.contextTokens >= Math.floor(contextWindow * 0.8)) {
+      this.emit({ runId: null, sessionId: session.id, type: 'compaction_started', reason: 'auto' });
+      try {
+        const result = await compactSession({
+          db: this.db,
+          sessionId: session.id,
+          provider,
+          model,
+          contextWindow,
+          reason: 'auto',
+        });
+        this.emit({
+          runId: null,
+          sessionId: session.id,
+          type: 'compaction_finished',
+          summary: result.summary,
+          estimatedTokens: result.estimatedTokens,
+          ...(result.usage ? { usage: result.usage } : {}),
+        });
+      } catch (error) {
+        this.emit({
+          runId: null,
+          sessionId: session.id,
+          type: 'compaction_failed',
+          error: { code: 'PROVIDER_ERROR', message: error instanceof Error ? error.message : 'Compaction failed' },
+        });
+        throw error;
+      }
+    }
 
     const bundle = await this.agenticway.current();
     const instructions = await buildInstructions(
@@ -157,17 +192,7 @@ export class AgentRuntime {
     maybeSetInitialTitle(this.db, session.id, text.length > 0 ? text : 'Image message');
     this.emit({ runId, sessionId: session.id, type: 'run_started' });
 
-    const client = new OpenAI({
-      apiKey,
-      baseURL: provider.baseUrl,
-      timeout: 120_000,
-      maxRetries: 1,
-      defaultHeaders: {
-        'User-Agent': userAgent(),
-        ...(provider.presetKey === 'opencode-go' ? { 'x-opencode-session': session.id } : {}),
-        ...provider.extraHeaders,
-      },
-    });
+    const client = createProviderClient(provider, apiKey, session.id);
     const modelProvider = new OpenAIProvider({ openAIClient: client, useResponses: false });
     const runner = new Runner({ modelProvider, modelSettings: { temperature: 0.2 } });
     const tools = buildAgentTools({
@@ -208,6 +233,56 @@ export class AgentRuntime {
     this.approvals.respond(approvalId, approved);
   }
 
+  async compactNow(sessionId: string): Promise<{ summary: string; estimatedTokens: number }> {
+    if (this.isRunning(sessionId)) {
+      throw new ServiceError('RUN_IN_PROGRESS', 'Stop the active run before compacting the context');
+    }
+    const session = findSession(this.db, sessionId);
+    if (!session) {
+      throw new ServiceError('NOT_FOUND', 'Session not found', sessionId);
+    }
+    const prefs = getPreferences(this.db);
+    const providerId = session.providerId ?? prefs.defaultProviderId;
+    const model = session.model ?? prefs.defaultModel;
+    if (!providerId || !model) {
+      throw new ServiceError('NO_PROVIDER', 'Select a provider and model before compacting');
+    }
+    const provider = findProviderRecord(this.db, providerId);
+    if (!provider) {
+      throw new ServiceError('NOT_FOUND', 'Provider not found', providerId);
+    }
+    const contextWindow =
+      session.contextWindow ?? findCachedModel(this.db, providerId, model)?.contextWindow ?? null;
+    this.emit({ runId: null, sessionId, type: 'compaction_started', reason: 'manual' });
+    try {
+      const result = await compactSession({
+        db: this.db,
+        sessionId,
+        provider,
+        model,
+        contextWindow,
+        reason: 'manual',
+      });
+      this.emit({
+        runId: null,
+        sessionId,
+        type: 'compaction_finished',
+        summary: result.summary,
+        estimatedTokens: result.estimatedTokens,
+        ...(result.usage ? { usage: result.usage } : {}),
+      });
+      return { summary: result.summary, estimatedTokens: result.estimatedTokens };
+    } catch (error) {
+      this.emit({
+        runId: null,
+        sessionId,
+        type: 'compaction_failed',
+        error: { code: 'PROVIDER_ERROR', message: error instanceof Error ? error.message : 'Compaction failed' },
+      });
+      throw error;
+    }
+  }
+
   isRunning(sessionId: string): boolean {
     return [...this.active.values()].some((run) => run.sessionId === sessionId);
   }
@@ -221,19 +296,26 @@ export class AgentRuntime {
   }): Promise<void> {
     const { runId, sessionId, controller, runner, agent } = input;
     const tools = new Map<string, ToolActivity>();
-    let usage: { inputTokens: number; outputTokens: number } | undefined;
+    let usage: TokenUsage | undefined;
+    let turn = 0;
+    const sessionStore = new SqliteAgentSession(this.db, sessionId);
+    const onUsage = (next: TokenUsage): void => {
+      usage = next;
+      turn += 1;
+      sessionStore.setPendingUsage(next);
+      recordContextUsage(this.db, sessionId, next.inputTokens);
+      this.emit({ runId, sessionId, type: 'turn_usage', turn, usage: next });
+    };
     try {
-      const sessionStore = new SqliteAgentSession(this.db, sessionId);
       const result = await runner.run(agent, [], {
         session: sessionStore,
         stream: true,
         signal: controller.signal,
+        maxTurns: null,
       });
 
       for await (const event of result as AsyncIterable<RunStreamEvent>) {
-        this.handleEvent(runId, sessionId, event, tools, (next) => {
-          usage = next;
-        });
+        this.handleEvent(runId, sessionId, event, tools, onUsage);
       }
 
       this.emit({ runId, sessionId, type: 'run_finished', ...(usage ? { usage } : {}) });

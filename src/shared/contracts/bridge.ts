@@ -47,6 +47,7 @@ export type MayacodeBridge = {
       images?: import('./chat.contract').ImageAttachment[],
     ): Promise<IpcResult<{ runId: string }>>;
     stop(runId: string): Promise<IpcResult<null>>;
+    compact(sessionId: string): Promise<IpcResult<{ summary: string; estimatedTokens: number }>>;
     respondToApproval(approvalId: string, approved: boolean): Promise<IpcResult<null>>;
     onEvent(listener: (event: ChatStreamEvent) => void): Unsubscribe;
     onApproval(listener: (request: ApprovalRequest) => void): Unsubscribe;

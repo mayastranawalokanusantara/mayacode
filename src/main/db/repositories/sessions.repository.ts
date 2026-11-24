@@ -8,6 +8,8 @@ type SessionRow = {
   title: string;
   provider_id: string | null;
   model: string | null;
+  context_tokens: number;
+  context_window: number | null;
   created_at: string;
   updated_at: string;
 };
@@ -19,6 +21,8 @@ function toSession(row: SessionRow): Session {
     title: row.title,
     providerId: row.provider_id,
     model: row.model,
+    contextTokens: Number(row.context_tokens ?? 0),
+    contextWindow: row.context_window === null ? null : Number(row.context_window),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -47,11 +51,13 @@ export function createSession(
     title: 'New chat',
     providerId: input.providerId,
     model: input.model,
+    contextTokens: 0,
+    contextWindow: null,
     createdAt: now,
     updatedAt: now,
   };
   db.prepare(
-    'INSERT INTO sessions (id, project_id, title, provider_id, model, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    'INSERT INTO sessions (id, project_id, title, provider_id, model, created_at, updated_at, context_tokens, context_window) VALUES (?, ?, ?, ?, ?, ?, ?, 0, NULL)',
   ).run(
     session.id,
     session.projectId,
@@ -84,6 +90,14 @@ export function updateSessionSelection(
     id,
   );
   return findSession(db, id);
+}
+
+export function setSessionContextWindow(db: Database, id: string, contextWindow: number | null): void {
+  db.prepare('UPDATE sessions SET context_window = ? WHERE id = ?').run(contextWindow, id);
+}
+
+export function setSessionContextTokens(db: Database, id: string, contextTokens: number): void {
+  db.prepare('UPDATE sessions SET context_tokens = ? WHERE id = ?').run(Math.max(0, Math.round(contextTokens)), id);
 }
 
 export function touchSession(db: Database, id: string): void {
