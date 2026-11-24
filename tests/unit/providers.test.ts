@@ -25,7 +25,7 @@ function createDatabase(): DatabaseSync {
 
 describe('api key masking', () => {
   it('keeps a readable prefix and suffix for long keys', () => {
-    expect(maskApiKey('oc_sk_test_0000000000000000000000000000')).toBe('oc_sk_...hMsX');
+    expect(maskApiKey('example-key-1234567890')).toBe('exampl...7890');
   });
 
   it('hides short keys completely', () => {
