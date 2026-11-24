@@ -86,6 +86,31 @@ export function describeItem(item: AgentInputItem): DisplayItem {
   return { role: 'system', text: '' };
 }
 
+function turnStartIndices(items: AgentInputItem[]): number[] {
+  const indices: number[] = [];
+  let expectingTurnStart = true;
+  items.forEach((item, index) => {
+    const type = (item as { type?: string }).type;
+    const role = (item as { role?: string }).role;
+    if (type === 'function_call_result') {
+      expectingTurnStart = true;
+      return;
+    }
+    if (type === 'message' && role === 'assistant') {
+      if (expectingTurnStart) {
+        indices.push(index);
+        expectingTurnStart = false;
+      }
+      return;
+    }
+    if (type === 'function_call' && expectingTurnStart) {
+      indices.push(index);
+      expectingTurnStart = false;
+    }
+  });
+  return indices;
+}
+
 function stripDisplayFields(item: AgentInputItem): AgentInputItem {
   const record = { ...(item as unknown as Record<string, unknown>) };
   delete record['displayToolCalls'];
@@ -96,15 +121,15 @@ function stripDisplayFields(item: AgentInputItem): AgentInputItem {
 }
 
 export class SqliteAgentSession implements Session {
-  private pendingUsage: TokenUsage | null = null;
+  private turnUsages: TokenUsage[] = [];
 
   constructor(
     private readonly db: Database,
     private readonly sessionId: string,
   ) {}
 
-  setPendingUsage(usage: TokenUsage): void {
-    this.pendingUsage = usage;
+  pushUsage(usage: TokenUsage): void {
+    this.turnUsages.push(usage);
   }
 
   async getSessionId(): Promise<string> {
@@ -120,18 +145,18 @@ export class SqliteAgentSession implements Session {
   }
 
   async addItems(items: AgentInputItem[]): Promise<void> {
-    const pending = this.pendingUsage;
-    this.pendingUsage = null;
-    let usageAttached = false;
-    for (const item of items) {
-      const display = describeItem(item);
-      const usage =
-        !usageAttached && pending && (display.role === 'assistant' || display.role === 'tool')
-          ? pending
-          : undefined;
-      if (usage) {
-        usageAttached = true;
+    const turnStarts = turnStartIndices(items);
+    const usageByIndex = new Map<number, TokenUsage>();
+    for (const index of turnStarts) {
+      const usage = this.turnUsages.shift();
+      if (!usage) {
+        break;
       }
+      usageByIndex.set(index, usage);
+    }
+    items.forEach((item, index) => {
+      const display = describeItem(item);
+      const usage = usageByIndex.get(index);
       appendMessage(this.db, {
         sessionId: this.sessionId,
         role: display.role,
@@ -141,7 +166,8 @@ export class SqliteAgentSession implements Session {
         ...(display.toolCallId ? { toolCallId: display.toolCallId } : {}),
         ...(usage ? { usage } : {}),
       });
-    }
+    });
+    this.turnUsages = [];
   }
 
   async popItem(): Promise<AgentInputItem | undefined> {

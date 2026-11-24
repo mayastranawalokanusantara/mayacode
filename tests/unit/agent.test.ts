@@ -81,7 +81,7 @@ describe('sqlite agent session', () => {
     const session = createSession(db, { projectId: project.id, providerId: null, model: null });
     const store = new SqliteAgentSession(db, session.id);
 
-    store.setPendingUsage({ inputTokens: 1200, outputTokens: 80 });
+    store.pushUsage({ inputTokens: 1200, outputTokens: 80 });
     await store.addItems([
       {
         type: 'message',
@@ -115,6 +115,45 @@ describe('sqlite agent session', () => {
     expect(replayed).toHaveLength(2);
     expect(JSON.stringify(replayed)).toContain('Context handoff summary');
     expect(JSON.stringify(replayed)).not.toContain('first answer');
+    db.close();
+  });
+
+  it('distributes queued turn usage to each turn start', async () => {
+    const db = createDatabase();
+    const project = upsertProject(db, 'demo', '/tmp/demo');
+    const session = createSession(db, { projectId: project.id, providerId: null, model: null });
+    const store = new SqliteAgentSession(db, session.id);
+
+    store.pushUsage({ inputTokens: 100, outputTokens: 10 });
+    store.pushUsage({ inputTokens: 200, outputTokens: 20 });
+    await store.addItems([
+      {
+        type: 'message',
+        role: 'assistant',
+        content: [{ type: 'output_text', text: 'first turn' }],
+      } as AgentInputItem,
+      {
+        type: 'function_call',
+        callId: 'call-1',
+        name: 'read_file',
+        arguments: '{"path":"a.ts"}',
+      } as unknown as AgentInputItem,
+      {
+        type: 'function_call_result',
+        callId: 'call-1',
+        output: { type: 'text', text: 'ok' },
+      } as unknown as AgentInputItem,
+      {
+        type: 'message',
+        role: 'assistant',
+        content: [{ type: 'output_text', text: 'second turn' }],
+      } as AgentInputItem,
+    ]);
+
+    const messages = listMessages(db, session.id);
+    expect(messages[0]?.usage).toEqual({ inputTokens: 100, outputTokens: 10 });
+    expect(messages[1]?.usage).toBeUndefined();
+    expect(messages[3]?.usage).toEqual({ inputTokens: 200, outputTokens: 20 });
     db.close();
   });
 });

@@ -20,7 +20,7 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - External Mayaagenticway rules and skill loading with no vendoring.
 - Provider, appearance, rules, and about settings panels.
 - Debian packaging, build pipeline, terminal installer, uninstaller, and Windows installer scaffold.
-- Per turn token counters and a context usage bar against the model context window.
+- Per turn token counters attached to each tool or assistant card, plus a context usage bar against the model context window.
 - Automatic and manual context compaction with a structured handoff summary card.
 - Runs without an artificial turn limit, leaving provider limits in control.
 - Partial assistant output preserved and marked interrupted when a stream drops or is stopped.

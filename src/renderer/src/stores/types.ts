@@ -22,7 +22,9 @@ export type StreamingState = {
   text: string;
   reasoning: string;
   tools: ToolActivity[];
-  turns: Array<{ turn: number; usage: import('@shared/contracts/chat.contract').TokenUsage }>;
+  usage?: import('@shared/contracts/chat.contract').TokenUsage;
+  pendingUsage?: import('@shared/contracts/chat.contract').TokenUsage;
+  turnHasText?: boolean;
   compacting: boolean;
 };
 

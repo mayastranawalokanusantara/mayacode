@@ -171,6 +171,11 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
         <div>
           <Markdown content={streaming.text} />
           <span className="mt-1 inline-block h-3 w-[6px] animate-pulse bg-ink-muted" />
+          {streaming.usage ? (
+            <div className="mt-1 text-[10px] tabular-nums text-ink-faint">
+              ↑ {formatTokens(streaming.usage.inputTokens)} ↓ {formatTokens(streaming.usage.outputTokens)}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -178,18 +183,6 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
         <p className="text-[12px] text-ink-faint">Thinking</p>
       ) : null}
 
-      {streaming.turns.length > 0 ? (
-        <div className="flex flex-wrap gap-1.5 text-[10px] text-ink-faint">
-          {streaming.turns.map((turn) => (
-            <span
-              key={turn.turn}
-              className="rounded border border-line px-1.5 py-0.5 tabular-nums"
-            >
-              Turn {turn.turn} · ↑ {formatTokens(turn.usage.inputTokens)} ↓ {formatTokens(turn.usage.outputTokens)}
-            </span>
-          ))}
-        </div>
-      ) : null}
 
       <div ref={bottomRef} />
     </div>

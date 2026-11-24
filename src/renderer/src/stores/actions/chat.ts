@@ -3,7 +3,7 @@ import { call, errorMessage } from '../../lib/bridge';
 import type { StoreGet, StoreSet, WorkspaceActions, StreamingState } from '../types';
 
 function emptyStreaming(runId: string | null = null): StreamingState {
-  return { runId, text: '', reasoning: '', tools: [], turns: [], compacting: false };
+  return { runId, text: '', reasoning: '', tools: [], compacting: false };
 }
 
 export function createChatActions(
@@ -84,7 +84,9 @@ export function createChatActions(
         return;
       }
       if (event.type === 'text_delta') {
-        set({ streaming: { ...state.streaming, text: state.streaming.text + event.delta } });
+        set({
+          streaming: { ...state.streaming, text: state.streaming.text + event.delta, turnHasText: true },
+        });
         return;
       }
       if (event.type === 'reasoning_delta') {
@@ -93,13 +95,28 @@ export function createChatActions(
       }
       if (event.type === 'tool_started' || event.type === 'tool_finished') {
         const others = state.streaming.tools.filter((tool) => tool.id !== event.tool.id);
-        set({ streaming: { ...state.streaming, tools: [...others, event.tool] } });
+        const tool =
+          event.type === 'tool_started' && state.streaming.pendingUsage
+            ? { ...event.tool, usage: state.streaming.pendingUsage }
+            : event.tool;
+        set({
+          streaming: {
+            ...state.streaming,
+            tools: [...others, tool],
+            ...(event.type === 'tool_started' ? { pendingUsage: undefined } : {}),
+          },
+        });
         return;
       }
       if (event.type === 'turn_usage') {
+        const hasTurnText = Boolean(state.streaming.turnHasText);
         set({
           contextTokens: event.usage.inputTokens,
-          streaming: { ...state.streaming, turns: [...state.streaming.turns, { turn: event.turn, usage: event.usage }] },
+          streaming: {
+            ...state.streaming,
+            turnHasText: false,
+            ...(hasTurnText ? { usage: event.usage } : { pendingUsage: event.usage }),
+          },
         });
         return;
       }

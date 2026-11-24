@@ -41,7 +41,7 @@ export function createSessionActions(
         activeSessionId: session.id,
         messages: [],
         contextTokens: session.contextTokens,
-        streaming: { runId: null, text: '', reasoning: '', tools: [], turns: [], compacting: false },
+        streaming: { runId: null, text: '', reasoning: '', tools: [], compacting: false },
       });
       await get().loadMessages(session.id);
 

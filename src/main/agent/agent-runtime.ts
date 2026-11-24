@@ -317,7 +317,7 @@ export class AgentRuntime {
     const onUsage = (next: TokenUsage): void => {
       usage = next;
       turn += 1;
-      sessionStore.setPendingUsage(next);
+      sessionStore.pushUsage(next);
       recordContextUsage(this.db, sessionId, next.inputTokens);
       this.emit({ runId, sessionId, type: 'turn_usage', turn, usage: next });
     };

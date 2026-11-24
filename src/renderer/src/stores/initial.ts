@@ -22,7 +22,7 @@ export const initialState: WorkspaceState = {
   viewerFile: null,
   openFilePath: null,
   loadingFile: false,
-  streaming: { runId: null, text: '', reasoning: '', tools: [], turns: [], compacting: false },
+  streaming: { runId: null, text: '', reasoning: '', tools: [], compacting: false },
   contextTokens: 0,
   themeMode: 'system',
   theme: preferredTheme(),
