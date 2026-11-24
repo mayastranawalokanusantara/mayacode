@@ -6,11 +6,30 @@ import type { AgentRuntime } from '../agent/agent-runtime';
 import type { AgenticwayService } from '../agent/agenticway-service';
 import { asIpc, parseInput } from './result';
 
-const sendSchema = z.object({
-  sessionId: z.string().min(1).max(200),
-  text: z.string().min(1).max(60_000),
-  activeFilePath: z.string().max(400).nullable().optional(),
+const imageSchema = z.object({
+  id: z.string().min(1).max(100),
+  mimeType: z.enum(['image/png', 'image/jpeg', 'image/webp', 'image/gif']),
+  dataUrl: z.string().min(1).max(8_000_000),
+  name: z.string().min(1).max(200),
 });
+
+const sendSchema = z
+  .object({
+    sessionId: z.string().min(1).max(200),
+    text: z.string().max(60_000),
+    activeFilePath: z.string().max(400).nullable().optional(),
+    images: z.array(imageSchema).max(4).optional(),
+  })
+  .refine((value) => value.text.trim().length > 0 || (value.images?.length ?? 0) > 0, {
+    message: 'Prompt cannot be empty',
+  })
+  .refine(
+    (value) => (value.images ?? []).every((image) => image.dataUrl.startsWith(`data:${image.mimeType};base64,`)),
+    { message: 'Image data is invalid' },
+  )
+  .refine((value) => (value.images ?? []).reduce((total, image) => total + image.dataUrl.length, 0) <= 24_000_000, {
+    message: 'Images are too large',
+  });
 
 const runSchema = z.string().min(1).max(200);
 

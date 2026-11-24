@@ -15,6 +15,8 @@ let mock: MockProvider;
 let fixture: { projectDir: string; bundleDir: string; dataDir: string };
 let launched: LaunchedApp;
 const pageErrors: string[] = [];
+const PASTED_PNG =
+  'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFUlEQVR42mO8o6HBgA0wMeAAg1MCAO/EATxlNiNaAAAAAElFTkSuQmCC';
 
 test.describe.serial('mayacode workspace', () => {
   test.beforeAll(async () => {
@@ -78,6 +80,26 @@ test.describe.serial('mayacode workspace', () => {
     await screenshot(window, '04-chat-dark.png');
     await window.getByRole('button', { name: 'Switch to light theme' }).click();
 
+    await composer.evaluate((element, base64) => {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) {
+        bytes[index] = binary.charCodeAt(index);
+      }
+      const file = new File([bytes], 'pasted.png', { type: 'image/png' });
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      element.dispatchEvent(
+        new ClipboardEvent('paste', { clipboardData: transfer, bubbles: true, cancelable: true }),
+      );
+    }, PASTED_PNG);
+    await expect(window.getByRole('button', { name: 'Remove image 1' })).toBeVisible();
+    await composer.fill('what color is this image');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('The image is red.')).toBeVisible();
+    await expect(window.getByRole('img', { name: 'pasted.png' })).toBeVisible();
+    await screenshot(window, '11-image-paste.png');
+
     await window.evaluate(() => {
       const row = [...document.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'README.md');
       row?.click();
@@ -102,6 +124,8 @@ test.describe.serial('mayacode workspace', () => {
     launched = await launchMayacode({ dataDir: fixture.dataDir, bundleDir: fixture.bundleDir });
     launched.window.on('pageerror', (error) => pageErrors.push(error.message));
     await expect(launched.window.getByText('Hello from the mock provider.')).toBeVisible();
+    await expect(launched.window.getByText('The image is red.')).toBeVisible();
+    await expect(launched.window.getByRole('img', { name: 'pasted.png' })).toBeVisible();
     await screenshot(launched.window, '09-restored-session.png');
 
     expect(pageErrors).toEqual([]);

@@ -2,6 +2,7 @@ import type { AgenticwayStatus, ResolvedTheme, ThemeMode } from '@shared/contrac
 import type {
   ApprovalRequest,
   ChatMessage,
+  ImageAttachment,
   Session,
   ToolActivity,
 } from '@shared/contracts/chat.contract';
@@ -67,7 +68,7 @@ export type WorkspaceActions = {
   refreshExplorer: () => Promise<void>;
   openFile: (path: string) => Promise<void>;
   closeFile: () => void;
-  send: (text: string) => Promise<void>;
+  send: (text: string, images?: ImageAttachment[]) => Promise<void>;
   stop: () => Promise<void>;
   refreshProviders: () => Promise<void>;
   setTheme: (mode: ThemeMode) => Promise<void>;

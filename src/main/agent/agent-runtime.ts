@@ -9,7 +9,7 @@ import {
   type RunStreamEvent,
 } from '@openai/agents';
 import type { AppError } from '@shared/contracts/common.contract';
-import type { ChatStreamEvent, ToolActivity } from '@shared/contracts/chat.contract';
+import type { ChatStreamEvent, ImageAttachment, ToolActivity } from '@shared/contracts/chat.contract';
 import type { Database } from '../db/database';
 import { findProject } from '../db/repositories/projects.repository';
 import {
@@ -73,9 +73,15 @@ export class AgentRuntime {
     private readonly emit: (event: ChatStreamEvent) => void,
   ) {}
 
-  async start(input: { sessionId: string; text: string; activeFilePath?: string | null }): Promise<{ runId: string }> {
+  async start(input: {
+    sessionId: string;
+    text: string;
+    activeFilePath?: string | null;
+    images?: ImageAttachment[];
+  }): Promise<{ runId: string }> {
     const text = input.text.trim();
-    if (text.length === 0) {
+    const images = input.images ?? [];
+    if (text.length === 0 && images.length === 0) {
       throw new ServiceError('INVALID_INPUT', 'Prompt cannot be empty');
     }
     if (text.length > 60_000) {
@@ -122,11 +128,19 @@ export class AgentRuntime {
     const apiKey = decryptSecret(provider.apiKeyCipher);
     const runId = randomUUID();
     const controller = new AbortController();
+    const content: Array<{ type: 'input_text'; text: string } | { type: 'input_image'; image: string }> = [];
+    if (text.length > 0) {
+      content.push({ type: 'input_text', text });
+    }
+    for (const image of images) {
+      content.push({ type: 'input_image', image: image.dataUrl });
+    }
     const userItem = {
       type: 'message',
       role: 'user',
-      content: [{ type: 'input_text', text }],
+      content,
     } as AgentInputItem;
+    const storedItem = images.length > 0 ? { ...userItem, displayImages: images } : userItem;
 
     this.active.set(runId, { runId, sessionId: session.id, controller });
     this.db
@@ -135,12 +149,12 @@ export class AgentRuntime {
         randomUUID(),
         session.id,
         'user',
-        JSON.stringify(userItem),
+        JSON.stringify(storedItem),
         text,
         new Date().toISOString(),
         session.id,
       );
-    maybeSetInitialTitle(this.db, session.id, text);
+    maybeSetInitialTitle(this.db, session.id, text.length > 0 ? text : 'Image message');
     this.emit({ runId, sessionId: session.id, type: 'run_started' });
 
     const client = new OpenAI({

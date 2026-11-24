@@ -7,9 +7,12 @@ export function createChatActions(
   get: StoreGet,
 ): Pick<WorkspaceActions, 'send' | 'stop' | 'handleChatEvent'> {
   return {
-    send: async (text) => {
+    send: async (text, images = []) => {
       const sessionId = get().activeSessionId;
       if (!sessionId) {
+        return;
+      }
+      if (text.trim().length === 0 && images.length === 0) {
         return;
       }
       if (!get().selectedProviderId) {
@@ -25,7 +28,7 @@ export function createChatActions(
         return;
       }
       try {
-        const handle = await call(window.mayacode.chat.send(sessionId, text, get().openFilePath));
+        const handle = await call(window.mayacode.chat.send(sessionId, text, get().openFilePath, images));
         set({ streaming: { runId: handle.runId, text: '', reasoning: '', tools: [] } });
         await get().loadMessages(sessionId);
       } catch (error) {

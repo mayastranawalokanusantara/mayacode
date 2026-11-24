@@ -85,6 +85,15 @@ export function describeItem(item: AgentInputItem): DisplayItem {
   return { role: 'system', text: '' };
 }
 
+function stripDisplayFields(item: AgentInputItem): AgentInputItem {
+  const record = { ...(item as unknown as Record<string, unknown>) };
+  delete record['displayToolCalls'];
+  delete record['displayToolCallId'];
+  delete record['displayUsage'];
+  delete record['displayImages'];
+  return record as unknown as AgentInputItem;
+}
+
 export class SqliteAgentSession implements Session {
   constructor(
     private readonly db: Database,
@@ -97,7 +106,9 @@ export class SqliteAgentSession implements Session {
 
   async getItems(limit?: number): Promise<AgentInputItem[]> {
     const payloads = listMessagePayloads(this.db, this.sessionId, limit);
-    return payloads.filter((item): item is AgentInputItem => Boolean(item) && typeof item === 'object');
+    return payloads
+      .filter((item): item is AgentInputItem => Boolean(item) && typeof item === 'object')
+      .map(stripDisplayFields);
   }
 
   async addItems(items: AgentInputItem[]): Promise<void> {

@@ -1,5 +1,12 @@
 export type MessageRole = 'user' | 'assistant' | 'tool' | 'system';
 
+export type ImageAttachment = {
+  id: string;
+  dataUrl: string;
+  mimeType: string;
+  name: string;
+};
+
 export type ToolCallSummary = {
   id: string;
   name: string;
@@ -21,6 +28,7 @@ export type ChatMessage = {
   toolCalls?: ToolCallSummary[];
   toolCallId?: string;
   usage?: TokenUsage;
+  images?: ImageAttachment[];
 };
 
 export type Session = {
@@ -64,6 +72,7 @@ export type SendMessageInput = {
   sessionId: string;
   text: string;
   activeFilePath?: string | null;
+  images?: ImageAttachment[];
 };
 
 export type RunHandle = {

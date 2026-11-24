@@ -195,6 +195,8 @@ Shown when no project is open or when the user chooses to switch.
 - Anchored to the bottom of the chat column with no top border and no panel background, so it blends into the chat canvas.
 - A transparent gradient fades the message list above the composer. The input keeps a single hairline border for affordance.
 - Textarea grows from 2 to 8 rows, then scrolls.
+- Pasting an image attaches a thumbnail above the textarea. A message supports up to 4 images of 5 MB each.
+- Attached images can be removed before sending. Sent images render in the user bubble above the text.
 - Bottom row: model control on the left, send or stop button on the right.
 - Send button is a 30 px square with an arrow icon. Disabled when input is empty or a run is active.
 - Stop button uses a square icon and the danger color on hover.

@@ -84,7 +84,7 @@ Mayacode solves this with a single reading surface:
 
 - FR-15: With no open file, chat and composer occupy the center column with a readable measure.
 - FR-16: With an open file, chat and composer occupy the right rail and the center holds the viewer.
-- FR-17: The composer supports multi line input, Enter to send, Shift plus Enter for newline, and a stop control while streaming.
+- FR-17: The composer supports multi line input, Enter to send, Shift plus Enter for newline, clipboard image paste, and a stop control while streaming.
 - FR-18: Assistant output renders Markdown with fenced code blocks.
 - FR-19: Tool activity renders as compact status rows with tool name, target, and result state.
 - FR-20: Errors render as a recoverable inline message with a retry action.

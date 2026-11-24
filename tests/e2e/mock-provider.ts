@@ -17,6 +17,19 @@ function textOf(content: unknown): string {
   return '';
 }
 
+function hasImageContent(messages: ChatMessage[]): boolean {
+  return messages.some((message) =>
+    Array.isArray(message.content) &&
+    message.content.some((part) => {
+      if (!part || typeof part !== 'object' || !('type' in part)) {
+        return false;
+      }
+      const type = String((part as { type?: unknown }).type);
+      return type === 'image_url' || type === 'input_image';
+    }),
+  );
+}
+
 function lastUserText(messages: ChatMessage[]): string {
   for (let index = messages.length - 1; index >= 0; index -= 1) {
     const message = messages[index];
@@ -113,7 +126,11 @@ export class MockProvider {
       const hasToolResult = messages.some((message) => message.role === 'tool');
       const userText = lastUserText(messages);
       const wantsWrite = /write/i.test(userText) && !hasToolResult;
-      const content = hasToolResult ? 'Write request handled.' : 'Hello from the mock provider.';
+      const content = hasToolResult
+        ? 'Write request handled.'
+        : hasImageContent(messages)
+          ? 'The image is red.'
+          : 'Hello from the mock provider.';
 
       startStream(response);
       writeEvent(response, {

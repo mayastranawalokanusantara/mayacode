@@ -89,14 +89,24 @@ Custom providers are allowed. Any endpoint that implements `GET /models` and `PO
 ### 3.1 Inputs
 
 ```ts
+type ImageAttachment = {
+  id: string;
+  dataUrl: string;
+  mimeType: 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif';
+  name: string;
+};
+
 type SendMessageInput = {
   sessionId: string;
   text: string;
+  activeFilePath?: string | null;
+  images?: ImageAttachment[];
 };
 ```
 
 The main process:
 
+0. Validates up to four images, each at most 5 MB, and requires text or at least one image.
 1. Loads the session and its project.
 2. Loads the provider and decrypts the key.
 3. Resolves the model from the session, or falls back to the default model in preferences.

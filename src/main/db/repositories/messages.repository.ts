@@ -1,5 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import type { ChatMessage, MessageRole, TokenUsage, ToolCallSummary } from '@shared/contracts/chat.contract';
+import type {
+  ChatMessage,
+  ImageAttachment,
+  MessageRole,
+  TokenUsage,
+  ToolCallSummary,
+} from '@shared/contracts/chat.contract';
 import type { Database } from '../database';
 
 type MessageRow = {
@@ -20,6 +26,7 @@ export type InsertMessageInput = {
   toolCalls?: ToolCallSummary[];
   toolCallId?: string;
   usage?: TokenUsage;
+  images?: ImageAttachment[];
 };
 
 function toChatMessage(row: MessageRow): ChatMessage {
@@ -48,6 +55,10 @@ function toChatMessage(row: MessageRow): ChatMessage {
   const usage = payload['displayUsage'] as TokenUsage | undefined;
   if (usage) {
     message.usage = usage;
+  }
+  const images = payload['displayImages'] as ImageAttachment[] | undefined;
+  if (images && images.length > 0) {
+    message.images = images;
   }
   return message;
 }
@@ -87,6 +98,7 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     displayToolCalls: input.toolCalls,
     displayToolCallId: input.toolCallId,
     displayUsage: input.usage,
+    displayImages: input.images,
   };
   const id = randomUUID();
   db.prepare(
@@ -102,6 +114,7 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     ...(input.toolCalls ? { toolCalls: input.toolCalls } : {}),
     ...(input.toolCallId ? { toolCallId: input.toolCallId } : {}),
     ...(input.usage ? { usage: input.usage } : {}),
+    ...(input.images && input.images.length > 0 ? { images: input.images } : {}),
   };
 }
 

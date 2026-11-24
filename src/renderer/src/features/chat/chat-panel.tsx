@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { MessageSquarePlus } from 'lucide-react';
+import type { ImageAttachment } from '@shared/contracts/chat.contract';
 import { useWorkspaceStore } from '../../stores/store';
 import { MessageList } from './message-list';
 import { Composer } from './composer';
@@ -11,7 +12,9 @@ export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Elem
   const createSession = useWorkspaceStore((state) => state.createSession);
   const send = useWorkspaceStore((state) => state.send);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [attachments, setAttachments] = useState<Record<string, ImageAttachment[]>>({});
   const draft = activeSessionId ? drafts[activeSessionId] ?? '' : '';
+  const images: ImageAttachment[] = activeSessionId ? attachments[activeSessionId] ?? [] : [];
 
   const containerClass =
     mode === 'rail'
@@ -25,13 +28,22 @@ export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Elem
     setDrafts((current) => ({ ...current, [activeSessionId]: value }));
   }
 
+  function setImages(next: ImageAttachment[]): void {
+    if (!activeSessionId) {
+      return;
+    }
+    setAttachments((current) => ({ ...current, [activeSessionId]: next }));
+  }
+
   function submit(): void {
     const text = draft.trim();
-    if (!text || !activeSessionId) {
+    const pendingImages = images;
+    if ((!text && pendingImages.length === 0) || !activeSessionId) {
       return;
     }
     setDraft('');
-    void send(text);
+    setImages([]);
+    void send(text, pendingImages);
   }
 
   if (!activeSessionId || !session) {
@@ -60,7 +72,13 @@ export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Elem
       <div className="min-h-0 flex-1 overflow-y-auto">
         <MessageList onSuggestion={setDraft} />
       </div>
-      <Composer value={draft} onChange={setDraft} onSend={submit} />
+      <Composer
+        value={draft}
+        onChange={setDraft}
+        images={images}
+        onImagesChange={setImages}
+        onSend={submit}
+      />
     </section>
   );
 }

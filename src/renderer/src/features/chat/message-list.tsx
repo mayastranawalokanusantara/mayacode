@@ -107,6 +107,22 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
         ) : entry.message.role === 'user' ? (
           <div key={entry.message.id} className="flex justify-end">
             <div className="max-w-[85%] rounded-[10px] bg-surface-muted px-3 py-2 text-[13px] leading-relaxed">
+              {entry.message.images && entry.message.images.length > 0 ? (
+                <div
+                  className={`mb-2 grid gap-1.5 ${
+                    entry.message.images.length > 1 ? 'grid-cols-2' : 'grid-cols-1'
+                  }`}
+                >
+                  {entry.message.images.map((image) => (
+                    <img
+                      key={image.id}
+                      src={image.dataUrl}
+                      alt={image.name}
+                      className="max-h-[220px] w-full rounded-md border border-line object-cover"
+                    />
+                  ))}
+                </div>
+              ) : null}
               {entry.message.text}
             </div>
           </div>

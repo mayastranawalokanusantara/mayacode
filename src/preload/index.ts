@@ -51,8 +51,13 @@ const bridge: MayacodeBridge = {
       ipcRenderer.invoke(IPC.modelsList, { providerId, refresh }),
   },
   chat: {
-    send: (sessionId: string, text: string, activeFilePath?: string | null): Promise<IpcResult<RunHandle>> =>
-      ipcRenderer.invoke(IPC.chatSend, { sessionId, text, activeFilePath: activeFilePath ?? null }),
+    send: (
+      sessionId: string,
+      text: string,
+      activeFilePath?: string | null,
+      images?: import('@shared/contracts/chat.contract').ImageAttachment[],
+    ): Promise<IpcResult<RunHandle>> =>
+      ipcRenderer.invoke(IPC.chatSend, { sessionId, text, activeFilePath: activeFilePath ?? null, images }),
     stop: (runId: string): Promise<IpcResult<null>> => ipcRenderer.invoke(IPC.chatStop, runId),
     respondToApproval: (approvalId: string, approved: boolean): Promise<IpcResult<null>> =>
       ipcRenderer.invoke(IPC.approvalResponse, { approvalId, approved }),

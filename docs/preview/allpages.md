@@ -61,3 +61,9 @@ The same session after restarting the application. Messages, tool activity, prov
 ![Appearance settings](./screenshots/10-appearance-settings.png)
 
 Theme selection with System, Light, and Dark options and live swatches.
+
+## 11. Clipboard image paste
+
+![Image paste](./screenshots/11-image-paste.png)
+
+A pasted image is sent as multimodal input, rendered in the user bubble, and restored with the session after a restart.
