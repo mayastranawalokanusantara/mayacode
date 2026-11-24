@@ -20,7 +20,7 @@ REPO_URL="https://github.com/mayastranawalokanusantara/mayacode.git"
 REPO_SLUG="mayastranawalokanusantara/mayacode"
 REF="${MAYACODE_VERSION:-main}"
 
-SKIP_BUILD=0
+SKIP_BUILD="${MAYACODE_SKIP_BUILD:-0}"
 FORCE=0
 LAUNCH=0
 SKIP_AGENTICWAY=0
@@ -92,8 +92,14 @@ prepare_source() {
     return 0
   fi
   command -v git >/dev/null 2>&1 || die "git is required for a terminal install"
-  SOURCE_TEMP="$(mktemp -d "${TMPDIR:-/tmp}/mayacode-install.XXXXXX")"
-  CLEANUP_TEMP=1
+  if [[ -n "${MAYACODE_INSTALL_DIR:-}" ]]; then
+    SOURCE_TEMP="${MAYACODE_INSTALL_DIR}"
+    mkdir -p "${SOURCE_TEMP}"
+    CLEANUP_TEMP=0
+  else
+    SOURCE_TEMP="$(mktemp -d "${TMPDIR:-/tmp}/mayacode-install.XXXXXX")"
+    CLEANUP_TEMP=1
+  fi
   log "Cloning ${REPO_SLUG} at ${REF}"
   git clone --depth 1 --branch "${REF}" "${REPO_URL}" "${SOURCE_TEMP}/mayacode"
   ROOT_DIR="${SOURCE_TEMP}/mayacode"
