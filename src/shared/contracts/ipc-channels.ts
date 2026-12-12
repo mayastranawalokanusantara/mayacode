@@ -31,6 +31,16 @@ export const IPC = {
   systemAppInfo: 'system:app-info',
   systemAgenticway: 'system:agenticway',
   agenticwayReload: 'system:agenticway-reload',
+  platformStatus: 'platform:status',
+  platformLogin: 'platform:login',
+  platformLogout: 'platform:logout',
+  platformSetBaseUrl: 'platform:set-base-url',
+  platformCatalog: 'platform:catalog',
+  platformTrial: 'platform:trial',
+  platformCheckout: 'platform:checkout',
+  platformInstall: 'platform:install',
+  platformUninstall: 'platform:uninstall',
+  platformSync: 'platform:sync',
 } as const;
 
 export const WINDOW_ACTIONS = ['minimize', 'maximize', 'close'] as const;

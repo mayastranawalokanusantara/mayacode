@@ -1,0 +1,297 @@
+import { createHash } from 'node:crypto';
+import { shell } from 'electron';
+import type {
+  PlatformCatalog,
+  PlatformCheckout,
+  PlatformInstallResult,
+  PlatformSkill,
+  PlatformStatus,
+  PlatformSyncResult,
+} from '@shared/contracts/platform.contract';
+import type { Database } from '../db/database';
+import { ServiceError } from '../errors';
+import { logger } from '../logging/logger';
+import type { AgenticwayService } from '../agent/agenticway-service';
+import { loginWithBrowser } from './auth-flow';
+import { PlatformClient, PlatformApiError } from './platform-client';
+import { inspectPremiumArchive } from './premium-archive';
+import {
+  findInstalled,
+  installArchive,
+  listInstalled,
+  removeAll,
+  removeExpired,
+  removeInstalled,
+  updateEntitlement,
+} from './premium-store';
+import {
+  clearSession,
+  getAccount,
+  getAppToken,
+  getLastSyncAt,
+  getPlatformBaseUrl,
+  getDeviceId,
+  setAccount,
+  setAppToken,
+  setLastSyncAt,
+  setPlatformBaseUrl,
+} from './platform-store';
+
+export class PlatformService {
+  private client: PlatformClient;
+
+  constructor(
+    private readonly db: Database,
+    private readonly agenticway: AgenticwayService,
+  ) {
+    this.client = new PlatformClient(getPlatformBaseUrl(db));
+  }
+
+  status(): PlatformStatus {
+    const token = getAppToken(this.db);
+    const account = getAccount(this.db);
+    return {
+      signedIn: Boolean(token && account),
+      account,
+      baseUrl: getPlatformBaseUrl(this.db),
+      lastSyncAt: getLastSyncAt(this.db),
+    };
+  }
+
+  async login(): Promise<PlatformStatus> {
+    const baseUrl = getPlatformBaseUrl(this.db);
+    this.client = new PlatformClient(baseUrl);
+    const result = await loginWithBrowser(baseUrl, this.client);
+    setAppToken(this.db, result.token);
+    const account = await this.client.me(result.token);
+    setAccount(this.db, account);
+    await this.sync().catch((error) => {
+      logger.warn('initial platform sync failed', error instanceof Error ? error.message : String(error));
+    });
+    return this.status();
+  }
+
+  async logout(): Promise<PlatformStatus> {
+    clearSession(this.db);
+    const removed = await removeAll(this.db);
+    if (removed.length > 0) {
+      await this.agenticway.reload();
+    }
+    return this.status();
+  }
+
+  async setBaseUrl(raw: string): Promise<PlatformStatus> {
+    const next = setPlatformBaseUrl(this.db, raw);
+    clearSession(this.db);
+    await removeAll(this.db);
+    await this.agenticway.reload();
+    this.client = new PlatformClient(next);
+    return this.status();
+  }
+
+  async catalog(): Promise<PlatformCatalog> {
+    const token = this.tokenOrNull();
+    const counts = await this.agenticwayCounts();
+    if (!token) {
+      return {
+        status: this.status(),
+        skills: [],
+        freeSkillCount: counts.free,
+        premiumSkillCount: counts.premium,
+        lastSyncAt: getLastSyncAt(this.db),
+      };
+    }
+    try {
+      const skills = await this.client.catalog(token);
+      return {
+        status: this.status(),
+        skills: this.mergeInstalled(skills),
+        freeSkillCount: counts.free,
+        premiumSkillCount: counts.premium,
+        lastSyncAt: getLastSyncAt(this.db),
+      };
+    } catch (error) {
+      if (error instanceof PlatformApiError && error.status === 401) {
+        await this.forgetSession();
+      }
+      throw error;
+    }
+  }
+
+  async trial(skillId: string): Promise<PlatformCatalog> {
+    const token = this.requireToken();
+    await this.client.startTrial(token, skillId);
+    return this.catalog();
+  }
+
+  async checkout(skillId: string): Promise<PlatformCheckout> {
+    const token = this.requireToken();
+    const order = await this.client.checkout(token, skillId);
+    if (!order.paymentUrl) {
+      throw new ServiceError('PLATFORM_UNREACHABLE', 'The platform did not return a payment URL');
+    }
+    return {
+      orderId: order.id,
+      provider: order.provider,
+      paymentUrl: order.paymentUrl,
+      amountIdr: order.amountIdr,
+      skillName: order.skillName,
+    };
+  }
+
+  async install(skillId: string): Promise<PlatformInstallResult> {
+    const token = this.requireToken();
+    const skills = await this.client.catalog(token);
+    const skill = skills.find((entry) => entry.id === skillId);
+    if (!skill) {
+      throw new ServiceError('NOT_FOUND', 'The skill is not available on the platform');
+    }
+    if (!skill.access.active || !skill.access.endsAt) {
+      throw new ServiceError('PLATFORM_NO_ACCESS', 'Active access is required before installing this skill');
+    }
+    const download = await this.client.download(token, skillId);
+    const actualHash = createHash('sha256').update(download.data).digest('hex');
+    if (actualHash !== download.sha256) {
+      throw new ServiceError('PLATFORM_INTEGRITY', 'The downloaded skill failed its SHA-256 check');
+    }
+    if (download.version !== skill.version) {
+      throw new ServiceError('PLATFORM_INTEGRITY', 'The downloaded skill version does not match the catalog');
+    }
+    const archive = inspectPremiumArchive(download.data);
+    const installed = await installArchive(
+      this.db,
+      {
+        skillId: skill.id,
+        slug: skill.slug,
+        name: skill.name,
+        version: download.version,
+        sha256: download.sha256,
+        bytes: download.bytes,
+        kind: skill.access.source === 'paid' ? 'paid' : 'trial',
+        entitlementEndsAt: skill.access.endsAt,
+      },
+      archive,
+    );
+    await this.client.reportInstall(token, skillId, getDeviceId(this.db), download.version).catch((error) => {
+      logger.warn('install report failed', error instanceof Error ? error.message : String(error));
+    });
+    await this.agenticway.reload();
+    const status = await this.agenticway.status();
+    return { installed, skillCount: status.skillCount };
+  }
+
+  async uninstall(skillId: string): Promise<PlatformSyncResult> {
+    await removeInstalled(this.db, skillId);
+    await this.agenticway.reload();
+    return {
+      status: this.status(),
+      removed: [skillId],
+      installed: listInstalled(this.db),
+    };
+  }
+
+  async sync(): Promise<PlatformSyncResult> {
+    const removed = await removeExpired(this.db);
+    const token = this.tokenOrNull();
+    if (!token) {
+      const all = await removeAll(this.db);
+      if (all.length > 0) {
+        await this.agenticway.reload();
+      }
+      return {
+        status: this.status(),
+        removed: [...new Set([...removed, ...all])],
+        installed: listInstalled(this.db),
+      };
+    }
+    try {
+      const entitlements = await this.client.entitlements(token);
+      const active = new Map(
+        entitlements
+          .filter((entry) => entry.active && Date.parse(entry.endsAt) > Date.now())
+          .map((entry) => [entry.skillId, entry]),
+      );
+      const installed = listInstalled(this.db);
+      let changed = removed.length > 0;
+      for (const skill of installed) {
+        const entitlement = active.get(skill.skillId);
+        if (!entitlement) {
+          await removeInstalled(this.db, skill.skillId);
+          removed.push(skill.skillId);
+          changed = true;
+          continue;
+        }
+        if (entitlement.endsAt !== skill.entitlementEndsAt || entitlement.kind !== skill.kind) {
+          await updateEntitlement(this.db, skill.skillId, entitlement.kind, entitlement.endsAt);
+          changed = true;
+        }
+      }
+      setLastSyncAt(this.db, new Date().toISOString());
+      if (changed) {
+        await this.agenticway.reload();
+      }
+      return {
+        status: this.status(),
+        removed,
+        installed: listInstalled(this.db),
+      };
+    } catch (error) {
+      if (error instanceof PlatformApiError && error.status === 401) {
+        await this.forgetSession();
+      }
+      logger.warn('platform sync failed', error instanceof Error ? error.message : String(error));
+      return {
+        status: this.status(),
+        removed,
+        installed: listInstalled(this.db),
+        error: error instanceof Error ? error.message : 'Platform sync failed',
+      };
+    }
+  }
+
+  async expireLocal(): Promise<string[]> {
+    const removed = await removeExpired(this.db);
+    if (removed.length > 0) {
+      await this.agenticway.reload();
+    }
+    return removed;
+  }
+
+  openExternal(url: string): Promise<void> {
+    return shell.openExternal(url);
+  }
+
+  private requireToken(): string {
+    const token = this.tokenOrNull();
+    if (!token) {
+      throw new ServiceError('PLATFORM_UNAUTHORIZED', 'Sign in to Mayacode Platform first');
+    }
+    return token;
+  }
+
+  private tokenOrNull(): string | null {
+    const token = getAppToken(this.db);
+    return token && getAccount(this.db) ? token : null;
+  }
+
+  private mergeInstalled(skills: PlatformSkill[]): PlatformSkill[] {
+    return skills.map((skill) => {
+      const installed = findInstalled(this.db, skill.id);
+      return installed ? { ...skill, installed } : skill;
+    });
+  }
+
+  private async agenticwayCounts(): Promise<{ free: number; premium: number }> {
+    const status = await this.agenticway.status();
+    return {
+      free: Math.max(0, status.skillCount - status.premiumSkillCount),
+      premium: status.premiumSkillCount,
+    };
+  }
+
+  private async forgetSession(): Promise<void> {
+    clearSession(this.db);
+    await removeAll(this.db);
+    await this.agenticway.reload();
+  }
+}

@@ -15,6 +15,13 @@ export type AppErrorCode =
   | 'RUN_IN_PROGRESS'
   | 'KEY_STORE_UNAVAILABLE'
   | 'AGENTICWAY_MISSING'
+  | 'PLATFORM_NOT_CONFIGURED'
+  | 'PLATFORM_UNREACHABLE'
+  | 'PLATFORM_UNAUTHORIZED'
+  | 'PLATFORM_NO_ACCESS'
+  | 'PLATFORM_INVALID_ARCHIVE'
+  | 'PLATFORM_INTEGRITY'
+  | 'PLATFORM_LOGIN_TIMEOUT'
   | 'INTERNAL';
 
 export type AppError = {
@@ -51,5 +58,6 @@ export type AgenticwayStatus = {
   path: string;
   ruleBytes: number;
   skillCount: number;
+  premiumSkillCount: number;
   error?: string;
 };

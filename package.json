@@ -1,7 +1,7 @@
 {
   "name": "mayacode",
   "productName": "Mayacode",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Monochrome, local-first AI coding harness with a read-only source viewer.",
   "desktopName": "Mayacode",
   "author": "Mayastra Nawaloka Nusantara <developer.mayastranawaloka@gmail.com>",
@@ -23,8 +23,9 @@
     "package:linux": "electron-builder --linux deb --x64"
   },
   "dependencies": {
-    "@openai/agents": "0.22.0",
-    "openai": "7.63.0",
+    "@openai/agents": "0.23.2",
+    "fflate": "0.8.4",
+    "openai": "7.74.0",
     "zod": "4.6.7"
   },
   "devDependencies": {

@@ -88,4 +88,23 @@ export const MIGRATIONS: Migration[] = [
       ALTER TABLE messages ADD COLUMN is_compaction INTEGER NOT NULL DEFAULT 0;
     `,
   },
+  {
+    version: 4,
+    sql: `
+      CREATE TABLE premium_skills (
+        skill_id TEXT PRIMARY KEY,
+        slug TEXT NOT NULL,
+        name TEXT NOT NULL,
+        version TEXT NOT NULL,
+        sha256 TEXT NOT NULL,
+        bytes INTEGER NOT NULL,
+        kind TEXT NOT NULL,
+        entitlement_ends_at TEXT NOT NULL,
+        installed_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+
+      CREATE INDEX idx_premium_skills_expiry ON premium_skills(entitlement_ends_at);
+    `,
+  },
 ];

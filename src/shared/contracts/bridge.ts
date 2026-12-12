@@ -9,6 +9,7 @@ import type {
 import type { ChatMessage, ChatStreamEvent, ApprovalRequest, Session, ToolActivity } from './chat.contract';
 import type { FileContent, FileNode, Project } from './project.contract';
 import type { ModelInfo, ProviderInput, ProviderTestResult, ProviderUpdate, ProviderView } from './provider.contract';
+import type { PlatformCatalog, PlatformCheckout, PlatformInstallResult, PlatformStatus, PlatformSyncResult } from './platform.contract';
 
 export type Unsubscribe = () => void;
 
@@ -64,6 +65,18 @@ export type MayacodeBridge = {
     reloadAgenticway(): Promise<IpcResult<AgenticwayStatus>>;
     windowAction(action: 'minimize' | 'maximize' | 'close'): Promise<IpcResult<null>>;
     onThemeChanged(listener: (theme: 'light' | 'dark') => void): Unsubscribe;
+  };
+  platform: {
+    status(): Promise<IpcResult<PlatformStatus>>;
+    login(): Promise<IpcResult<PlatformStatus>>;
+    logout(): Promise<IpcResult<PlatformStatus>>;
+    setBaseUrl(baseUrl: string): Promise<IpcResult<PlatformStatus>>;
+    catalog(): Promise<IpcResult<PlatformCatalog>>;
+    trial(skillId: string): Promise<IpcResult<PlatformCatalog>>;
+    checkout(skillId: string): Promise<IpcResult<PlatformCheckout>>;
+    install(skillId: string): Promise<IpcResult<PlatformInstallResult>>;
+    uninstall(skillId: string): Promise<IpcResult<PlatformSyncResult>>;
+    sync(): Promise<IpcResult<PlatformSyncResult>>;
   };
 };
 

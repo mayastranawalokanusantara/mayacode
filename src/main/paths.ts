@@ -29,6 +29,9 @@ export const paths = {
   get logDir(): string {
     return join(this.stateHome, 'mayacode', 'logs');
   },
+  get premiumSkills(): string {
+    return join(this.appData, 'premium-skills');
+  },
   get agenticway(): string {
     return (
       process.env['MAYACODE_AGENTICWAY_HOME'] ??

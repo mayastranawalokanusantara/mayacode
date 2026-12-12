@@ -6,6 +6,8 @@ export type SkillMeta = {
   name: string;
   description: string;
   directory: string;
+  root: string;
+  source: 'free' | 'premium';
 };
 
 export type AgenticwayBundle = {
@@ -13,6 +15,7 @@ export type AgenticwayBundle = {
   path: string;
   rules: string;
   skills: SkillMeta[];
+  premiumSkillCount: number;
   error?: string;
 };
 
@@ -39,42 +42,89 @@ function parseFrontmatter(source: string): { name?: string; description?: string
   return result;
 }
 
-export async function loadAgenticway(bundlePath: string): Promise<AgenticwayBundle> {
-  const empty: AgenticwayBundle = { installed: false, path: bundlePath, rules: '', skills: [] };
+async function readSkillMeta(root: string, directory: string, source: SkillMeta['source']): Promise<SkillMeta | null> {
+  const skillFile = join(root, directory, 'SKILL.md');
+  try {
+    const content = await readFile(skillFile, 'utf8');
+    const meta = parseFrontmatter(content);
+    return {
+      name: meta.name ?? directory,
+      description: meta.description ?? '',
+      directory,
+      root: join(root, directory),
+      source,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function readSkillDirectory(root: string, source: SkillMeta['source']): Promise<SkillMeta[]> {
+  let entries;
+  try {
+    entries = await readdir(root, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  const skills: SkillMeta[] = [];
+  for (const entry of entries) {
+    if (!entry.isDirectory() || entry.name.startsWith('.')) {
+      continue;
+    }
+    const meta = await readSkillMeta(root, entry.name, source);
+    if (meta) {
+      skills.push(meta);
+    }
+  }
+  return skills;
+}
+
+export async function loadAgenticway(bundlePath: string, premiumPath = ''): Promise<AgenticwayBundle> {
+  const empty: AgenticwayBundle = {
+    installed: false,
+    path: bundlePath,
+    rules: '',
+    skills: [],
+    premiumSkillCount: 0,
+  };
+  let bundle = empty;
   try {
     const info = await stat(bundlePath);
     if (!info.isDirectory()) {
-      return { ...empty, error: 'Rules path is not a directory' };
+      bundle = { ...empty, error: 'Rules path is not a directory' };
+    } else {
+      const rules = await readFile(join(bundlePath, 'AGENTS.md'), 'utf8');
+      const freeSkills = await readSkillDirectory(join(bundlePath, 'skills'), 'free');
+      bundle = {
+        installed: true,
+        path: bundlePath,
+        rules,
+        skills: freeSkills,
+        premiumSkillCount: 0,
+      };
     }
-    const rules = await readFile(join(bundlePath, 'AGENTS.md'), 'utf8');
-    const skillsDir = join(bundlePath, 'skills');
-    const entries = await readdir(skillsDir, { withFileTypes: true });
-    const skills: SkillMeta[] = [];
-    for (const entry of entries) {
-      if (!entry.isDirectory()) {
-        continue;
-      }
-      const skillFile = join(skillsDir, entry.name, 'SKILL.md');
-      try {
-        const source = await readFile(skillFile, 'utf8');
-        const meta = parseFrontmatter(source);
-        skills.push({
-          name: meta.name ?? entry.name,
-          description: meta.description ?? '',
-          directory: entry.name,
-        });
-      } catch {
-        continue;
-      }
-    }
-    skills.sort((a, b) => a.name.localeCompare(b.name));
-    return { installed: true, path: bundlePath, rules, skills };
   } catch (error) {
-    return {
+    bundle = {
       ...empty,
       error: error instanceof Error ? error.message : 'Rules bundle is not readable',
     };
   }
+
+  const premiumSkills = premiumPath ? await readSkillDirectory(premiumPath, 'premium') : [];
+  const seen = new Set(bundle.skills.map((skill) => skill.name));
+  const uniquePremium = premiumSkills.filter((skill) => {
+    if (seen.has(skill.name)) {
+      return false;
+    }
+    seen.add(skill.name);
+    return true;
+  });
+  const skills = [...bundle.skills, ...uniquePremium].sort((a, b) => a.name.localeCompare(b.name));
+  return {
+    ...bundle,
+    skills,
+    premiumSkillCount: uniquePremium.length,
+  };
 }
 
 export function toAgenticwayStatus(bundle: AgenticwayBundle): AgenticwayStatus {
@@ -83,6 +133,7 @@ export function toAgenticwayStatus(bundle: AgenticwayBundle): AgenticwayStatus {
     path: bundle.path,
     ruleBytes: Buffer.byteLength(bundle.rules, 'utf8'),
     skillCount: bundle.skills.length,
+    premiumSkillCount: bundle.premiumSkillCount,
     ...(bundle.error ? { error: bundle.error } : {}),
   };
 }
@@ -92,5 +143,5 @@ export async function readSkill(bundle: AgenticwayBundle, name: string): Promise
   if (!skill) {
     throw new Error(`Unknown skill: ${name}`);
   }
-  return readFile(join(bundle.path, 'skills', skill.directory, 'SKILL.md'), 'utf8');
+  return readFile(join(skill.root, 'SKILL.md'), 'utf8');
 }

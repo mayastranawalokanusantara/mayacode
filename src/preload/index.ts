@@ -6,6 +6,7 @@ import type { AppInfo, AgenticwayStatus, IpcResult, Preferences, ThemeMode } fro
 import type { ApprovalRequest, ChatMessage, ChatStreamEvent, RunHandle, Session, ToolActivity } from '@shared/contracts/chat.contract';
 import type { FileContent, FileNode, Project } from '@shared/contracts/project.contract';
 import type { ModelInfo, ProviderInput, ProviderTestResult, ProviderUpdate, ProviderView } from '@shared/contracts/provider.contract';
+import type { PlatformCatalog, PlatformCheckout, PlatformInstallResult, PlatformStatus, PlatformSyncResult } from '@shared/contracts/platform.contract';
 
 function subscribe<T>(channel: string, listener: (payload: T) => void): Unsubscribe {
   const wrapped = (_event: IpcRendererEvent, payload: T): void => listener(payload);
@@ -86,6 +87,20 @@ const bridge: MayacodeBridge = {
     windowAction: (action): Promise<IpcResult<null>> => ipcRenderer.invoke(IPC.systemWindow, action),
     onThemeChanged: (listener: (theme: 'light' | 'dark') => void): Unsubscribe =>
       subscribe(IPC.systemThemeChanged, listener),
+  },
+  platform: {
+    status: (): Promise<IpcResult<PlatformStatus>> => ipcRenderer.invoke(IPC.platformStatus),
+    login: (): Promise<IpcResult<PlatformStatus>> => ipcRenderer.invoke(IPC.platformLogin),
+    logout: (): Promise<IpcResult<PlatformStatus>> => ipcRenderer.invoke(IPC.platformLogout),
+    setBaseUrl: (baseUrl: string): Promise<IpcResult<PlatformStatus>> =>
+      ipcRenderer.invoke(IPC.platformSetBaseUrl, baseUrl),
+    catalog: (): Promise<IpcResult<PlatformCatalog>> => ipcRenderer.invoke(IPC.platformCatalog),
+    trial: (skillId: string): Promise<IpcResult<PlatformCatalog>> => ipcRenderer.invoke(IPC.platformTrial, skillId),
+    checkout: (skillId: string): Promise<IpcResult<PlatformCheckout>> => ipcRenderer.invoke(IPC.platformCheckout, skillId),
+    install: (skillId: string): Promise<IpcResult<PlatformInstallResult>> => ipcRenderer.invoke(IPC.platformInstall, skillId),
+    uninstall: (skillId: string): Promise<IpcResult<PlatformSyncResult>> =>
+      ipcRenderer.invoke(IPC.platformUninstall, skillId),
+    sync: (): Promise<IpcResult<PlatformSyncResult>> => ipcRenderer.invoke(IPC.platformSync),
   },
 };
 

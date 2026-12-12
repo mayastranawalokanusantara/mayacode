@@ -16,8 +16,10 @@ import {
 } from './ipc/settings.ipc';
 import { registerProviderIpc } from './ipc/providers.ipc';
 import { registerFileIpc } from './ipc/files.ipc';
+import { registerPlatformIpc } from './ipc/platform.ipc';
 import { broadcastApprovalRequest, broadcastChatEvent, registerChatIpc } from './ipc/chat.ipc';
 import { AgenticwayService } from './agent/agenticway-service';
+import { PlatformService } from './platform/platform-service';
 import { ApprovalBridge } from './agent/approval-bridge';
 import { AgentRuntime } from './agent/agent-runtime';
 import { seedPresetProviders } from './providers/provider.service';
@@ -76,7 +78,9 @@ function bootstrap(): void {
     registerProviderIpc(db);
     registerFileIpc(db);
 
-    const agenticway = new AgenticwayService(paths.agenticway);
+    const agenticway = new AgenticwayService(paths.agenticway, paths.premiumSkills);
+    const platform = new PlatformService(db, agenticway);
+    registerPlatformIpc(platform);
     const approvals = new ApprovalBridge(broadcastApprovalRequest);
     const runtime = new AgentRuntime(db, agenticway, approvals, broadcastChatEvent);
     registerChatIpc(runtime, agenticway);
@@ -89,6 +93,19 @@ function bootstrap(): void {
 
     mainWindow = createMainWindow();
     logger.info('main window created', { database: paths.databaseFile });
+
+    void platform.expireLocal().catch((error) => {
+      logger.warn('premium expiry check failed', error instanceof Error ? error.message : String(error));
+    });
+    void platform.sync().catch((error) => {
+      logger.warn('platform launch sync failed', error instanceof Error ? error.message : String(error));
+    });
+    const syncTimer = setInterval(() => {
+      void platform.sync().catch((error) => {
+        logger.warn('platform periodic sync failed', error instanceof Error ? error.message : String(error));
+      });
+    }, 6 * 60 * 60 * 1000);
+    syncTimer.unref();
 
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) {

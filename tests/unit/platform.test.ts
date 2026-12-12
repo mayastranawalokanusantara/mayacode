@@ -1,0 +1,177 @@
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { strToU8, zipSync } from 'fflate';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { migrate } from '@main/db/database';
+import { loadAgenticway, readSkill, toAgenticwayStatus } from '@main/agent/agenticway-loader';
+import { challengeForVerifier, createState, createVerifier, buildConnectUrl, parseCallback } from '@main/platform/auth-pkce';
+import { normalizeBaseUrl } from '@main/platform/platform-url';
+import { extractPremiumArchive, inspectPremiumArchive } from '@main/platform/premium-archive';
+import { installArchive, listInstalled, removeExpired } from '@main/platform/premium-store';
+
+function createDatabase(): DatabaseSync {
+  const db = new DatabaseSync(':memory:');
+  db.exec('PRAGMA foreign_keys = ON');
+  migrate(db);
+  return db;
+}
+
+function skillZip(entries: Record<string, string>): Buffer {
+  return Buffer.from(zipSync(Object.fromEntries(Object.entries(entries).map(([name, value]) => [name, strToU8(value)]))));
+}
+
+describe('platform auth helpers', () => {
+  it('creates a PKCE challenge from the verifier', () => {
+    const verifier = createVerifier();
+    expect(verifier.length).toBeGreaterThanOrEqual(43);
+    const challenge = challengeForVerifier(verifier);
+    expect(challenge).toHaveLength(43);
+    expect(challengeForVerifier(verifier)).toBe(challenge);
+    expect(createState().length).toBeGreaterThanOrEqual(8);
+  });
+
+  it('builds the connect URL and validates callback state', () => {
+    const url = new URL(
+      buildConnectUrl('https://platform.example.com', 'http://127.0.0.1:45678/callback', 'state-1234', 'challenge'),
+    );
+    expect(url.pathname).toBe('/connect');
+    expect(url.searchParams.get('redirect_uri')).toBe('http://127.0.0.1:45678/callback');
+    expect(parseCallback('http://127.0.0.1:45678/callback?code=abc&state=state-1234', 'state-1234')).toEqual({
+      code: 'abc',
+      state: 'state-1234',
+    });
+    expect(() => parseCallback('http://127.0.0.1:45678/callback?code=abc&state=wrong', 'state-1234')).toThrow();
+    expect(() => parseCallback('http://127.0.0.1:45678/other?code=abc&state=state-1234', 'state-1234')).toThrow();
+  });
+});
+
+describe('platform URL validation', () => {
+  it('accepts https and localhost http', () => {
+    expect(normalizeBaseUrl('https://platform.example.com/')).toBe('https://platform.example.com');
+    expect(normalizeBaseUrl('http://127.0.0.1:8080')).toBe('http://127.0.0.1:8080');
+    expect(normalizeBaseUrl('http://localhost:8080/')).toBe('http://localhost:8080');
+  });
+
+  it('rejects unsafe or malformed URLs', () => {
+    expect(() => normalizeBaseUrl('http://example.com')).toThrow();
+    expect(() => normalizeBaseUrl('ftp://example.com')).toThrow();
+    expect(() => normalizeBaseUrl('https://example.com/path')).toThrow();
+    expect(() => normalizeBaseUrl('not-a-url')).toThrow();
+    expect(() => normalizeBaseUrl('https://user:pass@example.com')).toThrow();
+  });
+});
+
+describe('premium archive validation', () => {
+  it('extracts one skill folder', async () => {
+    const archive = inspectPremiumArchive(
+      skillZip({
+        'premium/SKILL.md': '---\nname: premium\n---\n# Skill\n',
+        'premium/references/guide.md': 'reference',
+      }),
+    );
+    expect(archive.root).toBe('premium');
+    expect(archive.files.map((file) => file.path)).toEqual(['SKILL.md', 'references/guide.md']);
+    const target = await mkdtemp(join(tmpdir(), 'mayacode-premium-extract-'));
+    try {
+      await extractPremiumArchive(archive, target);
+      expect(await readFile(join(target, 'SKILL.md'), 'utf8')).toContain('# Skill');
+      expect(await readFile(join(target, 'references', 'guide.md'), 'utf8')).toBe('reference');
+    } finally {
+      await rm(target, { recursive: true, force: true });
+    }
+  });
+
+  it('rejects unsafe archives', () => {
+    expect(() => inspectPremiumArchive(skillZip({ 'premium/../evil.md': 'x', 'premium/SKILL.md': 'x' }))).toThrow();
+    expect(() => inspectPremiumArchive(skillZip({ 'one/SKILL.md': 'x', 'two/SKILL.md': 'x' }))).toThrow();
+    expect(() => inspectPremiumArchive(skillZip({ 'premium/reference.md': 'x' }))).toThrow();
+    expect(() => inspectPremiumArchive(skillZip({ 'premium/SKILL.md\\evil': 'x' }))).toThrow();
+  });
+});
+
+describe('premium store expiry', () => {
+  let db: DatabaseSync;
+  let root: string;
+
+  beforeEach(async () => {
+    db = createDatabase();
+    root = await mkdtemp(join(tmpdir(), 'mayacode-premium-store-'));
+  });
+
+  it('installs, records, and removes expired skills', async () => {
+    const archive = inspectPremiumArchive(skillZip({ 'premium/SKILL.md': '---\nname: premium\n---\n' }));
+    const installed = await installArchive(
+      db,
+      {
+        skillId: 'skl_test_premium',
+        slug: 'premium',
+        name: 'Premium',
+        version: '1.0.0',
+        sha256: 'a'.repeat(64),
+        bytes: 100,
+        kind: 'trial',
+        entitlementEndsAt: '2026-01-01T00:00:00.000Z',
+      },
+      archive,
+      root,
+    );
+    expect(installed.skillId).toBe('skl_test_premium');
+    expect(listInstalled(db)).toHaveLength(1);
+    expect(await readFile(join(root, 'skl_test_premium', 'SKILL.md'), 'utf8')).toContain('name: premium');
+
+    const removed = await removeExpired(db, new Date('2026-02-01T00:00:00.000Z'), root);
+    expect(removed).toEqual(['skl_test_premium']);
+    expect(listInstalled(db)).toHaveLength(0);
+    await expect(readFile(join(root, 'skl_test_premium', 'SKILL.md'))).rejects.toThrow();
+  });
+
+  it('keeps active skills', async () => {
+    const archive = inspectPremiumArchive(skillZip({ 'premium/SKILL.md': '---\nname: premium\n---\n' }));
+    await installArchive(
+      db,
+      {
+        skillId: 'skl_test_active',
+        slug: 'premium',
+        name: 'Premium',
+        version: '1.0.0',
+        sha256: 'b'.repeat(64),
+        bytes: 100,
+        kind: 'paid',
+        entitlementEndsAt: '2027-01-01T00:00:00.000Z',
+      },
+      archive,
+      root,
+    );
+    const removed = await removeExpired(db, new Date('2026-02-01T00:00:00.000Z'), root);
+    expect(removed).toHaveLength(0);
+    expect(listInstalled(db)).toHaveLength(1);
+  });
+});
+
+
+describe('agenticway premium merge', () => {
+  it('loads free and premium skills together', async () => {
+    const freeRoot = await mkdtemp(join(tmpdir(), 'mayacode-free-'));
+    const premiumRoot = await mkdtemp(join(tmpdir(), 'mayacode-premium-'));
+    try {
+      await mkdir(join(freeRoot, 'skills', 'free-skill'), { recursive: true });
+      await writeFile(join(freeRoot, 'AGENTS.md'), '# Rules\n');
+      await writeFile(join(freeRoot, 'skills', 'free-skill', 'SKILL.md'), '---\nname: free-skill\ndescription: Free\n---\n');
+      await mkdir(join(premiumRoot, 'skl_premium'), { recursive: true });
+      await writeFile(join(premiumRoot, 'skl_premium', 'SKILL.md'), '---\nname: premium-skill\ndescription: Premium\n---\nPremium body\n');
+
+      const bundle = await loadAgenticway(freeRoot, premiumRoot);
+      expect(bundle.skills.map((skill) => skill.name)).toEqual(['free-skill', 'premium-skill']);
+      expect(bundle.premiumSkillCount).toBe(1);
+      expect((await readSkill(bundle, 'premium-skill'))).toContain('Premium body');
+      const status = toAgenticwayStatus(bundle);
+      expect(status.skillCount).toBe(2);
+      expect(status.premiumSkillCount).toBe(1);
+    } finally {
+      await rm(freeRoot, { recursive: true, force: true });
+      await rm(premiumRoot, { recursive: true, force: true });
+    }
+  });
+});
