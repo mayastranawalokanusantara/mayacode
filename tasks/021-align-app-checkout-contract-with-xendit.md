@@ -2,7 +2,7 @@
 id: "021"
 title: "Align app checkout contract with Xendit"
 type: "refactor"
-status: "in-progress"
+status: "done"
 created_at: "2026-12-12"
 updated_at: "2026-12-12"
 ---
