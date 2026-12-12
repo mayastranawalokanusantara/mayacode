@@ -18,7 +18,9 @@
   --inverse: #111113;
   --inverse-text: #fafafa;
   --danger: #b42318;
+  --danger-soft: #fef3f2;
   --success: #3f6212;
+  --success-soft: #f0fdf4;
   --focus: rgba(17, 17, 19, 0.24);
   --code-bg: #f4f4f5;
   --logo-tile: #111113;
@@ -44,7 +46,9 @@
   --inverse: #d6d6d9;
   --inverse-text: #0a0a0a;
   --danger: #f97066;
+  --danger-soft: #2a1210;
   --success: #a3c47a;
+  --success-soft: #102317;
   --focus: rgba(214, 214, 217, 0.2);
   --code-bg: #141416;
   --logo-tile: #d6d6d9;

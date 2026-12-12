@@ -8,6 +8,7 @@ import { createFileActions } from './actions/files';
 import { createChatActions } from './actions/chat';
 import { createProviderActions } from './actions/providers';
 import { createUiActions } from './actions/ui';
+import { createPlatformActions } from './actions/platform';
 
 export const useWorkspaceStore = create<WorkspaceState & WorkspaceActions>((set, get) => {
   const storeSet = set as unknown as StoreSet;
@@ -21,5 +22,6 @@ export const useWorkspaceStore = create<WorkspaceState & WorkspaceActions>((set,
     ...createChatActions(storeSet, storeGet),
     ...createProviderActions(storeSet, storeGet),
     ...createUiActions(storeSet, storeGet),
+    ...createPlatformActions(storeSet, storeGet),
   };
 });

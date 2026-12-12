@@ -32,4 +32,10 @@ export const initialState: WorkspaceState = {
   approval: null,
   agenticway: null,
   notices: [],
+  skillsOpen: false,
+  platformStatus: null,
+  platformCatalog: null,
+  platformLoading: false,
+  platformBusySkillId: null,
+  platformError: null,
 };

@@ -8,6 +8,7 @@ import type {
 } from '@shared/contracts/chat.contract';
 import type { FileContent, FileNode, Project } from '@shared/contracts/project.contract';
 import type { ModelInfo, ProviderView } from '@shared/contracts/provider.contract';
+import type { PlatformCatalog, PlatformStatus } from '@shared/contracts/platform.contract';
 
 export type SettingsTab = 'providers' | 'appearance' | 'safety' | 'rules' | 'about';
 
@@ -56,6 +57,12 @@ export type WorkspaceState = {
   approval: ApprovalRequest | null;
   agenticway: AgenticwayStatus | null;
   notices: Notice[];
+  skillsOpen: boolean;
+  platformStatus: PlatformStatus | null;
+  platformCatalog: PlatformCatalog | null;
+  platformLoading: boolean;
+  platformBusySkillId: string | null;
+  platformError: string | null;
 };
 
 export type WorkspaceActions = {
@@ -84,6 +91,17 @@ export type WorkspaceActions = {
   closeSettings: () => void;
   setSettingsTab: (tab: SettingsTab) => void;
   reloadAgenticway: () => Promise<void>;
+  openSkills: () => void;
+  closeSkills: () => void;
+  loadPlatform: () => Promise<void>;
+  platformLogin: () => Promise<void>;
+  platformLogout: () => Promise<void>;
+  platformSetBaseUrl: (baseUrl: string) => Promise<void>;
+  platformTrial: (skillId: string) => Promise<void>;
+  platformCheckout: (skillId: string) => Promise<void>;
+  platformInstall: (skillId: string) => Promise<void>;
+  platformUninstall: (skillId: string) => Promise<void>;
+  platformSync: () => Promise<void>;
   pushNotice: (kind: Notice['kind'], message: string) => void;
   dismissNotice: (id: string) => void;
   setApproval: (request: ApprovalRequest | null) => void;

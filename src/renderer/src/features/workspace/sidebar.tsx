@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, FolderOpen, ShieldCheck, ShieldAlert } from 'lucide-react';
+import { Boxes, ChevronDown, FolderOpen, ShieldCheck, ShieldAlert } from 'lucide-react';
 import { useWorkspaceStore } from '../../stores/store';
 import { ExplorerPanel } from '../explorer/explorer-panel';
 import { SessionList } from '../sessions/session-list';
@@ -12,6 +12,7 @@ export function Sidebar(): React.JSX.Element {
   const switchProject = useWorkspaceStore((state) => state.switchProject);
   const openProjectDialog = useWorkspaceStore((state) => state.openProjectDialog);
   const openSettings = useWorkspaceStore((state) => state.openSettings);
+  const openSkills = useWorkspaceStore((state) => state.openSkills);
 
   return (
     <aside className="flex w-[264px] shrink-0 flex-col border-r border-line bg-surface">
@@ -73,6 +74,16 @@ export function Sidebar(): React.JSX.Element {
 
       <ExplorerPanel />
       <SessionList />
+
+      <button
+        type="button"
+        onClick={openSkills}
+        className="flex h-9 shrink-0 items-center gap-2 border-t border-line px-3 text-[11.5px] text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+      >
+        <Boxes size={13} />
+        <span className="truncate">Skills</span>
+        <span className="ml-auto text-[10.5px] text-ink-faint">{agenticway?.premiumSkillCount ?? 0} premium</span>
+      </button>
 
       <button
         type="button"

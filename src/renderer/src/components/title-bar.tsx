@@ -1,5 +1,5 @@
 import type { ResolvedTheme } from '@shared/contracts/common.contract';
-import { Moon, Settings, Sun } from 'lucide-react';
+import { Boxes, Moon, Settings, Sun } from 'lucide-react';
 import { WindowControls } from './window-controls';
 import { Logo } from './logo';
 
@@ -8,9 +8,11 @@ type TitleBarProps = {
   theme: ResolvedTheme;
   onToggleTheme: () => void;
   onOpenSettings: () => void;
+  onOpenSkills: () => void;
+  skillsActive: boolean;
 };
 
-export function TitleBar({ projectName, theme, onToggleTheme, onOpenSettings }: TitleBarProps): React.JSX.Element {
+export function TitleBar({ projectName, theme, onToggleTheme, onOpenSettings, onOpenSkills, skillsActive }: TitleBarProps): React.JSX.Element {
   return (
     <header className="titlebar-drag flex h-11 shrink-0 items-center justify-between border-b border-line bg-surface pl-4">
       <div className="flex min-w-0 items-center gap-2.5">
@@ -20,6 +22,16 @@ export function TitleBar({ projectName, theme, onToggleTheme, onOpenSettings }: 
       </div>
 
       <div className="titlebar-no-drag flex h-full items-center">
+        <button
+          type="button"
+          onClick={onOpenSkills}
+          aria-label="Open skills"
+          className={`grid h-8 w-9 place-items-center rounded-md transition-colors ${
+            skillsActive ? 'bg-surface-muted text-ink' : 'text-ink-muted hover:bg-surface-muted hover:text-ink'
+          }`}
+        >
+          <Boxes size={15} />
+        </button>
         <button
           type="button"
           onClick={onOpenSettings}
