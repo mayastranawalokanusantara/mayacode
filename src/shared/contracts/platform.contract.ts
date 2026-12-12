@@ -60,7 +60,7 @@ export type PlatformCatalog = {
 
 export type PlatformCheckout = {
   orderId: string;
-  provider: 'manual' | 'midtrans';
+  provider: 'manual' | 'xendit';
   paymentUrl: string;
   amountIdr: number;
   skillName: string;

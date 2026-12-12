@@ -1,13 +1,13 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-12-12T07:54:15Z
+Generated at: 2026-12-12T09:50:22Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: ca287bc
+Commit: 529f617
 Version: 0.2.0
 Files: 171
-Total bytes: 576876
+Total bytes: 576872
 Regenerate: bash scripts/sh/generate-listing.sh
 ================================================================================
 
@@ -6645,7 +6645,7 @@ type CheckoutResponse = {
     id: string;
     skillName: string;
     amountIdr: number;
-    provider: 'manual' | 'midtrans';
+    provider: 'manual' | 'xendit';
     paymentUrl: string;
   };
   checkoutUrl?: string;
@@ -10049,7 +10049,7 @@ export type PlatformCatalog = {
 
 export type PlatformCheckout = {
   orderId: string;
-  provider: 'manual' | 'midtrans';
+  provider: 'manual' | 'xendit';
   paymentUrl: string;
   amountIdr: number;
   skillName: string;

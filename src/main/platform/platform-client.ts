@@ -17,7 +17,7 @@ type CheckoutResponse = {
     id: string;
     skillName: string;
     amountIdr: number;
-    provider: 'manual' | 'midtrans';
+    provider: 'manual' | 'xendit';
     paymentUrl: string;
   };
   checkoutUrl?: string;
