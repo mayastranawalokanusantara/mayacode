@@ -17,7 +17,7 @@ More states, including dark theme and the split viewer, live in the [visual cata
 
 ## Status
 
-Version 0.1.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is planned for the next release.
+Version 0.2.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is planned for the next release.
 
 ## Features
 
@@ -34,6 +34,27 @@ Version 0.1.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Switch between monochrome light and dark themes.
 - Approve every agent file write explicitly.
 - Load Mayaagenticway rules and skills without vendoring them into this repository.
+- Sign in with Google through Mayacode Platform and browse premium skills with monthly prices.
+- Start a seven day trial only when you press Try, then install the signed bundle while access is active.
+- Remove premium skills automatically when access expires, is revoked, or the account signs out.
+
+## Premium skills
+
+Premium skills are sold on Mayacode Platform, a closed control plane. The desktop app never contains the premium skill source. Open Skills from the title bar, sign in with Google in the system browser, then install any skill with active access.
+
+```text
+${XDG_DATA_HOME:-$HOME/.local/share}/mayacode/premium-skills
+```
+
+The app verifies the size, SHA-256, ZIP structure, and paths before extracting. Entitlement sync runs at launch, on window focus, and every six hours. Expired, revoked, or signed out skills are removed at the next sync.
+
+Set the platform origin for local development or a private deployment:
+
+```bash
+MAYACODE_PLATFORM_URL=https://platform.example.com npm run dev
+```
+
+The full app contract is documented in the platform repository at `docs/APP-INTEGRATION.md`.
 
 ## Requirements
 
@@ -67,6 +88,7 @@ Installed paths:
 /usr/share/applications/mayacode.desktop
 ${XDG_DATA_HOME:-$HOME/.local/share}/mayacode/mayacode.db
 ${XDG_DATA_HOME:-$HOME/.local/share}/mayaagenticway
+${XDG_DATA_HOME:-$HOME/.local/share}/mayacode/premium-skills
 ```
 
 ## Development

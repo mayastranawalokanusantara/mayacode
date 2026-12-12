@@ -109,3 +109,27 @@ A local page is rendered in a hidden Electron window. The screenshot appears in 
 ![Safety settings](./screenshots/18-safety-settings.png)
 
 Trusted read-only command prefixes reduce approval friction. Writes, patches, commits, shell operators, and absolute paths stay guarded.
+
+## 19. Platform skills signed out
+
+![Platform skills signed out](./screenshots/19-platform-skills-signed-out.png)
+
+The Skills surface explains that premium skills require a Google account, exposes the platform origin, and keeps the free Mayaagenticway bundle visible.
+
+## 20. Platform skills signed in
+
+![Platform skills signed in](./screenshots/20-platform-skills-signed-in.png)
+
+A signed in account sees the premium catalog with the monthly price, trial badge, access window, and install action.
+
+## 21. Premium skill installed
+
+![Premium skill installed](./screenshots/21-platform-skills-installed.png)
+
+The signed bundle is verified and extracted into the App Data premium directory. The card shows the installed version and expiry.
+
+## 22. Premium access revoked
+
+![Premium access revoked](./screenshots/22-platform-skills-revoked.png)
+
+After platform sync reports no active entitlement, the skill directory is removed, the card returns to the trial path, and the agent index drops the skill.

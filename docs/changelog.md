@@ -2,6 +2,22 @@
 
 All notable changes to Mayacode are documented here. The format follows Keep a Changelog and the project uses semantic versioning.
 
+## 0.2.0 - 2026-12-12
+
+### Added
+
+- Google sign in through Mayacode Platform with a system browser loopback callback and PKCE.
+- Premium skills page with prices, trials, access state, install, update, uninstall, and sync.
+- Platform app token storage through the OS key store with an AES-256-GCM fallback.
+- Hash pinned premium skill downloads with ZIP validation and safe extraction.
+- Merged free Mayaagenticway and installed premium skills in the agent skill index.
+- Entitlement sync at launch, on window focus, and every six hours.
+- Automatic removal of expired, revoked, or signed out premium skills.
+
+### Changed
+
+- Agenticway status now reports free and premium skill counts separately.
+
 ## 0.1.0 - 2026-11-24
 
 ### Added
