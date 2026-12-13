@@ -208,6 +208,7 @@ export class MockProvider {
       const toolResultsAfterUser = messages.slice(lastUserIndex + 1).filter((message) => message.role === 'tool').length;
       const wantsPlanUpdate = /make a plan/i.test(userText) && toolResultsAfterUser === 1;
       const wantsPlanRead = /make a plan/i.test(userText) && toolResultsAfterUser === 2;
+      const wantsPlanPreview = /make a plan/i.test(userText) && toolResultsAfterUser === 3;
       const wantsSequence = /show the order/i.test(userText) && !hasToolAfterUser;
       const wantsSlow = /stream slowly/i.test(userText) && !hasToolAfterUser;
       const content = /render markdown/i.test(userText)
@@ -504,6 +505,44 @@ export class MockProvider {
                     id: 'call_mock_plan_read',
                     type: 'function',
                     function: { name: 'read_file', arguments: '{"path":"README.md"}' },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
+
+      if (wantsPlanPreview) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_plan_preview',
+                    type: 'function',
+                    function: {
+                      name: 'preview_page',
+                      arguments: '{"path":"preview.html","width":1024,"height":720}',
+                    },
                   },
                 ],
               },

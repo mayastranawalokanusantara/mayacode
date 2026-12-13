@@ -248,7 +248,7 @@ test.describe.serial('mayacode workspace', () => {
     await composer.fill('preview the page');
     await window.getByRole('button', { name: 'Send message' }).click();
     await expect(window.getByText('Preview ready.')).toBeVisible();
-    await expect(window.getByRole('img', { name: 'Preview screenshot' })).toBeVisible();
+    await expect(window.getByRole('img', { name: 'Preview screenshot' }).last()).toBeVisible();
     await screenshot(window, '17-preview-capture.png');
 
     await composer.fill('render markdown');
@@ -275,8 +275,10 @@ test.describe.serial('mayacode workspace', () => {
     await expect(planEntries.locator('li[aria-current="step"]')).toContainText('Verify');
     await expect(window.getByText('update_plan')).toHaveCount(0);
     await expect(planEntries.getByText('Activity', { exact: true })).toBeVisible();
-    await expect(planEntries.getByText('1', { exact: true })).toBeVisible();
-    await expect(window.getByRole('button', { name: /Read README\.md/ })).toHaveCount(0);
+    await expect(planEntries.getByText('2', { exact: true })).toBeVisible();
+    await expect(planEntries.getByRole('button', { name: /Hide activity/ })).toBeVisible();
+    await expect(planEntries.getByRole('button', { name: /Read README\.md/ })).toBeVisible();
+    await expect(planEntries.getByTestId('plan-tree').locator('li')).toHaveCount(2);
     const planKinds = await window
       .getByTestId('chat-timeline')
       .locator('[data-chat-entry]')
@@ -285,11 +287,11 @@ test.describe.serial('mayacode workspace', () => {
     expect(planKinds[planIndex - 1]).toBe('user');
     expect(planKinds[planIndex + 1]).toBe('assistant');
     await screenshot(window, '36-plan-block.png');
-    await planEntries.getByRole('button', { name: /Show activity/ }).click();
-    await expect(planEntries.getByRole('button', { name: /Read README\.md/ })).toBeVisible();
-    await screenshot(window, '40-plan-activity-expanded.png');
     await planEntries.getByRole('button', { name: /Hide activity/ }).click();
     await expect(window.getByRole('button', { name: /Read README\.md/ })).toHaveCount(0);
+    await screenshot(window, '40-plan-activity-collapsed.png');
+    await planEntries.getByRole('button', { name: /Show activity/ }).click();
+    await expect(planEntries.getByRole('button', { name: /Read README\.md/ })).toBeVisible();
 
     await composer.fill('show the order');
     await window.getByRole('button', { name: 'Send message' }).click();
@@ -306,6 +308,21 @@ test.describe.serial('mayacode workspace', () => {
     await window.getByRole('button', { name: 'Send message' }).click();
     await expect(window.getByText('Plan created.').last()).toBeVisible({ timeout: 20_000 });
     await expect(planEntries).toHaveCount(2);
+
+    const firstPlan = planEntries.first();
+    await firstPlan.evaluate((card) => {
+      const scroller = card.closest('[data-testid="chat-timeline"]') as HTMLElement | null;
+      if (!scroller) {
+        return;
+      }
+      const top = card.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+      scroller.scrollTop = top + 12;
+    });
+    await window.waitForTimeout(100);
+    const stickyTimelineBox = await window.getByTestId('chat-timeline').boundingBox();
+    const stickyHeaderBox = await firstPlan.getByTestId('plan-header').boundingBox();
+    expect(Math.abs((stickyHeaderBox?.y ?? 0) - (stickyTimelineBox?.y ?? 0))).toBeLessThanOrEqual(2);
+    await screenshot(window, '41-plan-sticky-header.png');
 
     await composer.fill('stream slowly so I can stop');
     await window.getByRole('button', { name: 'Send message' }).click();

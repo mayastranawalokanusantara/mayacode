@@ -1,13 +1,13 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-12-13T23:20:20Z
+Generated at: 2026-12-13T23:47:01Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: 4b2cc16
+Commit: 08bb01d
 Version: 0.4.0
 Files: 193
-Total bytes: 760413
+Total bytes: 763565
 Regenerate: bash scripts/sh/generate-listing.sh
 ================================================================================
 
@@ -243,7 +243,7 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Read source with Monaco in a dedicated viewer without leaving the conversation.
 - Open Markdown files and switch between source and a rendered result view with one button.
 - Chat with streaming output, tool activity rows, Markdown rendering, clipboard image paste, file picker, and drag and drop attachments.
-- The agent keeps a plan card inside the response for multi-step work, with completed checks, an active step, pending circles, and a live progress bar. Tool actions nest under the card behind a collapsed Activity control.
+- The agent keeps a plan card inside the response for multi-step work, with completed checks, an active step, pending circles, and a live progress bar. Tool actions nest under the card as a tree that is expanded by default, and the plan header stays pinned while that activity scrolls.
 - Assistant text and tool activity render in timestamp order, so work and explanation interleave instead of stacking into one activity block.
 - Stopping a run keeps the partial answer and finished tool work in place, then adds an `Interrupted at` marker with the stop time.
 - Streamed text is batched to animation frames, Markdown and tool rows are memoized, and chat plus preview keep stable scrollbar gutters.
@@ -837,7 +837,7 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - Markdown fenced code blocks without a language now render as true blocks, preserve directory trees and line breaks, and expose a copy action. Chat spacing for headings, lists, tables, and quotes is improved.
 - Markdown files in the editor now have a View result button that renders headings, tables, lists, code blocks, and links, with View source to return to Monaco.
 - Token streaming is batched to animation frames, Markdown and tool rows are memoized, chat autoscroll is frame-scheduled, and scrollbar gutters stay stable in chat and preview.
-- The agent now plans multi-step work through `update_plan`, and each response gets an inline plan card with completed checks, an active step, pending circles, and a progress bar. Plan updates rewrite the same card instead of adding duplicates. Tool actions are nested under the plan behind a collapsed Activity control, so the surface stays clean while every micro action is one click away.
+- The agent now plans multi-step work through `update_plan`, and each response gets an inline plan card with completed checks, an active step, pending circles, and a progress bar. Plan updates rewrite the same card instead of adding duplicates. Tool actions are nested under the plan as a tree, expanded by default. The plan header stays sticky while its activity scrolls, and the next plan takes over when the previous card ends.
 - Assistant text and tool activity now render in chronological order. Consecutive tool calls group into one activity card, and assistant text between tools breaks the group.
 - Stopping a run keeps the partial answer and completed tool work in history, then adds an `Interrupted at` marker with the stop timestamp. Restored sessions keep the marker and the partial work.
 - Transient provider connection errors, timeouts, rate limits, and 5xx responses now reconnect automatically with exponential backoff for up to 60 minutes. Partial output stays visible during the wait, and the run only fails when the window expires.
@@ -2062,7 +2062,7 @@ Shown when no project is open or when the user chooses to switch.
 - Inline code: `--surface-muted`, 4 px radius, monospace.
 - Tables in Markdown use hairline borders and no zebra striping.
 - Plan card: rendered inside the message timeline at the start of the AI response, directly after the user message that started the run. It has a plan icon, label, completed count, active step, collapsible chevron, 3 px progress bar, and steps with completed checks, an active spinner, or a pending circle. A stopped run shows a paused dot instead of a spinner. Plan updates rewrite the same card, and older runs keep their own historical cards.
-- Plan activity: tool actions for a planned run are nested inside the plan card, not left in the main conversation. A footer row shows `Activity`, the action count, and Show or Hide. The nested list is collapsed by default, scrolls within the card when long, and keeps the original tool rows, targets, diffs, and output. Runs without a plan keep tool rows visible in the conversation.
+- Plan activity: tool actions for a planned run are nested inside the plan card, not left in the main conversation. A footer row shows `Activity`, the action count, and Show or Hide. The nested list is expanded by default, uses terminal style tree guide lines, and scrolls with the page. While it is expanded, the plan header, steps, and Activity footer stick to the top of the chat scroll area. When the card ends, the next plan header takes over. Collapsing removes stickiness and returns the compact card. Runs without a plan keep tool rows visible in the conversation.
 - Assistant text and tool rows render in chronological order. Consecutive tool calls group into one activity card. Assistant text between tool calls breaks the group.
 - A stopped run keeps its partial text and finished tool rows, then shows a centered `Interrupted at <time>` divider with hairlines.
 - A retryable connection drop shows a compact reconnect card under the partial text: slow spinner, `Connection lost`, countdown, attempt number, the 60 minute window, and a Stop action. The card disappears when the next attempt produces text or tool activity.
@@ -13686,75 +13686,80 @@ export function PlanBlock({
   activity: ToolActivity[];
 }): React.JSX.Element {
   const [expanded, setExpanded] = useState(true);
-  const [activityOpen, setActivityOpen] = useState(false);
+  const [activityOpen, setActivityOpen] = useState(true);
   const done = plan.steps.filter((step) => step.status === 'completed').length;
   const active = plan.steps.find((step) => step.status === 'in_progress');
   const complete = done === plan.steps.length;
   const percent = plan.steps.length === 0 ? 0 : Math.round((done / plan.steps.length) * 100);
 
   return (
-    <div data-chat-entry="plan" className="overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="px-3.5 pt-2.5">
-        <button
-          type="button"
-          onClick={() => setExpanded((value) => !value)}
-          aria-expanded={expanded}
-          className="flex w-full min-w-0 items-center gap-2 text-left"
-        >
-          <ListChecks size={13} className="shrink-0 text-ink-faint" />
-          <span className="text-[11.5px] font-medium">Plan</span>
-          <span className="rounded-full border border-line bg-canvas px-1.5 py-[1px] text-[9.5px] tabular-nums text-ink-faint">
-            {done}/{plan.steps.length}
-          </span>
-          {active ? (
-            <span className="min-w-0 flex-1 truncate text-[10.5px] text-ink-muted">· {active.title}</span>
-          ) : complete ? (
-            <span className="min-w-0 flex-1 text-[10.5px] text-ink-faint">All steps complete</span>
-          ) : (
-            <span className="flex-1" />
-          )}
-          <ChevronDown
-            size={12}
-            className={`shrink-0 text-ink-faint transition-transform ${expanded ? 'rotate-180' : ''}`}
-          />
-        </button>
-        <div
-          role="progressbar"
-          aria-label="Plan progress"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={percent}
-          className="mt-2 h-[3px] overflow-hidden rounded-full bg-surface-muted"
-        >
+    <div data-chat-entry="plan" className="rounded-xl border border-line bg-surface">
+      <div
+        data-testid="plan-header"
+        className={`rounded-t-[11px] bg-surface ${
+          activityOpen && activity.length > 0 ? 'sticky top-0 z-10 border-b border-line' : ''
+        }`}
+      >
+        <div className="px-3.5 pt-2.5 pb-1">
+          <button
+            type="button"
+            onClick={() => setExpanded((value) => !value)}
+            aria-expanded={expanded}
+            className="flex w-full min-w-0 items-center gap-2 text-left"
+          >
+            <ListChecks size={13} className="shrink-0 text-ink-faint" />
+            <span className="text-[11.5px] font-medium">Plan</span>
+            <span className="rounded-full border border-line bg-canvas px-1.5 py-[1px] text-[9.5px] tabular-nums text-ink-faint">
+              {done}/{plan.steps.length}
+            </span>
+            {active ? (
+              <span className="min-w-0 flex-1 truncate text-[10.5px] text-ink-muted">· {active.title}</span>
+            ) : complete ? (
+              <span className="min-w-0 flex-1 text-[10.5px] text-ink-faint">All steps complete</span>
+            ) : (
+              <span className="flex-1" />
+            )}
+            <ChevronDown
+              size={12}
+              className={`shrink-0 text-ink-faint transition-transform ${expanded ? 'rotate-180' : ''}`}
+            />
+          </button>
           <div
-            className="h-full rounded-full bg-ink transition-[width] duration-500 ease-out"
-            style={{ width: `${percent}%` }}
-          />
+            role="progressbar"
+            aria-label="Plan progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={percent}
+            className="mt-2 h-[3px] overflow-hidden rounded-full bg-surface-muted"
+          >
+            <div
+              className="h-full rounded-full bg-ink transition-[width] duration-500 ease-out"
+              style={{ width: `${percent}%` }}
+            />
+          </div>
         </div>
-      </div>
-      <div className="px-3.5 pb-2.5">
-        {plan.explanation ? (
-          <p className="mt-1.5 pl-5 text-[10.5px] leading-relaxed text-ink-faint">{plan.explanation}</p>
-        ) : null}
-        {expanded ? (
-          <ol className="mt-2 max-h-[190px] space-y-1 overflow-y-auto pl-0">
-            {plan.steps.map((step) => (
-              <li
-                key={step.id}
-                aria-current={step.status === 'in_progress' ? 'step' : undefined}
-                className={`flex items-start gap-2 rounded-md px-1.5 py-1 text-[11.5px] leading-[1.55] ${
-                  step.status === 'in_progress' ? 'bg-surface-muted/70 text-ink' : 'text-ink-muted'
-                }`}
-              >
-                <StepIcon status={step.status} running={running} />
-                <span className={step.status === 'completed' ? 'text-ink-faint' : undefined}>{step.title}</span>
-              </li>
-            ))}
-          </ol>
-        ) : null}
-      </div>
-      {activity.length > 0 ? (
-        <>
+        <div className="px-3.5 pb-2.5">
+          {plan.explanation ? (
+            <p className="mt-1.5 pl-5 text-[10.5px] leading-relaxed text-ink-faint">{plan.explanation}</p>
+          ) : null}
+          {expanded ? (
+            <ol className="mt-2 max-h-[190px] space-y-1 overflow-y-auto pl-0">
+              {plan.steps.map((step) => (
+                <li
+                  key={step.id}
+                  aria-current={step.status === 'in_progress' ? 'step' : undefined}
+                  className={`flex items-start gap-2 rounded-md px-1.5 py-1 text-[11.5px] leading-[1.55] ${
+                    step.status === 'in_progress' ? 'bg-surface-muted/70 text-ink' : 'text-ink-muted'
+                  }`}
+                >
+                  <StepIcon status={step.status} running={running} />
+                  <span className={step.status === 'completed' ? 'text-ink-faint' : undefined}>{step.title}</span>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+        </div>
+        {activity.length > 0 ? (
           <button
             type="button"
             onClick={() => setActivityOpen((value) => !value)}
@@ -13773,18 +13778,26 @@ export function PlanBlock({
               className={`shrink-0 text-ink-faint transition-transform ${activityOpen ? 'rotate-180' : ''}`}
             />
           </button>
-          {activityOpen ? (
-            <div className="border-t border-line bg-surface-muted/20 px-2 py-1.5">
-              <div className="max-h-[320px] overflow-y-auto">
-                {activity.map((tool, index) => (
-                  <div key={tool.id} className={index > 0 ? 'border-t border-line' : undefined}>
-                    <ToolRow tool={tool} grouped />
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
-        </>
+        ) : null}
+      </div>
+      {activityOpen && activity.length > 0 ? (
+        <div className="rounded-b-[11px] bg-surface-muted/20 px-2 py-1.5">
+          <ol data-testid="plan-tree" className="py-1">
+            {activity.map((tool, index) => {
+              const last = index === activity.length - 1;
+              return (
+                <li key={tool.id} className="relative pl-7">
+                  <span
+                    aria-hidden
+                    className={`absolute left-3 top-0 w-px bg-line-strong ${last ? 'h-3.5' : 'h-full'}`}
+                  />
+                  <span aria-hidden className="absolute left-3 top-3.5 h-px w-4 bg-line-strong" />
+                  <ToolRow tool={tool} grouped />
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       ) : null}
     </div>
   );
@@ -19440,6 +19453,7 @@ export class MockProvider {
       const toolResultsAfterUser = messages.slice(lastUserIndex + 1).filter((message) => message.role === 'tool').length;
       const wantsPlanUpdate = /make a plan/i.test(userText) && toolResultsAfterUser === 1;
       const wantsPlanRead = /make a plan/i.test(userText) && toolResultsAfterUser === 2;
+      const wantsPlanPreview = /make a plan/i.test(userText) && toolResultsAfterUser === 3;
       const wantsSequence = /show the order/i.test(userText) && !hasToolAfterUser;
       const wantsSlow = /stream slowly/i.test(userText) && !hasToolAfterUser;
       const content = /render markdown/i.test(userText)
@@ -19736,6 +19750,44 @@ export class MockProvider {
                     id: 'call_mock_plan_read',
                     type: 'function',
                     function: { name: 'read_file', arguments: '{"path":"README.md"}' },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
+
+      if (wantsPlanPreview) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_plan_preview',
+                    type: 'function',
+                    function: {
+                      name: 'preview_page',
+                      arguments: '{"path":"preview.html","width":1024,"height":720}',
+                    },
                   },
                 ],
               },
@@ -20250,7 +20302,7 @@ test.describe.serial('mayacode workspace', () => {
     await composer.fill('preview the page');
     await window.getByRole('button', { name: 'Send message' }).click();
     await expect(window.getByText('Preview ready.')).toBeVisible();
-    await expect(window.getByRole('img', { name: 'Preview screenshot' })).toBeVisible();
+    await expect(window.getByRole('img', { name: 'Preview screenshot' }).last()).toBeVisible();
     await screenshot(window, '17-preview-capture.png');
 
     await composer.fill('render markdown');
@@ -20277,8 +20329,10 @@ test.describe.serial('mayacode workspace', () => {
     await expect(planEntries.locator('li[aria-current="step"]')).toContainText('Verify');
     await expect(window.getByText('update_plan')).toHaveCount(0);
     await expect(planEntries.getByText('Activity', { exact: true })).toBeVisible();
-    await expect(planEntries.getByText('1', { exact: true })).toBeVisible();
-    await expect(window.getByRole('button', { name: /Read README\.md/ })).toHaveCount(0);
+    await expect(planEntries.getByText('2', { exact: true })).toBeVisible();
+    await expect(planEntries.getByRole('button', { name: /Hide activity/ })).toBeVisible();
+    await expect(planEntries.getByRole('button', { name: /Read README\.md/ })).toBeVisible();
+    await expect(planEntries.getByTestId('plan-tree').locator('li')).toHaveCount(2);
     const planKinds = await window
       .getByTestId('chat-timeline')
       .locator('[data-chat-entry]')
@@ -20287,11 +20341,11 @@ test.describe.serial('mayacode workspace', () => {
     expect(planKinds[planIndex - 1]).toBe('user');
     expect(planKinds[planIndex + 1]).toBe('assistant');
     await screenshot(window, '36-plan-block.png');
-    await planEntries.getByRole('button', { name: /Show activity/ }).click();
-    await expect(planEntries.getByRole('button', { name: /Read README\.md/ })).toBeVisible();
-    await screenshot(window, '40-plan-activity-expanded.png');
     await planEntries.getByRole('button', { name: /Hide activity/ }).click();
     await expect(window.getByRole('button', { name: /Read README\.md/ })).toHaveCount(0);
+    await screenshot(window, '40-plan-activity-collapsed.png');
+    await planEntries.getByRole('button', { name: /Show activity/ }).click();
+    await expect(planEntries.getByRole('button', { name: /Read README\.md/ })).toBeVisible();
 
     await composer.fill('show the order');
     await window.getByRole('button', { name: 'Send message' }).click();
@@ -20308,6 +20362,21 @@ test.describe.serial('mayacode workspace', () => {
     await window.getByRole('button', { name: 'Send message' }).click();
     await expect(window.getByText('Plan created.').last()).toBeVisible({ timeout: 20_000 });
     await expect(planEntries).toHaveCount(2);
+
+    const firstPlan = planEntries.first();
+    await firstPlan.evaluate((card) => {
+      const scroller = card.closest('[data-testid="chat-timeline"]') as HTMLElement | null;
+      if (!scroller) {
+        return;
+      }
+      const top = card.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+      scroller.scrollTop = top + 12;
+    });
+    await window.waitForTimeout(100);
+    const stickyTimelineBox = await window.getByTestId('chat-timeline').boundingBox();
+    const stickyHeaderBox = await firstPlan.getByTestId('plan-header').boundingBox();
+    expect(Math.abs((stickyHeaderBox?.y ?? 0) - (stickyTimelineBox?.y ?? 0))).toBeLessThanOrEqual(2);
+    await screenshot(window, '41-plan-sticky-header.png');
 
     await composer.fill('stream slowly so I can stop');
     await window.getByRole('button', { name: 'Send message' }).click();

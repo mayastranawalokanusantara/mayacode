@@ -221,7 +221,7 @@ Markdown files open in Monaco with a View result button. The rendered view uses 
 
 ![Plan block](./screenshots/36-plan-block.png)
 
-Multi-step work shows an inline plan card inside the AI response, directly after the user message that started the run. Completed steps use checks, the active step spins, pending steps stay as empty circles, and the progress bar tracks completion. Tool actions are nested behind the collapsed Activity control, so the response surface stays clean. Plan updates rewrite the same card.
+Multi-step work shows an inline plan card inside the AI response, directly after the user message that started the run. Completed steps use checks, the active step spins, pending steps stay as empty circles, and the progress bar tracks completion. Tool actions are nested as a tree and expanded by default. The plan header stays pinned while the activity scrolls. Plan updates rewrite the same card.
 
 ## 37. Interrupted stop
 
@@ -241,8 +241,14 @@ Assistant text and tool activity render in timestamp order. Text before a tool c
 
 Stopping during the reconnect wait keeps the latest partial answer and adds a timestamped interruption marker. The failed attempt is not discarded silently.
 
-## 40. Plan activity expanded
+## 40. Plan activity collapsed
 
-![Plan activity expanded](./screenshots/40-plan-activity-expanded.png)
+![Plan activity collapsed](./screenshots/40-plan-activity-collapsed.png)
 
-The Activity control on a plan card expands the nested tool actions without leaving the response. Each micro action keeps its tool row, target, usage, expandable output, and diff.
+Collapsing Activity returns the compact plan card. The nested micro actions are hidden until they are needed again.
+
+## 41. Sticky plan header
+
+![Sticky plan header](./screenshots/41-plan-sticky-header.png)
+
+While the activity is expanded, the plan header, steps, and Activity control stay pinned at the top of the chat scroll area. The tree of micro actions scrolls underneath, with branch guide lines aligned to each tool row. When the card ends, the next plan header takes over.
