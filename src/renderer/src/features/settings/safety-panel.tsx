@@ -38,6 +38,7 @@ export function SafetyPanel(): React.JSX.Element {
   const [autoFile, setAutoFile] = useState(false);
   const [autoCommands, setAutoCommands] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [savingToggle, setSavingToggle] = useState<'file' | 'command' | 'all' | null>(null);
 
   useEffect(() => {
     call(window.mayacode.settings.get())
@@ -49,21 +50,72 @@ export function SafetyPanel(): React.JSX.Element {
       .catch((error) => pushNotice('error', errorMessage(error)));
   }, [pushNotice]);
 
-  async function save(): Promise<void> {
+  async function setAllApprovals(value: boolean): Promise<void> {
+    const previousFile = autoFile;
+    const previousCommands = autoCommands;
+    setAutoFile(value);
+    setAutoCommands(value);
+    setSavingToggle('all');
+    try {
+      await call(
+        window.mayacode.settings.update({
+          autoApproveFileChanges: value,
+          autoApproveCommands: value,
+        }),
+      );
+      pushNotice(
+        value ? 'success' : 'info',
+        value ? 'Always allow enabled for every action' : 'Approval prompts restored for every action',
+      );
+    } catch (error) {
+      setAutoFile(previousFile);
+      setAutoCommands(previousCommands);
+      pushNotice('error', errorMessage(error));
+    } finally {
+      setSavingToggle(null);
+    }
+  }
+
+  async function setApproval(field: 'autoApproveFileChanges' | 'autoApproveCommands', value: boolean): Promise<void> {
+    const previousFile = autoFile;
+    const previousCommands = autoCommands;
+    if (field === 'autoApproveFileChanges') {
+      setAutoFile(value);
+      setSavingToggle('file');
+    } else {
+      setAutoCommands(value);
+      setSavingToggle('command');
+    }
+    try {
+      await call(window.mayacode.settings.update({ [field]: value }));
+      pushNotice(
+        value ? 'success' : 'info',
+        field === 'autoApproveFileChanges'
+          ? value
+            ? 'Always allow enabled for file changes'
+            : 'Approval prompts restored for file changes'
+          : value
+            ? 'Always allow enabled for terminal commands'
+            : 'Approval prompts restored for terminal commands',
+      );
+    } catch (error) {
+      setAutoFile(previousFile);
+      setAutoCommands(previousCommands);
+      pushNotice('error', errorMessage(error));
+    } finally {
+      setSavingToggle(null);
+    }
+  }
+
+  async function saveCommands(): Promise<void> {
     setSaving(true);
     try {
       const trustedCommands = commands
         .split('\n')
         .map((line) => line.trim())
         .filter((line) => line.length > 0);
-      await call(
-        window.mayacode.settings.update({
-          trustedCommands,
-          autoApproveFileChanges: autoFile,
-          autoApproveCommands: autoCommands,
-        }),
-      );
-      pushNotice('success', 'Safety settings saved');
+      await call(window.mayacode.settings.update({ trustedCommands }));
+      pushNotice('success', 'Trusted commands saved');
     } catch (error) {
       pushNotice('error', errorMessage(error));
     } finally {
@@ -98,16 +150,25 @@ export function SafetyPanel(): React.JSX.Element {
         project-root boundary stay active.
       </p>
 
-      <div className="mt-5 grid gap-2.5">
+      <p className="mt-2 text-[10.5px] text-ink-faint">Toggles apply immediately. No save click needed.</p>
+
+      <div className="mt-3 grid gap-2.5">
+        <Toggle
+          checked={autoFile && autoCommands}
+          onChange={(value) => void setAllApprovals(value)}
+          title="Always allow all agent actions"
+          description="One switch for file changes and terminal commands. Use the individual toggles below for granular control."
+          warning="Commands run without review, including shell operators. Only enable this if you trust the agent."
+        />
         <Toggle
           checked={autoFile}
-          onChange={setAutoFile}
+          onChange={(value) => void setApproval('autoApproveFileChanges', value)}
           title="Always allow file changes"
           description="Skip approval for writes, patches, and attachment copies into the project. Diffs still appear in chat."
         />
         <Toggle
           checked={autoCommands}
-          onChange={setAutoCommands}
+          onChange={(value) => void setApproval('autoApproveCommands', value)}
           title="Always allow terminal commands"
           description="Skip approval for every command, including commands with shell operators."
           warning="Only enable this if you trust the agent with your user permissions. You can reset it below."
@@ -132,16 +193,16 @@ export function SafetyPanel(): React.JSX.Element {
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={() => void save()}
+          onClick={() => void saveCommands()}
           disabled={saving}
           className="h-8 rounded-md bg-inverse px-3 text-[12px] font-medium text-inverse-text transition-opacity hover:opacity-90 disabled:opacity-40"
         >
-          {saving ? 'Saving' : 'Save safety settings'}
+          {saving ? 'Saving' : 'Save trusted commands'}
         </button>
         <button
           type="button"
           onClick={() => void resetApprovals()}
-          disabled={saving}
+          disabled={saving || savingToggle !== null}
           className="h-8 rounded-md border border-line px-3 text-[12px] text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink disabled:opacity-40"
         >
           Ask every time

@@ -242,8 +242,13 @@ export class AgentRuntime {
       attachments,
       attachmentRoot: paths.attachmentsTemp,
       trustedCommands: prefs.trustedCommands,
-      autoApproveFileChanges: prefs.autoApproveFileChanges,
-      autoApproveCommands: prefs.autoApproveCommands,
+      approvalPreferences: () => {
+        const current = getPreferences(this.db);
+        return {
+          fileChanges: current.autoApproveFileChanges,
+          commands: current.autoApproveCommands,
+        };
+      },
       emitTerminalOutput: (toolId, stream, chunk) => {
         this.emit({ runId, sessionId: session.id, type: 'terminal_output', toolId, stream, chunk });
       },

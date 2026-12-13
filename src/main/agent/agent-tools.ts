@@ -43,8 +43,7 @@ export type ToolContext = {
   attachments: FileAttachment[];
   attachmentRoot: string;
   trustedCommands: string[];
-  autoApproveFileChanges: boolean;
-  autoApproveCommands: boolean;
+  approvalPreferences: () => { fileChanges: boolean; commands: boolean };
   emitTerminalOutput?: (toolId: string, stream: TerminalStream, chunk: string) => void;
   emitPreviewImage?: (toolId: string, dataUrl: string) => void;
 };
@@ -152,7 +151,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
       try {
         const previous = await readExistingText(context.projectRoot, path);
         const diff = buildUnifiedDiff(previous ?? '', content, path);
-        const approved = context.autoApproveFileChanges || (await context.approvals.request(context.runId, path, content, diff));
+        const approved = context.approvalPreferences().fileChanges || (await context.approvals.request(context.runId, path, content, diff));
         if (!approved) {
           return 'The user denied this write request.';
         }
@@ -273,7 +272,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
         const source = attachmentFilePath(context.attachmentRoot, attachment);
         const info = await stat(source);
         const approved =
-          context.autoApproveFileChanges ||
+          context.approvalPreferences().fileChanges ||
           (await context.approvals.requestFileCopy(context.runId, path, attachment.name, info.size));
         if (!approved) {
           return 'The user denied this file copy.';
@@ -319,7 +318,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
           return `Error: ${result.error}`;
         }
         const diff = buildUnifiedDiff(previous, result.content, path);
-        const approved = context.autoApproveFileChanges || (await context.approvals.request(context.runId, path, result.content, diff));
+        const approved = context.approvalPreferences().fileChanges || (await context.approvals.request(context.runId, path, result.content, diff));
         if (!approved) {
           return 'The user denied this patch.';
         }
@@ -356,9 +355,10 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
         }
       }
       const displayCwd = relative(context.projectRoot, directory).split('\\').join('/') || '.';
+      const approval = context.approvalPreferences();
       const trusted = isTrustedCommand(command, context.trustedCommands);
-      const autoApproved = context.autoApproveCommands || trusted;
-      const approvalLabel = context.autoApproveCommands
+      const autoApproved = approval.commands || trusted;
+      const approvalLabel = approval.commands
         ? 'auto-approved always allow'
         : trusted
           ? 'auto-approved read-only'

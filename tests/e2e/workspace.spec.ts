@@ -195,15 +195,14 @@ test.describe.serial('mayacode workspace', () => {
 
     await window.getByRole('button', { name: 'Open settings' }).click();
     await settings.getByRole('button', { name: 'Safety', exact: true }).click();
-    const allowFiles = settings.getByRole('checkbox', { name: /Always allow file changes/ });
-    const allowCommands = settings.getByRole('checkbox', { name: /Always allow terminal commands/ });
-    await expect(allowFiles).toBeVisible();
-    await allowFiles.check();
-    await allowCommands.check();
+    const allowAll = settings.getByRole('checkbox', { name: /Always allow all agent actions/ });
+    await expect(allowAll).toBeVisible();
+    await allowAll.check();
+    await expect(window.getByRole('status').filter({ hasText: 'Always allow enabled for every action' })).toBeVisible();
+    while ((await window.getByRole('button', { name: 'Dismiss notification' }).count()) > 0) {
+      await window.getByRole('button', { name: 'Dismiss notification' }).first().click();
+    }
     await screenshot(window, '32-always-allow-settings.png');
-    await settings.getByRole('button', { name: 'Save safety settings' }).click();
-    await expect(window.getByRole('status').filter({ hasText: 'Safety settings saved' })).toBeVisible();
-    await window.getByRole('button', { name: 'Dismiss notification' }).click();
     await settings.getByRole('button', { name: 'Close settings' }).click();
 
     await composer.fill('write a note to the project again');
@@ -226,7 +225,8 @@ test.describe.serial('mayacode workspace', () => {
 
     await composer.fill('read the mock skill');
     await window.getByRole('button', { name: 'Send message' }).click();
-    await expect(window.getByText('Skill applied.')).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByText('Skill applied.').last()).toBeVisible();
     await expect(window.getByText('reading skill', { exact: true })).toBeVisible();
     await expect(window.getByText('mock-skill', { exact: true })).toBeVisible();
     await expect(window.getByText('Use this skill in tests.')).toHaveCount(0);

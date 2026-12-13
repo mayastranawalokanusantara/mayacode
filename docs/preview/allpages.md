@@ -195,7 +195,7 @@ When the agent loads a skill, the chat shows `reading skill mock-skill` with a b
 
 ![Always allow settings](./screenshots/32-always-allow-settings.png)
 
-Settings > Safety can skip approval for file changes or every terminal command. File changes still use the project path guard. Commands show an explicit warning because shell operators are allowed.
+Settings > Safety has one master switch for every action plus granular toggles for file changes and terminal commands. Toggles save immediately with no extra click. File changes still use the project path guard. Commands show an explicit warning because shell operators are allowed.
 
 ## 33. Always allow chat
 
