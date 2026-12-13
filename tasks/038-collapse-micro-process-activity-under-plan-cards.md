@@ -2,7 +2,7 @@
 id: "038"
 title: "Collapse micro process activity under plan cards"
 type: "feature"
-status: "in-progress"
+status: "done"
 created_at: "2026-12-13"
 updated_at: "2026-12-14"
 ---
