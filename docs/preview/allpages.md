@@ -221,7 +221,7 @@ Markdown files open in Monaco with a View result button. The rendered view uses 
 
 ![Plan block](./screenshots/36-plan-block.png)
 
-Multi-step work shows a persistent plan block above the conversation. Completed steps use checks, the active step spins, pending steps stay as empty circles, and the progress bar tracks completion.
+Multi-step work shows an inline plan card inside the AI response, directly after the user message that started the run. Completed steps use checks, the active step spins, pending steps stay as empty circles, and the progress bar tracks completion. Plan updates rewrite the same card.
 
 ## 37. Interrupted stop
 

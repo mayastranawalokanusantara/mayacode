@@ -24,60 +24,66 @@ export function PlanBlock({ plan, running }: { plan: AgentPlan; running: boolean
   const percent = plan.steps.length === 0 ? 0 : Math.round((done / plan.steps.length) * 100);
 
   return (
-    <div className="border-b border-line bg-surface px-4 py-2.5">
-      <button
-        type="button"
-        onClick={() => setExpanded((value) => !value)}
-        aria-expanded={expanded}
-        className="flex w-full min-w-0 items-center gap-2 text-left"
-      >
-        <ListChecks size={13} className="shrink-0 text-ink-faint" />
-        <span className="text-[11.5px] font-medium">Plan</span>
-        <span className="rounded-full border border-line bg-canvas px-1.5 py-[1px] text-[9.5px] tabular-nums text-ink-faint">
-          {done}/{plan.steps.length}
-        </span>
-        {active ? (
-          <span className="min-w-0 flex-1 truncate text-[10.5px] text-ink-muted">· {active.title}</span>
-        ) : complete ? (
-          <span className="min-w-0 flex-1 text-[10.5px] text-ink-faint">All steps complete</span>
-        ) : (
-          <span className="flex-1" />
-        )}
-        <ChevronDown
-          size={12}
-          className={`shrink-0 text-ink-faint transition-transform ${expanded ? 'rotate-180' : ''}`}
-        />
-      </button>
-      <div
-        role="progressbar"
-        aria-label="Plan progress"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percent}
-        className="mt-2 h-[3px] overflow-hidden rounded-full bg-surface-muted"
-      >
+    <div data-chat-entry="plan" className="overflow-hidden rounded-xl border border-line bg-surface">
+      <div className="px-3.5 pt-2.5">
+        <button
+          type="button"
+          onClick={() => setExpanded((value) => !value)}
+          aria-expanded={expanded}
+          className="flex w-full min-w-0 items-center gap-2 text-left"
+        >
+          <ListChecks size={13} className="shrink-0 text-ink-faint" />
+          <span className="text-[11.5px] font-medium">Plan</span>
+          <span className="rounded-full border border-line bg-canvas px-1.5 py-[1px] text-[9.5px] tabular-nums text-ink-faint">
+            {done}/{plan.steps.length}
+          </span>
+          {active ? (
+            <span className="min-w-0 flex-1 truncate text-[10.5px] text-ink-muted">· {active.title}</span>
+          ) : complete ? (
+            <span className="min-w-0 flex-1 text-[10.5px] text-ink-faint">All steps complete</span>
+          ) : (
+            <span className="flex-1" />
+          )}
+          <ChevronDown
+            size={12}
+            className={`shrink-0 text-ink-faint transition-transform ${expanded ? 'rotate-180' : ''}`}
+          />
+        </button>
         <div
-          className="h-full rounded-full bg-ink transition-[width] duration-500 ease-out"
-          style={{ width: `${percent}%` }}
-        />
+          role="progressbar"
+          aria-label="Plan progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+          className="mt-2 h-[3px] overflow-hidden rounded-full bg-surface-muted"
+        >
+          <div
+            className="h-full rounded-full bg-ink transition-[width] duration-500 ease-out"
+            style={{ width: `${percent}%` }}
+          />
+        </div>
       </div>
-      {plan.explanation ? <p className="mt-1.5 pl-5 text-[10.5px] leading-relaxed text-ink-faint">{plan.explanation}</p> : null}
-      {expanded ? (
-        <ol className="mt-2 max-h-[190px] space-y-1 overflow-y-auto pl-0">
-          {plan.steps.map((step) => (
-            <li
-              key={step.id}
-              aria-current={step.status === 'in_progress' ? 'step' : undefined}
-              className={`flex items-start gap-2 rounded-md px-1.5 py-1 text-[11.5px] leading-[1.55] ${
-                step.status === 'in_progress' ? 'bg-surface-muted/70 text-ink' : 'text-ink-muted'
-              }`}
-            >
-              <StepIcon status={step.status} running={running} />
-              <span className={step.status === 'completed' ? 'text-ink-faint' : undefined}>{step.title}</span>
-            </li>
-          ))}
-        </ol>
-      ) : null}
+      <div className="px-3.5 pb-2.5">
+        {plan.explanation ? (
+          <p className="mt-1.5 pl-5 text-[10.5px] leading-relaxed text-ink-faint">{plan.explanation}</p>
+        ) : null}
+        {expanded ? (
+          <ol className="mt-2 max-h-[190px] space-y-1 overflow-y-auto pl-0">
+            {plan.steps.map((step) => (
+              <li
+                key={step.id}
+                aria-current={step.status === 'in_progress' ? 'step' : undefined}
+                className={`flex items-start gap-2 rounded-md px-1.5 py-1 text-[11.5px] leading-[1.55] ${
+                  step.status === 'in_progress' ? 'bg-surface-muted/70 text-ink' : 'text-ink-muted'
+                }`}
+              >
+                <StepIcon status={step.status} running={running} />
+                <span className={step.status === 'completed' ? 'text-ink-faint' : undefined}>{step.title}</span>
+              </li>
+            ))}
+          </ol>
+        ) : null}
+      </div>
     </div>
   );
 }

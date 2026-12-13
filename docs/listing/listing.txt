@@ -1,13 +1,13 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-12-13T09:59:06Z
+Generated at: 2026-12-13T10:31:49Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: a5fed10
+Commit: ca622c0
 Version: 0.4.0
 Files: 190
-Total bytes: 732581
+Total bytes: 738330
 Regenerate: bash scripts/sh/generate-listing.sh
 ================================================================================
 
@@ -240,7 +240,7 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Read source with Monaco in a dedicated viewer without leaving the conversation.
 - Open Markdown files and switch between source and a rendered result view with one button.
 - Chat with streaming output, tool activity rows, Markdown rendering, clipboard image paste, file picker, and drag and drop attachments.
-- The agent keeps a visible plan for multi-step work, with completed checks, an active step, pending circles, and a live progress bar.
+- The agent keeps a plan card inside the response for multi-step work, with completed checks, an active step, pending circles, and a live progress bar.
 - Assistant text and tool activity render in timestamp order, so work and explanation interleave instead of stacking into one activity block.
 - Stopping a run keeps the partial answer and finished tool work in place, then adds an `Interrupted at` marker with the stop time.
 - Streamed text is batched to animation frames, Markdown and tool rows are memoized, and chat plus preview keep stable scrollbar gutters.
@@ -833,7 +833,7 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - Markdown fenced code blocks without a language now render as true blocks, preserve directory trees and line breaks, and expose a copy action. Chat spacing for headings, lists, tables, and quotes is improved.
 - Markdown files in the editor now have a View result button that renders headings, tables, lists, code blocks, and links, with View source to return to Monaco.
 - Token streaming is batched to animation frames, Markdown and tool rows are memoized, chat autoscroll is frame-scheduled, and scrollbar gutters stay stable in chat and preview.
-- The agent now plans multi-step work through `update_plan`, and the chat shows a persistent plan block with completed checks, an active step, pending circles, and a progress bar.
+- The agent now plans multi-step work through `update_plan`, and each response gets an inline plan card with completed checks, an active step, pending circles, and a progress bar. Plan updates rewrite the same card instead of adding duplicates.
 - Assistant text and tool activity now render in chronological order. Consecutive tool calls group into one activity card, and assistant text between tools breaks the group.
 - Stopping a run keeps the partial answer and completed tool work in history, then adds an `Interrupted at` marker with the stop timestamp. Restored sessions keep the marker and the partial work.
 - The center pane now routes text to Monaco and non-code files to a dedicated viewer.
@@ -2043,7 +2043,7 @@ Shown when no project is open or when the user chooses to switch.
 - Code blocks: `--surface-muted` background, 1 px border, 8 px radius, language label, copy action.
 - Inline code: `--surface-muted`, 4 px radius, monospace.
 - Tables in Markdown use hairline borders and no zebra striping.
-- Plan block: sticky above the message list, with a plan icon, label, completed count, active step, collapsible chevron, 3 px progress bar, and steps with completed checks, an active spinner, or a pending circle. A stopped run shows a paused dot instead of a spinner.
+- Plan card: rendered inside the message timeline at the start of the AI response, directly after the user message that started the run. It has a plan icon, label, completed count, active step, collapsible chevron, 3 px progress bar, and steps with completed checks, an active spinner, or a pending circle. A stopped run shows a paused dot instead of a spinner. Plan updates rewrite the same card, and older runs keep their own historical cards.
 - Assistant text and tool rows render in chronological order. Consecutive tool calls group into one activity card. Assistant text between tool calls breaks the group.
 - A stopped run keeps its partial text and finished tool rows, then shows a centered `Interrupted at <time>` divider with hairlines.
 - Tool rows: 32 px high, icon, human label, target in muted, spinner while running, check or cross on completion. Other tool output expands on click and stays collapsed by default.
@@ -3488,7 +3488,7 @@ import type { AppError } from '@shared/contracts/common.contract';
 import type { AgentPlan, ChatStreamEvent, FileAttachment, ImageAttachment, TokenUsage, ToolActivity } from '@shared/contracts/chat.contract';
 import type { Database } from '../db/database';
 import { findProject } from '../db/repositories/projects.repository';
-import { appendMessage, listMessages } from '../db/repositories/messages.repository';
+import { appendMessage, listMessages, upsertPlanMessage } from '../db/repositories/messages.repository';
 import {
   findSession,
   maybeSetInitialTitle,
@@ -3729,7 +3729,8 @@ export class AgentRuntime {
       },
       setPlan: (plan: AgentPlan) => {
         savePlan(this.db, session.id, plan);
-        this.emit({ runId, sessionId: session.id, type: 'plan_updated', plan });
+        const message = upsertPlanMessage(this.db, session.id, runId, plan);
+        this.emit({ runId, sessionId: session.id, type: 'plan_updated', plan, message });
       },
       emitTerminalOutput: (toolId, stream, chunk) => {
         this.emit({ runId, sessionId: session.id, type: 'terminal_output', toolId, stream, chunk });
@@ -5418,6 +5419,8 @@ function stripDisplayFields(item: AgentInputItem): AgentInputItem {
   delete record['displayToolCallId'];
   delete record['displayUsage'];
   delete record['displayImages'];
+  delete record['displayPlan'];
+  delete record['displayPlanRunId'];
   delete record['displayInterruptedAt'];
   delete record['displayOnly'];
   return record as unknown as AgentInputItem;
@@ -5871,6 +5874,7 @@ FILE: src/main/db/repositories/messages.repository.ts
 --------------------------------------------------------------------------------
 import { randomUUID } from 'node:crypto';
 import type {
+  AgentPlan,
   ChatMessage,
   CompactionInfo,
   FileAttachment,
@@ -5903,6 +5907,8 @@ export type InsertMessageInput = {
   attachments?: FileAttachment[];
   compaction?: CompactionInfo;
   isCompaction?: boolean;
+  plan?: AgentPlan;
+  planRunId?: string;
   interrupted?: boolean;
   interruptedAt?: string;
   displayOnly?: boolean;
@@ -5946,6 +5952,14 @@ function toChatMessage(row: MessageRow): ChatMessage {
   const compaction = payload['displayCompaction'] as CompactionInfo | undefined;
   if (compaction) {
     message.compaction = compaction;
+  }
+  const plan = payload['displayPlan'] as AgentPlan | undefined;
+  if (plan && Array.isArray(plan.steps)) {
+    message.plan = plan;
+    const planRunId = payload['displayPlanRunId'] as string | undefined;
+    if (planRunId) {
+      message.planRunId = planRunId;
+    }
   }
   if (payload['displayInterrupted'] === true) {
     message.interrupted = true;
@@ -5996,6 +6010,8 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     displayImages: input.images,
     displayAttachments: input.attachments,
     displayCompaction: input.compaction,
+    displayPlan: input.plan,
+    displayPlanRunId: input.planRunId,
     displayInterrupted: input.interrupted,
     displayInterruptedAt: input.interruptedAt,
     displayOnly: input.displayOnly,
@@ -6017,9 +6033,41 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     ...(input.images && input.images.length > 0 ? { images: input.images } : {}),
     ...(input.attachments && input.attachments.length > 0 ? { attachments: input.attachments } : {}),
     ...(input.compaction ? { compaction: input.compaction } : {}),
+    ...(input.plan ? { plan: input.plan } : {}),
+    ...(input.planRunId ? { planRunId: input.planRunId } : {}),
     ...(input.interrupted ? { interrupted: true } : {}),
     ...(input.interruptedAt ? { interruptedAt: input.interruptedAt } : {}),
   };
+}
+
+export function upsertPlanMessage(db: Database, sessionId: string, runId: string, plan: AgentPlan): ChatMessage {
+  const row = db
+    .prepare(
+      `SELECT * FROM messages WHERE session_id = ? AND role = 'system' AND payload LIKE '%"displayPlan":%' ORDER BY sequence DESC LIMIT 1`,
+    )
+    .get(sessionId) as MessageRow | undefined;
+  if (row) {
+    try {
+      const payload = JSON.parse(row.payload) as Record<string, unknown>;
+      if (payload['displayPlanRunId'] === runId && payload['displayOnly'] === true) {
+        payload['displayPlan'] = plan;
+        const serialized = JSON.stringify(payload);
+        db.prepare('UPDATE messages SET payload = ? WHERE id = ?').run(serialized, row.id);
+        return toChatMessage({ ...row, payload: serialized });
+      }
+    } catch {
+      /* corrupted payloads are replaced by a fresh plan message */
+    }
+  }
+  return appendMessage(db, {
+    sessionId,
+    role: 'system',
+    payload: { type: 'message', role: 'system', content: [] },
+    text: '',
+    plan,
+    planRunId: runId,
+    displayOnly: true,
+  });
 }
 
 export function popLastMessage(db: Database, sessionId: string): ChatMessage | null {
@@ -11133,6 +11181,8 @@ export type ChatMessage = {
   images?: ImageAttachment[];
   attachments?: FileAttachment[];
   compaction?: CompactionInfo;
+  plan?: AgentPlan;
+  planRunId?: string;
   interrupted?: boolean;
   interruptedAt?: string;
 };
@@ -11177,7 +11227,7 @@ export type ApprovalRequest = {
 
 export type ChatStreamEvent =
   | { runId: string; sessionId: string; type: 'run_started' }
-  | { runId: string; sessionId: string; type: 'plan_updated'; plan: AgentPlan }
+  | { runId: string; sessionId: string; type: 'plan_updated'; plan: AgentPlan; message: ChatMessage }
   | { runId: string; sessionId: string; type: 'text_delta'; delta: string }
   | { runId: string; sessionId: string; type: 'reasoning_delta'; delta: string }
   | { runId: string; sessionId: string; type: 'tool_started'; tool: ToolActivity }
@@ -12215,14 +12265,11 @@ import { useWorkspaceStore } from '../../stores/store';
 import { MessageList } from './message-list';
 import { Composer } from './composer';
 import { ChatHeader } from './chat-header';
-import { PlanBlock } from './plan-block';
 
 export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Element {
   const activeSessionId = useWorkspaceStore((state) => state.activeSessionId);
   const session = useWorkspaceStore((state) => state.sessions.find((item) => item.id === state.activeSessionId));
   const createSession = useWorkspaceStore((state) => state.createSession);
-  const plan = useWorkspaceStore((state) => state.plan);
-  const running = useWorkspaceStore((state) => Boolean(state.streaming.runId));
   const send = useWorkspaceStore((state) => state.send);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [attachments, setAttachments] = useState<Record<string, FileAttachment[]>>({});
@@ -12282,7 +12329,6 @@ export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Elem
   return (
     <section className={containerClass}>
       <ChatHeader sessionId={session.id} title={session.title} compact={mode === 'rail'} />
-      {plan ? <PlanBlock plan={plan} running={running} /> : null}
       <div
         data-testid="chat-timeline"
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]"
@@ -12859,17 +12905,19 @@ FILE: src/renderer/src/features/chat/message-list.tsx
 --------------------------------------------------------------------------------
 import { useEffect, useMemo, useRef } from 'react';
 import { ArrowUp, FileText } from 'lucide-react';
-import type { ChatMessage, ToolActivity } from '@shared/contracts/chat.contract';
+import type { AgentPlan, ChatMessage, ToolActivity } from '@shared/contracts/chat.contract';
 import { useWorkspaceStore } from '../../stores/store';
 import type { StreamingPart } from '../../stores/types';
 import { Markdown } from './markdown';
 import { ToolRow } from './tool-row';
 import { CompactionCard } from './compaction-card';
+import { PlanBlock } from './plan-block';
 import { formatBytes, formatTokens, relativeTime } from '../../lib/format';
 
 type Entry =
   | { kind: 'message'; message: ChatMessage }
-  | { kind: 'tool'; tool: ToolActivity };
+  | { kind: 'tool'; tool: ToolActivity }
+  | { kind: 'plan'; message: ChatMessage; plan: AgentPlan };
 
 type EntryGroup =
   | { kind: 'single'; entry: Entry }
@@ -13011,7 +13059,9 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
       continue;
     }
     if (message.role === 'system') {
-      if (message.compaction || message.interruptedAt) {
+      if (message.plan) {
+        entries.push({ kind: 'plan', message, plan: message.plan });
+      } else if (message.compaction || message.interruptedAt) {
         entries.push({ kind: 'message', message });
       }
       continue;
@@ -13077,7 +13127,13 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
           return <ToolGroup key={`tools-${group.tools[0]?.id ?? 'group'}`} tools={group.tools} />;
         }
         const entry = group.entry;
-        return entry.kind === 'tool' ? (
+        return entry.kind === 'plan' ? (
+          <PlanBlock
+            key={`plan-${entry.message.id}`}
+            plan={entry.plan}
+            running={Boolean(streaming.runId) && entry.message.planRunId === streaming.runId}
+          />
+        ) : entry.kind === 'tool' ? (
           <ToolRow key={`tool-${entry.tool.id}`} tool={entry.tool} />
         ) : entry.message.interruptedAt ? (
           <InterruptedMarker key={entry.message.id} at={entry.message.interruptedAt} />
@@ -13374,60 +13430,66 @@ export function PlanBlock({ plan, running }: { plan: AgentPlan; running: boolean
   const percent = plan.steps.length === 0 ? 0 : Math.round((done / plan.steps.length) * 100);
 
   return (
-    <div className="border-b border-line bg-surface px-4 py-2.5">
-      <button
-        type="button"
-        onClick={() => setExpanded((value) => !value)}
-        aria-expanded={expanded}
-        className="flex w-full min-w-0 items-center gap-2 text-left"
-      >
-        <ListChecks size={13} className="shrink-0 text-ink-faint" />
-        <span className="text-[11.5px] font-medium">Plan</span>
-        <span className="rounded-full border border-line bg-canvas px-1.5 py-[1px] text-[9.5px] tabular-nums text-ink-faint">
-          {done}/{plan.steps.length}
-        </span>
-        {active ? (
-          <span className="min-w-0 flex-1 truncate text-[10.5px] text-ink-muted">· {active.title}</span>
-        ) : complete ? (
-          <span className="min-w-0 flex-1 text-[10.5px] text-ink-faint">All steps complete</span>
-        ) : (
-          <span className="flex-1" />
-        )}
-        <ChevronDown
-          size={12}
-          className={`shrink-0 text-ink-faint transition-transform ${expanded ? 'rotate-180' : ''}`}
-        />
-      </button>
-      <div
-        role="progressbar"
-        aria-label="Plan progress"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percent}
-        className="mt-2 h-[3px] overflow-hidden rounded-full bg-surface-muted"
-      >
+    <div data-chat-entry="plan" className="overflow-hidden rounded-xl border border-line bg-surface">
+      <div className="px-3.5 pt-2.5">
+        <button
+          type="button"
+          onClick={() => setExpanded((value) => !value)}
+          aria-expanded={expanded}
+          className="flex w-full min-w-0 items-center gap-2 text-left"
+        >
+          <ListChecks size={13} className="shrink-0 text-ink-faint" />
+          <span className="text-[11.5px] font-medium">Plan</span>
+          <span className="rounded-full border border-line bg-canvas px-1.5 py-[1px] text-[9.5px] tabular-nums text-ink-faint">
+            {done}/{plan.steps.length}
+          </span>
+          {active ? (
+            <span className="min-w-0 flex-1 truncate text-[10.5px] text-ink-muted">· {active.title}</span>
+          ) : complete ? (
+            <span className="min-w-0 flex-1 text-[10.5px] text-ink-faint">All steps complete</span>
+          ) : (
+            <span className="flex-1" />
+          )}
+          <ChevronDown
+            size={12}
+            className={`shrink-0 text-ink-faint transition-transform ${expanded ? 'rotate-180' : ''}`}
+          />
+        </button>
         <div
-          className="h-full rounded-full bg-ink transition-[width] duration-500 ease-out"
-          style={{ width: `${percent}%` }}
-        />
+          role="progressbar"
+          aria-label="Plan progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+          className="mt-2 h-[3px] overflow-hidden rounded-full bg-surface-muted"
+        >
+          <div
+            className="h-full rounded-full bg-ink transition-[width] duration-500 ease-out"
+            style={{ width: `${percent}%` }}
+          />
+        </div>
       </div>
-      {plan.explanation ? <p className="mt-1.5 pl-5 text-[10.5px] leading-relaxed text-ink-faint">{plan.explanation}</p> : null}
-      {expanded ? (
-        <ol className="mt-2 max-h-[190px] space-y-1 overflow-y-auto pl-0">
-          {plan.steps.map((step) => (
-            <li
-              key={step.id}
-              aria-current={step.status === 'in_progress' ? 'step' : undefined}
-              className={`flex items-start gap-2 rounded-md px-1.5 py-1 text-[11.5px] leading-[1.55] ${
-                step.status === 'in_progress' ? 'bg-surface-muted/70 text-ink' : 'text-ink-muted'
-              }`}
-            >
-              <StepIcon status={step.status} running={running} />
-              <span className={step.status === 'completed' ? 'text-ink-faint' : undefined}>{step.title}</span>
-            </li>
-          ))}
-        </ol>
-      ) : null}
+      <div className="px-3.5 pb-2.5">
+        {plan.explanation ? (
+          <p className="mt-1.5 pl-5 text-[10.5px] leading-relaxed text-ink-faint">{plan.explanation}</p>
+        ) : null}
+        {expanded ? (
+          <ol className="mt-2 max-h-[190px] space-y-1 overflow-y-auto pl-0">
+            {plan.steps.map((step) => (
+              <li
+                key={step.id}
+                aria-current={step.status === 'in_progress' ? 'step' : undefined}
+                className={`flex items-start gap-2 rounded-md px-1.5 py-1 text-[11.5px] leading-[1.55] ${
+                  step.status === 'in_progress' ? 'bg-surface-muted/70 text-ink' : 'text-ink-muted'
+                }`}
+              >
+                <StepIcon status={step.status} running={running} />
+                <span className={step.status === 'completed' ? 'text-ink-faint' : undefined}>{step.title}</span>
+              </li>
+            ))}
+          </ol>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -17009,12 +17071,22 @@ export function createBootstrapAction(
 ================================================================================
 FILE: src/renderer/src/stores/actions/chat.ts
 --------------------------------------------------------------------------------
-import type { ChatStreamEvent, FileAttachment } from '@shared/contracts/chat.contract';
+import type { ChatMessage, ChatStreamEvent, FileAttachment } from '@shared/contracts/chat.contract';
 import { call, errorMessage } from '../../lib/bridge';
 import type { StoreGet, StoreSet, WorkspaceActions, StreamingState } from '../types';
 
 function emptyStreaming(runId: string | null = null): StreamingState {
   return { runId, text: '', parts: [], reasoning: '', tools: [], compacting: false };
+}
+
+function upsertMessage(messages: ChatMessage[], next: ChatMessage): ChatMessage[] {
+  const index = messages.findIndex((message) => message.id === next.id);
+  if (index >= 0) {
+    const copy = [...messages];
+    copy[index] = next;
+    return copy;
+  }
+  return [...messages, next].sort((left, right) => left.sequence - right.sequence);
 }
 
 export function createChatActions(
@@ -17158,7 +17230,10 @@ export function createChatActions(
       flushPending();
       const state = get();
       if (event.type === 'plan_updated') {
-        set({ plan: event.plan });
+        set((current) => ({
+          plan: event.plan,
+          messages: upsertMessage(current.messages, event.message),
+        }));
         return;
       }
       if (event.type === 'run_started') {
@@ -18940,6 +19015,8 @@ export class MockProvider {
       const wantsCommand = isCommandPrompt && !hasToolAfterUser;
       const wantsSkill = /read the mock skill/i.test(userText) && !hasToolAfterUser;
       const wantsPlan = /make a plan/i.test(userText) && !hasToolAfterUser;
+      const toolResultsAfterUser = messages.slice(lastUserIndex + 1).filter((message) => message.role === 'tool').length;
+      const wantsPlanUpdate = /make a plan/i.test(userText) && toolResultsAfterUser === 1;
       const wantsSequence = /show the order/i.test(userText) && !hasToolAfterUser;
       const wantsSlow = /stream slowly/i.test(userText) && !hasToolAfterUser;
       const content = /render markdown/i.test(userText)
@@ -19149,6 +19226,51 @@ export class MockProvider {
                           { title: 'Inspect files', status: 'completed' },
                           { title: 'Patch code', status: 'in_progress' },
                           { title: 'Verify', status: 'pending' },
+                        ],
+                      }),
+                    },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
+
+      if (wantsPlanUpdate) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_plan_2',
+                    type: 'function',
+                    function: {
+                      name: 'update_plan',
+                      arguments: JSON.stringify({
+                        explanation: 'First steps verified.',
+                        steps: [
+                          { title: 'Inspect files', status: 'completed' },
+                          { title: 'Patch code', status: 'completed' },
+                          { title: 'Verify', status: 'in_progress' },
                         ],
                       }),
                     },
@@ -19670,12 +19792,22 @@ test.describe.serial('mayacode workspace', () => {
     await window.getByRole('button', { name: 'Send message' }).click();
     await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible({ timeout: 20_000 });
     await expect(window.getByText('Plan created.').last()).toBeVisible();
-    await expect(window.getByText('Plan', { exact: true })).toBeVisible();
-    await expect(window.getByText('Inspect files', { exact: true })).toBeVisible();
-    await expect(window.getByText('Patch code', { exact: true })).toBeVisible();
-    await expect(window.getByText('Verify', { exact: true })).toBeVisible();
-    await expect(window.getByText('1/3', { exact: true })).toBeVisible();
+    const planEntries = window.getByTestId('chat-timeline').locator('[data-chat-entry="plan"]');
+    await expect(planEntries).toHaveCount(1);
+    await expect(planEntries.getByText('Plan', { exact: true })).toBeVisible();
+    await expect(planEntries.getByText('2/3', { exact: true })).toBeVisible();
+    await expect(planEntries.getByText('Inspect files', { exact: true })).toBeVisible();
+    await expect(planEntries.getByText('Patch code', { exact: true })).toBeVisible();
+    await expect(planEntries.getByText('Verify', { exact: true })).toBeVisible();
+    await expect(planEntries.locator('li[aria-current="step"]')).toContainText('Verify');
     await expect(window.getByText('update_plan')).toHaveCount(0);
+    const planKinds = await window
+      .getByTestId('chat-timeline')
+      .locator('[data-chat-entry]')
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-chat-entry')));
+    const planIndex = planKinds.lastIndexOf('plan');
+    expect(planKinds[planIndex - 1]).toBe('user');
+    expect(planKinds[planIndex + 1]).toBe('assistant');
     await screenshot(window, '36-plan-block.png');
 
     await composer.fill('show the order');
@@ -19688,6 +19820,11 @@ test.describe.serial('mayacode workspace', () => {
       .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-chat-entry')));
     expect(timelineKinds.slice(-3)).toEqual(['assistant', 'tools', 'assistant']);
     await screenshot(window, '38-ordered-timeline.png');
+
+    await composer.fill('make a plan again');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('Plan created.').last()).toBeVisible({ timeout: 20_000 });
+    await expect(planEntries).toHaveCount(2);
 
     await composer.fill('stream slowly so I can stop');
     await window.getByRole('button', { name: 'Send message' }).click();
@@ -19732,7 +19869,10 @@ test.describe.serial('mayacode workspace', () => {
     await expect(launched.window.getByText('Hello from the mock provider.')).toBeVisible();
     await expect(launched.window.getByText('The image is red.')).toBeVisible();
     await expect(launched.window.getByRole('img', { name: 'pasted.png' })).toBeVisible();
-    await expect(launched.window.getByText('Inspect files')).toBeVisible();
+    await expect(launched.window.getByText('Inspect files').last()).toBeVisible();
+    await expect(
+      launched.window.getByTestId('chat-timeline').locator('[data-chat-entry="plan"]'),
+    ).toHaveCount(2);
     await screenshot(launched.window, '09-restored-session.png');
 
     expect(pageErrors).toEqual([]);

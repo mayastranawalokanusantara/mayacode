@@ -179,7 +179,7 @@ Shown when no project is open or when the user chooses to switch.
 - Code blocks: `--surface-muted` background, 1 px border, 8 px radius, language label, copy action.
 - Inline code: `--surface-muted`, 4 px radius, monospace.
 - Tables in Markdown use hairline borders and no zebra striping.
-- Plan block: sticky above the message list, with a plan icon, label, completed count, active step, collapsible chevron, 3 px progress bar, and steps with completed checks, an active spinner, or a pending circle. A stopped run shows a paused dot instead of a spinner.
+- Plan card: rendered inside the message timeline at the start of the AI response, directly after the user message that started the run. It has a plan icon, label, completed count, active step, collapsible chevron, 3 px progress bar, and steps with completed checks, an active spinner, or a pending circle. A stopped run shows a paused dot instead of a spinner. Plan updates rewrite the same card, and older runs keep their own historical cards.
 - Assistant text and tool rows render in chronological order. Consecutive tool calls group into one activity card. Assistant text between tool calls breaks the group.
 - A stopped run keeps its partial text and finished tool rows, then shows a centered `Interrupted at <time>` divider with hairlines.
 - Tool rows: 32 px high, icon, human label, target in muted, spinner while running, check or cross on completion. Other tool output expands on click and stays collapsed by default.

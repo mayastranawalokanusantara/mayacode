@@ -64,6 +64,8 @@ export type ChatMessage = {
   images?: ImageAttachment[];
   attachments?: FileAttachment[];
   compaction?: CompactionInfo;
+  plan?: AgentPlan;
+  planRunId?: string;
   interrupted?: boolean;
   interruptedAt?: string;
 };
@@ -108,7 +110,7 @@ export type ApprovalRequest = {
 
 export type ChatStreamEvent =
   | { runId: string; sessionId: string; type: 'run_started' }
-  | { runId: string; sessionId: string; type: 'plan_updated'; plan: AgentPlan }
+  | { runId: string; sessionId: string; type: 'plan_updated'; plan: AgentPlan; message: ChatMessage }
   | { runId: string; sessionId: string; type: 'text_delta'; delta: string }
   | { runId: string; sessionId: string; type: 'reasoning_delta'; delta: string }
   | { runId: string; sessionId: string; type: 'tool_started'; tool: ToolActivity }

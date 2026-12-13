@@ -1,9 +1,19 @@
-import type { ChatStreamEvent, FileAttachment } from '@shared/contracts/chat.contract';
+import type { ChatMessage, ChatStreamEvent, FileAttachment } from '@shared/contracts/chat.contract';
 import { call, errorMessage } from '../../lib/bridge';
 import type { StoreGet, StoreSet, WorkspaceActions, StreamingState } from '../types';
 
 function emptyStreaming(runId: string | null = null): StreamingState {
   return { runId, text: '', parts: [], reasoning: '', tools: [], compacting: false };
+}
+
+function upsertMessage(messages: ChatMessage[], next: ChatMessage): ChatMessage[] {
+  const index = messages.findIndex((message) => message.id === next.id);
+  if (index >= 0) {
+    const copy = [...messages];
+    copy[index] = next;
+    return copy;
+  }
+  return [...messages, next].sort((left, right) => left.sequence - right.sequence);
 }
 
 export function createChatActions(
@@ -147,7 +157,10 @@ export function createChatActions(
       flushPending();
       const state = get();
       if (event.type === 'plan_updated') {
-        set({ plan: event.plan });
+        set((current) => ({
+          plan: event.plan,
+          messages: upsertMessage(current.messages, event.message),
+        }));
         return;
       }
       if (event.type === 'run_started') {

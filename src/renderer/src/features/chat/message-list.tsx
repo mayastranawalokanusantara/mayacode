@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { ArrowUp, FileText } from 'lucide-react';
-import type { ChatMessage, ToolActivity } from '@shared/contracts/chat.contract';
+import type { AgentPlan, ChatMessage, ToolActivity } from '@shared/contracts/chat.contract';
 import { useWorkspaceStore } from '../../stores/store';
 import type { StreamingPart } from '../../stores/types';
 import { Markdown } from './markdown';
 import { ToolRow } from './tool-row';
 import { CompactionCard } from './compaction-card';
+import { PlanBlock } from './plan-block';
 import { formatBytes, formatTokens, relativeTime } from '../../lib/format';
 
 type Entry =
   | { kind: 'message'; message: ChatMessage }
-  | { kind: 'tool'; tool: ToolActivity };
+  | { kind: 'tool'; tool: ToolActivity }
+  | { kind: 'plan'; message: ChatMessage; plan: AgentPlan };
 
 type EntryGroup =
   | { kind: 'single'; entry: Entry }
@@ -152,7 +154,9 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
       continue;
     }
     if (message.role === 'system') {
-      if (message.compaction || message.interruptedAt) {
+      if (message.plan) {
+        entries.push({ kind: 'plan', message, plan: message.plan });
+      } else if (message.compaction || message.interruptedAt) {
         entries.push({ kind: 'message', message });
       }
       continue;
@@ -218,7 +222,13 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
           return <ToolGroup key={`tools-${group.tools[0]?.id ?? 'group'}`} tools={group.tools} />;
         }
         const entry = group.entry;
-        return entry.kind === 'tool' ? (
+        return entry.kind === 'plan' ? (
+          <PlanBlock
+            key={`plan-${entry.message.id}`}
+            plan={entry.plan}
+            running={Boolean(streaming.runId) && entry.message.planRunId === streaming.runId}
+          />
+        ) : entry.kind === 'tool' ? (
           <ToolRow key={`tool-${entry.tool.id}`} tool={entry.tool} />
         ) : entry.message.interruptedAt ? (
           <InterruptedMarker key={entry.message.id} at={entry.message.interruptedAt} />

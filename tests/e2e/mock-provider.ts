@@ -198,6 +198,8 @@ export class MockProvider {
       const wantsCommand = isCommandPrompt && !hasToolAfterUser;
       const wantsSkill = /read the mock skill/i.test(userText) && !hasToolAfterUser;
       const wantsPlan = /make a plan/i.test(userText) && !hasToolAfterUser;
+      const toolResultsAfterUser = messages.slice(lastUserIndex + 1).filter((message) => message.role === 'tool').length;
+      const wantsPlanUpdate = /make a plan/i.test(userText) && toolResultsAfterUser === 1;
       const wantsSequence = /show the order/i.test(userText) && !hasToolAfterUser;
       const wantsSlow = /stream slowly/i.test(userText) && !hasToolAfterUser;
       const content = /render markdown/i.test(userText)
@@ -407,6 +409,51 @@ export class MockProvider {
                           { title: 'Inspect files', status: 'completed' },
                           { title: 'Patch code', status: 'in_progress' },
                           { title: 'Verify', status: 'pending' },
+                        ],
+                      }),
+                    },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
+
+      if (wantsPlanUpdate) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_plan_2',
+                    type: 'function',
+                    function: {
+                      name: 'update_plan',
+                      arguments: JSON.stringify({
+                        explanation: 'First steps verified.',
+                        steps: [
+                          { title: 'Inspect files', status: 'completed' },
+                          { title: 'Patch code', status: 'completed' },
+                          { title: 'Verify', status: 'in_progress' },
                         ],
                       }),
                     },

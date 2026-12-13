@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type {
+  AgentPlan,
   ChatMessage,
   CompactionInfo,
   FileAttachment,
@@ -32,6 +33,8 @@ export type InsertMessageInput = {
   attachments?: FileAttachment[];
   compaction?: CompactionInfo;
   isCompaction?: boolean;
+  plan?: AgentPlan;
+  planRunId?: string;
   interrupted?: boolean;
   interruptedAt?: string;
   displayOnly?: boolean;
@@ -75,6 +78,14 @@ function toChatMessage(row: MessageRow): ChatMessage {
   const compaction = payload['displayCompaction'] as CompactionInfo | undefined;
   if (compaction) {
     message.compaction = compaction;
+  }
+  const plan = payload['displayPlan'] as AgentPlan | undefined;
+  if (plan && Array.isArray(plan.steps)) {
+    message.plan = plan;
+    const planRunId = payload['displayPlanRunId'] as string | undefined;
+    if (planRunId) {
+      message.planRunId = planRunId;
+    }
   }
   if (payload['displayInterrupted'] === true) {
     message.interrupted = true;
@@ -125,6 +136,8 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     displayImages: input.images,
     displayAttachments: input.attachments,
     displayCompaction: input.compaction,
+    displayPlan: input.plan,
+    displayPlanRunId: input.planRunId,
     displayInterrupted: input.interrupted,
     displayInterruptedAt: input.interruptedAt,
     displayOnly: input.displayOnly,
@@ -146,9 +159,41 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     ...(input.images && input.images.length > 0 ? { images: input.images } : {}),
     ...(input.attachments && input.attachments.length > 0 ? { attachments: input.attachments } : {}),
     ...(input.compaction ? { compaction: input.compaction } : {}),
+    ...(input.plan ? { plan: input.plan } : {}),
+    ...(input.planRunId ? { planRunId: input.planRunId } : {}),
     ...(input.interrupted ? { interrupted: true } : {}),
     ...(input.interruptedAt ? { interruptedAt: input.interruptedAt } : {}),
   };
+}
+
+export function upsertPlanMessage(db: Database, sessionId: string, runId: string, plan: AgentPlan): ChatMessage {
+  const row = db
+    .prepare(
+      `SELECT * FROM messages WHERE session_id = ? AND role = 'system' AND payload LIKE '%"displayPlan":%' ORDER BY sequence DESC LIMIT 1`,
+    )
+    .get(sessionId) as MessageRow | undefined;
+  if (row) {
+    try {
+      const payload = JSON.parse(row.payload) as Record<string, unknown>;
+      if (payload['displayPlanRunId'] === runId && payload['displayOnly'] === true) {
+        payload['displayPlan'] = plan;
+        const serialized = JSON.stringify(payload);
+        db.prepare('UPDATE messages SET payload = ? WHERE id = ?').run(serialized, row.id);
+        return toChatMessage({ ...row, payload: serialized });
+      }
+    } catch {
+      /* corrupted payloads are replaced by a fresh plan message */
+    }
+  }
+  return appendMessage(db, {
+    sessionId,
+    role: 'system',
+    payload: { type: 'message', role: 'system', content: [] },
+    text: '',
+    plan,
+    planRunId: runId,
+    displayOnly: true,
+  });
 }
 
 export function popLastMessage(db: Database, sessionId: string): ChatMessage | null {

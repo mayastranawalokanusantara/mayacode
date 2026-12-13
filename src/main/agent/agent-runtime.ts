@@ -11,7 +11,7 @@ import type { AppError } from '@shared/contracts/common.contract';
 import type { AgentPlan, ChatStreamEvent, FileAttachment, ImageAttachment, TokenUsage, ToolActivity } from '@shared/contracts/chat.contract';
 import type { Database } from '../db/database';
 import { findProject } from '../db/repositories/projects.repository';
-import { appendMessage, listMessages } from '../db/repositories/messages.repository';
+import { appendMessage, listMessages, upsertPlanMessage } from '../db/repositories/messages.repository';
 import {
   findSession,
   maybeSetInitialTitle,
@@ -252,7 +252,8 @@ export class AgentRuntime {
       },
       setPlan: (plan: AgentPlan) => {
         savePlan(this.db, session.id, plan);
-        this.emit({ runId, sessionId: session.id, type: 'plan_updated', plan });
+        const message = upsertPlanMessage(this.db, session.id, runId, plan);
+        this.emit({ runId, sessionId: session.id, type: 'plan_updated', plan, message });
       },
       emitTerminalOutput: (toolId, stream, chunk) => {
         this.emit({ runId, sessionId: session.id, type: 'terminal_output', toolId, stream, chunk });
