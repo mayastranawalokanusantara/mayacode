@@ -23,9 +23,9 @@
   --success-soft: #f0fdf4;
   --focus: rgba(17, 17, 19, 0.24);
   --code-bg: #f4f4f5;
-  --logo-tile: #111113;
-  --logo-ink: #fafafa;
-  --logo-border: transparent;
+  --logo-tile: #ffffff;
+  --logo-ink: #111111;
+  --logo-border: rgba(0, 0, 0, 0.12);
   --diff-add-bg: rgba(22, 163, 74, 0.1);
   --diff-add-text: #16794a;
   --diff-del-bg: rgba(220, 38, 38, 0.09);
@@ -51,9 +51,9 @@
   --success-soft: #102317;
   --focus: rgba(214, 214, 217, 0.2);
   --code-bg: #141416;
-  --logo-tile: #d6d6d9;
-  --logo-ink: #0a0a0a;
-  --logo-border: transparent;
+  --logo-tile: #ffffff;
+  --logo-ink: #111111;
+  --logo-border: rgba(0, 0, 0, 0.12);
   --diff-add-bg: rgba(74, 222, 128, 0.12);
   --diff-add-text: #86efac;
   --diff-del-bg: rgba(248, 113, 113, 0.12);

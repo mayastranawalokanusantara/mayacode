@@ -1,13 +1,13 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-12-13T00:34:28Z
+Generated at: 2026-12-13T04:30:44Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: 87a96a5
-Version: 0.3.0
-Files: 171
-Total bytes: 588617
+Commit: fa75e4e
+Version: 0.4.0
+Files: 186
+Total bytes: 675812
 Regenerate: bash scripts/sh/generate-listing.sh
 ================================================================================
 
@@ -54,141 +54,156 @@ TABLE OF CONTENTS
 034. src/main/agent/instructions.ts
 035. src/main/agent/sqlite-session.ts
 036. src/main/app-version.ts
-037. src/main/db/database.ts
-038. src/main/db/migrations.ts
-039. src/main/db/repositories/messages.repository.ts
-040. src/main/db/repositories/projects.repository.ts
-041. src/main/db/repositories/provider-models.repository.ts
-042. src/main/db/repositories/providers.repository.ts
-043. src/main/db/repositories/sessions.repository.ts
-044. src/main/db/repositories/settings.repository.ts
-045. src/main/errors.ts
-046. src/main/index.ts
-047. src/main/ipc/chat.ipc.ts
-048. src/main/ipc/files.ipc.ts
-049. src/main/ipc/platform.ipc.ts
-050. src/main/ipc/projects.ipc.ts
-051. src/main/ipc/providers.ipc.ts
-052. src/main/ipc/result.ts
-053. src/main/ipc/sessions.ipc.ts
-054. src/main/ipc/settings.ipc.ts
-055. src/main/ipc/system.ipc.ts
-056. src/main/logging/logger.ts
-057. src/main/paths.ts
-058. src/main/platform/auth-flow.ts
-059. src/main/platform/auth-pkce.ts
-060. src/main/platform/platform-client.ts
-061. src/main/platform/platform-service.ts
-062. src/main/platform/platform-store.ts
-063. src/main/platform/platform-url.ts
-064. src/main/platform/premium-archive.ts
-065. src/main/platform/premium-store.ts
-066. src/main/preview/preview-policy.ts
-067. src/main/preview/preview.service.ts
-068. src/main/preview/static-server.ts
-069. src/main/projects/diff.service.ts
-070. src/main/projects/file.service.ts
-071. src/main/projects/git.service.ts
-072. src/main/projects/patch.service.ts
-073. src/main/projects/path-guard.ts
-074. src/main/projects/project.service.ts
-075. src/main/projects/session.service.ts
-076. src/main/projects/symbol.service.ts
-077. src/main/providers/client.factory.ts
-078. src/main/providers/key-mask.ts
-079. src/main/providers/key-vault.ts
-080. src/main/providers/model-catalog.service.ts
-081. src/main/providers/model-parser.ts
-082. src/main/providers/provider.service.ts
-083. src/main/settings/settings.service.ts
-084. src/main/terminal/command-policy.ts
-085. src/main/terminal/shell-adapter.ts
-086. src/main/terminal/terminal-runner.ts
-087. src/main/windows/main-window.ts
-088. src/preload/index.ts
-089. src/shared/constants/diff.ts
-090. src/shared/contracts/bridge.ts
-091. src/shared/contracts/chat.contract.ts
-092. src/shared/contracts/common.contract.ts
-093. src/shared/contracts/ipc-channels.ts
-094. src/shared/contracts/platform.contract.ts
-095. src/shared/contracts/project.contract.ts
-096. src/shared/contracts/provider.contract.ts
-097. src/renderer/index.html
-098. src/renderer/src/app/App.tsx
-099. src/renderer/src/app/use-bootstrap.ts
-100. src/renderer/src/components/confirm-dialog.tsx
-101. src/renderer/src/components/logo.tsx
-102. src/renderer/src/components/title-bar.tsx
-103. src/renderer/src/components/toasts.tsx
-104. src/renderer/src/components/window-controls.tsx
-105. src/renderer/src/env.d.ts
-106. src/renderer/src/features/approvals/approval-dialog.tsx
-107. src/renderer/src/features/chat/chat-header.tsx
-108. src/renderer/src/features/chat/chat-panel.tsx
-109. src/renderer/src/features/chat/compaction-card.tsx
-110. src/renderer/src/features/chat/composer.tsx
-111. src/renderer/src/features/chat/context-bar.tsx
-112. src/renderer/src/features/chat/diff-view.tsx
-113. src/renderer/src/features/chat/markdown.tsx
-114. src/renderer/src/features/chat/message-list.tsx
-115. src/renderer/src/features/chat/model-picker.tsx
-116. src/renderer/src/features/chat/tool-row.tsx
-117. src/renderer/src/features/explorer/explorer-panel.tsx
-118. src/renderer/src/features/explorer/file-icon.tsx
-119. src/renderer/src/features/explorer/file-tree.tsx
-120. src/renderer/src/features/providers/provider-form.tsx
-121. src/renderer/src/features/providers/providers-panel.tsx
-122. src/renderer/src/features/sessions/session-list.tsx
-123. src/renderer/src/features/settings/about-panel.tsx
-124. src/renderer/src/features/settings/appearance-panel.tsx
-125. src/renderer/src/features/settings/rules-panel.tsx
-126. src/renderer/src/features/settings/safety-panel.tsx
-127. src/renderer/src/features/settings/settings-modal.tsx
-128. src/renderer/src/features/skills/free-bundle-card.tsx
-129. src/renderer/src/features/skills/platform-login-panel.tsx
-130. src/renderer/src/features/skills/platform-skill-card.tsx
-131. src/renderer/src/features/skills/skills-screen.tsx
-132. src/renderer/src/features/viewer/monaco-setup.ts
-133. src/renderer/src/features/viewer/source-viewer.tsx
-134. src/renderer/src/features/welcome/welcome-screen.tsx
-135. src/renderer/src/features/workspace/sidebar.tsx
-136. src/renderer/src/features/workspace/workspace-screen.tsx
-137. src/renderer/src/lib/bridge.ts
-138. src/renderer/src/lib/format.ts
-139. src/renderer/src/lib/images.ts
-140. src/renderer/src/main.tsx
-141. src/renderer/src/stores/actions/bootstrap.ts
-142. src/renderer/src/stores/actions/chat.ts
-143. src/renderer/src/stores/actions/files.ts
-144. src/renderer/src/stores/actions/platform.ts
-145. src/renderer/src/stores/actions/projects.ts
-146. src/renderer/src/stores/actions/providers.ts
-147. src/renderer/src/stores/actions/sessions.ts
-148. src/renderer/src/stores/actions/ui.ts
-149. src/renderer/src/stores/initial.ts
-150. src/renderer/src/stores/store.ts
-151. src/renderer/src/stores/types.ts
-152. src/renderer/src/styles/globals.css
-153. tests/e2e/env.d.ts
-154. tests/e2e/fake-platform.ts
-155. tests/e2e/helpers.ts
-156. tests/e2e/mock-provider.ts
-157. tests/e2e/platform.spec.ts
-158. tests/e2e/workspace.spec.ts
-159. tests/unit/agent.test.ts
-160. tests/unit/command-policy.test.ts
-161. tests/unit/db.test.ts
-162. tests/unit/diff.test.ts
-163. tests/unit/files.test.ts
-164. tests/unit/git.test.ts
-165. tests/unit/patch.test.ts
-166. tests/unit/platform-client.test.ts
-167. tests/unit/platform.test.ts
-168. tests/unit/preview-policy.test.ts
-169. tests/unit/providers.test.ts
-170. tests/unit/symbols.test.ts
-171. tests/unit/terminal.test.ts
+037. src/main/attachments/service.ts
+038. src/main/db/database.ts
+039. src/main/db/migrations.ts
+040. src/main/db/repositories/messages.repository.ts
+041. src/main/db/repositories/projects.repository.ts
+042. src/main/db/repositories/provider-models.repository.ts
+043. src/main/db/repositories/providers.repository.ts
+044. src/main/db/repositories/sessions.repository.ts
+045. src/main/db/repositories/settings.repository.ts
+046. src/main/errors.ts
+047. src/main/index.ts
+048. src/main/ipc/attachments.ipc.ts
+049. src/main/ipc/chat.ipc.ts
+050. src/main/ipc/files.ipc.ts
+051. src/main/ipc/platform.ipc.ts
+052. src/main/ipc/projects.ipc.ts
+053. src/main/ipc/providers.ipc.ts
+054. src/main/ipc/result.ts
+055. src/main/ipc/sessions.ipc.ts
+056. src/main/ipc/settings.ipc.ts
+057. src/main/ipc/system.ipc.ts
+058. src/main/logging/logger.ts
+059. src/main/paths.ts
+060. src/main/platform/auth-flow.ts
+061. src/main/platform/auth-pkce.ts
+062. src/main/platform/platform-client.ts
+063. src/main/platform/platform-service.ts
+064. src/main/platform/platform-store.ts
+065. src/main/platform/platform-url.ts
+066. src/main/platform/premium-archive.ts
+067. src/main/platform/premium-store.ts
+068. src/main/preview/preview-policy.ts
+069. src/main/preview/preview.service.ts
+070. src/main/preview/static-server.ts
+071. src/main/projects/diff.service.ts
+072. src/main/projects/file.service.ts
+073. src/main/projects/git.service.ts
+074. src/main/projects/patch.service.ts
+075. src/main/projects/path-guard.ts
+076. src/main/projects/project.service.ts
+077. src/main/projects/session.service.ts
+078. src/main/projects/symbol.service.ts
+079. src/main/providers/client.factory.ts
+080. src/main/providers/key-mask.ts
+081. src/main/providers/key-vault.ts
+082. src/main/providers/model-catalog.service.ts
+083. src/main/providers/model-parser.ts
+084. src/main/providers/provider.service.ts
+085. src/main/settings/settings.service.ts
+086. src/main/terminal/command-policy.ts
+087. src/main/terminal/shell-adapter.ts
+088. src/main/terminal/terminal-runner.ts
+089. src/main/windows/main-window.ts
+090. src/preload/index.ts
+091. src/shared/constants/diff.ts
+092. src/shared/contracts/bridge.ts
+093. src/shared/contracts/chat.contract.ts
+094. src/shared/contracts/common.contract.ts
+095. src/shared/contracts/ipc-channels.ts
+096. src/shared/contracts/platform.contract.ts
+097. src/shared/contracts/project.contract.ts
+098. src/shared/contracts/provider.contract.ts
+099. src/shared/lib/file-kind.ts
+100. src/renderer/index.html
+101. src/renderer/src/app/App.tsx
+102. src/renderer/src/app/use-bootstrap.ts
+103. src/renderer/src/components/confirm-dialog.tsx
+104. src/renderer/src/components/logo.tsx
+105. src/renderer/src/components/title-bar.tsx
+106. src/renderer/src/components/toasts.tsx
+107. src/renderer/src/components/window-controls.tsx
+108. src/renderer/src/env.d.ts
+109. src/renderer/src/features/approvals/approval-dialog.tsx
+110. src/renderer/src/features/chat/chat-header.tsx
+111. src/renderer/src/features/chat/chat-panel.tsx
+112. src/renderer/src/features/chat/compaction-card.tsx
+113. src/renderer/src/features/chat/composer.tsx
+114. src/renderer/src/features/chat/context-bar.tsx
+115. src/renderer/src/features/chat/diff-view.tsx
+116. src/renderer/src/features/chat/markdown.tsx
+117. src/renderer/src/features/chat/message-list.tsx
+118. src/renderer/src/features/chat/model-picker.tsx
+119. src/renderer/src/features/chat/tool-row.tsx
+120. src/renderer/src/features/explorer/explorer-panel.tsx
+121. src/renderer/src/features/explorer/file-icon.tsx
+122. src/renderer/src/features/explorer/file-tree.tsx
+123. src/renderer/src/features/providers/provider-form.tsx
+124. src/renderer/src/features/providers/providers-panel.tsx
+125. src/renderer/src/features/sessions/session-list.tsx
+126. src/renderer/src/features/settings/about-panel.tsx
+127. src/renderer/src/features/settings/appearance-panel.tsx
+128. src/renderer/src/features/settings/rules-panel.tsx
+129. src/renderer/src/features/settings/safety-panel.tsx
+130. src/renderer/src/features/settings/settings-modal.tsx
+131. src/renderer/src/features/skills/free-bundle-card.tsx
+132. src/renderer/src/features/skills/platform-login-panel.tsx
+133. src/renderer/src/features/skills/platform-skill-card.tsx
+134. src/renderer/src/features/skills/pricing-mascot.tsx
+135. src/renderer/src/features/skills/skills-screen.tsx
+136. src/renderer/src/features/viewer/docx-viewer.tsx
+137. src/renderer/src/features/viewer/media-viewer.tsx
+138. src/renderer/src/features/viewer/monaco-setup.ts
+139. src/renderer/src/features/viewer/pdf-viewer.tsx
+140. src/renderer/src/features/viewer/pptx-viewer.tsx
+141. src/renderer/src/features/viewer/pptx/parse.ts
+142. src/renderer/src/features/viewer/source-viewer.tsx
+143. src/renderer/src/features/viewer/spreadsheet-viewer.tsx
+144. src/renderer/src/features/viewer/viewer-pane.tsx
+145. src/renderer/src/features/viewer/viewer-paywall.tsx
+146. src/renderer/src/features/viewer/viewer-shell.tsx
+147. src/renderer/src/features/welcome/welcome-screen.tsx
+148. src/renderer/src/features/workspace/sidebar.tsx
+149. src/renderer/src/features/workspace/workspace-screen.tsx
+150. src/renderer/src/lib/attachments.ts
+151. src/renderer/src/lib/bridge.ts
+152. src/renderer/src/lib/format.ts
+153. src/renderer/src/lib/images.ts
+154. src/renderer/src/main.tsx
+155. src/renderer/src/stores/actions/bootstrap.ts
+156. src/renderer/src/stores/actions/chat.ts
+157. src/renderer/src/stores/actions/files.ts
+158. src/renderer/src/stores/actions/platform.ts
+159. src/renderer/src/stores/actions/projects.ts
+160. src/renderer/src/stores/actions/providers.ts
+161. src/renderer/src/stores/actions/sessions.ts
+162. src/renderer/src/stores/actions/ui.ts
+163. src/renderer/src/stores/initial.ts
+164. src/renderer/src/stores/store.ts
+165. src/renderer/src/stores/types.ts
+166. src/renderer/src/styles/globals.css
+167. tests/e2e/env.d.ts
+168. tests/e2e/fake-platform.ts
+169. tests/e2e/helpers.ts
+170. tests/e2e/mock-provider.ts
+171. tests/e2e/platform.spec.ts
+172. tests/e2e/workspace.spec.ts
+173. tests/unit/agent.test.ts
+174. tests/unit/attachments.test.ts
+175. tests/unit/command-policy.test.ts
+176. tests/unit/db.test.ts
+177. tests/unit/diff.test.ts
+178. tests/unit/files.test.ts
+179. tests/unit/git.test.ts
+180. tests/unit/patch.test.ts
+181. tests/unit/platform-client.test.ts
+182. tests/unit/platform.test.ts
+183. tests/unit/preview-policy.test.ts
+184. tests/unit/providers.test.ts
+185. tests/unit/symbols.test.ts
+186. tests/unit/terminal.test.ts
 ================================================================================
 
 ================================================================================
@@ -196,7 +211,7 @@ FILE: README.md
 --------------------------------------------------------------------------------
 # Mayacode
 
-Mayacode is a monochrome, local first AI coding harness for Linux. It pairs a project explorer with a focused chat surface and a read only source viewer, so you can read the real code while talking to a model in the same window.
+Mayacode is a monochrome, local first AI coding harness for Linux. It pairs a project explorer with a focused chat surface and a read only viewer, so you can read real code, documents, and media while talking to a model in the same window.
 
 - The left rail always shows the opened project.
 - With no file open, chat takes the center.
@@ -213,13 +228,15 @@ More states, including dark theme and the split viewer, live in the [visual cata
 
 ## Status
 
-Version 0.3.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is planned for the next release.
+Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is planned for the next release.
 
 ## Features
 
 - Open any local folder and browse it with a lazy, read only explorer.
 - Read source with Monaco in a dedicated viewer without leaving the conversation.
-- Chat with streaming output, tool activity rows, Markdown rendering, and clipboard image paste.
+- Chat with streaming output, tool activity rows, Markdown rendering, clipboard image paste, file picker, and drag and drop attachments.
+- Stage attachments in a private temp area and copy them into the project with explicit approval through `save_attachment`.
+- Preview PDF, DOCX, PPTX, XLSX, CSV, images, video, and audio in the center pane.
 - Per turn token counts, a live context usage bar, and a manual Compact action.
 - Automatic context compaction near the model window limit with a complete structured handoff.
 - No artificial assistant turn cap. Provider limits and the stop control govern run length.
@@ -234,16 +251,21 @@ Version 0.3.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Start a seven day trial only when you press Try, then install the signed bundle while access is active.
 - Remove premium skills automatically when access expires, is revoked, or the account signs out.
 - List every known skill in the agent instructions and `list_skills`, with locked premium skills priced and unloadable.
+- Paid Document and Media Workspace pack unlocks every non-code viewer and document attachment action. Code and text viewing, plus screenshot paste for coding context, stay free.
 
 ## Premium skills
 
 Premium skills are sold on Mayacode Platform, a closed control plane. The desktop app never contains the premium skill source. Open Skills from the title bar, sign in with Google in the system browser, then install any skill with active access.
 
+The Document and Media Workspace pack is the entitlement for PDF, DOCX, PPTX, XLSX, CSV, image, video, and audio viewers. It also unlocks document attachments. Image paste for coding screenshots stays free, and code or text files always open without a subscription.
+
+Current launch catalog includes PRD Master, Everything Workflow, LaTeX Engineering, Scopus Writing, DOCX Editing, the verification flagship, and the workspace pack alongside the earlier premium skills.
+
 ```text
 ${XDG_DATA_HOME:-$HOME/.local/share}/mayacode/premium-skills
 ```
 
-The app verifies the size, SHA-256, ZIP structure, and paths before extracting. Entitlement sync runs at launch, on window focus, and every six hours. Expired, revoked, or signed out skills are removed at the next sync.
+The app verifies the size, SHA-256, ZIP structure, and paths before extracting. Entitlement sync runs at launch, on window focus, and every six hours. Expired, revoked, or signed out skills are removed at the next sync. The workspace entitlement is cached with the catalog so the paid viewers keep working offline until the access window ends.
 
 Set the platform origin for local development or a private deployment:
 
@@ -346,6 +368,8 @@ The application never embeds the rules. If the bundle is missing, Mayacode still
 - Surgical `apply_patch` edits, Git status/diff/log/commit tools, and lightweight symbol search without a language server.
 - Local page preview uses the bundled Electron Chromium, captures a screenshot, DOM text, and console warnings.
 - Read-only command prefixes can be trusted in Settings to reduce approval friction while keeping writes and commits guarded.
+- Attachments are staged with 0600 permissions, sanitized names, and a 25 MB per-file limit. Document attachments and non-code viewers require the workspace entitlement.
+- PDF, DOCX, PPTX, spreadsheets, images, video, and audio render locally. User files are never uploaded to a third party and macros are not executed.
 - Linux is the supported package today. Windows terminal, path, icon, NSIS, build, and install scaffolding is present for the next release.
 - Every write shows an expanded line diff. Additions use translucent green, removals use translucent red, and other tool output stays collapsed.
 - Logs redact bearer tokens and key shaped strings.
@@ -366,7 +390,7 @@ Design decisions and contracts live in [`docs/prds`](./docs/prds).
 
 ## Testing
 
-Unit tests run with Vitest. End to end tests launch the real Electron window with Playwright against a local mock provider, so no credentials are required in CI. Visual evidence is stored under `docs/preview`.
+Unit tests run with Vitest. End to end tests launch the real Electron window with Playwright against a local mock provider and a fake platform, so no credentials are required in CI. The suite covers paid and locked viewers, attachment staging, PDF, DOCX, PPTX, spreadsheet, image, audio, and viewer paywall states. Visual evidence is stored under `docs/preview`.
 
 ```bash
 npm test
@@ -453,8 +477,8 @@ FILE: package.json
 {
   "name": "mayacode",
   "productName": "Mayacode",
-  "version": "0.3.0",
-  "description": "Monochrome, local-first AI coding harness with a read-only source viewer.",
+  "version": "0.4.0",
+  "description": "Monochrome, local-first AI coding harness with premium document and media viewers.",
   "desktopName": "Mayacode",
   "author": "Mayastra Nawaloka Nusantara <developer.mayastranawaloka@gmail.com>",
   "license": "MIT",
@@ -490,14 +514,18 @@ FILE: package.json
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
+    "docx-preview": "0.4.1",
     "electron": "45.4.1",
     "electron-builder": "26.18.0",
     "electron-vite": "6.0.0",
+    "jszip": "3.10.2",
     "lucide-react": "1.78.0",
     "monaco-editor": "0.58.0",
+    "pdfjs-dist": "6.5.438",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-markdown": "10.1.0",
+    "read-excel-file": "9.3.26",
     "remark-gfm": "4.0.1",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
@@ -748,10 +776,11 @@ FILE: tsconfig.web.json
 FILE: build/icon.svg
 --------------------------------------------------------------------------------
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Mayacode">
-  <rect x="0" y="0" width="1024" height="1024" rx="224" fill="#111113"/>
+  <rect x="0" y="0" width="1024" height="1024" rx="224" fill="#ffffff"/>
   <path
-    d="M512 748L272 336H752L512 748Z"
-    fill="#fafafa"
+    fill="#111111"
+    fill-rule="evenodd"
+    d="M512 864L128 160H896L512 864ZM512 768L320 416H704L512 768Z"
   />
 </svg>
 
@@ -761,6 +790,30 @@ FILE: docs/changelog.md
 # Changelog
 
 All notable changes to Mayacode are documented here. The format follows Keep a Changelog and the project uses semantic versioning.
+
+## 0.4.0 - 2026-12-13
+
+### Added
+
+- File picker, drag and drop, and clipboard attachments with a 25 MB per-file and 100 MB per-message limit.
+- Private temp staging with sanitized names, 0600 permissions, and seven day cleanup.
+- `list_attachments` and `save_attachment` agent tools with explicit copy approval and project path guarding.
+- Persisted attachment metadata and chips in chat messages.
+- PDF viewer with page navigation and zoom.
+- DOCX viewer with local document rendering.
+- PPTX viewer with local slide parsing, text, shapes, and embedded images.
+- XLSX and CSV viewer with a sheet table.
+- Image, video, and audio viewers with local blob playback.
+- Document and Media Workspace entitlement gate with a paywall and monthly price.
+- Wallet kitten mascot across skills pricing, checkout, landing, and viewer paywall.
+- End to end fixtures and coverage for attachment staging, PDF, DOCX, PPTX, spreadsheet, image, audio, and locked viewer states.
+
+### Changed
+
+- The center pane now routes text to Monaco and non-code files to a dedicated viewer.
+- Code and text viewing stay free. Non-code viewers and document attachments require the workspace pack. Image paste for coding context stays free.
+- Content Security Policy allows local blob media while keeping scripts self-only.
+- Preview catalogue now includes the paid viewer and attachment states.
 
 ## 0.3.0 - 2026-12-13
 
@@ -3193,7 +3246,7 @@ import {
   type RunStreamEvent,
 } from '@openai/agents';
 import type { AppError } from '@shared/contracts/common.contract';
-import type { ChatStreamEvent, ImageAttachment, TokenUsage, ToolActivity } from '@shared/contracts/chat.contract';
+import type { ChatStreamEvent, FileAttachment, ImageAttachment, TokenUsage, ToolActivity } from '@shared/contracts/chat.contract';
 import type { Database } from '../db/database';
 import { findProject } from '../db/repositories/projects.repository';
 import { appendMessage, listMessages } from '../db/repositories/messages.repository';
@@ -3209,6 +3262,7 @@ import { decryptSecret } from '../providers/key-vault';
 import { createProviderClient } from '../providers/client.factory';
 import { ServiceError } from '../errors';
 import { buildInstructions } from './instructions';
+import { paths } from '../paths';
 import { compactSession } from './compaction.service';
 import { recordContextUsage } from '../projects/session.service';
 import { buildAgentTools } from './agent-tools';
@@ -3280,10 +3334,12 @@ export class AgentRuntime {
     text: string;
     activeFilePath?: string | null;
     images?: ImageAttachment[];
+    attachments?: FileAttachment[];
   }): Promise<{ runId: string }> {
     const text = input.text.trim();
     const images = input.images ?? [];
-    if (text.length === 0 && images.length === 0) {
+    const attachments = input.attachments ?? [];
+    if (text.length === 0 && images.length === 0 && attachments.length === 0) {
       throw new ServiceError('INVALID_INPUT', 'Prompt cannot be empty');
     }
     if (text.length > 60_000) {
@@ -3358,25 +3414,44 @@ export class AgentRuntime {
     }
 
     const instructions = await buildInstructions(
-      { projectName: project.name, projectPath: project.path, activeFilePath: input.activeFilePath ?? null },
+      {
+        projectName: project.name,
+        projectPath: project.path,
+        activeFilePath: input.activeFilePath ?? null,
+        attachments,
+      },
       bundle,
     );
     const apiKey = decryptSecret(provider.apiKeyCipher);
     const runId = randomUUID();
     const controller = new AbortController();
     const content: Array<{ type: 'input_text'; text: string } | { type: 'input_image'; image: string }> = [];
-    if (text.length > 0) {
-      content.push({ type: 'input_text', text });
+    const attachmentNote =
+      attachments.length > 0
+        ? `Staged attachments for this message:\n${attachments.map((item) => `- ${item.id} ${item.name} (${item.kind}, ${item.size} bytes)`).join('\n')}\nUse list_attachments or save_attachment when the user asks to put a file into the project.`
+        : '';
+    const promptText = [text, attachmentNote].filter((part) => part.length > 0).join('\n\n');
+    if (promptText.length > 0) {
+      content.push({ type: 'input_text', text: promptText });
     }
     for (const image of images) {
       content.push({ type: 'input_image', image: image.dataUrl });
+    }
+    for (const attachment of attachments) {
+      if (attachment.kind === 'image' && attachment.dataUrl) {
+        content.push({ type: 'input_image', image: attachment.dataUrl });
+      }
     }
     const userItem = {
       type: 'message',
       role: 'user',
       content,
     } as AgentInputItem;
-    const storedItem = images.length > 0 ? { ...userItem, displayImages: images } : userItem;
+    const storedItem = {
+      ...userItem,
+      ...(images.length > 0 ? { displayImages: images } : {}),
+      ...(attachments.length > 0 ? { displayAttachments: attachments } : {}),
+    };
 
     this.active.set(runId, { runId, sessionId: session.id, controller });
     this.db
@@ -3390,7 +3465,7 @@ export class AgentRuntime {
         new Date().toISOString(),
         session.id,
       );
-    maybeSetInitialTitle(this.db, session.id, text.length > 0 ? text : 'Image message');
+    maybeSetInitialTitle(this.db, session.id, text.length > 0 ? text : attachments.length > 0 || images.length > 0 ? 'Attachment message' : 'New chat');
     this.emit({ runId, sessionId: session.id, type: 'run_started' });
 
     const client = createProviderClient(provider, apiKey, session.id);
@@ -3402,6 +3477,8 @@ export class AgentRuntime {
       runId,
       approvals: this.approvals,
       bundle,
+      attachments,
+      attachmentRoot: paths.attachmentsTemp,
       trustedCommands: prefs.trustedCommands,
       emitTerminalOutput: (toolId, stream, chunk) => {
         this.emit({ runId, sessionId: session.id, type: 'terminal_output', toolId, stream, chunk });
@@ -3653,6 +3730,8 @@ import { searchSymbols } from '../projects/symbol.service';
 import { wrapDiff } from '@shared/constants/diff';
 import { readSkill, type AgenticwayBundle } from './agenticway-loader';
 import { buildGitTools } from './git-tools';
+import { attachmentFilePath, copyAttachmentToProject } from '../attachments/service';
+import type { FileAttachment } from '@shared/contracts/chat.contract';
 import type { ApprovalBridge } from './approval-bridge';
 
 const MAX_TOOL_CHARS = 100_000;
@@ -3672,6 +3751,8 @@ export type ToolContext = {
   runId: string;
   approvals: ApprovalBridge;
   bundle: AgenticwayBundle;
+  attachments: FileAttachment[];
+  attachmentRoot: string;
   trustedCommands: string[];
   emitTerminalOutput?: (toolId: string, stream: TerminalStream, chunk: string) => void;
   emitPreviewImage?: (toolId: string, dataUrl: string) => void;
@@ -3871,6 +3952,57 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
     },
   });
 
+  const listAttachments = tool({
+    name: 'list_attachments',
+    description: 'List files the user attached to this message. Use save_attachment to copy one into the project.',
+    parameters: z.object({}),
+    execute: async () => {
+      if (context.attachments.length === 0) {
+        return 'No files are attached to this message.';
+      }
+      return context.attachments
+        .map((attachment) => `- ${attachment.id} ${attachment.name} (${attachment.kind}, ${attachment.size} bytes)`)
+        .join('\n');
+    },
+  });
+
+  const saveAttachment = tool({
+    name: 'save_attachment',
+    description: 'Copy a staged user attachment into the project at a relative path. Requires user approval. Use list_attachments to get the id.',
+    parameters: z.object({
+      id: z.string().min(1).max(100),
+      path: z.string().min(1).max(400),
+    }),
+    execute: async ({ id, path }) => {
+      const attachment = context.attachments.find((item) => item.id === id);
+      if (!attachment) {
+        return 'Error: attachment not found. Call list_attachments.';
+      }
+      try {
+        const source = attachmentFilePath(context.attachmentRoot, attachment);
+        const info = await stat(source);
+        const approved = await context.approvals.requestFileCopy(
+          context.runId,
+          path,
+          attachment.name,
+          info.size,
+        );
+        if (!approved) {
+          return 'The user denied this file copy.';
+        }
+        const copied = await copyAttachmentToProject(
+          context.attachmentRoot,
+          context.projectRoot,
+          attachment,
+          path,
+        );
+        return `Copied ${attachment.name} to ${copied.path} (${copied.bytes} bytes)`;
+      } catch (error) {
+        return `Error: ${errorText(error)}`;
+      }
+    },
+  });
+
   const applyPatch = tool({
     name: 'apply_patch',
     description:
@@ -3989,6 +4121,8 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
     runCommand,
     previewPage,
     ...buildGitTools({ projectRoot: context.projectRoot, runId: context.runId, approvals: context.approvals }),
+    listAttachments,
+    saveAttachment,
     listSkills,
     loadSkill,
   ];
@@ -4296,6 +4430,22 @@ export class ApprovalBridge {
       bytes: Buffer.byteLength(content, 'utf8'),
       preview: content.slice(0, 2000),
       ...(diff ? { diff } : {}),
+    });
+  }
+
+  async requestFileCopy(
+    runId: string,
+    path: string,
+    sourceName: string,
+    bytes: number,
+  ): Promise<boolean> {
+    return this.ask({
+      approvalId: randomUUID(),
+      runId,
+      kind: 'file_copy',
+      path,
+      sourceName,
+      bytes,
     });
   }
 
@@ -4637,6 +4787,7 @@ FILE: src/main/agent/instructions.ts
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { AgenticwayBundle, SkillMeta } from './agenticway-loader';
+import type { FileAttachment } from '@shared/contracts/chat.contract';
 
 const MAX_INSTRUCTIONS = 90_000;
 const MAX_RULES = 55_000;
@@ -4646,6 +4797,7 @@ export type InstructionContext = {
   projectName: string;
   projectPath: string;
   activeFilePath: string | null;
+  attachments?: FileAttachment[];
 };
 
 function truncate(text: string, limit: number, label: string): string {
@@ -4731,6 +4883,20 @@ export async function buildInstructions(
     );
   }
 
+  if (context.attachments && context.attachments.length > 0) {
+    sections.push(
+      [
+        '## Staged attachments',
+        'These files were attached to the current user message and live in a private temp area, not in the project yet.',
+        ...context.attachments.map(
+          (attachment) => `- ${attachment.id}: ${attachment.name} (${attachment.kind}, ${attachment.size} bytes)`,
+        ),
+        'Call `list_attachments` to list them again. Call `save_attachment` with an id and project path to copy one into the project tree; the user must approve the copy.',
+        'Never claim an attachment is inside the project until save_attachment succeeds.',
+      ].join('\n'),
+    );
+  }
+
   sections.push(
     [
       '## Workspace',
@@ -4750,6 +4916,7 @@ export async function buildInstructions(
       '- `list_directory`, `read_file`, and `search_text` are read only.',
       '- `write_file` requires explicit user approval and is limited to the project root.',
       '- `load_skill` loads free or owned skills only. Locked skills return a purchase gate.',
+      '- `list_attachments` and `save_attachment` handle staged user files.',
       '- Never attempt to read or write outside the project root, the .git directory, or binary files.',
       '- Cite paths relative to the project root.',
     ].join('\n'),
@@ -4964,6 +5131,138 @@ export function userAgent(): string {
 }
 
 ================================================================================
+FILE: src/main/attachments/service.ts
+--------------------------------------------------------------------------------
+import { randomUUID } from 'node:crypto';
+import { copyFile, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import type { FileAttachment } from '@shared/contracts/chat.contract';
+import {
+  MAX_ATTACHMENT_BYTES,
+  MAX_IMAGE_ATTACHMENT_BYTES,
+  attachmentKindFor,
+} from '@shared/lib/file-kind';
+import { ServiceError } from '../errors';
+import { resolveWritePath } from '../projects/path-guard';
+
+const ID_PATTERN = /^[a-f0-9-]{36}$/;
+
+export function safeAttachmentName(name: string): string {
+  const base = basename(name.replace(/\\/g, '/'));
+  const cleaned = base.replace(/[^A-Za-z0-9._-]/g, '_').replace(/^\.+/, '').slice(0, 120);
+  if (cleaned.length === 0) {
+    return 'attachment';
+  }
+  return cleaned;
+}
+
+function isInside(root: string, candidate: string): boolean {
+  return candidate === root || candidate.startsWith(root.endsWith(sep) ? root : `${root}${sep}`);
+}
+
+export function attachmentFilePath(root: string, attachment: Pick<FileAttachment, 'id' | 'name'>): string {
+  if (!ID_PATTERN.test(attachment.id)) {
+    throw new ServiceError('INVALID_INPUT', 'Attachment id is invalid');
+  }
+  const filePath = resolve(root, attachment.id, safeAttachmentName(attachment.name));
+  const directory = resolve(root, attachment.id);
+  if (!isInside(directory, filePath)) {
+    throw new ServiceError('INVALID_INPUT', 'Attachment path is invalid');
+  }
+  return filePath;
+}
+
+export async function stageAttachment(input: {
+  root: string;
+  name: string;
+  mimeType: string;
+  bytes: ArrayBuffer | Uint8Array;
+}): Promise<FileAttachment> {
+  const buffer = input.bytes instanceof Uint8Array ? Buffer.from(input.bytes) : Buffer.from(new Uint8Array(input.bytes));
+  if (buffer.byteLength === 0) {
+    throw new ServiceError('INVALID_INPUT', 'Attachment is empty');
+  }
+  if (buffer.byteLength > MAX_ATTACHMENT_BYTES) {
+    throw new ServiceError('ATTACHMENT_TOO_LARGE', 'Each attachment must be 25 MB or smaller');
+  }
+  const name = safeAttachmentName(input.name);
+  const mimeType = input.mimeType.trim().slice(0, 160) || 'application/octet-stream';
+  const kind = attachmentKindFor(name, mimeType);
+  if (kind === 'image' && buffer.byteLength > MAX_IMAGE_ATTACHMENT_BYTES) {
+    throw new ServiceError('ATTACHMENT_TOO_LARGE', 'Image attachments must be 5 MB or smaller');
+  }
+  const id = randomUUID();
+  const directory = join(input.root, id);
+  await mkdir(directory, { recursive: true, mode: 0o700 });
+  await writeFile(join(directory, name), buffer, { mode: 0o600 });
+  const dataUrl =
+    kind === 'image' && buffer.byteLength <= MAX_IMAGE_ATTACHMENT_BYTES
+      ? `data:${mimeType};base64,${buffer.toString('base64')}`
+      : undefined;
+  return {
+    id,
+    name,
+    mimeType,
+    size: buffer.byteLength,
+    kind,
+    ...(dataUrl ? { dataUrl } : {}),
+  };
+}
+
+export async function attachmentBytes(
+  root: string,
+  attachment: Pick<FileAttachment, 'id' | 'name'>,
+): Promise<Buffer> {
+  const filePath = attachmentFilePath(root, attachment);
+  try {
+    return await readFile(filePath);
+  } catch {
+    throw new ServiceError('NOT_FOUND', 'The staged attachment is no longer available. Attach it again.');
+  }
+}
+
+export async function cleanupStagedAttachments(root: string, maxAgeDays = 7): Promise<number> {
+  let entries;
+  try {
+    entries = await readdir(root, { withFileTypes: true });
+  } catch {
+    return 0;
+  }
+  const cutoff = Date.now() - maxAgeDays * 24 * 60 * 60 * 1000;
+  let removed = 0;
+  for (const entry of entries) {
+    if (!entry.isDirectory() || !ID_PATTERN.test(entry.name)) {
+      continue;
+    }
+    const directory = join(root, entry.name);
+    try {
+      const info = await stat(directory);
+      if (info.mtimeMs < cutoff) {
+        await rm(directory, { recursive: true, force: true });
+        removed += 1;
+      }
+    } catch {
+      // A concurrent cleanup already removed it.
+    }
+  }
+  return removed;
+}
+
+export async function copyAttachmentToProject(
+  attachmentRoot: string,
+  projectRoot: string,
+  attachment: Pick<FileAttachment, 'id' | 'name'>,
+  destination: string,
+): Promise<{ path: string; bytes: number }> {
+  const source = attachmentFilePath(attachmentRoot, attachment);
+  const info = await stat(source);
+  const target = await resolveWritePath(projectRoot, destination);
+  await mkdir(dirname(target), { recursive: true });
+  await copyFile(source, target);
+  return { path: relative(projectRoot, target).split('\\').join('/'), bytes: info.size };
+}
+
+================================================================================
 FILE: src/main/db/database.ts
 --------------------------------------------------------------------------------
 import { chmodSync, mkdirSync } from 'node:fs';
@@ -5149,6 +5448,15 @@ export const MIGRATIONS: Migration[] = [
       CREATE INDEX idx_premium_catalog_name ON premium_catalog(name);
     `,
   },
+  {
+    version: 6,
+    sql: `
+      ALTER TABLE premium_catalog ADD COLUMN access_active INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE premium_catalog ADD COLUMN access_source TEXT NOT NULL DEFAULT 'none';
+      ALTER TABLE premium_catalog ADD COLUMN access_ends_at TEXT;
+      ALTER TABLE premium_catalog ADD COLUMN trial_available INTEGER NOT NULL DEFAULT 1;
+    `,
+  },
 ];
 
 ================================================================================
@@ -5158,6 +5466,7 @@ import { randomUUID } from 'node:crypto';
 import type {
   ChatMessage,
   CompactionInfo,
+  FileAttachment,
   ImageAttachment,
   MessageRole,
   TokenUsage,
@@ -5184,6 +5493,7 @@ export type InsertMessageInput = {
   toolCallId?: string;
   usage?: TokenUsage;
   images?: ImageAttachment[];
+  attachments?: FileAttachment[];
   compaction?: CompactionInfo;
   isCompaction?: boolean;
   interrupted?: boolean;
@@ -5219,6 +5529,10 @@ function toChatMessage(row: MessageRow): ChatMessage {
   const images = payload['displayImages'] as ImageAttachment[] | undefined;
   if (images && images.length > 0) {
     message.images = images;
+  }
+  const attachments = payload['displayAttachments'] as FileAttachment[] | undefined;
+  if (attachments && attachments.length > 0) {
+    message.attachments = attachments;
   }
   const compaction = payload['displayCompaction'] as CompactionInfo | undefined;
   if (compaction) {
@@ -5266,6 +5580,7 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     displayToolCallId: input.toolCallId,
     displayUsage: input.usage,
     displayImages: input.images,
+    displayAttachments: input.attachments,
     displayCompaction: input.compaction,
     displayInterrupted: input.interrupted,
   };
@@ -5284,6 +5599,7 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     ...(input.toolCallId ? { toolCallId: input.toolCallId } : {}),
     ...(input.usage ? { usage: input.usage } : {}),
     ...(input.images && input.images.length > 0 ? { images: input.images } : {}),
+    ...(input.attachments && input.attachments.length > 0 ? { attachments: input.attachments } : {}),
     ...(input.compaction ? { compaction: input.compaction } : {}),
     ...(input.interrupted ? { interrupted: true } : {}),
   };
@@ -5860,6 +6176,7 @@ import {
 } from './ipc/settings.ipc';
 import { registerProviderIpc } from './ipc/providers.ipc';
 import { registerFileIpc } from './ipc/files.ipc';
+import { registerAttachmentIpc } from './ipc/attachments.ipc';
 import { registerPlatformIpc } from './ipc/platform.ipc';
 import { broadcastApprovalRequest, broadcastChatEvent, registerChatIpc } from './ipc/chat.ipc';
 import { AgenticwayService } from './agent/agenticway-service';
@@ -5868,6 +6185,7 @@ import { ApprovalBridge } from './agent/approval-bridge';
 import { AgentRuntime } from './agent/agent-runtime';
 import { seedPresetProviders } from './providers/provider.service';
 import { setAppVersion } from './app-version';
+import { cleanupStagedAttachments } from './attachments/service';
 
 let mainWindow: BrowserWindow | null = null;
 let db: Database | null = null;
@@ -5920,14 +6238,15 @@ function bootstrap(): void {
     registerSessionIpc(db);
     registerSettingsIpc(db);
     registerProviderIpc(db);
-    registerFileIpc(db);
 
     const agenticway = new AgenticwayService(paths.agenticway, paths.premiumSkills, db);
     const platform = new PlatformService(db, agenticway);
+    registerFileIpc(db, platform);
+    registerAttachmentIpc(platform);
     registerPlatformIpc(platform);
     const approvals = new ApprovalBridge(broadcastApprovalRequest);
     const runtime = new AgentRuntime(db, agenticway, approvals, broadcastChatEvent);
-    registerChatIpc(runtime, agenticway);
+    registerChatIpc(runtime, agenticway, platform);
 
     nativeTheme.on('updated', () => {
       if (db) {
@@ -5938,6 +6257,9 @@ function bootstrap(): void {
     mainWindow = createMainWindow();
     logger.info('main window created', { database: paths.databaseFile });
 
+    void cleanupStagedAttachments(paths.attachmentsTemp).catch((error) => {
+      logger.warn('attachment cleanup failed', error instanceof Error ? error.message : String(error));
+    });
     void platform.expireLocal().catch((error) => {
       logger.warn('premium expiry check failed', error instanceof Error ? error.message : String(error));
     });
@@ -5984,14 +6306,69 @@ process.on('unhandledRejection', (reason) => {
 bootstrap();
 
 ================================================================================
+FILE: src/main/ipc/attachments.ipc.ts
+--------------------------------------------------------------------------------
+import { ipcMain } from 'electron';
+import { z } from 'zod';
+import { IPC } from '@shared/contracts/ipc-channels';
+import { MAX_ATTACHMENTS, isImageAttachment } from '@shared/lib/file-kind';
+import type { PlatformService } from '../platform/platform-service';
+import { paths } from '../paths';
+import { ServiceError } from '../errors';
+import { safeAttachmentName, stageAttachment } from '../attachments/service';
+import { asIpc, parseInput } from './result';
+
+const bytesSchema = z.union([z.instanceof(ArrayBuffer), z.instanceof(Uint8Array)]);
+
+const stageSchema = z.object({
+  name: z.string().min(1).max(200),
+  mimeType: z.string().min(1).max(160),
+  bytes: bytesSchema,
+});
+
+export function registerAttachmentIpc(platform: PlatformService): void {
+  ipcMain.handle(IPC.attachmentsStage, (_event, raw) =>
+    asIpc(async () => {
+      const input = parseInput(stageSchema, raw);
+      const name = safeAttachmentName(input.name);
+      const paid = platform.workspaceAccess().active;
+      if (!paid && !isImageAttachment(name, input.mimeType)) {
+        throw new ServiceError(
+          'PREMIUM_REQUIRED',
+          'Document and media attachments require the Document and Media Workspace skill',
+        );
+      }
+      const attachment = await stageAttachment({
+        root: paths.attachmentsTemp,
+        name,
+        mimeType: input.mimeType,
+        bytes: input.bytes,
+      });
+      if (attachment.kind !== 'image' && !paid) {
+        throw new ServiceError(
+          'PREMIUM_REQUIRED',
+          'Document and media attachments require the Document and Media Workspace skill',
+        );
+      }
+      return attachment;
+    }),
+  );
+}
+
+export const ATTACHMENT_LIMIT = MAX_ATTACHMENTS;
+
+================================================================================
 FILE: src/main/ipc/chat.ipc.ts
 --------------------------------------------------------------------------------
 import { BrowserWindow, ipcMain } from 'electron';
 import { z } from 'zod';
 import { IPC } from '@shared/contracts/ipc-channels';
 import type { ApprovalRequest, ChatStreamEvent } from '@shared/contracts/chat.contract';
+import { MAX_ATTACHMENTS, MAX_TOTAL_ATTACHMENT_BYTES } from '@shared/lib/file-kind';
 import type { AgentRuntime } from '../agent/agent-runtime';
 import type { AgenticwayService } from '../agent/agenticway-service';
+import { ServiceError } from '../errors';
+import type { PlatformService } from '../platform/platform-service';
 import { asIpc, parseInput } from './result';
 
 const imageSchema = z.object({
@@ -6001,16 +6378,41 @@ const imageSchema = z.object({
   name: z.string().min(1).max(200),
 });
 
+const attachmentSchema = z.object({
+  id: z.string().regex(/^[a-f0-9-]{36}$/),
+  name: z.string().min(1).max(200),
+  mimeType: z.string().min(1).max(160),
+  size: z.number().int().min(1).max(25 * 1024 * 1024),
+  kind: z.enum(['image', 'pdf', 'docx', 'pptx', 'spreadsheet', 'video', 'audio', 'text']),
+  dataUrl: z.string().max(8_000_000).optional(),
+});
+
 const sendSchema = z
   .object({
     sessionId: z.string().min(1).max(200),
     text: z.string().max(60_000),
     activeFilePath: z.string().max(400).nullable().optional(),
     images: z.array(imageSchema).max(4).optional(),
+    attachments: z.array(attachmentSchema).max(MAX_ATTACHMENTS).optional(),
   })
-  .refine((value) => value.text.trim().length > 0 || (value.images?.length ?? 0) > 0, {
-    message: 'Prompt cannot be empty',
-  })
+  .refine(
+    (value) =>
+      value.text.trim().length > 0 ||
+      (value.images?.length ?? 0) > 0 ||
+      (value.attachments?.length ?? 0) > 0,
+    { message: 'Prompt cannot be empty' },
+  )
+  .refine(
+    (value) => (value.attachments ?? []).reduce((total, attachment) => total + attachment.size, 0) <= MAX_TOTAL_ATTACHMENT_BYTES,
+    { message: 'Attachments are too large' },
+  )
+  .refine(
+    (value) =>
+      (value.attachments ?? []).every(
+        (attachment) => attachment.kind !== 'image' || Boolean(attachment.dataUrl),
+      ),
+    { message: 'Image attachment data is missing' },
+  )
   .refine(
     (value) => (value.images ?? []).every((image) => image.dataUrl.startsWith(`data:${image.mimeType};base64,`)),
     { message: 'Image data is invalid' },
@@ -6045,10 +6447,19 @@ export function broadcastChatEvent(event: ChatStreamEvent): void {
 export function registerChatIpc(
   runtime: AgentRuntime,
   agenticway: AgenticwayService,
+  platform: PlatformService,
 ): void {
   ipcMain.handle(IPC.chatSend, (_event, raw) =>
     asIpc(async () => {
       const input = parseInput(sendSchema, raw);
+      const paid = platform.workspaceAccess().active;
+      const documentAttachments = (input.attachments ?? []).filter((attachment) => attachment.kind !== 'image');
+      if (documentAttachments.length > 0 && !paid) {
+        throw new ServiceError(
+          'PREMIUM_REQUIRED',
+          'Document attachments require the Document and Media Workspace skill',
+        );
+      }
       return runtime.start(input);
     }),
   );
@@ -6092,8 +6503,9 @@ import { z } from 'zod';
 import { IPC } from '@shared/contracts/ipc-channels';
 import type { Database } from '../db/database';
 import { findProject } from '../db/repositories/projects.repository';
-import { listProjectDirectory, readProjectFile } from '../projects/file.service';
+import { listProjectDirectory, readProjectAsset, readProjectFile } from '../projects/file.service';
 import { ServiceError } from '../errors';
+import type { PlatformService } from '../platform/platform-service';
 import { asIpc, parseInput } from './result';
 
 const listSchema = z.object({
@@ -6114,7 +6526,7 @@ function projectRoot(db: Database, projectId: string): string {
   return project.path;
 }
 
-export function registerFileIpc(db: Database): void {
+export function registerFileIpc(db: Database, platform: PlatformService): void {
   ipcMain.handle(IPC.filesList, (_event, raw) =>
     asIpc(() => {
       const input = parseInput(listSchema, raw);
@@ -6126,6 +6538,19 @@ export function registerFileIpc(db: Database): void {
     asIpc(() => {
       const input = parseInput(readSchema, raw);
       return readProjectFile(projectRoot(db, input.projectId), input.relativePath);
+    }),
+  );
+
+  ipcMain.handle(IPC.filesAsset, (_event, raw) =>
+    asIpc(async () => {
+      const input = parseInput(readSchema, raw);
+      if (!platform.workspaceAccess().active) {
+        throw new ServiceError(
+          'PREMIUM_REQUIRED',
+          'Document and media viewers require the Document and Media Workspace skill',
+        );
+      }
+      return readProjectAsset(projectRoot(db, input.projectId), input.relativePath);
     }),
   );
 }
@@ -6555,7 +6980,7 @@ export const logger = {
 ================================================================================
 FILE: src/main/paths.ts
 --------------------------------------------------------------------------------
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 function xdg(envName: string, fallback: string): string {
@@ -6588,6 +7013,9 @@ export const paths = {
   },
   get premiumSkills(): string {
     return join(this.appData, 'premium-skills');
+  },
+  get attachmentsTemp(): string {
+    return process.env['MAYACODE_ATTACHMENT_HOME'] ?? join(tmpdir(), 'mayacode-attachments');
   },
   get agenticway(): string {
     return (
@@ -7028,7 +7456,14 @@ import type {
   PlatformSkill,
   PlatformStatus,
   PlatformSyncResult,
+  WorkspaceAccess,
 } from '@shared/contracts/platform.contract';
+import {
+  WORKSPACE_DEFAULT_PRICE_IDR,
+  WORKSPACE_DEFAULT_TRIAL_DAYS,
+  WORKSPACE_SKILL_NAME,
+  WORKSPACE_SKILL_SLUG,
+} from '@shared/lib/file-kind';
 import type { Database } from '../db/database';
 import { ServiceError } from '../errors';
 import { logger } from '../logging/logger';
@@ -7131,6 +7566,7 @@ export class PlatformService {
     return {
       status: this.status(),
       skills: this.mergeInstalled(skills),
+      workspace: this.workspaceAccess(),
       freeSkillCount: counts.free,
       premiumSkillCount: counts.premium,
       lastSyncAt: getLastSyncAt(this.db),
@@ -7141,20 +7577,81 @@ export class PlatformService {
     return this.catalog();
   }
 
+  workspaceAccess(): WorkspaceAccess {
+    const token = this.tokenOrNull();
+    const row = this.db
+      .prepare('SELECT skill_id, slug, name, price_idr, trial_days, access_active, access_source, access_ends_at, trial_available FROM premium_catalog WHERE slug = ?')
+      .get(WORKSPACE_SKILL_SLUG) as unknown as
+      | {
+          skill_id: string;
+          slug: string;
+          name: string;
+          price_idr: number;
+          trial_days: number;
+          access_active: number;
+          access_source: string;
+          access_ends_at: string | null;
+          trial_available: number;
+        }
+      | undefined;
+    if (!row) {
+      return {
+        active: false,
+        source: 'none',
+        skillId: null,
+        skillName: WORKSPACE_SKILL_NAME,
+        priceIdr: WORKSPACE_DEFAULT_PRICE_IDR,
+        trialAvailable: true,
+        trialDays: WORKSPACE_DEFAULT_TRIAL_DAYS,
+      };
+    }
+    const endsAt = row.access_ends_at ?? undefined;
+    const notExpired = endsAt ? Date.parse(endsAt) > Date.now() : false;
+    const active = Boolean(token) && row.access_active === 1 && notExpired;
+    const source = active ? (row.access_source === 'trial' ? 'trial' : row.access_source === 'paid' ? 'paid' : 'none') : 'none';
+    return {
+      active,
+      source,
+      ...(endsAt ? { endsAt } : {}),
+      skillId: row.skill_id,
+      skillName: row.name || WORKSPACE_SKILL_NAME,
+      priceIdr: row.price_idr || WORKSPACE_DEFAULT_PRICE_IDR,
+      trialAvailable: row.trial_available === 1,
+      trialDays: row.trial_days,
+    };
+  }
+
   private cacheCatalog(skills: PlatformSkill[]): void {
     const now = new Date().toISOString();
     const insert = this.db.prepare(`INSERT INTO premium_catalog
-      (skill_id, slug, name, summary, description, price_idr, trial_days, version, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      (skill_id, slug, name, summary, description, price_idr, trial_days, version, updated_at,
+       access_active, access_source, access_ends_at, trial_available)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(skill_id) DO UPDATE SET
         slug = excluded.slug, name = excluded.name, summary = excluded.summary,
         description = excluded.description, price_idr = excluded.price_idr,
-        trial_days = excluded.trial_days, version = excluded.version, updated_at = excluded.updated_at`);
+        trial_days = excluded.trial_days, version = excluded.version, updated_at = excluded.updated_at,
+        access_active = excluded.access_active, access_source = excluded.access_source,
+        access_ends_at = excluded.access_ends_at, trial_available = excluded.trial_available`);
     this.db.exec('BEGIN');
     try {
       this.db.prepare('DELETE FROM premium_catalog').run();
       for (const skill of skills) {
-        insert.run(skill.id, skill.slug, skill.name, skill.summary, skill.description, skill.priceIdr, skill.trialDays, skill.version, now);
+        insert.run(
+          skill.id,
+          skill.slug,
+          skill.name,
+          skill.summary,
+          skill.description,
+          skill.priceIdr,
+          skill.trialDays,
+          skill.version,
+          now,
+          skill.access.active ? 1 : 0,
+          skill.access.source,
+          skill.access.endsAt ?? null,
+          skill.access.trialAvailable ? 1 : 0,
+        );
       }
       this.db.exec('COMMIT');
     } catch (error) {
@@ -7164,7 +7661,7 @@ export class PlatformService {
   }
 
   private loadCachedCatalog(): PlatformSkill[] {
-    const rows = this.db.prepare('SELECT skill_id, slug, name, summary, description, price_idr, trial_days, version FROM premium_catalog ORDER BY name').all() as unknown as Array<{
+    const rows = this.db.prepare('SELECT skill_id, slug, name, summary, description, price_idr, trial_days, version, access_active, access_source, access_ends_at, trial_available FROM premium_catalog ORDER BY name').all() as unknown as Array<{
       skill_id: string;
       slug: string;
       name: string;
@@ -7173,18 +7670,34 @@ export class PlatformService {
       price_idr: number;
       trial_days: number;
       version: string;
+      access_active: number;
+      access_source: string;
+      access_ends_at: string | null;
+      trial_available: number;
     }>;
-    return rows.map((row) => ({
-      id: row.skill_id,
-      slug: row.slug,
-      name: row.name,
-      summary: row.summary,
-      description: row.description,
-      priceIdr: row.price_idr,
-      trialDays: row.trial_days,
-      version: row.version,
-      access: { skillId: row.skill_id, active: false, source: 'none' as const, trialAvailable: false, trialDays: row.trial_days },
-    }));
+    const token = this.tokenOrNull();
+    return rows.map((row) => {
+      const endsAt = row.access_ends_at ?? undefined;
+      const active = Boolean(token) && row.access_active === 1 && Boolean(endsAt) && Date.parse(endsAt as string) > Date.now();
+      return {
+        id: row.skill_id,
+        slug: row.slug,
+        name: row.name,
+        summary: row.summary,
+        description: row.description,
+        priceIdr: row.price_idr,
+        trialDays: row.trial_days,
+        version: row.version,
+        access: {
+          skillId: row.skill_id,
+          active,
+          source: active ? (row.access_source === 'trial' ? 'trial' : row.access_source === 'paid' ? 'paid' : 'none') : 'none',
+          ...(active && endsAt ? { endsAt } : {}),
+          trialAvailable: row.trial_available === 1,
+          trialDays: row.trial_days,
+        },
+      };
+    });
   }
 
   async trial(skillId: string): Promise<PlatformCatalog> {
@@ -8133,11 +8646,41 @@ FILE: src/main/projects/file.service.ts
 --------------------------------------------------------------------------------
 import { open, readdir, readFile, stat, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, extname, relative as relativePath } from 'node:path';
-import type { FileContent, FileNode } from '@shared/contracts/project.contract';
+import type { FileAsset, FileContent, FileNode } from '@shared/contracts/project.contract';
+import { MAX_ASSET_BYTES, viewerKindForPath } from '@shared/lib/file-kind';
 import { ServiceError } from '../errors';
 import { resolveReadPath, resolveWritePath } from './path-guard';
 
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
+const MIME_BY_EXTENSION: Record<string, string> = {
+  '.pdf': 'application/pdf',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  '.xls': 'application/vnd.ms-excel',
+  '.csv': 'text/csv',
+  '.tsv': 'text/tab-separated-values',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.avif': 'image/avif',
+  '.bmp': 'image/bmp',
+  '.ico': 'image/x-icon',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mov': 'video/quicktime',
+  '.m4v': 'video/x-m4v',
+  '.ogv': 'video/ogg',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg',
+  '.m4a': 'audio/mp4',
+  '.aac': 'audio/aac',
+  '.flac': 'audio/flac',
+  '.opus': 'audio/opus',
+};
 const MAX_SEARCH_BYTES = 512 * 1024;
 const MAX_ENTRIES = 500;
 const MAX_SEARCH_RESULTS = 100;
@@ -8401,6 +8944,36 @@ export async function writeProjectFile(
   await writeFile(target, content, { encoding: 'utf8', mode: 0o644 });
   const info = await stat(target);
   return { bytes: info.size, path: relativePath(rootReal, target).split('\\').join('/') };
+}
+
+export function assetMimeType(filePath: string): string {
+  const dot = filePath.lastIndexOf('.');
+  const extension = dot >= 0 ? filePath.slice(dot).toLowerCase() : '';
+  return MIME_BY_EXTENSION[extension] ?? 'application/octet-stream';
+}
+
+export async function readProjectAsset(rootReal: string, relativePathValue: string): Promise<FileAsset> {
+  const target = await resolveReadPath(rootReal, relativePathValue);
+  const info = await stat(target);
+  if (!info.isFile()) {
+    throw new ServiceError('INVALID_INPUT', 'Path is not a regular file');
+  }
+  if (info.size > MAX_ASSET_BYTES) {
+    throw new ServiceError('FILE_TOO_LARGE', 'File exceeds the 100 MB viewer limit', String(info.size));
+  }
+  const kind = viewerKindForPath(target);
+  if (kind === 'text') {
+    throw new ServiceError('INVALID_INPUT', 'Text files are read through the text viewer');
+  }
+  const content = await readFile(target);
+  const data = content.buffer.slice(content.byteOffset, content.byteOffset + content.byteLength) as ArrayBuffer;
+  return {
+    path: relativePath(rootReal, target).split('\\').join('/'),
+    kind,
+    mimeType: assetMimeType(target),
+    size: info.size,
+    data,
+  };
 }
 
 ================================================================================
@@ -9782,8 +10355,8 @@ import type { IpcRendererEvent } from 'electron';
 import { IPC } from '@shared/contracts/ipc-channels';
 import type { MayacodeBridge, Unsubscribe } from '@shared/contracts/bridge';
 import type { AppInfo, AgenticwayStatus, IpcResult, Preferences, ThemeMode } from '@shared/contracts/common.contract';
-import type { ApprovalRequest, ChatMessage, ChatStreamEvent, RunHandle, Session, ToolActivity } from '@shared/contracts/chat.contract';
-import type { FileContent, FileNode, Project } from '@shared/contracts/project.contract';
+import type { ApprovalRequest, ChatMessage, ChatStreamEvent, FileAttachment, RunHandle, Session, ToolActivity } from '@shared/contracts/chat.contract';
+import type { FileAsset, FileContent, FileNode, Project } from '@shared/contracts/project.contract';
 import type { ModelInfo, ProviderInput, ProviderTestResult, ProviderUpdate, ProviderView } from '@shared/contracts/provider.contract';
 import type { PlatformCatalog, PlatformCheckout, PlatformInstallResult, PlatformStatus, PlatformSyncResult } from '@shared/contracts/platform.contract';
 
@@ -9807,6 +10380,12 @@ const bridge: MayacodeBridge = {
       ipcRenderer.invoke(IPC.filesList, { projectId, relativePath }),
     read: (projectId: string, relativePath: string): Promise<IpcResult<FileContent>> =>
       ipcRenderer.invoke(IPC.filesRead, { projectId, relativePath }),
+    asset: (projectId: string, relativePath: string): Promise<IpcResult<FileAsset>> =>
+      ipcRenderer.invoke(IPC.filesAsset, { projectId, relativePath }),
+  },
+  attachments: {
+    stage: (name: string, mimeType: string, bytes: ArrayBuffer): Promise<IpcResult<FileAttachment>> =>
+      ipcRenderer.invoke(IPC.attachmentsStage, { name, mimeType, bytes }),
   },
   sessions: {
     list: (projectId: string): Promise<IpcResult<Session[]>> => ipcRenderer.invoke(IPC.sessionsList, projectId),
@@ -9835,9 +10414,9 @@ const bridge: MayacodeBridge = {
       sessionId: string,
       text: string,
       activeFilePath?: string | null,
-      images?: import('@shared/contracts/chat.contract').ImageAttachment[],
+      attachments?: FileAttachment[],
     ): Promise<IpcResult<RunHandle>> =>
-      ipcRenderer.invoke(IPC.chatSend, { sessionId, text, activeFilePath: activeFilePath ?? null, images }),
+      ipcRenderer.invoke(IPC.chatSend, { sessionId, text, activeFilePath: activeFilePath ?? null, attachments }),
     stop: (runId: string): Promise<IpcResult<null>> => ipcRenderer.invoke(IPC.chatStop, runId),
     compact: (sessionId: string): Promise<IpcResult<{ summary: string; estimatedTokens: number }>> =>
       ipcRenderer.invoke(IPC.chatCompact, { sessionId }),
@@ -9925,8 +10504,8 @@ import type {
   Preferences,
   ThemeMode,
 } from './common.contract';
-import type { ChatMessage, ChatStreamEvent, ApprovalRequest, Session, ToolActivity } from './chat.contract';
-import type { FileContent, FileNode, Project } from './project.contract';
+import type { ChatMessage, ChatStreamEvent, ApprovalRequest, FileAttachment, Session, ToolActivity } from './chat.contract';
+import type { FileAsset, FileContent, FileNode, Project } from './project.contract';
 import type { ModelInfo, ProviderInput, ProviderTestResult, ProviderUpdate, ProviderView } from './provider.contract';
 import type { PlatformCatalog, PlatformCheckout, PlatformInstallResult, PlatformStatus, PlatformSyncResult } from './platform.contract';
 
@@ -9942,6 +10521,10 @@ export type MayacodeBridge = {
   files: {
     list(projectId: string, relativePath: string): Promise<IpcResult<FileNode[]>>;
     read(projectId: string, relativePath: string): Promise<IpcResult<FileContent>>;
+    asset(projectId: string, relativePath: string): Promise<IpcResult<FileAsset>>;
+  };
+  attachments: {
+    stage(name: string, mimeType: string, bytes: ArrayBuffer): Promise<IpcResult<FileAttachment>>;
   };
   sessions: {
     list(projectId: string): Promise<IpcResult<Session[]>>;
@@ -9964,7 +10547,7 @@ export type MayacodeBridge = {
       sessionId: string,
       text: string,
       activeFilePath?: string | null,
-      images?: import('./chat.contract').ImageAttachment[],
+      attachments?: import('./chat.contract').FileAttachment[],
     ): Promise<IpcResult<{ runId: string }>>;
     stop(runId: string): Promise<IpcResult<null>>;
     compact(sessionId: string): Promise<IpcResult<{ summary: string; estimatedTokens: number }>>;
@@ -10005,6 +10588,8 @@ export type BridgeError = AppError;
 ================================================================================
 FILE: src/shared/contracts/chat.contract.ts
 --------------------------------------------------------------------------------
+import type { AttachmentKind } from '../lib/file-kind';
+
 export type MessageRole = 'user' | 'assistant' | 'tool' | 'system';
 
 export type ImageAttachment = {
@@ -10012,6 +10597,15 @@ export type ImageAttachment = {
   dataUrl: string;
   mimeType: string;
   name: string;
+};
+
+export type FileAttachment = {
+  id: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  kind: AttachmentKind;
+  dataUrl?: string;
 };
 
 export type ToolCallSummary = {
@@ -10044,6 +10638,7 @@ export type ChatMessage = {
   toolCallId?: string;
   usage?: TokenUsage;
   images?: ImageAttachment[];
+  attachments?: FileAttachment[];
   compaction?: CompactionInfo;
   interrupted?: boolean;
 };
@@ -10070,7 +10665,7 @@ export type ToolActivity = {
   previewDataUrl?: string;
 };
 
-export type ApprovalKind = 'file_write' | 'command';
+export type ApprovalKind = 'file_write' | 'file_copy' | 'command';
 
 export type ApprovalRequest = {
   approvalId: string;
@@ -10078,6 +10673,7 @@ export type ApprovalRequest = {
   kind: ApprovalKind;
   path?: string;
   bytes?: number;
+  sourceName?: string;
   preview?: string;
   diff?: string;
   command?: string;
@@ -10114,6 +10710,7 @@ export type SendMessageInput = {
   text: string;
   activeFilePath?: string | null;
   images?: ImageAttachment[];
+  attachments?: FileAttachment[];
 };
 
 export type RunHandle = {
@@ -10129,6 +10726,8 @@ export type AppErrorCode =
   | 'PROJECT_UNREADABLE'
   | 'PATH_OUTSIDE_PROJECT'
   | 'FILE_TOO_LARGE'
+  | 'ATTACHMENT_TOO_LARGE'
+  | 'PREMIUM_REQUIRED'
   | 'BINARY_FILE'
   | 'NO_PROVIDER'
   | 'NO_MODEL'
@@ -10198,6 +10797,8 @@ export const IPC = {
   projectRemove: 'project:remove',
   filesList: 'files:list',
   filesRead: 'files:read',
+  filesAsset: 'files:asset',
+  attachmentsStage: 'attachments:stage',
   sessionsList: 'sessions:list',
   sessionsCreate: 'sessions:create',
   sessionsRename: 'sessions:rename',
@@ -10294,9 +10895,21 @@ export type PlatformStatus = {
   lastSyncAt: string | null;
 };
 
+export type WorkspaceAccess = {
+  active: boolean;
+  source: 'none' | 'trial' | 'paid';
+  endsAt?: string;
+  skillId: string | null;
+  skillName: string;
+  priceIdr: number;
+  trialAvailable: boolean;
+  trialDays: number;
+};
+
 export type PlatformCatalog = {
   status: PlatformStatus;
   skills: PlatformSkill[];
+  workspace: WorkspaceAccess;
   freeSkillCount: number;
   premiumSkillCount: number;
   lastSyncAt: string | null;
@@ -10351,6 +10964,28 @@ export type FileContent = {
   size: number;
 };
 
+export type FileAsset = {
+  path: string;
+  kind: import('../lib/file-kind').ViewerKind;
+  mimeType: string;
+  size: number;
+  data: ArrayBuffer;
+};
+
+export type MediaViewerKind = 'image' | 'pdf' | 'docx' | 'pptx' | 'spreadsheet' | 'video' | 'audio';
+
+export type ViewerTarget =
+  | { kind: 'text'; file: FileContent }
+  | { kind: 'locked'; path: string; viewerKind: import('../lib/file-kind').ViewerKind }
+  | {
+      kind: MediaViewerKind;
+      path: string;
+      viewerKind: MediaViewerKind;
+      mimeType: string;
+      size: number;
+      data: ArrayBuffer;
+    };
+
 ================================================================================
 FILE: src/shared/contracts/provider.contract.ts
 --------------------------------------------------------------------------------
@@ -10394,6 +11029,69 @@ export type ProviderTestResult = {
 };
 
 ================================================================================
+FILE: src/shared/lib/file-kind.ts
+--------------------------------------------------------------------------------
+export type ViewerKind = 'text' | 'image' | 'pdf' | 'docx' | 'pptx' | 'spreadsheet' | 'video' | 'audio' | 'unsupported';
+
+export type AttachmentKind = Exclude<ViewerKind, 'unsupported'>;
+
+export const WORKSPACE_SKILL_SLUG = 'document-media-workspace';
+export const WORKSPACE_SKILL_NAME = 'Document and Media Workspace';
+export const WORKSPACE_DEFAULT_PRICE_IDR = 99000;
+export const WORKSPACE_DEFAULT_TRIAL_DAYS = 7;
+
+export const MAX_ATTACHMENTS = 8;
+export const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
+export const MAX_IMAGE_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+export const MAX_TOTAL_ATTACHMENT_BYTES = 100 * 1024 * 1024;
+export const MAX_ASSET_BYTES = 100 * 1024 * 1024;
+
+const TEXT_EXTENSIONS = new Set([
+  '.txt', '.md', '.mdx', '.markdown', '.json', '.jsonc', '.yaml', '.yml', '.toml', '.ini', '.env',
+  '.csv', '.tsv', '.log', '.xml', '.html', '.htm', '.css', '.scss', '.sass', '.less', '.js', '.jsx',
+  '.mjs', '.cjs', '.ts', '.tsx', '.vue', '.svelte', '.py', '.rb', '.php', '.go', '.rs', '.java', '.kt',
+  '.kts', '.swift', '.c', '.h', '.cc', '.cpp', '.hpp', '.cs', '.m', '.mm', '.lua', '.sh', '.bash',
+  '.zsh', '.fish', '.ps1', '.sql', '.graphql', '.gql', '.proto', '.dockerfile', '.editorconfig',
+]);
+
+const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif', '.bmp', '.ico']);
+const VIDEO_EXTENSIONS = new Set(['.mp4', '.webm', '.mov', '.m4v', '.ogv']);
+const AUDIO_EXTENSIONS = new Set(['.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac', '.opus']);
+const SPREADSHEET_EXTENSIONS = new Set(['.xlsx', '.xls', '.csv', '.tsv']);
+
+function extensionOf(filePath: string): string {
+  const base = filePath.split(/[\\/]/).pop() ?? filePath;
+  const dot = base.lastIndexOf('.');
+  return dot > 0 ? base.slice(dot).toLowerCase() : '';
+}
+
+export function viewerKindForPath(filePath: string): ViewerKind {
+  const extension = extensionOf(filePath);
+  if (extension === '.pdf') return 'pdf';
+  if (extension === '.docx') return 'docx';
+  if (extension === '.pptx') return 'pptx';
+  if (SPREADSHEET_EXTENSIONS.has(extension)) return 'spreadsheet';
+  if (IMAGE_EXTENSIONS.has(extension)) return 'image';
+  if (VIDEO_EXTENSIONS.has(extension)) return 'video';
+  if (AUDIO_EXTENSIONS.has(extension)) return 'audio';
+  if (TEXT_EXTENSIONS.has(extension)) return 'text';
+  return 'text';
+}
+
+export function isPaidViewerKind(kind: ViewerKind): boolean {
+  return kind !== 'text' && kind !== 'unsupported';
+}
+
+export function attachmentKindFor(name: string, mimeType: string): AttachmentKind {
+  if (mimeType.startsWith('image/')) return 'image';
+  return viewerKindForPath(name) as AttachmentKind;
+}
+
+export function isImageAttachment(name: string, mimeType: string): boolean {
+  return mimeType.startsWith('image/') || viewerKindForPath(name) === 'image';
+}
+
+================================================================================
 FILE: src/renderer/index.html
 --------------------------------------------------------------------------------
 <!doctype html>
@@ -10402,7 +11100,7 @@ FILE: src/renderer/index.html
     <meta charset="UTF-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ws://localhost:* http://localhost:*; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws://localhost:* http://localhost:*; media-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mayacode</title>
@@ -10622,21 +11320,19 @@ export function Logo({ size = 20, className }: LogoProps): React.JSX.Element {
       className={className}
     >
       <rect
-        x="1"
-        y="1"
-        width="62"
-        height="62"
+        x="0.5"
+        y="0.5"
+        width="63"
+        height="63"
         rx="14"
         fill="var(--logo-tile)"
         stroke="var(--logo-border)"
         strokeWidth="1"
       />
       <path
-        d="M32 46.5L15.5 21.5H48.5L32 46.5Z"
+        d="M32 54L8 10H56L32 54ZM32 48L20 26H44L32 48Z"
         fill="var(--logo-ink)"
-        stroke="var(--logo-ink)"
-        strokeWidth="2"
-        strokeLinejoin="round"
+        fillRule="evenodd"
       />
     </svg>
   );
@@ -10805,7 +11501,7 @@ export {};
 ================================================================================
 FILE: src/renderer/src/features/approvals/approval-dialog.tsx
 --------------------------------------------------------------------------------
-import { ShieldAlert, Terminal } from 'lucide-react';
+import { Files, ShieldAlert, Terminal } from 'lucide-react';
 import type { ApprovalRequest } from '@shared/contracts/chat.contract';
 import { useWorkspaceStore } from '../../stores/store';
 import { formatBytes } from '../../lib/format';
@@ -10814,28 +11510,35 @@ import { DiffView } from '../chat/diff-view';
 export function ApprovalDialog({ request }: { request: ApprovalRequest }): React.JSX.Element {
   const respond = useWorkspaceStore((state) => state.respondApproval);
   const isCommand = request.kind === 'command';
+  const isCopy = request.kind === 'file_copy';
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={isCommand ? 'Approve command' : 'Approve file write'}
+      aria-label={isCommand ? 'Approve command' : isCopy ? 'Approve file copy' : 'Approve file write'}
       className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-6 backdrop-blur-[2px]"
     >
       <div className="w-[720px] max-w-full overflow-hidden rounded-[14px] border border-line bg-surface">
         <div className="flex items-start gap-3 border-b border-line px-5 py-4">
           {isCommand ? (
             <Terminal size={18} className="mt-0.5 shrink-0 text-ink-muted" />
+          ) : isCopy ? (
+            <Files size={18} className="mt-0.5 shrink-0 text-ink-muted" />
           ) : (
             <ShieldAlert size={18} className="mt-0.5 shrink-0 text-danger" />
           )}
           <div className="min-w-0">
             <h2 className="text-[14.5px] font-semibold tracking-[-0.01em]">
-              {isCommand ? 'Run command' : 'Approve file write'}
+              {isCommand ? 'Run command' : isCopy ? 'Approve file copy' : 'Approve file write'}
             </h2>
             {isCommand ? (
               <p className="mt-0.5 font-mono text-[11.5px] text-ink-muted">
                 cwd {request.cwd ?? '.'} · timeout {request.timeoutSeconds ?? 120}s
+              </p>
+            ) : isCopy ? (
+              <p className="mt-0.5 truncate font-mono text-[11.5px] text-ink-muted">
+                {request.sourceName} to {request.path} · {formatBytes(request.bytes ?? 0)}
               </p>
             ) : (
               <p className="mt-0.5 truncate font-mono text-[11.5px] text-ink-muted">
@@ -10857,6 +11560,15 @@ export function ApprovalDialog({ request }: { request: ApprovalRequest }): React
             </div>
             <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
               This runs with your user permissions in the project directory. Review the command before allowing it.
+            </p>
+          </div>
+        ) : isCopy ? (
+          <div className="border-b border-line px-5 py-4">
+            <p className="text-[12px] leading-relaxed text-ink-muted">
+              The agent will copy <span className="font-medium text-ink">{request.sourceName}</span> from the attachment temp area into the project.
+            </p>
+            <p className="mt-2 rounded-lg border border-line bg-surface px-3 py-2 font-mono text-[11.5px] text-ink">
+              {request.path}
             </p>
           </div>
         ) : request.diff ? (
@@ -10882,7 +11594,7 @@ export function ApprovalDialog({ request }: { request: ApprovalRequest }): React
             onClick={() => void respond(true)}
             className="h-8 rounded-md bg-inverse px-3 text-[12.5px] font-medium text-inverse-text transition-opacity hover:opacity-90"
           >
-            {isCommand ? 'Run command' : 'Approve write'}
+            {isCommand ? 'Run command' : isCopy ? 'Approve copy' : 'Approve write'}
           </button>
         </div>
       </div>
@@ -10966,7 +11678,7 @@ FILE: src/renderer/src/features/chat/chat-panel.tsx
 --------------------------------------------------------------------------------
 import { useState } from 'react';
 import { MessageSquarePlus } from 'lucide-react';
-import type { ImageAttachment } from '@shared/contracts/chat.contract';
+import type { FileAttachment } from '@shared/contracts/chat.contract';
 import { useWorkspaceStore } from '../../stores/store';
 import { MessageList } from './message-list';
 import { Composer } from './composer';
@@ -10978,9 +11690,9 @@ export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Elem
   const createSession = useWorkspaceStore((state) => state.createSession);
   const send = useWorkspaceStore((state) => state.send);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const [attachments, setAttachments] = useState<Record<string, ImageAttachment[]>>({});
+  const [attachments, setAttachments] = useState<Record<string, FileAttachment[]>>({});
   const draft = activeSessionId ? drafts[activeSessionId] ?? '' : '';
-  const images: ImageAttachment[] = activeSessionId ? attachments[activeSessionId] ?? [] : [];
+  const pendingAttachments: FileAttachment[] = activeSessionId ? attachments[activeSessionId] ?? [] : [];
 
   const containerClass =
     mode === 'rail'
@@ -10994,7 +11706,7 @@ export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Elem
     setDrafts((current) => ({ ...current, [activeSessionId]: value }));
   }
 
-  function setImages(next: ImageAttachment[]): void {
+  function setPendingAttachments(next: FileAttachment[]): void {
     if (!activeSessionId) {
       return;
     }
@@ -11003,13 +11715,13 @@ export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Elem
 
   function submit(): void {
     const text = draft.trim();
-    const pendingImages = images;
-    if ((!text && pendingImages.length === 0) || !activeSessionId) {
+    const pending = pendingAttachments;
+    if ((!text && pending.length === 0) || !activeSessionId) {
       return;
     }
     setDraft('');
-    setImages([]);
-    void send(text, pendingImages);
+    setPendingAttachments([]);
+    void send(text, pending);
   }
 
   if (!activeSessionId || !session) {
@@ -11041,8 +11753,8 @@ export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Elem
       <Composer
         value={draft}
         onChange={setDraft}
-        images={images}
-        onImagesChange={setImages}
+        attachments={pendingAttachments}
+        onAttachmentsChange={setPendingAttachments}
         onSend={submit}
       />
     </section>
@@ -11078,36 +11790,45 @@ export function CompactionCard({ compaction }: { compaction: CompactionInfo }): 
 ================================================================================
 FILE: src/renderer/src/features/chat/composer.tsx
 --------------------------------------------------------------------------------
-import { useEffect, useRef } from 'react';
-import { ArrowUp, ImagePlus, Square, X } from 'lucide-react';
-import type { ImageAttachment } from '@shared/contracts/chat.contract';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUp, FileText, ImagePlus, Paperclip, Square, X } from 'lucide-react';
+import type { FileAttachment } from '@shared/contracts/chat.contract';
+import { MAX_ATTACHMENTS } from '@shared/lib/file-kind';
 import { useWorkspaceStore } from '../../stores/store';
-import { MAX_IMAGES, imageFilesFromClipboard, toImageAttachments } from '../../lib/images';
+import { BridgeError, errorMessage } from '../../lib/bridge';
+import { formatBytes } from '../../lib/format';
+import { filesFromClipboard, stageFiles, validateFiles } from '../../lib/attachments';
 import { ModelPicker } from './model-picker';
 import { ContextBar } from './context-bar';
 
 type ComposerProps = {
   value: string;
   onChange: (value: string) => void;
-  images: ImageAttachment[];
-  onImagesChange: (images: ImageAttachment[]) => void;
+  attachments: FileAttachment[];
+  onAttachmentsChange: (attachments: FileAttachment[]) => void;
   onSend: () => void;
 };
 
 export function Composer({
   value,
   onChange,
-  images,
-  onImagesChange,
+  attachments,
+  onAttachmentsChange,
   onSend,
 }: ComposerProps): React.JSX.Element {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const streaming = useWorkspaceStore((state) => state.streaming);
   const selectedModel = useWorkspaceStore((state) => state.selectedModel);
+  const workspace = useWorkspaceStore((state) => state.platformCatalog?.workspace);
   const stop = useWorkspaceStore((state) => state.stop);
   const pushNotice = useWorkspaceStore((state) => state.pushNotice);
+  const openSkills = useWorkspaceStore((state) => state.openSkills);
+  const [dragActive, setDragActive] = useState(false);
+  const [staging, setStaging] = useState(false);
   const running = Boolean(streaming.runId);
-  const canSend = (value.trim().length > 0 || images.length > 0) && Boolean(selectedModel) && !running;
+  const canSend =
+    (value.trim().length > 0 || attachments.length > 0) && Boolean(selectedModel) && !running && !staging;
 
   useEffect(() => {
     const node = textareaRef.current;
@@ -11125,28 +11846,52 @@ export function Composer({
     onSend();
   }
 
+  async function addFiles(files: File[]): Promise<void> {
+    if (files.length === 0) {
+      return;
+    }
+    const remaining = MAX_ATTACHMENTS - attachments.length;
+    if (remaining <= 0) {
+      pushNotice('info', `A message can include up to ${MAX_ATTACHMENTS} files`);
+      return;
+    }
+    const selected = files.slice(0, remaining);
+    const hasDocument = selected.some((file) => !file.type.startsWith('image/'));
+    if (hasDocument && !workspace?.active) {
+      pushNotice('info', 'Document attachments need the paid Document and Media Workspace skill');
+      openSkills();
+      return;
+    }
+    setStaging(true);
+    try {
+      validateFiles(selected, attachments.reduce((total, attachment) => total + attachment.size, 0));
+      const staged = await stageFiles(selected);
+      onAttachmentsChange([...attachments, ...staged]);
+      if (files.length > remaining) {
+        pushNotice('info', `Only the first ${remaining} files were attached`);
+      }
+    } catch (error) {
+      if (error instanceof BridgeError && error.code === 'PREMIUM_REQUIRED') {
+        pushNotice('info', error.message);
+        openSkills();
+      } else {
+        pushNotice('error', errorMessage(error));
+      }
+    } finally {
+      setStaging(false);
+    }
+  }
+
   function handlePaste(event: React.ClipboardEvent<HTMLTextAreaElement>): void {
-    const files = imageFilesFromClipboard(event.clipboardData.items);
+    const files = filesFromClipboard(event.clipboardData.items);
     if (files.length === 0) {
       return;
     }
     event.preventDefault();
-    const remaining = MAX_IMAGES - images.length;
-    if (remaining <= 0) {
-      pushNotice('info', `A message can include up to ${MAX_IMAGES} images`);
-      return;
-    }
-    void toImageAttachments(files.slice(0, remaining))
-      .then((added) => {
-        onImagesChange([...images, ...added]);
-        if (files.length > remaining) {
-          pushNotice('info', `Only the first ${MAX_IMAGES} images were attached`);
-        }
-      })
-      .catch((error: unknown) => {
-        pushNotice('error', error instanceof Error ? error.message : 'Image paste failed');
-      });
+    void addFiles(files);
   }
+
+  const imageAttachments = attachments.filter((attachment) => attachment.kind === 'image' && attachment.dataUrl);
 
   return (
     <div className="relative px-4 pb-3 pt-2">
@@ -11156,26 +11901,68 @@ export function Composer({
       />
       <div className="relative mx-auto w-full max-w-[760px]">
         <ContextBar />
-        <div className="rounded-xl border border-line bg-transparent transition-shadow focus-within:border-line-strong focus-within:shadow-[0_0_0_3px_var(--focus)]">
-          {images.length > 0 ? (
+        <div
+          onDragOver={(event) => {
+            event.preventDefault();
+            setDragActive(true);
+          }}
+          onDragLeave={() => setDragActive(false)}
+          onDrop={(event) => {
+            event.preventDefault();
+            setDragActive(false);
+            void addFiles(Array.from(event.dataTransfer.files));
+          }}
+          className={`rounded-xl border bg-transparent transition-shadow focus-within:border-line-strong focus-within:shadow-[0_0_0_3px_var(--focus)] ${
+            dragActive ? 'border-line-strong shadow-[0_0_0_3px_var(--focus)]' : 'border-line'
+          }`}
+        >
+          {attachments.length > 0 ? (
             <div className="flex flex-wrap gap-2 px-3 pt-3">
-              {images.map((image, index) => (
-                <div key={image.id} className="relative">
-                  <img
-                    src={image.dataUrl}
-                    alt={image.name}
-                    className="h-14 w-14 rounded-md border border-line object-cover"
-                  />
-                  <button
-                    type="button"
-                    aria-label={`Remove image ${index + 1}`}
-                    onClick={() => onImagesChange(images.filter((item) => item.id !== image.id))}
-                    className="absolute -right-1.5 -top-1.5 grid h-4 w-4 place-items-center rounded-full border border-line bg-surface text-ink-muted transition-colors hover:text-danger"
+              {attachments.map((attachment, index) => {
+                const imageIndex = imageAttachments.findIndex((image) => image.id === attachment.id);
+                const label =
+                  attachment.kind === 'image'
+                    ? `Remove image ${imageIndex >= 0 ? imageIndex + 1 : index + 1}`
+                    : `Remove attachment ${index + 1}`;
+                return attachment.kind === 'image' && attachment.dataUrl ? (
+                  <div key={attachment.id} className="relative">
+                    <img
+                      src={attachment.dataUrl}
+                      alt={attachment.name}
+                      className="h-14 w-14 rounded-md border border-line object-cover"
+                    />
+                    <button
+                      type="button"
+                      aria-label={label}
+                      onClick={() => onAttachmentsChange(attachments.filter((item) => item.id !== attachment.id))}
+                      className="absolute -right-1.5 -top-1.5 grid h-4 w-4 place-items-center rounded-full border border-line bg-surface text-ink-muted transition-colors hover:text-danger"
+                    >
+                      <X size={9} />
+                    </button>
+                  </div>
+                ) : (
+                  <div
+                    key={attachment.id}
+                    className="flex max-w-[240px] items-center gap-2 rounded-lg border border-line bg-surface px-2 py-1.5"
                   >
-                    <X size={9} />
-                  </button>
-                </div>
-              ))}
+                    <FileText size={13} className="shrink-0 text-ink-faint" />
+                    <div className="min-w-0">
+                      <p className="truncate text-[10.5px] font-medium">{attachment.name}</p>
+                      <p className="text-[9.5px] text-ink-faint">
+                        {attachment.kind} · {formatBytes(attachment.size)}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={label}
+                      onClick={() => onAttachmentsChange(attachments.filter((item) => item.id !== attachment.id))}
+                      className="ml-1 shrink-0 text-ink-faint transition-colors hover:text-danger"
+                    >
+                      <X size={11} />
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           ) : null}
 
@@ -11191,16 +11978,42 @@ export function Composer({
               }
             }}
             rows={2}
-            placeholder={selectedModel ? 'Ask about this project or paste an image' : 'Select a model to start'}
+            placeholder={
+              selectedModel
+                ? 'Ask about this project, paste a screenshot, or drop a file'
+                : 'Select a model to start'
+            }
             aria-label="Prompt"
             className="max-h-[200px] min-h-[54px] w-full resize-none bg-transparent px-3 pt-2.5 text-[13px] leading-relaxed outline-none placeholder:text-ink-faint"
           />
           <div className="flex items-center justify-between gap-2 px-2 pb-2">
             <div className="flex items-center gap-1">
               <ModelPicker />
+              <input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                className="hidden"
+                onChange={(event) => {
+                  void addFiles(Array.from(event.target.files ?? []));
+                  event.target.value = '';
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                aria-label="Attach files"
+                className="grid h-7 w-7 place-items-center rounded-md text-ink-faint transition-colors hover:bg-surface-muted hover:text-ink"
+              >
+                {staging ? (
+                  <span className="h-3 w-3 animate-spin rounded-full border border-line-strong border-t-ink" />
+                ) : (
+                  <Paperclip size={13} />
+                )}
+              </button>
               <span className="flex items-center gap-1 text-[10px] text-ink-faint" aria-hidden="true">
                 <ImagePlus size={11} />
-                paste
+                paste or drop
               </span>
             </div>
             {running ? (
@@ -11227,7 +12040,7 @@ export function Composer({
         </div>
         <p className="mt-1.5 text-center text-[10.5px] text-ink-faint">
           {selectedModel
-            ? 'Enter to send · Shift + Enter for newline · Paste images'
+            ? 'Enter to send · Shift + Enter for newline · Drop files'
             : 'Choose a model from the picker to send'}
         </p>
       </div>
@@ -11459,13 +12272,13 @@ export function Markdown({ content }: { content: string }): React.JSX.Element {
 FILE: src/renderer/src/features/chat/message-list.tsx
 --------------------------------------------------------------------------------
 import { useEffect, useMemo, useRef } from 'react';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, FileText } from 'lucide-react';
 import type { ChatMessage, ToolActivity } from '@shared/contracts/chat.contract';
 import { useWorkspaceStore } from '../../stores/store';
 import { Markdown } from './markdown';
 import { ToolRow } from './tool-row';
 import { CompactionCard } from './compaction-card';
-import { formatTokens, relativeTime } from '../../lib/format';
+import { formatBytes, formatTokens, relativeTime } from '../../lib/format';
 
 type Entry =
   | { kind: 'message'; message: ChatMessage }
@@ -11579,22 +12392,53 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
         ) : entry.message.role === 'user' ? (
           <div key={entry.message.id} className="flex justify-end">
             <div className="max-w-[85%] rounded-[10px] bg-surface-muted px-3 py-2 text-[13px] leading-relaxed">
-              {entry.message.images && entry.message.images.length > 0 ? (
-                <div
-                  className={`mb-2 grid gap-1.5 ${
-                    entry.message.images.length > 1 ? 'grid-cols-2' : 'grid-cols-1'
-                  }`}
-                >
-                  {entry.message.images.map((image) => (
-                    <img
-                      key={image.id}
-                      src={image.dataUrl}
-                      alt={image.name}
-                      className="max-h-[220px] w-full rounded-md border border-line object-cover"
-                    />
-                  ))}
-                </div>
-              ) : null}
+              {(() => {
+                const attachments = entry.message.attachments ?? [];
+                const images = attachments.filter((attachment) => attachment.kind === 'image' && attachment.dataUrl);
+                const files = attachments.filter((attachment) => attachment.kind !== 'image' || !attachment.dataUrl);
+                const legacyImages = entry.message.images ?? [];
+                if (images.length === 0 && files.length === 0 && legacyImages.length === 0) {
+                  return null;
+                }
+                return (
+                  <div className="mb-2 space-y-1.5">
+                    {images.length > 0 || legacyImages.length > 0 ? (
+                      <div
+                        className={`grid gap-1.5 ${
+                          images.length + legacyImages.length > 1 ? 'grid-cols-2' : 'grid-cols-1'
+                        }`}
+                      >
+                        {images.map((image) => (
+                          <img
+                            key={image.id}
+                            src={image.dataUrl}
+                            alt={image.name}
+                            className="max-h-[220px] w-full rounded-md border border-line object-cover"
+                          />
+                        ))}
+                        {legacyImages.map((image) => (
+                          <img
+                            key={image.id}
+                            src={image.dataUrl}
+                            alt={image.name}
+                            className="max-h-[220px] w-full rounded-md border border-line object-cover"
+                          />
+                        ))}
+                      </div>
+                    ) : null}
+                    {files.map((file) => (
+                      <div
+                        key={file.id}
+                        className="flex items-center gap-2 rounded-md border border-line bg-surface px-2 py-1.5"
+                      >
+                        <FileText size={12} className="shrink-0 text-ink-faint" />
+                        <span className="min-w-0 truncate text-[10.5px]">{file.name}</span>
+                        <span className="ml-auto shrink-0 text-[9.5px] text-ink-faint">{formatBytes(file.size)}</span>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
               {entry.message.text}
             </div>
           </div>
@@ -13022,6 +13866,7 @@ FILE: src/renderer/src/features/skills/platform-skill-card.tsx
 --------------------------------------------------------------------------------
 import type { PlatformSkill } from '@shared/contracts/platform.contract';
 import { formatIDR, formatDate } from '../../lib/format';
+import walletKittenAvatar from '../../assets/brand/wallet-kitten-avatar.webp';
 
 export function PlatformSkillCard({
   skill,
@@ -13067,9 +13912,17 @@ export function PlatformSkillCard({
           <h3 className="mt-2 truncate text-[13px] font-semibold tracking-[-0.01em]">{skill.name}</h3>
           <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-ink-muted">{skill.summary}</p>
         </div>
-        <div className="shrink-0 text-right">
-          <p className="text-[14px] font-semibold tracking-[-0.02em]">{formatIDR(skill.priceIdr)}</p>
-          <p className="text-[10px] text-ink-faint">per month</p>
+        <div className="flex shrink-0 items-center gap-2">
+          <img
+            src={walletKittenAvatar}
+            alt=""
+            title="The wallet has spoken. Premium access, please."
+            className="h-8 w-8 rounded-full border border-line object-cover"
+          />
+          <div className="text-right">
+            <p className="text-[14px] font-semibold tracking-[-0.02em]">{formatIDR(skill.priceIdr)}</p>
+            <p className="text-[10px] text-ink-faint">per month</p>
+          </div>
         </div>
       </div>
 
@@ -13142,6 +13995,47 @@ export function PlatformSkillCard({
 }
 
 ================================================================================
+FILE: src/renderer/src/features/skills/pricing-mascot.tsx
+--------------------------------------------------------------------------------
+import walletKitten from '../../assets/brand/wallet-kitten.webp';
+import walletKittenAvatar from '../../assets/brand/wallet-kitten-avatar.webp';
+
+export function PricingMascot({ compact = false }: { compact?: boolean }): React.JSX.Element {
+  if (compact) {
+    return (
+      <div className="flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2">
+        <img
+          src={walletKittenAvatar}
+          alt=""
+          className="h-8 w-8 shrink-0 rounded-full border border-line object-cover"
+        />
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium">The wallet has spoken</p>
+          <p className="text-[10px] text-ink-muted">Premium access, please. No pressure.</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4">
+      <img
+        src={walletKitten}
+        alt="Kitten holding an empty wallet"
+        className="h-24 w-20 shrink-0 rounded-xl border border-line object-cover object-top"
+      />
+      <div className="min-w-0">
+        <p className="text-[10px] uppercase tracking-[0.14em] text-ink-faint">Wallet check</p>
+        <p className="mt-0.5 text-[13px] font-semibold tracking-[-0.01em]">Premium access, please.</p>
+        <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-muted">
+          The kitten brought an empty wallet. Subscribe when you are ready. Code and text stay free.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+================================================================================
 FILE: src/renderer/src/features/skills/skills-screen.tsx
 --------------------------------------------------------------------------------
 import { useEffect, useState } from 'react';
@@ -13151,6 +14045,7 @@ import { formatBytes } from '../../lib/format';
 import { FreeBundleCard } from './free-bundle-card';
 import { PlatformLoginPanel } from './platform-login-panel';
 import { PlatformSkillCard } from './platform-skill-card';
+import { PricingMascot } from './pricing-mascot';
 
 export function SkillsScreen(): React.JSX.Element {
   const status = useWorkspaceStore((state) => state.platformStatus);
@@ -13271,6 +14166,8 @@ export function SkillsScreen(): React.JSX.Element {
                 </p>
               </div>
 
+              <PricingMascot />
+
               {error ? (
                 <div className="rounded-xl border border-[#fecdca] bg-[var(--danger-soft)] px-3.5 py-3 text-[11.5px] text-[var(--danger)]">
                   {error}
@@ -13310,6 +14207,147 @@ export function SkillsScreen(): React.JSX.Element {
             </>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+================================================================================
+FILE: src/renderer/src/features/viewer/docx-viewer.tsx
+--------------------------------------------------------------------------------
+import { useEffect, useRef, useState } from 'react';
+import { renderAsync } from 'docx-preview';
+
+export function DocxViewer({ data }: { data: ArrayBuffer }): React.JSX.Element {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) {
+      return;
+    }
+    let active = true;
+    container.innerHTML = '';
+    setLoading(true);
+    setError(null);
+    void renderAsync(data, container, undefined, {
+      inWrapper: true,
+      breakPages: true,
+      ignoreWidth: false,
+      ignoreHeight: false,
+      renderHeaders: true,
+      renderFooters: true,
+      renderFootnotes: true,
+      renderEndnotes: true,
+      renderComments: false,
+      renderChanges: false,
+      useBase64URL: true,
+    })
+      .then(() => {
+        if (active) {
+          setLoading(false);
+        }
+      })
+      .catch((caught: unknown) => {
+        if (active) {
+          setError(caught instanceof Error ? caught.message : 'DOCX could not be rendered');
+          setLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+      container.innerHTML = '';
+    };
+  }, [data]);
+
+  return (
+    <div className="relative h-full min-h-0 overflow-auto bg-[var(--code-bg)]">
+      {loading ? (
+        <div className="absolute inset-0 z-10 grid place-items-center bg-[var(--code-bg)] text-[12px] text-ink-faint">
+          Rendering document
+        </div>
+      ) : null}
+      {error ? (
+        <div className="grid h-full place-items-center px-6 text-center">
+          <div>
+            <p className="text-[12.5px] font-medium text-danger">DOCX could not be rendered</p>
+            <p className="mt-1 max-w-sm text-[11px] text-ink-muted">{error}</p>
+            <p className="mt-2 text-[10.5px] text-ink-faint">
+              The file may use an unsupported layout or embedded object. Use the DOCX Editing skill to inspect it.
+            </p>
+          </div>
+        </div>
+      ) : null}
+      <div ref={containerRef} className="docx-preview mx-auto min-h-full max-w-[900px] px-4 py-6" />
+    </div>
+  );
+}
+
+================================================================================
+FILE: src/renderer/src/features/viewer/media-viewer.tsx
+--------------------------------------------------------------------------------
+import { useEffect, useState } from 'react';
+import type { MediaViewerKind } from '@shared/contracts/project.contract';
+import { formatBytes } from '../../lib/format';
+
+export function MediaViewer({
+  kind,
+  mimeType,
+  data,
+  size,
+}: {
+  kind: Extract<MediaViewerKind, 'image' | 'video' | 'audio'>;
+  mimeType: string;
+  data: ArrayBuffer;
+  size: number;
+}): React.JSX.Element {
+  const [url, setUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const objectUrl = URL.createObjectURL(new Blob([data], { type: mimeType }));
+    setUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [data, mimeType]);
+
+  if (!url) {
+    return <div className="grid h-full place-items-center text-[12px] text-ink-faint">Preparing media</div>;
+  }
+
+  if (kind === 'image') {
+    return (
+      <div className="grid h-full place-items-center overflow-auto bg-[var(--code-bg)] p-6">
+        <img
+          src={url}
+          alt="Project media"
+          className="max-h-full max-w-full rounded-md border border-line object-contain shadow-sm"
+        />
+      </div>
+    );
+  }
+
+  if (kind === 'video') {
+    return (
+      <div className="grid h-full place-items-center overflow-auto bg-[var(--code-bg)] p-6">
+        <video src={url} controls className="max-h-full max-w-full rounded-md border border-line bg-black" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid h-full place-items-center overflow-auto bg-[var(--code-bg)] p-6">
+      <div className="w-full max-w-[520px] rounded-2xl border border-line bg-surface p-5">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[12.5px] font-medium">Audio file</p>
+            <p className="mt-0.5 text-[10.5px] text-ink-faint">{formatBytes(size)}</p>
+          </div>
+          <span className="rounded-full border border-line px-2 py-0.5 text-[10px] uppercase tracking-[0.06em] text-ink-faint">
+            local
+          </span>
+        </div>
+        <audio src={url} controls preload="metadata" className="w-full" />
       </div>
     </div>
   );
@@ -13407,31 +14445,1013 @@ loader.config({ monaco });
 export { monaco };
 
 ================================================================================
+FILE: src/renderer/src/features/viewer/pdf-viewer.tsx
+--------------------------------------------------------------------------------
+import { useEffect, useRef, useState } from 'react';
+import * as pdfjsLib from 'pdfjs-dist';
+import type { PDFDocumentProxy } from 'pdfjs-dist';
+import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react';
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+
+export function PdfViewer({ data }: { data: ArrayBuffer }): React.JSX.Element {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [document, setDocument] = useState<PDFDocumentProxy | null>(null);
+  const [pages, setPages] = useState(0);
+  const [pageNumber, setPageNumber] = useState(1);
+  const [zoom, setZoom] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const task = pdfjsLib.getDocument({ data: new Uint8Array(data) });
+    setLoading(true);
+    setError(null);
+    setDocument(null);
+    setPages(0);
+    setPageNumber(1);
+    void task.promise
+      .then((loaded) => {
+        if (!active) {
+          return;
+        }
+        setDocument(loaded);
+        setPages(loaded.numPages);
+        setLoading(false);
+      })
+      .catch((caught: unknown) => {
+        if (active) {
+          setError(caught instanceof Error ? caught.message : 'PDF could not be opened');
+          setLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+      void task.destroy();
+    };
+  }, [data]);
+
+  useEffect(() => {
+    if (!document) {
+      return;
+    }
+    let active = true;
+    let renderTask: ReturnType<Awaited<ReturnType<PDFDocumentProxy['getPage']>>['render']> | null = null;
+    void document
+      .getPage(pageNumber)
+      .then((page) => {
+        if (!active) {
+          return null;
+        }
+        const base = page.getViewport({ scale: 1 });
+        const available = Math.max(320, (containerRef.current?.clientWidth ?? 900) - 48);
+        const fit = Math.min(1.6, Math.max(0.4, available / base.width));
+        const viewport = page.getViewport({ scale: fit * zoom });
+        const canvas = canvasRef.current;
+        if (!canvas) {
+          return null;
+        }
+        const ratio = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(viewport.width * ratio);
+        canvas.height = Math.floor(viewport.height * ratio);
+        canvas.style.width = `${Math.floor(viewport.width)}px`;
+        canvas.style.height = `${Math.floor(viewport.height)}px`;
+        const context = canvas.getContext('2d');
+        if (!context) {
+          return null;
+        }
+        renderTask = page.render({
+          canvas,
+          canvasContext: context,
+          viewport,
+          transform: ratio === 1 ? undefined : [ratio, 0, 0, ratio, 0, 0],
+        });
+        return renderTask.promise;
+      })
+      .catch((caught: unknown) => {
+        if (active && !(caught instanceof Error && caught.name === 'RenderingCancelledException')) {
+          setError(caught instanceof Error ? caught.message : 'PDF page could not be rendered');
+        }
+      });
+    return () => {
+      active = false;
+      renderTask?.cancel();
+    };
+  }, [document, pageNumber, zoom]);
+
+  if (loading) {
+    return <div className="grid h-full place-items-center text-[12px] text-ink-faint">Opening PDF</div>;
+  }
+  if (error) {
+    return (
+      <div className="grid h-full place-items-center px-6 text-center">
+        <div>
+          <p className="text-[12.5px] font-medium text-danger">PDF could not be opened</p>
+          <p className="mt-1 max-w-sm text-[11px] text-ink-muted">{error}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 items-center justify-center gap-2 border-b border-line px-3 py-2 text-[11px] text-ink-muted">
+        <button
+          type="button"
+          aria-label="Previous PDF page"
+          disabled={pageNumber <= 1}
+          onClick={() => setPageNumber((value) => Math.max(1, value - 1))}
+          className="grid h-7 w-7 place-items-center rounded border border-line transition-colors hover:bg-surface-muted disabled:opacity-30"
+        >
+          <ChevronLeft size={13} />
+        </button>
+        <span className="min-w-[88px] text-center tabular-nums">
+          Page {pageNumber} of {pages}
+        </span>
+        <button
+          type="button"
+          aria-label="Next PDF page"
+          disabled={pageNumber >= pages}
+          onClick={() => setPageNumber((value) => Math.min(pages, value + 1))}
+          className="grid h-7 w-7 place-items-center rounded border border-line transition-colors hover:bg-surface-muted disabled:opacity-30"
+        >
+          <ChevronRight size={13} />
+        </button>
+        <span className="mx-2 h-4 w-px bg-line" aria-hidden="true" />
+        <button
+          type="button"
+          aria-label="Zoom out"
+          disabled={zoom <= 0.6}
+          onClick={() => setZoom((value) => Math.max(0.6, Number((value - 0.2).toFixed(1))))}
+          className="grid h-7 w-7 place-items-center rounded border border-line transition-colors hover:bg-surface-muted disabled:opacity-30"
+        >
+          <Minus size={12} />
+        </button>
+        <span className="min-w-[44px] text-center tabular-nums">{Math.round(zoom * 100)}%</span>
+        <button
+          type="button"
+          aria-label="Zoom in"
+          disabled={zoom >= 2.4}
+          onClick={() => setZoom((value) => Math.min(2.4, Number((value + 0.2).toFixed(1))))}
+          className="grid h-7 w-7 place-items-center rounded border border-line transition-colors hover:bg-surface-muted disabled:opacity-30"
+        >
+          <Plus size={12} />
+        </button>
+      </div>
+      <div ref={containerRef} className="min-h-0 flex-1 overflow-auto bg-[var(--code-bg)] px-6 py-5">
+        <div className="flex min-h-full justify-center">
+          <canvas ref={canvasRef} className="h-auto max-w-none rounded-sm border border-line bg-white shadow-sm" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+================================================================================
+FILE: src/renderer/src/features/viewer/pptx-viewer.tsx
+--------------------------------------------------------------------------------
+import { useEffect, useState } from 'react';
+import { parsePptx, type PptxDeck } from './pptx/parse';
+
+function tint(fill: string | null): string {
+  if (!fill || !/^#[0-9a-fA-F]{6}$/.test(fill)) {
+    return 'transparent';
+  }
+  return `${fill}18`;
+}
+
+export function PptxViewer({ data }: { data: ArrayBuffer }): React.JSX.Element {
+  const [deck, setDeck] = useState<PptxDeck | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setDeck(null);
+    setError(null);
+    void parsePptx(data)
+      .then((parsed) => {
+        if (active) {
+          setDeck(parsed);
+        }
+      })
+      .catch((caught: unknown) => {
+        if (active) {
+          setError(caught instanceof Error ? caught.message : 'PPTX could not be read');
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [data]);
+
+  if (error) {
+    return (
+      <div className="grid h-full place-items-center px-6 text-center">
+        <div>
+          <p className="text-[12.5px] font-medium text-danger">PPTX could not be opened</p>
+          <p className="mt-1 max-w-sm text-[11px] text-ink-muted">{error}</p>
+          <p className="mt-2 text-[10.5px] text-ink-faint">
+            The viewer reads slide text and basic shapes locally. Complex charts and embedded media may be omitted.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!deck) {
+    return <div className="grid h-full place-items-center text-[12px] text-ink-faint">Reading slides</div>;
+  }
+
+  return (
+    <div className="h-full min-h-0 overflow-auto bg-[var(--code-bg)]">
+      <div className="flex items-center justify-between border-b border-line px-4 py-2 text-[10.5px] text-ink-faint">
+        <span>
+          {deck.slides.length} slide{deck.slides.length === 1 ? '' : 's'}
+        </span>
+        <span>Local slide preview</span>
+      </div>
+      <div className="flex flex-col items-center gap-5 px-4 py-5">
+        {deck.slides.map((slide) => (
+          <div key={slide.index} className="w-full max-w-[960px]">
+            <div className="mb-1.5 flex items-center justify-between text-[10px] text-ink-faint">
+              <span>Slide {slide.index + 1}</span>
+              <span className="font-mono">{Math.round((deck.width / deck.height) * 100) / 100}:1</span>
+            </div>
+            <div
+              className="relative w-full overflow-hidden rounded-md border border-line shadow-sm"
+              style={{
+                aspectRatio: `${deck.width} / ${deck.height}`,
+                backgroundColor: slide.background,
+              }}
+            >
+              {slide.shapes.map((shape, index) => (
+                <div
+                  key={index}
+                  className="absolute overflow-hidden"
+                  style={{
+                    left: `${(shape.x / deck.width) * 100}%`,
+                    top: `${(shape.y / deck.height) * 100}%`,
+                    width: `${(shape.width / deck.width) * 100}%`,
+                    height: `${(shape.height / deck.height) * 100}%`,
+                    backgroundColor: tint(shape.fill),
+                  }}
+                >
+                  {shape.image ? (
+                    <img src={shape.image} alt="" className="h-full w-full object-contain" />
+                  ) : (
+                    <div className="flex h-full w-full flex-col gap-1 p-1">
+                      {shape.paragraphs.map((paragraph, paragraphIndex) => (
+                        <p
+                          key={paragraphIndex}
+                          style={{
+                            fontSize: `${paragraph.fontSize}px`,
+                            fontWeight: paragraph.bold ? 600 : 400,
+                            color: paragraph.color,
+                            textAlign: paragraph.align,
+                            lineHeight: 1.15,
+                            whiteSpace: 'pre-wrap',
+                          }}
+                        >
+                          {paragraph.text}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+================================================================================
+FILE: src/renderer/src/features/viewer/pptx/parse.ts
+--------------------------------------------------------------------------------
+import JSZip from 'jszip';
+
+export type PptxParagraph = {
+  text: string;
+  fontSize: number;
+  bold: boolean;
+  color: string;
+  align: 'left' | 'center' | 'right';
+};
+
+export type PptxShape = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  fill: string | null;
+  paragraphs: PptxParagraph[];
+  image: string | null;
+};
+
+export type PptxSlide = {
+  index: number;
+  background: string;
+  shapes: PptxShape[];
+};
+
+export type PptxDeck = {
+  width: number;
+  height: number;
+  slides: PptxSlide[];
+};
+
+const DEFAULT_WIDTH = 12_192_000;
+const DEFAULT_HEIGHT = 6_858_000;
+const SLIDE_WIDTH_PX = 960;
+const MAX_SLIDES = 200;
+
+const THEME_COLORS: Record<string, string> = {
+  bg1: '#ffffff',
+  tx1: '#111111',
+  bg2: '#f4f4f5',
+  tx2: '#3f3f46',
+  accent1: '#4472c4',
+  accent2: '#ed7d31',
+  accent3: '#a5a5a5',
+  accent4: '#ffc000',
+  accent5: '#5b9bd5',
+  accent6: '#70ad47',
+  hlink: '#0563c1',
+};
+
+function first(parent: Element | Document, local: string): Element | null {
+  return parent.getElementsByTagNameNS('*', local)[0] ?? null;
+}
+
+function all(parent: Element | Document, local: string): Element[] {
+  return Array.from(parent.getElementsByTagNameNS('*', local));
+}
+
+function numberAttr(element: Element | null, name: string, fallback = 0): number {
+  const value = Number(element?.getAttribute(name));
+  return Number.isFinite(value) ? value : fallback;
+}
+
+function colorFromFill(element: Element | null, fallback: string): string {
+  if (!element) {
+    return fallback;
+  }
+  const srgb = first(element, 'srgbClr');
+  if (srgb?.getAttribute('val')) {
+    return `#${srgb.getAttribute('val')}`;
+  }
+  const scheme = first(element, 'schemeClr');
+  const name = scheme?.getAttribute('val');
+  return name ? (THEME_COLORS[name] ?? fallback) : fallback;
+}
+
+function paragraphOf(paragraph: Element, slideWidthEmu: number): PptxParagraph {
+  const runProperties = first(paragraph, 'rPr');
+  const text = all(paragraph, 't')
+    .map((node) => node.textContent ?? '')
+    .join('');
+  const points = numberAttr(runProperties, 'sz', 1800) / 100;
+  const fontSize = Math.max(8, Math.min(64, (points * 12700 * SLIDE_WIDTH_PX) / slideWidthEmu));
+  const align = first(paragraph, 'pPr')?.getAttribute('algn');
+  return {
+    text,
+    fontSize,
+    bold: runProperties?.getAttribute('b') === '1',
+    color: colorFromFill(first(runProperties ?? paragraph, 'solidFill'), '#111111'),
+    align: align === 'ctr' ? 'center' : align === 'r' ? 'right' : 'left',
+  };
+}
+
+function shapeOf(shape: Element, slideWidthEmu: number, image: string | null): PptxShape | null {
+  const transform = first(shape, 'xfrm');
+  const offset = transform ? first(transform, 'off') : null;
+  const extent = transform ? first(transform, 'ext') : null;
+  if (!offset || !extent) {
+    return null;
+  }
+  const textBody = first(shape, 'txBody');
+  const paragraphs = textBody
+    ? all(textBody, 'p').map((paragraph) => paragraphOf(paragraph, slideWidthEmu))
+    : [];
+  if (paragraphs.length === 0 && !image) {
+    return null;
+  }
+  const solidFill = first(shape, 'solidFill');
+  return {
+    x: numberAttr(offset, 'x'),
+    y: numberAttr(offset, 'y'),
+    width: numberAttr(extent, 'cx'),
+    height: numberAttr(extent, 'cy'),
+    fill: solidFill ? colorFromFill(solidFill, '#ffffff') : null,
+    paragraphs,
+    image,
+  };
+}
+
+function resolvePath(base: string, target: string): string {
+  const parts = `${base}/${target}`.split('/');
+  const resolved: string[] = [];
+  for (const part of parts) {
+    if (part === '' || part === '.') {
+      continue;
+    }
+    if (part === '..') {
+      resolved.pop();
+    } else {
+      resolved.push(part);
+    }
+  }
+  return resolved.join('/');
+}
+
+function imageMime(path: string): string {
+  const extension = path.slice(path.lastIndexOf('.')).toLowerCase();
+  if (extension === '.jpg' || extension === '.jpeg') return 'image/jpeg';
+  if (extension === '.gif') return 'image/gif';
+  if (extension === '.svg') return 'image/svg+xml';
+  return 'image/png';
+}
+
+async function relationships(zip: JSZip, slidePath: string): Promise<Record<string, string>> {
+  const name = slidePath.split('/').pop() ?? '';
+  const relsPath = `${slidePath.slice(0, slidePath.lastIndexOf('/'))}/_rels/${name}.rels`;
+  const file = zip.file(relsPath);
+  if (!file) {
+    return {};
+  }
+  const xml = new DOMParser().parseFromString(await file.async('text'), 'application/xml');
+  const result: Record<string, string> = {};
+  for (const relationship of Array.from(xml.getElementsByTagNameNS('*', 'Relationship'))) {
+    const id = relationship.getAttribute('Id');
+    const target = relationship.getAttribute('Target');
+    if (id && target) {
+      result[id] = resolvePath('ppt/slides', target);
+    }
+  }
+  return result;
+}
+
+async function imageForPic(
+  zip: JSZip,
+  pic: Element,
+  rels: Record<string, string>,
+): Promise<string | null> {
+  const blip = first(pic, 'blip');
+  const embed = blip?.getAttribute('r:embed') ?? blip?.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'embed');
+  if (!embed) {
+    return null;
+  }
+  const path = rels[embed];
+  if (!path) {
+    return null;
+  }
+  const file = zip.file(path);
+  if (!file) {
+    return null;
+  }
+  const base64 = await file.async('base64');
+  return `data:${imageMime(path)};base64,${base64}`;
+}
+
+export async function parsePptx(data: ArrayBuffer): Promise<PptxDeck> {
+  const zip = await JSZip.loadAsync(data);
+  const presentationFile = zip.file('ppt/presentation.xml');
+  if (!presentationFile) {
+    throw new Error('The file is missing ppt/presentation.xml');
+  }
+  const presentation = new DOMParser().parseFromString(await presentationFile.async('text'), 'application/xml');
+  const size = first(presentation, 'sldSz');
+  const width = numberAttr(size, 'cx', DEFAULT_WIDTH);
+  const height = numberAttr(size, 'cy', DEFAULT_HEIGHT);
+
+  const slidePaths = Object.keys(zip.files)
+    .filter((name) => /^ppt\/slides\/slide\d+\.xml$/.test(name))
+    .sort((a, b) => Number(a.match(/slide(\d+)\.xml$/)?.[1]) - Number(b.match(/slide(\d+)\.xml$/)?.[1]))
+    .slice(0, MAX_SLIDES);
+
+  const slides: PptxSlide[] = [];
+  for (const [index, path] of slidePaths.entries()) {
+    const file = zip.file(path);
+    if (!file) {
+      continue;
+    }
+    const document = new DOMParser().parseFromString(await file.async('text'), 'application/xml');
+    const rels = await relationships(zip, path);
+    const background =
+      colorFromFill(first(document, 'bg'), '#ffffff');
+    const shapes: PptxShape[] = [];
+    for (const shape of all(document, 'sp')) {
+      const parsed = shapeOf(shape, width, null);
+      if (parsed) {
+        shapes.push(parsed);
+      }
+    }
+    for (const pic of all(document, 'pic')) {
+      const parsed = shapeOf(pic, width, await imageForPic(zip, pic, rels));
+      if (parsed) {
+        shapes.push(parsed);
+      }
+    }
+    shapes.sort((a, b) => a.y - b.y || a.x - b.x);
+    slides.push({ index, background, shapes });
+  }
+
+  if (slides.length === 0) {
+    throw new Error('The presentation contains no readable slides');
+  }
+  return { width, height, slides };
+}
+
+================================================================================
 FILE: src/renderer/src/features/viewer/source-viewer.tsx
 --------------------------------------------------------------------------------
 import Editor from '@monaco-editor/react';
-import { FileCode2, X } from 'lucide-react';
+import type { FileContent } from '@shared/contracts/project.contract';
 import { useWorkspaceStore } from '../../stores/store';
 import './monaco-setup';
 
-export function SourceViewer(): React.JSX.Element {
-  const viewerFile = useWorkspaceStore((state) => state.viewerFile);
+export function SourceViewer({ file }: { file: FileContent }): React.JSX.Element {
   const theme = useWorkspaceStore((state) => state.theme);
-  const closeFile = useWorkspaceStore((state) => state.closeFile);
 
-  if (!viewerFile) {
-    return <section className="min-w-0 flex-1 bg-surface" />;
+  return (
+    <Editor
+      key={file.path}
+      value={file.content}
+      language={file.language}
+      theme={theme === 'dark' ? 'mayacode-dark' : 'mayacode-light'}
+      options={{
+        readOnly: true,
+        domReadOnly: true,
+        minimap: { enabled: false },
+        fontSize: 12.5,
+        lineHeight: 20,
+        fontFamily: '"Geist Mono Variable", "JetBrains Mono", monospace',
+        fontLigatures: false,
+        scrollBeyondLastLine: false,
+        wordWrap: 'off',
+        renderLineHighlight: 'line',
+        smoothScrolling: true,
+        padding: { top: 12, bottom: 24 },
+        automaticLayout: true,
+        scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10 },
+        overviewRulerLanes: 0,
+        hideCursorInOverviewRuler: true,
+        renderWhitespace: 'none',
+        contextmenu: false,
+        folding: true,
+        glyphMargin: false,
+        lineNumbersMinChars: 4,
+      }}
+    />
+  );
+}
+
+================================================================================
+FILE: src/renderer/src/features/viewer/spreadsheet-viewer.tsx
+--------------------------------------------------------------------------------
+import { useEffect, useMemo, useState } from 'react';
+import readXlsxFile from 'read-excel-file/browser';
+import { formatBytes } from '../../lib/format';
+
+type Cell = string | number | Date | boolean | null;
+
+function displayCell(value: Cell): string {
+  if (value === null || value === undefined) {
+    return '';
   }
+  if (value instanceof Date) {
+    return value.toLocaleString();
+  }
+  return String(value);
+}
+
+function parseDelimited(text: string, delimiter: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let quoted = false;
+  const source = text.replace(/^\uFEFF/, '');
+  for (let index = 0; index < source.length; index += 1) {
+    const char = source[index];
+    if (quoted) {
+      if (char === '"') {
+        if (source[index + 1] === '"') {
+          cell += '"';
+          index += 1;
+        } else {
+          quoted = false;
+        }
+      } else {
+        cell += char;
+      }
+      continue;
+    }
+    if (char === '"') {
+      quoted = true;
+      continue;
+    }
+    if (char === delimiter) {
+      row.push(cell);
+      cell = '';
+      continue;
+    }
+    if (char === '\n') {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = '';
+      continue;
+    }
+    if (char === '\r') {
+      continue;
+    }
+    cell += char;
+  }
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows;
+}
+
+type SheetTable = {
+  name: string;
+  rows: string[][];
+};
+
+export function SpreadsheetViewer({
+  path,
+  data,
+  size,
+}: {
+  path: string;
+  data: ArrayBuffer;
+  size: number;
+}): React.JSX.Element {
+  const [sheets, setSheets] = useState<SheetTable[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const extension = path.slice(path.lastIndexOf('.')).toLowerCase();
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(null);
+    const load = async (): Promise<SheetTable[]> => {
+      if (extension === '.csv' || extension === '.tsv') {
+        const text = new TextDecoder().decode(data);
+        return [{ name: extension === '.tsv' ? 'TSV' : 'CSV', rows: parseDelimited(text, extension === '.tsv' ? '\t' : ',') }];
+      }
+      const parsed = await readXlsxFile(data);
+      return parsed.map((sheet) => ({
+        name: sheet.sheet,
+        rows: sheet.data.map((row) => row.map((cell) => displayCell(cell as Cell))),
+      }));
+    };
+    void load()
+      .then((value) => {
+        if (active) {
+          setSheets(value);
+          setActiveIndex(0);
+          setLoading(false);
+        }
+      })
+      .catch((caught: unknown) => {
+        if (active) {
+          setError(caught instanceof Error ? caught.message : 'Spreadsheet could not be read');
+          setLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [data, extension]);
+
+  const active = sheets[activeIndex] ?? sheets[0];
+  const rows = active?.rows ?? [];
+  const columns = useMemo(() => rows.reduce((max, row) => Math.max(max, row.length), 0), [rows]);
+  const visible = rows.slice(0, 500);
+
+  if (loading) {
+    return <div className="grid h-full place-items-center text-[12px] text-ink-faint">Reading spreadsheet</div>;
+  }
+  if (error) {
+    return (
+      <div className="grid h-full place-items-center px-6 text-center">
+        <div>
+          <p className="text-[12.5px] font-medium text-danger">Spreadsheet could not be read</p>
+          <p className="mt-1 max-w-sm text-[11px] text-ink-muted">{error}</p>
+        </div>
+      </div>
+    );
+  }
+  if (rows.length === 0) {
+    return <div className="grid h-full place-items-center text-[12px] text-ink-faint">Spreadsheet is empty</div>;
+  }
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      {sheets.length > 1 ? (
+        <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-line px-2 py-1.5">
+          {sheets.map((sheet, index) => (
+            <button
+              key={`${sheet.name}-${index}`}
+              type="button"
+              onClick={() => setActiveIndex(index)}
+              className={`shrink-0 rounded-md px-2.5 py-1 text-[10.5px] transition-colors ${
+                index === activeIndex
+                  ? 'bg-surface-muted font-medium text-ink'
+                  : 'text-ink-muted hover:bg-surface-muted hover:text-ink'
+              }`}
+            >
+              {sheet.name}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-3 py-2 text-[10.5px] text-ink-faint">
+        <span>
+          {active?.name ?? 'Sheet'} · {rows.length} row{rows.length === 1 ? '' : 's'} · {columns} column
+          {columns === 1 ? '' : 's'}
+        </span>
+        <span>{formatBytes(size)}</span>
+      </div>
+      <div className="min-h-0 flex-1 overflow-auto">
+        <table className="w-full border-collapse text-left font-mono text-[11px]">
+          <thead className="sticky top-0 z-10 bg-surface">
+            <tr>
+              {Array.from({ length: columns }, (_, index) => (
+                <th
+                  key={index}
+                  className="border-b border-r border-line px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.04em] text-ink-faint"
+                >
+                  {String.fromCharCode(65 + (index % 26))}
+                  {index >= 26 ? Math.floor(index / 26) : ''}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {visible.map((row, rowIndex) => (
+              <tr key={rowIndex} className="odd:bg-surface even:bg-surface-muted/40">
+                {Array.from({ length: columns }, (_, columnIndex) => (
+                  <td
+                    key={columnIndex}
+                    className="max-w-[360px] truncate border-b border-r border-line px-2.5 py-1.5 text-ink"
+                    title={row[columnIndex] ?? ''}
+                  >
+                    {row[columnIndex] ?? ''}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {rows.length > visible.length ? (
+        <p className="shrink-0 border-t border-line px-3 py-2 text-[10.5px] text-ink-faint">
+          Showing the first 500 rows of {rows.length}.
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+================================================================================
+FILE: src/renderer/src/features/viewer/viewer-pane.tsx
+--------------------------------------------------------------------------------
+import { Suspense, lazy } from 'react';
+import type { ViewerTarget } from '@shared/contracts/project.contract';
+import { useWorkspaceStore } from '../../stores/store';
+import { SourceViewer } from './source-viewer';
+import { ViewerShell } from './viewer-shell';
+import { ViewerPaywall } from './viewer-paywall';
+import { MediaViewer } from './media-viewer';
+
+const PdfViewer = lazy(() => import('./pdf-viewer').then((module) => ({ default: module.PdfViewer })));
+const DocxViewer = lazy(() => import('./docx-viewer').then((module) => ({ default: module.DocxViewer })));
+const PptxViewer = lazy(() => import('./pptx-viewer').then((module) => ({ default: module.PptxViewer })));
+const SpreadsheetViewer = lazy(() =>
+  import('./spreadsheet-viewer').then((module) => ({ default: module.SpreadsheetViewer })),
+);
+
+function Loading(): React.JSX.Element {
+  return <div className="grid h-full place-items-center text-[12px] text-ink-faint">Opening viewer</div>;
+}
+
+function ViewerContent({ target }: { target: Exclude<ViewerTarget, { kind: 'text' } | { kind: 'locked' }> }): React.JSX.Element {
+  if (target.kind === 'image' || target.kind === 'video' || target.kind === 'audio') {
+    return <MediaViewer kind={target.kind} mimeType={target.mimeType} data={target.data} size={target.size} />;
+  }
+  if (target.kind === 'pdf') {
+    return (
+      <Suspense fallback={<Loading />}>
+        <PdfViewer data={target.data} />
+      </Suspense>
+    );
+  }
+  if (target.kind === 'docx') {
+    return (
+      <Suspense fallback={<Loading />}>
+        <DocxViewer data={target.data} />
+      </Suspense>
+    );
+  }
+  if (target.kind === 'pptx') {
+    return (
+      <Suspense fallback={<Loading />}>
+        <PptxViewer data={target.data} />
+      </Suspense>
+    );
+  }
+  return (
+    <Suspense fallback={<Loading />}>
+      <SpreadsheetViewer path={target.path} data={target.data} size={target.size} />
+    </Suspense>
+  );
+}
+
+export function ViewerPane(): React.JSX.Element | null {
+  const target = useWorkspaceStore((state) => state.viewerTarget);
+  if (!target) {
+    return null;
+  }
+  if (target.kind === 'locked') {
+    return (
+      <ViewerShell path={target.path} kind={target.viewerKind} meta="locked">
+        <ViewerPaywall path={target.path} viewerKind={target.viewerKind} />
+      </ViewerShell>
+    );
+  }
+  if (target.kind === 'text') {
+    return (
+      <ViewerShell
+        path={target.file.path}
+        kind="text"
+        size={target.file.size}
+        meta={`${target.file.lineCount} lines`}
+      >
+        <SourceViewer file={target.file} />
+      </ViewerShell>
+    );
+  }
+  return (
+    <ViewerShell path={target.path} kind={target.kind} size={target.size}>
+      <ViewerContent target={target} />
+    </ViewerShell>
+  );
+}
+
+================================================================================
+FILE: src/renderer/src/features/viewer/viewer-paywall.tsx
+--------------------------------------------------------------------------------
+import { Lock } from 'lucide-react';
+import type { ViewerKind } from '@shared/lib/file-kind';
+import { useWorkspaceStore } from '../../stores/store';
+import { formatIDR } from '../../lib/format';
+import { PricingMascot } from '../skills/pricing-mascot';
+
+const LABELS: Record<ViewerKind, string> = {
+  text: 'text',
+  image: 'image',
+  pdf: 'PDF',
+  docx: 'DOCX',
+  pptx: 'PPTX',
+  spreadsheet: 'spreadsheet',
+  video: 'video',
+  audio: 'audio',
+  unsupported: 'file',
+};
+
+export function ViewerPaywall({ path, viewerKind }: { path: string; viewerKind: ViewerKind }): React.JSX.Element {
+  const workspace = useWorkspaceStore((state) => state.platformCatalog?.workspace);
+  const openSkills = useWorkspaceStore((state) => state.openSkills);
+  const price = workspace?.priceIdr ?? 99000;
+  const trialDays = workspace?.trialDays ?? 7;
+  const trialAvailable = workspace?.trialAvailable ?? true;
+
+  return (
+    <div className="grid h-full place-items-center overflow-auto bg-[var(--code-bg)] px-6 py-10">
+      <div className="w-full max-w-[560px]">
+        <div className="rounded-2xl border border-line bg-surface p-6">
+          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-ink-faint">
+            <Lock size={12} />
+            Paid viewer
+          </div>
+          <h2 className="mt-2 text-[20px] font-semibold tracking-[-0.03em]">This file needs the workspace pack</h2>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-ink-muted">
+            <span className="font-mono text-[11.5px] text-ink">{path}</span> is a {LABELS[viewerKind]} file. Code and text
+            viewing stay free. PDF, DOCX, PPTX, spreadsheets, images, video, and audio live in the Document and Media
+            Workspace.
+          </p>
+          <div className="mt-5 flex flex-wrap items-end justify-between gap-4 rounded-xl border border-line bg-canvas px-4 py-3">
+            <div>
+              <p className="text-[17px] font-semibold tracking-[-0.02em]">{formatIDR(price)}</p>
+              <p className="text-[10.5px] text-ink-faint">per month</p>
+            </div>
+            <button
+              type="button"
+              onClick={openSkills}
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#111111] px-3.5 text-[12px] font-medium text-white transition-colors hover:bg-[#262626]"
+            >
+              Unlock in Skills
+            </button>
+          </div>
+          {trialDays > 0 ? (
+            <p className="mt-2 text-[10.5px] text-ink-faint">
+              {trialAvailable
+                ? `${trialDays} day trial available. Start it from the Skills page.`
+                : `Trial already used. Subscribe for ${formatIDR(price)} per month.`}
+            </p>
+          ) : null}
+          <div className="mt-5">
+            <PricingMascot />
+          </div>
+        </div>
+        <p className="mt-3 text-center text-[10.5px] text-ink-faint">
+          Your file stays on this machine. The viewer never uploads it.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+================================================================================
+FILE: src/renderer/src/features/viewer/viewer-shell.tsx
+--------------------------------------------------------------------------------
+import {
+  FileCode2,
+  FileText,
+  Image,
+  Lock,
+  Music,
+  Presentation,
+  Table2,
+  Video,
+  X,
+} from 'lucide-react';
+import type { ViewerKind } from '@shared/lib/file-kind';
+import { useWorkspaceStore } from '../../stores/store';
+import { formatBytes } from '../../lib/format';
+
+const ICONS: Record<ViewerKind, typeof FileCode2> = {
+  text: FileCode2,
+  image: Image,
+  pdf: FileText,
+  docx: FileText,
+  pptx: Presentation,
+  spreadsheet: Table2,
+  video: Video,
+  audio: Music,
+  unsupported: Lock,
+};
+
+const LABELS: Record<ViewerKind, string> = {
+  text: 'text',
+  image: 'image',
+  pdf: 'PDF',
+  docx: 'DOCX',
+  pptx: 'PPTX',
+  spreadsheet: 'spreadsheet',
+  video: 'video',
+  audio: 'audio',
+  unsupported: 'unsupported',
+};
+
+export function ViewerShell({
+  path,
+  kind,
+  size,
+  meta,
+  children,
+}: {
+  path: string;
+  kind: ViewerKind;
+  size?: number;
+  meta?: string;
+  children: React.ReactNode;
+}): React.JSX.Element {
+  const closeFile = useWorkspaceStore((state) => state.closeFile);
+  const Icon = ICONS[kind];
 
   return (
     <section className="flex min-w-0 flex-1 flex-col bg-surface">
       <header className="flex h-11 shrink-0 items-center gap-2 border-b border-line px-3">
-        <FileCode2 size={14} className="shrink-0 text-ink-faint" />
-        <span className="min-w-0 truncate font-mono text-[12px] text-ink">{viewerFile.path}</span>
+        <Icon size={14} className="shrink-0 text-ink-faint" />
+        <span className="min-w-0 truncate font-mono text-[12px] text-ink">{path}</span>
         <span className="ml-2 shrink-0 rounded-full border border-line px-1.5 py-[1px] text-[10px] uppercase tracking-[0.06em] text-ink-faint">
-          {viewerFile.language}
+          {LABELS[kind]}
         </span>
-        <span className="shrink-0 text-[10.5px] text-ink-faint">{viewerFile.lineCount} lines</span>
+        {meta ? <span className="shrink-0 text-[10.5px] text-ink-faint">{meta}</span> : null}
+        {size !== undefined ? (
+          <span className="shrink-0 text-[10.5px] text-ink-faint">{formatBytes(size)}</span>
+        ) : null}
         <button
           type="button"
           onClick={closeFile}
@@ -13441,37 +15461,7 @@ export function SourceViewer(): React.JSX.Element {
           <X size={15} />
         </button>
       </header>
-      <div className="min-h-0 flex-1">
-        <Editor
-          key={viewerFile.path}
-          value={viewerFile.content}
-          language={viewerFile.language}
-          theme={theme === 'dark' ? 'mayacode-dark' : 'mayacode-light'}
-          options={{
-            readOnly: true,
-            domReadOnly: true,
-            minimap: { enabled: false },
-            fontSize: 12.5,
-            lineHeight: 20,
-            fontFamily: '"Geist Mono Variable", "JetBrains Mono", monospace',
-            fontLigatures: false,
-            scrollBeyondLastLine: false,
-            wordWrap: 'off',
-            renderLineHighlight: 'line',
-            smoothScrolling: true,
-            padding: { top: 12, bottom: 24 },
-            automaticLayout: true,
-            scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10 },
-            overviewRulerLanes: 0,
-            hideCursorInOverviewRuler: true,
-            renderWhitespace: 'none',
-            contextmenu: false,
-            folding: true,
-            glyphMargin: false,
-            lineNumbersMinChars: 4,
-          }}
-        />
-      </div>
+      <div className="min-h-0 flex-1">{children}</div>
     </section>
   );
 }
@@ -13672,19 +15662,78 @@ FILE: src/renderer/src/features/workspace/workspace-screen.tsx
 --------------------------------------------------------------------------------
 import { useWorkspaceStore } from '../../stores/store';
 import { Sidebar } from './sidebar';
-import { SourceViewer } from '../viewer/source-viewer';
+import { ViewerPane } from '../viewer/viewer-pane';
 import { ChatPanel } from '../chat/chat-panel';
 
 export function WorkspaceScreen(): React.JSX.Element {
-  const viewerFile = useWorkspaceStore((state) => state.viewerFile);
+  const viewerTarget = useWorkspaceStore((state) => state.viewerTarget);
 
   return (
     <div className="flex h-full min-h-0">
       <Sidebar />
-      {viewerFile ? <SourceViewer /> : null}
-      <ChatPanel mode={viewerFile ? 'rail' : 'center'} />
+      {viewerTarget ? <ViewerPane /> : null}
+      <ChatPanel mode={viewerTarget ? 'rail' : 'center'} />
     </div>
   );
+}
+
+================================================================================
+FILE: src/renderer/src/lib/attachments.ts
+--------------------------------------------------------------------------------
+import type { FileAttachment } from '@shared/contracts/chat.contract';
+import {
+  MAX_ATTACHMENT_BYTES,
+  MAX_IMAGE_ATTACHMENT_BYTES,
+  MAX_TOTAL_ATTACHMENT_BYTES,
+  isImageAttachment,
+} from '@shared/lib/file-kind';
+import { call } from './bridge';
+
+export function filesFromClipboard(items: DataTransferItemList): File[] {
+  const files: File[] = [];
+  for (const item of Array.from(items)) {
+    if (item.kind !== 'file') {
+      continue;
+    }
+    const file = item.getAsFile();
+    if (file) {
+      files.push(file);
+    }
+  }
+  return files;
+}
+
+export function validateFiles(files: File[], existingBytes = 0): void {
+  const total = files.reduce((sum, file) => sum + file.size, 0) + existingBytes;
+  if (total > MAX_TOTAL_ATTACHMENT_BYTES) {
+    throw new Error('Attachments must total 100 MB or less per message');
+  }
+  for (const file of files) {
+    if (file.size === 0) {
+      throw new Error(`${file.name || 'Attachment'} is empty`);
+    }
+    if (file.size > MAX_ATTACHMENT_BYTES) {
+      throw new Error(`${file.name || 'Attachment'} must be 25 MB or smaller`);
+    }
+    if (isImageAttachment(file.name, file.type) && file.size > MAX_IMAGE_ATTACHMENT_BYTES) {
+      throw new Error(`${file.name || 'Image'} must be 5 MB or smaller`);
+    }
+  }
+}
+
+export async function stageFiles(files: File[]): Promise<FileAttachment[]> {
+  const attachments: FileAttachment[] = [];
+  for (const file of files) {
+    const attachment = await call(
+      window.mayacode.attachments.stage(
+        file.name || 'attachment',
+        file.type || 'application/octet-stream',
+        await file.arrayBuffer(),
+      ),
+    );
+    attachments.push(attachment);
+  }
+  return attachments;
 }
 
 ================================================================================
@@ -13928,7 +15977,7 @@ export function createBootstrapAction(
 ================================================================================
 FILE: src/renderer/src/stores/actions/chat.ts
 --------------------------------------------------------------------------------
-import type { ChatStreamEvent } from '@shared/contracts/chat.contract';
+import type { ChatStreamEvent, FileAttachment } from '@shared/contracts/chat.contract';
 import { call, errorMessage } from '../../lib/bridge';
 import type { StoreGet, StoreSet, WorkspaceActions, StreamingState } from '../types';
 
@@ -13941,12 +15990,12 @@ export function createChatActions(
   get: StoreGet,
 ): Pick<WorkspaceActions, 'send' | 'stop' | 'compactContext' | 'handleChatEvent'> {
   return {
-    send: async (text, images = []) => {
+    send: async (text, attachments = []) => {
       const sessionId = get().activeSessionId;
       if (!sessionId) {
         return;
       }
-      if (text.trim().length === 0 && images.length === 0) {
+      if (text.trim().length === 0 && attachments.length === 0) {
         return;
       }
       if (!get().selectedProviderId) {
@@ -13962,7 +16011,7 @@ export function createChatActions(
         return;
       }
       try {
-        const handle = await call(window.mayacode.chat.send(sessionId, text, get().openFilePath, images));
+        const handle = await call(window.mayacode.chat.send(sessionId, text, get().openFilePath, attachments));
         set({ streaming: emptyStreaming(handle.runId) });
         await get().loadMessages(sessionId);
       } catch (error) {
@@ -14134,7 +16183,8 @@ export function createChatActions(
 ================================================================================
 FILE: src/renderer/src/stores/actions/files.ts
 --------------------------------------------------------------------------------
-import { call, errorMessage } from '../../lib/bridge';
+import { call, errorMessage, BridgeError } from '../../lib/bridge';
+import { viewerKindForPath } from '@shared/lib/file-kind';
 import type { StoreGet, StoreSet, WorkspaceActions } from '../types';
 
 export function createFileActions(
@@ -14188,17 +16238,47 @@ export function createFileActions(
       if (!project || get().loadingFile) {
         return;
       }
+      const viewerKind = viewerKindForPath(path);
       set({ loadingFile: true });
       try {
-        const file = await call(window.mayacode.files.read(project.id, path));
-        set({ viewerFile: file, openFilePath: file.path, loadingFile: false });
+        if (viewerKind === 'text') {
+          const file = await call(window.mayacode.files.read(project.id, path));
+          set({ viewerTarget: { kind: 'text', file }, openFilePath: file.path, loadingFile: false });
+          return;
+        }
+        if (!get().platformCatalog?.workspace?.active) {
+          set({ viewerTarget: { kind: 'locked', path, viewerKind }, openFilePath: path, loadingFile: false });
+          return;
+        }
+        const asset = await call(window.mayacode.files.asset(project.id, path));
+        if (asset.kind === 'text' || asset.kind === 'unsupported') {
+          const file = await call(window.mayacode.files.read(project.id, path));
+          set({ viewerTarget: { kind: 'text', file }, openFilePath: file.path, loadingFile: false });
+          return;
+        }
+        set({
+          viewerTarget: {
+            kind: asset.kind,
+            path: asset.path,
+            viewerKind: asset.kind,
+            mimeType: asset.mimeType,
+            size: asset.size,
+            data: asset.data,
+          },
+          openFilePath: asset.path,
+          loadingFile: false,
+        });
       } catch (error) {
+        if (error instanceof BridgeError && error.code === 'PREMIUM_REQUIRED') {
+          set({ viewerTarget: { kind: 'locked', path, viewerKind }, openFilePath: path, loadingFile: false });
+          return;
+        }
         set({ loadingFile: false });
         get().pushNotice('error', errorMessage(error));
       }
     },
 
-    closeFile: () => set({ viewerFile: null, openFilePath: null }),
+    closeFile: () => set({ viewerTarget: null, openFilePath: null }),
   };
 }
 
@@ -14206,6 +16286,11 @@ export function createFileActions(
 FILE: src/renderer/src/stores/actions/platform.ts
 --------------------------------------------------------------------------------
 import { call, errorMessage } from '../../lib/bridge';
+import {
+  WORKSPACE_DEFAULT_PRICE_IDR,
+  WORKSPACE_DEFAULT_TRIAL_DAYS,
+  WORKSPACE_SKILL_NAME,
+} from '@shared/lib/file-kind';
 import type { StoreGet, StoreSet, WorkspaceActions } from '../types';
 
 async function refreshAgenticwayStatus(set: StoreSet): Promise<void> {
@@ -14288,6 +16373,15 @@ export function createPlatformActions(
           platformCatalog: {
             status,
             skills: [],
+            workspace: {
+              active: false,
+              source: 'none',
+              skillId: null,
+              skillName: WORKSPACE_SKILL_NAME,
+              priceIdr: WORKSPACE_DEFAULT_PRICE_IDR,
+              trialAvailable: true,
+              trialDays: WORKSPACE_DEFAULT_TRIAL_DAYS,
+            },
             freeSkillCount: get().agenticway ? Math.max(0, get().agenticway!.skillCount - get().agenticway!.premiumSkillCount - get().agenticway!.lockedSkillCount) : 0,
             premiumSkillCount: 0,
             lastSyncAt: status.lastSyncAt,
@@ -14436,7 +16530,7 @@ export function createProjectActions(
           project,
           tree: {},
           expanded: {},
-          viewerFile: null,
+          viewerTarget: null,
           openFilePath: null,
           messages: [],
           activeSessionId: null,
@@ -14769,7 +16863,7 @@ export const initialState: WorkspaceState = {
   tree: {},
   expanded: {},
   loadingDirs: {},
-  viewerFile: null,
+  viewerTarget: null,
   openFilePath: null,
   loadingFile: false,
   streaming: { runId: null, text: '', reasoning: '', tools: [], compacting: false },
@@ -14828,11 +16922,11 @@ import type { AgenticwayStatus, ResolvedTheme, ThemeMode } from '@shared/contrac
 import type {
   ApprovalRequest,
   ChatMessage,
-  ImageAttachment,
+  FileAttachment,
   Session,
   ToolActivity,
 } from '@shared/contracts/chat.contract';
-import type { FileContent, FileNode, Project } from '@shared/contracts/project.contract';
+import type { FileNode, Project, ViewerTarget } from '@shared/contracts/project.contract';
 import type { ModelInfo, ProviderView } from '@shared/contracts/provider.contract';
 import type { PlatformCatalog, PlatformStatus } from '@shared/contracts/platform.contract';
 
@@ -14870,7 +16964,7 @@ export type WorkspaceState = {
   tree: Record<string, FileNode[]>;
   expanded: Record<string, boolean>;
   loadingDirs: Record<string, boolean>;
-  viewerFile: FileContent | null;
+  viewerTarget: ViewerTarget | null;
   openFilePath: string | null;
   loadingFile: boolean;
   streaming: StreamingState;
@@ -14907,7 +17001,7 @@ export type WorkspaceActions = {
   refreshExplorer: () => Promise<void>;
   openFile: (path: string) => Promise<void>;
   closeFile: () => void;
-  send: (text: string, images?: ImageAttachment[]) => Promise<void>;
+  send: (text: string, attachments?: FileAttachment[]) => Promise<void>;
   stop: () => Promise<void>;
   compactContext: () => Promise<void>;
   refreshProviders: () => Promise<void>;
@@ -14969,9 +17063,9 @@ FILE: src/renderer/src/styles/globals.css
   --success-soft: #f0fdf4;
   --focus: rgba(17, 17, 19, 0.24);
   --code-bg: #f4f4f5;
-  --logo-tile: #111113;
-  --logo-ink: #fafafa;
-  --logo-border: transparent;
+  --logo-tile: #ffffff;
+  --logo-ink: #111111;
+  --logo-border: rgba(0, 0, 0, 0.12);
   --diff-add-bg: rgba(22, 163, 74, 0.1);
   --diff-add-text: #16794a;
   --diff-del-bg: rgba(220, 38, 38, 0.09);
@@ -14997,9 +17091,9 @@ FILE: src/renderer/src/styles/globals.css
   --success-soft: #102317;
   --focus: rgba(214, 214, 217, 0.2);
   --code-bg: #141416;
-  --logo-tile: #d6d6d9;
-  --logo-ink: #0a0a0a;
-  --logo-border: transparent;
+  --logo-tile: #ffffff;
+  --logo-ink: #111111;
+  --logo-border: rgba(0, 0, 0, 0.12);
   --diff-add-bg: rgba(74, 222, 128, 0.12);
   --diff-add-text: #86efac;
   --diff-del-bg: rgba(248, 113, 113, 0.12);
@@ -15156,6 +17250,7 @@ export type FakePlatform = {
 
 const SKILL_ID = 'skl_e2e_premium';
 const FLAGSHIP_ID = 'skl_verification';
+const WORKSPACE_ID = 'skl_workspace';
 
 export async function startFakePlatform(): Promise<FakePlatform> {
   let mode: AccessMode = 'paid';
@@ -15226,6 +17321,24 @@ export async function startFakePlatform(): Promise<FakePlatform> {
             source: 'none',
             trialAvailable: false,
             trialDays: 0,
+          },
+        },
+        {
+          id: WORKSPACE_ID,
+          slug: 'document-media-workspace',
+          name: 'Document and Media Workspace',
+          summary: 'Paid viewers and attachment staging.',
+          description: 'Workspace fixture for viewer tests.',
+          priceIdr: 99000,
+          trialDays: 7,
+          version: '1.0.0',
+          access: {
+            skillId: WORKSPACE_ID,
+            active: true,
+            source: 'paid',
+            endsAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+            trialAvailable: false,
+            trialDays: 7,
           },
         },
       ],
@@ -15344,7 +17457,7 @@ export async function startFakePlatform(): Promise<FakePlatform> {
 ================================================================================
 FILE: tests/e2e/helpers.ts
 --------------------------------------------------------------------------------
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { _electron, type ElectronApplication, type Page } from '@playwright/test';
@@ -15371,6 +17484,18 @@ export async function createWorkspaceFixture(): Promise<{ projectDir: string; bu
     join(projectDir, 'preview.html'),
     '<!doctype html><html><head><title>Preview Fixture</title></head><body><h1>Preview works</h1><p>Local capture.</p><script>console.warn("fixture warning")</script></body></html>\n',
   );
+  const fixtures = join(repoRoot, 'tests', 'e2e', 'fixtures');
+  await mkdir(join(projectDir, 'docs'), { recursive: true });
+  await mkdir(join(projectDir, 'assets'), { recursive: true });
+  await mkdir(join(projectDir, 'data'), { recursive: true });
+  await mkdir(join(projectDir, 'media'), { recursive: true });
+  await copyFile(join(fixtures, 'sample.pdf'), join(projectDir, 'docs', 'sample.pdf'));
+  await copyFile(join(fixtures, 'sample.docx'), join(projectDir, 'docs', 'sample.docx'));
+  await copyFile(join(fixtures, 'sample.pptx'), join(projectDir, 'docs', 'sample.pptx'));
+  await copyFile(join(fixtures, 'sample.xlsx'), join(projectDir, 'data', 'sample.xlsx'));
+  await copyFile(join(fixtures, 'sample.csv'), join(projectDir, 'data', 'sample.csv'));
+  await copyFile(join(fixtures, 'sample.png'), join(projectDir, 'assets', 'sample.png'));
+  await copyFile(join(fixtures, 'sample.wav'), join(projectDir, 'media', 'sample.wav'));
 
   await mkdir(join(bundleDir, 'skills', 'mock-skill'), { recursive: true });
   await writeFile(join(bundleDir, 'AGENTS.md'), '# Test rules\n\nBe precise and verify before claiming success.\n');
@@ -15781,7 +17906,7 @@ FILE: tests/e2e/platform.spec.ts
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { createWorkspaceFixture, launchMayacode, screenshot, type LaunchedApp } from './helpers';
+import { createWorkspaceFixture, launchMayacode, screenshot, stubProjectDialog, type LaunchedApp } from './helpers';
 import { startFakePlatform, type FakePlatform } from './fake-platform';
 
 let fake: FakePlatform;
@@ -15828,8 +17953,9 @@ test.describe.serial('platform skills', () => {
     await expect(window.getByText('E2E Premium')).toBeVisible();
     await screenshot(window, '20-platform-skills-signed-in.png');
 
-    await window.getByRole('button', { name: 'Install' }).click();
-    await expect(window.getByRole('button', { name: 'Uninstall' })).toBeVisible({ timeout: 20_000 });
+    const premiumCard = window.locator('article').filter({ hasText: 'E2E Premium' });
+    await premiumCard.getByRole('button', { name: 'Install' }).click();
+    await expect(premiumCard.getByRole('button', { name: 'Uninstall' })).toBeVisible({ timeout: 20_000 });
     await screenshot(window, '21-platform-skills-installed.png');
 
     const installedPath = join(fixture.dataDir, 'data', 'mayacode', 'premium-skills', 'skl_e2e_premium', 'SKILL.md');
@@ -15839,9 +17965,83 @@ test.describe.serial('platform skills', () => {
     fake.setAccess('none');
     await window.getByRole('button', { name: 'Sync' }).click();
     await expect(window.getByRole('button', { name: 'Try 7 days' })).toBeVisible({ timeout: 20_000 });
-    await expect(window.getByRole('button', { name: 'Uninstall' })).toHaveCount(0);
+    await expect(premiumCard.getByRole('button', { name: 'Uninstall' })).toHaveCount(0);
     await screenshot(window, '22-platform-skills-revoked.png');
     await expect(readFile(installedPath, 'utf8')).rejects.toThrow();
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('paid document and media viewers render locally', async () => {
+    const { window } = launched;
+    await stubProjectDialog(launched.app, fixture.projectDir);
+    await window.getByRole('button', { name: 'Back to workspace' }).click();
+    await window.getByRole('button', { name: 'Open project' }).click();
+    await expect(window.getByText('Explorer')).toBeVisible();
+
+    const open = async (directory: string, file: string): Promise<void> => {
+      const dir = window.getByRole('treeitem', { name: directory });
+      if ((await dir.getAttribute('aria-expanded')) !== 'true') {
+        await dir.click();
+      }
+      await window.getByRole('treeitem', { name: file }).click();
+    };
+
+    const noErrors = (step: string): void => {
+      if (pageErrors.length > 0) {
+        throw new Error(`${step}: ${pageErrors.join(' | ')}`);
+      }
+    };
+
+    while ((await window.getByRole('button', { name: 'Dismiss notification' }).count()) > 0) {
+      await window.getByRole('button', { name: 'Dismiss notification' }).first().click();
+    }
+    await window.locator('input[type=file]').setInputFiles(join(fixture.projectDir, 'docs', 'sample.docx'));
+    await expect(window.getByText('sample.docx')).toBeVisible();
+    await screenshot(window, '23-docx-attachment.png');
+    await window.getByRole('button', { name: 'Remove attachment 1' }).click();
+
+    await open('docs', 'sample.pdf');
+    await expect(window.getByText('Page 1 of 1')).toBeVisible({ timeout: 20_000 });
+    await expect(window.locator('canvas')).toBeVisible();
+    await screenshot(window, '24-pdf-viewer.png');
+    noErrors('pdf');
+    await window.getByRole('button', { name: 'Close file viewer' }).click();
+
+    await open('docs', 'sample.docx');
+    await expect(window.getByText('Mayacode Document Fixture', { exact: true })).toBeVisible({ timeout: 20_000 });
+    await screenshot(window, '25-docx-viewer.png');
+    noErrors('docx');
+    await window.getByRole('button', { name: 'Close file viewer' }).click();
+
+    await open('docs', 'sample.pptx');
+    await expect(window.getByText('Mayacode Slides', { exact: true })).toBeVisible({ timeout: 20_000 });
+    await screenshot(window, '26-pptx-viewer.png');
+    noErrors('pptx');
+    await window.getByRole('button', { name: 'Close file viewer' }).click();
+
+    await open('data', 'sample.xlsx');
+    await expect(window.getByRole('cell', { name: 'Revenue', exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByRole('cell', { name: 'February', exact: true })).toBeVisible();
+    await expect(window.getByRole('button', { name: 'Notes' })).toBeVisible();
+    await window.getByRole('button', { name: 'Notes' }).click();
+    await expect(window.getByText('The second sheet proves multi-sheet layout.')).toBeVisible();
+    await window.getByRole('button', { name: 'Revenue' }).click();
+    await screenshot(window, '27-spreadsheet-viewer.png');
+    noErrors('spreadsheet');
+    await window.getByRole('button', { name: 'Close file viewer' }).click();
+
+    await open('assets', 'sample.png');
+    await expect(window.getByRole('img', { name: 'Project media' })).toBeVisible({ timeout: 20_000 });
+    await screenshot(window, '28-image-viewer.png');
+    noErrors('image');
+    await window.getByRole('button', { name: 'Close file viewer' }).click();
+
+    await open('media', 'sample.wav');
+    await expect(window.locator('audio')).toBeVisible({ timeout: 20_000 });
+    await screenshot(window, '29-audio-viewer.png');
+    noErrors('audio');
+    await window.getByRole('button', { name: 'Close file viewer' }).click();
 
     expect(pageErrors).toEqual([]);
   });
@@ -15897,6 +18097,12 @@ test.describe.serial('mayacode workspace', () => {
     await window.getByRole('button', { name: 'Open project' }).click();
     await expect(window.getByText('Explorer')).toBeVisible();
     await expect(window.getByText('Rules active')).toBeVisible();
+
+    await window.locator('input[type=file]').setInputFiles(join(fixture.projectDir, 'docs', 'sample.docx'));
+    await expect(window.getByText('Document attachments need the paid Document and Media Workspace skill')).toBeVisible();
+    await window.getByRole('button', { name: 'Dismiss notification' }).first().click();
+    await window.getByRole('button', { name: 'Back to workspace' }).click();
+    await expect(window.getByText('Explorer')).toBeVisible();
 
     await window.getByRole('button', { name: 'Open settings' }).click();
     const settings = window.getByRole('dialog', { name: 'Settings' });
@@ -15962,6 +18168,7 @@ test.describe.serial('mayacode workspace', () => {
     await composer.fill('continue after compaction');
     await window.getByRole('button', { name: 'Send message' }).click();
     await expect(window.getByText('Context compacted')).toBeVisible();
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible({ timeout: 20_000 });
     await expect(window.getByText('Compaction complete.')).toBeVisible();
     await screenshot(window, '13-context-compaction.png');
 
@@ -15988,6 +18195,16 @@ test.describe.serial('mayacode workspace', () => {
     await window.getByRole('button', { name: 'Switch to dark theme' }).click();
     await screenshot(window, '06-viewer-dark.png');
     await window.getByRole('button', { name: 'Switch to light theme' }).click();
+    await window.getByRole('button', { name: 'Close file viewer' }).click();
+
+    const assets = window.getByRole('treeitem', { name: 'assets' });
+    if ((await assets.getAttribute('aria-expanded')) !== 'true') {
+      await assets.click();
+    }
+    await window.getByRole('treeitem', { name: 'sample.png' }).click();
+    await expect(window.getByText('This file needs the workspace pack')).toBeVisible();
+    await expect(window.getByText('Unlock in Skills')).toBeVisible();
+    await screenshot(window, '30-viewer-paywall.png');
     await window.getByRole('button', { name: 'Close file viewer' }).click();
 
     await writeFile(join(fixture.projectDir, 'note.txt'), 'old note\n');
@@ -16276,6 +18493,175 @@ describe('agenticway loader', () => {
     expect(instructions).toContain('Project specific rule.');
     expect(instructions).toContain('alpha: Alpha skill for testing.');
     expect(instructions).toContain('File open in viewer: src/index.ts');
+  });
+});
+
+================================================================================
+FILE: tests/unit/attachments.test.ts
+--------------------------------------------------------------------------------
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  attachmentBytes,
+  attachmentFilePath,
+  copyAttachmentToProject,
+  safeAttachmentName,
+  stageAttachment,
+} from '@main/attachments/service';
+import { assetMimeType, readProjectAsset } from '@main/projects/file.service';
+import { buildInstructions } from '@main/agent/instructions';
+import { isPaidViewerKind, viewerKindForPath } from '@shared/lib/file-kind';
+import type { AgenticwayBundle } from '@main/agent/agenticway-loader';
+
+const roots: string[] = [];
+
+async function tempRoot(prefix: string): Promise<string> {
+  const root = await mkdtemp(join(tmpdir(), prefix));
+  roots.push(root);
+  return root;
+}
+
+afterEach(async () => {
+  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+});
+
+describe('viewer routing', () => {
+  it('keeps code and text free while routing documents and media to paid viewers', () => {
+    expect(viewerKindForPath('src/main.ts')).toBe('text');
+    expect(viewerKindForPath('README.md')).toBe('text');
+    expect(viewerKindForPath('assets/logo.svg')).toBe('text');
+    expect(viewerKindForPath('docs/report.pdf')).toBe('pdf');
+    expect(viewerKindForPath('docs/report.docx')).toBe('docx');
+    expect(viewerKindForPath('docs/deck.pptx')).toBe('pptx');
+    expect(viewerKindForPath('data/table.xlsx')).toBe('spreadsheet');
+    expect(viewerKindForPath('data/table.csv')).toBe('spreadsheet');
+    expect(viewerKindForPath('assets/photo.png')).toBe('image');
+    expect(viewerKindForPath('media/demo.mp4')).toBe('video');
+    expect(viewerKindForPath('media/voice.wav')).toBe('audio');
+    expect(isPaidViewerKind('text')).toBe(false);
+    expect(isPaidViewerKind('image')).toBe(true);
+    expect(isPaidViewerKind('pdf')).toBe(true);
+  });
+});
+
+describe('attachment staging', () => {
+  it('sanitizes names and rejects traversal', () => {
+    expect(safeAttachmentName('../../secrets.txt')).toBe('secrets.txt');
+    expect(safeAttachmentName('report final (1).docx')).toBe('report_final__1_.docx');
+    expect(() => attachmentFilePath('/tmp/root', { id: 'not-a-uuid', name: 'a.txt' })).toThrow();
+  });
+
+  it('stages bytes with metadata and readable content', async () => {
+    const root = await tempRoot('mayacode-attachments-');
+    const attachment = await stageAttachment({
+      root,
+      name: 'notes.txt',
+      mimeType: 'text/plain',
+      bytes: new TextEncoder().encode('hello attachment'),
+    });
+    expect(attachment.name).toBe('notes.txt');
+    expect(attachment.kind).toBe('text');
+    expect(attachment.size).toBe(16);
+    expect(await attachmentBytes(root, attachment)).toEqual(Buffer.from('hello attachment'));
+    expect(await readFile(join(root, attachment.id, 'notes.txt'), 'utf8')).toBe('hello attachment');
+  });
+
+  it('adds a preview data URL for images', async () => {
+    const root = await tempRoot('mayacode-attachments-image-');
+    const attachment = await stageAttachment({
+      root,
+      name: 'pixel.png',
+      mimeType: 'image/png',
+      bytes: new Uint8Array([137, 80, 78, 71]),
+    });
+    expect(attachment.kind).toBe('image');
+    expect(attachment.dataUrl).toMatch(/^data:image\/png;base64,/);
+  });
+
+  it('copies a staged file into the project through the path guard', async () => {
+    const root = await tempRoot('mayacode-attachments-copy-');
+    const project = await tempRoot('mayacode-project-copy-');
+    const attachment = await stageAttachment({
+      root,
+      name: 'report.docx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      bytes: new TextEncoder().encode('document bytes'),
+    });
+    const copied = await copyAttachmentToProject(root, project, attachment, 'docs/report.docx');
+    expect(copied.path).toBe('docs/report.docx');
+    expect(copied.bytes).toBe(14);
+    expect(await readFile(join(project, 'docs', 'report.docx'), 'utf8')).toBe('document bytes');
+    await expect(
+      copyAttachmentToProject(root, project, attachment, '../escape.docx'),
+    ).rejects.toThrow(/outside/i);
+  });
+
+  it('rejects empty and oversized files', async () => {
+    const root = await tempRoot('mayacode-attachments-limit-');
+    await expect(
+      stageAttachment({ root, name: 'empty.txt', mimeType: 'text/plain', bytes: new Uint8Array() }),
+    ).rejects.toThrow(/empty/i);
+    await expect(
+      stageAttachment({
+        root,
+        name: 'huge.txt',
+        mimeType: 'text/plain',
+        bytes: new Uint8Array(25 * 1024 * 1024 + 1),
+      }),
+    ).rejects.toThrow(/25 MB/i);
+  });
+});
+
+describe('project assets', () => {
+  it('reads a binary asset and rejects text through the asset path', async () => {
+    const root = await tempRoot('mayacode-assets-');
+    await writeFile(join(root, 'photo.png'), new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]));
+    await writeFile(join(root, 'notes.txt'), 'plain text');
+    const asset = await readProjectAsset(root, 'photo.png');
+    expect(asset.kind).toBe('image');
+    expect(asset.mimeType).toBe('image/png');
+    expect(asset.size).toBe(8);
+    expect(assetMimeType('report.pdf')).toBe('application/pdf');
+    await expect(readProjectAsset(root, 'notes.txt')).rejects.toThrow(/text viewer/i);
+  });
+});
+
+describe('attachment instructions', () => {
+  it('lists staged files and points the agent at save_attachment', async () => {
+    const root = await tempRoot('mayacode-instructions-');
+    await writeFile(join(root, 'AGENTS.md'), '# Project rules\n\nGround every claim.\n');
+    const bundle: AgenticwayBundle = {
+      installed: true,
+      path: root,
+      rules: 'Global rules.',
+      skills: [],
+      premiumSkillCount: 0,
+      lockedSkillCount: 0,
+    };
+    const instructions = await buildInstructions(
+      {
+        projectName: 'Demo',
+        projectPath: root,
+        activeFilePath: null,
+        attachments: [
+          {
+            id: '00000000-0000-4000-8000-000000000000',
+            name: 'report.docx',
+            mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            size: 1024,
+            kind: 'docx',
+          },
+        ],
+      },
+      bundle,
+    );
+    expect(instructions).toContain('## Staged attachments');
+    expect(instructions).toContain('report.docx');
+    expect(instructions).toContain('save_attachment');
+    expect(instructions).toContain('list_attachments');
+    expect(instructions).toContain('Ground every claim.');
   });
 });
 
