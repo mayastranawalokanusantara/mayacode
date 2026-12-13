@@ -1,10 +1,10 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-12-13T07:20:03Z
+Generated at: 2026-12-13T07:21:28Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: 07157ce
+Commit: c65150c
 Version: 0.4.0
 Files: 187
 Total bytes: 695372
@@ -184,25 +184,25 @@ TABLE OF CONTENTS
 164. src/renderer/src/stores/store.ts
 165. src/renderer/src/stores/types.ts
 166. src/renderer/src/styles/globals.css
-167. tests/unit/settings.test.ts
-168. tests/e2e/env.d.ts
-169. tests/e2e/fake-platform.ts
-170. tests/e2e/helpers.ts
-171. tests/e2e/mock-provider.ts
-172. tests/e2e/platform.spec.ts
-173. tests/e2e/workspace.spec.ts
-174. tests/unit/agent.test.ts
-175. tests/unit/attachments.test.ts
-176. tests/unit/command-policy.test.ts
-177. tests/unit/db.test.ts
-178. tests/unit/diff.test.ts
-179. tests/unit/files.test.ts
-180. tests/unit/git.test.ts
-181. tests/unit/patch.test.ts
-182. tests/unit/platform-client.test.ts
-183. tests/unit/platform.test.ts
-184. tests/unit/preview-policy.test.ts
-185. tests/unit/providers.test.ts
+167. tests/e2e/env.d.ts
+168. tests/e2e/fake-platform.ts
+169. tests/e2e/helpers.ts
+170. tests/e2e/mock-provider.ts
+171. tests/e2e/platform.spec.ts
+172. tests/e2e/workspace.spec.ts
+173. tests/unit/agent.test.ts
+174. tests/unit/attachments.test.ts
+175. tests/unit/command-policy.test.ts
+176. tests/unit/db.test.ts
+177. tests/unit/diff.test.ts
+178. tests/unit/files.test.ts
+179. tests/unit/git.test.ts
+180. tests/unit/patch.test.ts
+181. tests/unit/platform-client.test.ts
+182. tests/unit/platform.test.ts
+183. tests/unit/preview-policy.test.ts
+184. tests/unit/providers.test.ts
+185. tests/unit/settings.test.ts
 186. tests/unit/symbols.test.ts
 187. tests/unit/terminal.test.ts
 ================================================================================
@@ -17632,46 +17632,6 @@ FILE: src/renderer/src/styles/globals.css
 }
 
 ================================================================================
-FILE: tests/unit/settings.test.ts
---------------------------------------------------------------------------------
-import { describe, expect, it } from 'vitest';
-import { DatabaseSync } from 'node:sqlite';
-import { migrate } from '@main/db/database';
-import { getPreferences, updatePreferences } from '@main/settings/settings.service';
-
-function createDatabase(): DatabaseSync {
-  const db = new DatabaseSync(':memory:');
-  db.exec('PRAGMA foreign_keys = ON');
-  migrate(db);
-  return db;
-}
-
-describe('approval preferences', () => {
-  it('defaults to asking for every action', () => {
-    const db = createDatabase();
-    const preferences = getPreferences(db);
-    expect(preferences.autoApproveFileChanges).toBe(false);
-    expect(preferences.autoApproveCommands).toBe(false);
-    db.close();
-  });
-
-  it('persists always-allow toggles and can reset them', () => {
-    const db = createDatabase();
-    updatePreferences(db, { autoApproveFileChanges: true, autoApproveCommands: true });
-    expect(getPreferences(db)).toMatchObject({
-      autoApproveFileChanges: true,
-      autoApproveCommands: true,
-    });
-    updatePreferences(db, { autoApproveFileChanges: false, autoApproveCommands: false });
-    expect(getPreferences(db)).toMatchObject({
-      autoApproveFileChanges: false,
-      autoApproveCommands: false,
-    });
-    db.close();
-  });
-});
-
-================================================================================
 FILE: tests/e2e/env.d.ts
 --------------------------------------------------------------------------------
 import type { MayacodeBridge } from '@shared/contracts/bridge';
@@ -20066,6 +20026,46 @@ describe('provider repository', () => {
 
     clearCachedModels(db, provider.id);
     expect(listCachedModels(db, provider.id)).toHaveLength(0);
+  });
+});
+
+================================================================================
+FILE: tests/unit/settings.test.ts
+--------------------------------------------------------------------------------
+import { describe, expect, it } from 'vitest';
+import { DatabaseSync } from 'node:sqlite';
+import { migrate } from '@main/db/database';
+import { getPreferences, updatePreferences } from '@main/settings/settings.service';
+
+function createDatabase(): DatabaseSync {
+  const db = new DatabaseSync(':memory:');
+  db.exec('PRAGMA foreign_keys = ON');
+  migrate(db);
+  return db;
+}
+
+describe('approval preferences', () => {
+  it('defaults to asking for every action', () => {
+    const db = createDatabase();
+    const preferences = getPreferences(db);
+    expect(preferences.autoApproveFileChanges).toBe(false);
+    expect(preferences.autoApproveCommands).toBe(false);
+    db.close();
+  });
+
+  it('persists always-allow toggles and can reset them', () => {
+    const db = createDatabase();
+    updatePreferences(db, { autoApproveFileChanges: true, autoApproveCommands: true });
+    expect(getPreferences(db)).toMatchObject({
+      autoApproveFileChanges: true,
+      autoApproveCommands: true,
+    });
+    updatePreferences(db, { autoApproveFileChanges: false, autoApproveCommands: false });
+    expect(getPreferences(db)).toMatchObject({
+      autoApproveFileChanges: false,
+      autoApproveCommands: false,
+    });
+    db.close();
   });
 });
 
