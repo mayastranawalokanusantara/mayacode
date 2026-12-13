@@ -1,10 +1,10 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-12-13T09:56:27Z
+Generated at: 2026-12-13T09:59:06Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: d3e0e37
+Commit: a5fed10
 Version: 0.4.0
 Files: 190
 Total bytes: 732581
@@ -44,21 +44,21 @@ TABLE OF CONTENTS
 024. scripts/sh/install.sh
 025. scripts/sh/sudo.sh
 026. scripts/sh/uninstall.sh
-027. src/main/db/repositories/plans.repository.ts
-028. src/main/agent/agent-runtime.ts
-029. src/main/agent/agent-tools.ts
-030. src/main/agent/agenticway-loader.ts
-031. src/main/agent/agenticway-service.ts
-032. src/main/agent/approval-bridge.ts
-033. src/main/agent/compaction.service.ts
-034. src/main/agent/git-tools.ts
-035. src/main/agent/instructions.ts
-036. src/main/agent/sqlite-session.ts
-037. src/main/app-version.ts
-038. src/main/attachments/service.ts
-039. src/main/db/database.ts
-040. src/main/db/migrations.ts
-041. src/main/db/repositories/messages.repository.ts
+027. src/main/agent/agent-runtime.ts
+028. src/main/agent/agent-tools.ts
+029. src/main/agent/agenticway-loader.ts
+030. src/main/agent/agenticway-service.ts
+031. src/main/agent/approval-bridge.ts
+032. src/main/agent/compaction.service.ts
+033. src/main/agent/git-tools.ts
+034. src/main/agent/instructions.ts
+035. src/main/agent/sqlite-session.ts
+036. src/main/app-version.ts
+037. src/main/attachments/service.ts
+038. src/main/db/database.ts
+039. src/main/db/migrations.ts
+040. src/main/db/repositories/messages.repository.ts
+041. src/main/db/repositories/plans.repository.ts
 042. src/main/db/repositories/projects.repository.ts
 043. src/main/db/repositories/provider-models.repository.ts
 044. src/main/db/repositories/providers.repository.ts
@@ -118,26 +118,26 @@ TABLE OF CONTENTS
 098. src/shared/contracts/project.contract.ts
 099. src/shared/contracts/provider.contract.ts
 100. src/shared/lib/file-kind.ts
-101. src/renderer/src/features/chat/plan-block.tsx
-102. src/renderer/index.html
-103. src/renderer/src/app/App.tsx
-104. src/renderer/src/app/use-bootstrap.ts
-105. src/renderer/src/components/confirm-dialog.tsx
-106. src/renderer/src/components/logo.tsx
-107. src/renderer/src/components/title-bar.tsx
-108. src/renderer/src/components/toasts.tsx
-109. src/renderer/src/components/window-controls.tsx
-110. src/renderer/src/env.d.ts
-111. src/renderer/src/features/approvals/approval-dialog.tsx
-112. src/renderer/src/features/chat/chat-header.tsx
-113. src/renderer/src/features/chat/chat-panel.tsx
-114. src/renderer/src/features/chat/compaction-card.tsx
-115. src/renderer/src/features/chat/composer.tsx
-116. src/renderer/src/features/chat/context-bar.tsx
-117. src/renderer/src/features/chat/diff-view.tsx
-118. src/renderer/src/features/chat/markdown.tsx
-119. src/renderer/src/features/chat/message-list.tsx
-120. src/renderer/src/features/chat/model-picker.tsx
+101. src/renderer/index.html
+102. src/renderer/src/app/App.tsx
+103. src/renderer/src/app/use-bootstrap.ts
+104. src/renderer/src/components/confirm-dialog.tsx
+105. src/renderer/src/components/logo.tsx
+106. src/renderer/src/components/title-bar.tsx
+107. src/renderer/src/components/toasts.tsx
+108. src/renderer/src/components/window-controls.tsx
+109. src/renderer/src/env.d.ts
+110. src/renderer/src/features/approvals/approval-dialog.tsx
+111. src/renderer/src/features/chat/chat-header.tsx
+112. src/renderer/src/features/chat/chat-panel.tsx
+113. src/renderer/src/features/chat/compaction-card.tsx
+114. src/renderer/src/features/chat/composer.tsx
+115. src/renderer/src/features/chat/context-bar.tsx
+116. src/renderer/src/features/chat/diff-view.tsx
+117. src/renderer/src/features/chat/markdown.tsx
+118. src/renderer/src/features/chat/message-list.tsx
+119. src/renderer/src/features/chat/model-picker.tsx
+120. src/renderer/src/features/chat/plan-block.tsx
 121. src/renderer/src/features/chat/tool-row.tsx
 122. src/renderer/src/features/explorer/explorer-panel.tsx
 123. src/renderer/src/features/explorer/file-icon.tsx
@@ -3473,41 +3473,6 @@ else
 fi
 
 ================================================================================
-FILE: src/main/db/repositories/plans.repository.ts
---------------------------------------------------------------------------------
-import type { AgentPlan } from '@shared/contracts/chat.contract';
-import type { Database } from '../database';
-
-export function savePlan(db: Database, sessionId: string, plan: AgentPlan): void {
-  db.prepare(
-    `INSERT INTO session_plans (session_id, payload, updated_at) VALUES (?, ?, ?)
-     ON CONFLICT(session_id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`,
-  ).run(sessionId, JSON.stringify(plan), plan.updatedAt);
-}
-
-export function getPlan(db: Database, sessionId: string): AgentPlan | null {
-  const row = db.prepare('SELECT payload FROM session_plans WHERE session_id = ?').get(sessionId) as
-    | { payload: string }
-    | undefined;
-  if (!row) {
-    return null;
-  }
-  try {
-    const parsed = JSON.parse(row.payload) as AgentPlan;
-    if (!Array.isArray(parsed.steps)) {
-      return null;
-    }
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-export function clearPlan(db: Database, sessionId: string): void {
-  db.prepare('DELETE FROM session_plans WHERE session_id = ?').run(sessionId);
-}
-
-================================================================================
 FILE: src/main/agent/agent-runtime.ts
 --------------------------------------------------------------------------------
 import { randomUUID } from 'node:crypto';
@@ -6122,6 +6087,41 @@ export function countMessages(db: Database, sessionId: string): number {
     total: number;
   };
   return Number(row.total);
+}
+
+================================================================================
+FILE: src/main/db/repositories/plans.repository.ts
+--------------------------------------------------------------------------------
+import type { AgentPlan } from '@shared/contracts/chat.contract';
+import type { Database } from '../database';
+
+export function savePlan(db: Database, sessionId: string, plan: AgentPlan): void {
+  db.prepare(
+    `INSERT INTO session_plans (session_id, payload, updated_at) VALUES (?, ?, ?)
+     ON CONFLICT(session_id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`,
+  ).run(sessionId, JSON.stringify(plan), plan.updatedAt);
+}
+
+export function getPlan(db: Database, sessionId: string): AgentPlan | null {
+  const row = db.prepare('SELECT payload FROM session_plans WHERE session_id = ?').get(sessionId) as
+    | { payload: string }
+    | undefined;
+  if (!row) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(row.payload) as AgentPlan;
+    if (!Array.isArray(parsed.steps)) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function clearPlan(db: Database, sessionId: string): void {
+  db.prepare('DELETE FROM session_plans WHERE session_id = ?').run(sessionId);
 }
 
 ================================================================================
@@ -11595,93 +11595,6 @@ export function isImageAttachment(name: string, mimeType: string): boolean {
 }
 
 ================================================================================
-FILE: src/renderer/src/features/chat/plan-block.tsx
---------------------------------------------------------------------------------
-import { useState } from 'react';
-import { CheckCircle2, ChevronDown, Circle, CircleDot, ListChecks, Loader2 } from 'lucide-react';
-import type { AgentPlan, PlanStep } from '@shared/contracts/chat.contract';
-
-function StepIcon({ status, running }: { status: PlanStep['status']; running: boolean }): React.JSX.Element {
-  if (status === 'completed') {
-    return <CheckCircle2 size={13} className="shrink-0 text-[var(--success)]" />;
-  }
-  if (status === 'in_progress') {
-    return running ? (
-      <Loader2 size={13} className="shrink-0 animate-spin text-ink" />
-    ) : (
-      <CircleDot size={13} className="shrink-0 text-ink-muted" />
-    );
-  }
-  return <Circle size={13} className="shrink-0 text-ink-faint" />;
-}
-
-export function PlanBlock({ plan, running }: { plan: AgentPlan; running: boolean }): React.JSX.Element {
-  const [expanded, setExpanded] = useState(true);
-  const done = plan.steps.filter((step) => step.status === 'completed').length;
-  const active = plan.steps.find((step) => step.status === 'in_progress');
-  const complete = done === plan.steps.length;
-  const percent = plan.steps.length === 0 ? 0 : Math.round((done / plan.steps.length) * 100);
-
-  return (
-    <div className="border-b border-line bg-surface px-4 py-2.5">
-      <button
-        type="button"
-        onClick={() => setExpanded((value) => !value)}
-        aria-expanded={expanded}
-        className="flex w-full min-w-0 items-center gap-2 text-left"
-      >
-        <ListChecks size={13} className="shrink-0 text-ink-faint" />
-        <span className="text-[11.5px] font-medium">Plan</span>
-        <span className="rounded-full border border-line bg-canvas px-1.5 py-[1px] text-[9.5px] tabular-nums text-ink-faint">
-          {done}/{plan.steps.length}
-        </span>
-        {active ? (
-          <span className="min-w-0 flex-1 truncate text-[10.5px] text-ink-muted">· {active.title}</span>
-        ) : complete ? (
-          <span className="min-w-0 flex-1 text-[10.5px] text-ink-faint">All steps complete</span>
-        ) : (
-          <span className="flex-1" />
-        )}
-        <ChevronDown
-          size={12}
-          className={`shrink-0 text-ink-faint transition-transform ${expanded ? 'rotate-180' : ''}`}
-        />
-      </button>
-      <div
-        role="progressbar"
-        aria-label="Plan progress"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percent}
-        className="mt-2 h-[3px] overflow-hidden rounded-full bg-surface-muted"
-      >
-        <div
-          className="h-full rounded-full bg-ink transition-[width] duration-500 ease-out"
-          style={{ width: `${percent}%` }}
-        />
-      </div>
-      {plan.explanation ? <p className="mt-1.5 pl-5 text-[10.5px] leading-relaxed text-ink-faint">{plan.explanation}</p> : null}
-      {expanded ? (
-        <ol className="mt-2 max-h-[190px] space-y-1 overflow-y-auto pl-0">
-          {plan.steps.map((step) => (
-            <li
-              key={step.id}
-              aria-current={step.status === 'in_progress' ? 'step' : undefined}
-              className={`flex items-start gap-2 rounded-md px-1.5 py-1 text-[11.5px] leading-[1.55] ${
-                step.status === 'in_progress' ? 'bg-surface-muted/70 text-ink' : 'text-ink-muted'
-              }`}
-            >
-              <StepIcon status={step.status} running={running} />
-              <span className={step.status === 'completed' ? 'text-ink-faint' : undefined}>{step.title}</span>
-            </li>
-          ))}
-        </ol>
-      ) : null}
-    </div>
-  );
-}
-
-================================================================================
 FILE: src/renderer/index.html
 --------------------------------------------------------------------------------
 <!doctype html>
@@ -13427,6 +13340,93 @@ export function ModelPicker(): React.JSX.Element {
             )}
           </div>
         </>
+      ) : null}
+    </div>
+  );
+}
+
+================================================================================
+FILE: src/renderer/src/features/chat/plan-block.tsx
+--------------------------------------------------------------------------------
+import { useState } from 'react';
+import { CheckCircle2, ChevronDown, Circle, CircleDot, ListChecks, Loader2 } from 'lucide-react';
+import type { AgentPlan, PlanStep } from '@shared/contracts/chat.contract';
+
+function StepIcon({ status, running }: { status: PlanStep['status']; running: boolean }): React.JSX.Element {
+  if (status === 'completed') {
+    return <CheckCircle2 size={13} className="shrink-0 text-[var(--success)]" />;
+  }
+  if (status === 'in_progress') {
+    return running ? (
+      <Loader2 size={13} className="shrink-0 animate-spin text-ink" />
+    ) : (
+      <CircleDot size={13} className="shrink-0 text-ink-muted" />
+    );
+  }
+  return <Circle size={13} className="shrink-0 text-ink-faint" />;
+}
+
+export function PlanBlock({ plan, running }: { plan: AgentPlan; running: boolean }): React.JSX.Element {
+  const [expanded, setExpanded] = useState(true);
+  const done = plan.steps.filter((step) => step.status === 'completed').length;
+  const active = plan.steps.find((step) => step.status === 'in_progress');
+  const complete = done === plan.steps.length;
+  const percent = plan.steps.length === 0 ? 0 : Math.round((done / plan.steps.length) * 100);
+
+  return (
+    <div className="border-b border-line bg-surface px-4 py-2.5">
+      <button
+        type="button"
+        onClick={() => setExpanded((value) => !value)}
+        aria-expanded={expanded}
+        className="flex w-full min-w-0 items-center gap-2 text-left"
+      >
+        <ListChecks size={13} className="shrink-0 text-ink-faint" />
+        <span className="text-[11.5px] font-medium">Plan</span>
+        <span className="rounded-full border border-line bg-canvas px-1.5 py-[1px] text-[9.5px] tabular-nums text-ink-faint">
+          {done}/{plan.steps.length}
+        </span>
+        {active ? (
+          <span className="min-w-0 flex-1 truncate text-[10.5px] text-ink-muted">· {active.title}</span>
+        ) : complete ? (
+          <span className="min-w-0 flex-1 text-[10.5px] text-ink-faint">All steps complete</span>
+        ) : (
+          <span className="flex-1" />
+        )}
+        <ChevronDown
+          size={12}
+          className={`shrink-0 text-ink-faint transition-transform ${expanded ? 'rotate-180' : ''}`}
+        />
+      </button>
+      <div
+        role="progressbar"
+        aria-label="Plan progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        className="mt-2 h-[3px] overflow-hidden rounded-full bg-surface-muted"
+      >
+        <div
+          className="h-full rounded-full bg-ink transition-[width] duration-500 ease-out"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+      {plan.explanation ? <p className="mt-1.5 pl-5 text-[10.5px] leading-relaxed text-ink-faint">{plan.explanation}</p> : null}
+      {expanded ? (
+        <ol className="mt-2 max-h-[190px] space-y-1 overflow-y-auto pl-0">
+          {plan.steps.map((step) => (
+            <li
+              key={step.id}
+              aria-current={step.status === 'in_progress' ? 'step' : undefined}
+              className={`flex items-start gap-2 rounded-md px-1.5 py-1 text-[11.5px] leading-[1.55] ${
+                step.status === 'in_progress' ? 'bg-surface-muted/70 text-ink' : 'text-ink-muted'
+              }`}
+            >
+              <StepIcon status={step.status} running={running} />
+              <span className={step.status === 'completed' ? 'text-ink-faint' : undefined}>{step.title}</span>
+            </li>
+          ))}
+        </ol>
       ) : null}
     </div>
   );
