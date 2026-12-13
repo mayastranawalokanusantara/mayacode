@@ -116,8 +116,12 @@ test.describe.serial('platform skills', () => {
     await window.getByRole('button', { name: 'Close file viewer' }).click();
 
     await open('data', 'sample.xlsx');
-    await expect(window.getByText('Revenue', { exact: true })).toBeVisible({ timeout: 20_000 });
-    await expect(window.getByText('February', { exact: true })).toBeVisible();
+    await expect(window.getByRole('cell', { name: 'Revenue', exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByRole('cell', { name: 'February', exact: true })).toBeVisible();
+    await expect(window.getByRole('button', { name: 'Notes' })).toBeVisible();
+    await window.getByRole('button', { name: 'Notes' }).click();
+    await expect(window.getByText('The second sheet proves multi-sheet layout.')).toBeVisible();
+    await window.getByRole('button', { name: 'Revenue' }).click();
     await screenshot(window, '27-spreadsheet-viewer.png');
     noErrors('spreadsheet');
     await window.getByRole('button', { name: 'Close file viewer' }).click();
