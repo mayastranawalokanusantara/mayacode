@@ -1,7 +1,7 @@
 {
   "name": "mayacode",
   "productName": "Mayacode",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Monochrome, local-first AI coding harness with a read-only source viewer.",
   "desktopName": "Mayacode",
   "author": "Mayastra Nawaloka Nusantara <developer.mayastranawaloka@gmail.com>",

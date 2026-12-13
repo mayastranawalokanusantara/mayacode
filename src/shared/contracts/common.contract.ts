@@ -59,5 +59,6 @@ export type AgenticwayStatus = {
   ruleBytes: number;
   skillCount: number;
   premiumSkillCount: number;
+  lockedSkillCount: number;
   error?: string;
 };

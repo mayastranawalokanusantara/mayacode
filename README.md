@@ -17,7 +17,7 @@ More states, including dark theme and the split viewer, live in the [visual cata
 
 ## Status
 
-Version 0.2.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is planned for the next release.
+Version 0.3.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is planned for the next release.
 
 ## Features
 
@@ -37,6 +37,7 @@ Version 0.2.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Sign in with Google through Mayacode Platform and browse premium skills with monthly prices.
 - Start a seven day trial only when you press Try, then install the signed bundle while access is active.
 - Remove premium skills automatically when access expires, is revoked, or the account signs out.
+- List every known skill in the agent instructions and `list_skills`, with locked premium skills priced and unloadable.
 
 ## Premium skills
 

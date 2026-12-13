@@ -12,6 +12,7 @@ export type FakePlatform = {
 };
 
 const SKILL_ID = 'skl_e2e_premium';
+const FLAGSHIP_ID = 'skl_verification';
 
 export async function startFakePlatform(): Promise<FakePlatform> {
   let mode: AccessMode = 'paid';
@@ -67,6 +68,23 @@ export async function startFakePlatform(): Promise<FakePlatform> {
           version: '1.0.0',
           access: access(),
         },
+        {
+          id: FLAGSHIP_ID,
+          slug: 'verification-evidence-packages',
+          name: 'Verification Evidence Packages',
+          summary: 'Locked flagship skill.',
+          description: 'Flagship verification fixture.',
+          priceIdr: 499000,
+          trialDays: 0,
+          version: '1.0.0',
+          access: {
+            skillId: FLAGSHIP_ID,
+            active: false,
+            source: 'none',
+            trialAvailable: false,
+            trialDays: 0,
+          },
+        },
       ],
     };
   }
@@ -110,6 +128,12 @@ export async function startFakePlatform(): Promise<FakePlatform> {
       }
       if (request.method === 'GET' && url.pathname === '/api/app/catalog') {
         send(200, catalog());
+        return;
+      }
+      if (request.method === 'GET' && url.pathname === '/api/public/skills') {
+        send(200, {
+          skills: catalog().skills.map(({ access: _access, ...skill }) => skill),
+        });
         return;
       }
       if (request.method === 'POST' && url.pathname === `/api/app/skills/${SKILL_ID}/trial`) {

@@ -2,6 +2,22 @@
 
 All notable changes to Mayacode are documented here. The format follows Keep a Changelog and the project uses semantic versioning.
 
+## 0.3.0 - 2026-12-13
+
+### Added
+
+- Local premium catalog cache for every published skill, including locked skills.
+- Complete skill index with free, owned premium, and locked premium status plus monthly price.
+- `list_skills` agent tool.
+- Purchase guidance when a task matches a locked premium skill.
+- Global rules included in compaction model calls, not only the main agent run.
+
+### Changed
+
+- `load_skill` refuses locked premium skills.
+- Instructions place global rules first in the cache-friendly prefix.
+- Premium catalog refresh runs at app launch and on Skills sync.
+
 ## 0.2.0 - 2026-12-12
 
 ### Added

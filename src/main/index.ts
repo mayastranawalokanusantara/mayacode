@@ -78,7 +78,7 @@ function bootstrap(): void {
     registerProviderIpc(db);
     registerFileIpc(db);
 
-    const agenticway = new AgenticwayService(paths.agenticway, paths.premiumSkills);
+    const agenticway = new AgenticwayService(paths.agenticway, paths.premiumSkills, db);
     const platform = new PlatformService(db, agenticway);
     registerPlatformIpc(platform);
     const approvals = new ApprovalBridge(broadcastApprovalRequest);
@@ -99,6 +99,9 @@ function bootstrap(): void {
     });
     void platform.sync().catch((error) => {
       logger.warn('platform launch sync failed', error instanceof Error ? error.message : String(error));
+    });
+    void platform.refreshCatalog().catch((error) => {
+      logger.warn('platform catalog refresh failed', error instanceof Error ? error.message : String(error));
     });
     const syncTimer = setInterval(() => {
       void platform.sync().catch((error) => {

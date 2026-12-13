@@ -5,7 +5,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { strToU8, zipSync } from 'fflate';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { migrate } from '@main/db/database';
-import { loadAgenticway, readSkill, toAgenticwayStatus } from '@main/agent/agenticway-loader';
+import { loadAgenticway, readSkill, toAgenticwayStatus, type CatalogSkill } from '@main/agent/agenticway-loader';
+import { buildInstructions } from '@main/agent/instructions';
 import { challengeForVerifier, createState, createVerifier, buildConnectUrl, parseCallback } from '@main/platform/auth-pkce';
 import { normalizeBaseUrl } from '@main/platform/platform-url';
 import { extractPremiumArchive, inspectPremiumArchive } from '@main/platform/premium-archive';
@@ -169,6 +170,40 @@ describe('agenticway premium merge', () => {
       const status = toAgenticwayStatus(bundle);
       expect(status.skillCount).toBe(2);
       expect(status.premiumSkillCount).toBe(1);
+    } finally {
+      await rm(freeRoot, { recursive: true, force: true });
+      await rm(premiumRoot, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('locked premium catalog', () => {
+  it('lists locked skills without allowing load_skill', async () => {
+    const freeRoot = await mkdtemp(join(tmpdir(), 'mayacode-free-locked-'));
+    const premiumRoot = await mkdtemp(join(tmpdir(), 'mayacode-premium-locked-'));
+    try {
+      await mkdir(join(freeRoot, 'skills', 'free-skill'), { recursive: true });
+      await writeFile(join(freeRoot, 'AGENTS.md'), '# Global rules\nAlways ground claims.\n');
+      await writeFile(join(freeRoot, 'skills', 'free-skill', 'SKILL.md'), '---\nname: free-skill\ndescription: Free\n---\n');
+      const catalog: CatalogSkill[] = [{
+        id: 'skl_verification',
+        slug: 'verification-evidence-packages',
+        name: 'Verification Evidence Packages',
+        summary: 'Sealed visual evidence and PDF reports.',
+        description: 'Sealed visual evidence and PDF reports.',
+        priceIdr: 499000,
+        trialDays: 0,
+        version: '1.0.0',
+      }];
+      const bundle = await loadAgenticway(freeRoot, premiumRoot, catalog);
+      expect(bundle.skills.map((skill) => skill.name)).toEqual(['free-skill', 'Verification Evidence Packages']);
+      expect(bundle.lockedSkillCount).toBe(1);
+      expect(bundle.skills[1]?.access).toBe('locked');
+      await expect(readSkill(bundle, 'Verification Evidence Packages')).rejects.toThrow(/locked/i);
+      const instructions = await buildInstructions({ projectName: 'Demo', projectPath: freeRoot, activeFilePath: null }, bundle);
+      expect(instructions).toContain('Always ground claims.');
+      expect(instructions).toContain('locked, Rp 499.000/month');
+      expect(instructions).toContain('Never pretend to use a locked skill');
     } finally {
       await rm(freeRoot, { recursive: true, force: true });
       await rm(premiumRoot, { recursive: true, force: true });

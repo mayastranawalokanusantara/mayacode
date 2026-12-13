@@ -139,6 +139,7 @@ export class AgentRuntime {
     const refreshed = findSession(this.db, session.id) ?? session;
     const contextWindow =
       refreshed.contextWindow ?? findCachedModel(this.db, providerId, model)?.contextWindow ?? null;
+    const bundle = await this.agenticway.current();
 
     if (contextWindow && refreshed.contextTokens >= Math.floor(contextWindow * 0.8)) {
       this.emit({ runId: null, sessionId: session.id, type: 'compaction_started', reason: 'auto' });
@@ -150,6 +151,7 @@ export class AgentRuntime {
           model,
           contextWindow,
           reason: 'auto',
+          globalRules: bundle.rules,
         });
         this.emit({
           runId: null,
@@ -170,7 +172,6 @@ export class AgentRuntime {
       }
     }
 
-    const bundle = await this.agenticway.current();
     const instructions = await buildInstructions(
       { projectName: project.name, projectPath: project.path, activeFilePath: input.activeFilePath ?? null },
       bundle,
@@ -275,6 +276,7 @@ export class AgentRuntime {
     }
     const contextWindow =
       session.contextWindow ?? findCachedModel(this.db, providerId, model)?.contextWindow ?? null;
+    const bundle = await this.agenticway.current();
     this.emit({ runId: null, sessionId, type: 'compaction_started', reason: 'manual' });
     try {
       const result = await compactSession({
@@ -284,6 +286,7 @@ export class AgentRuntime {
         model,
         contextWindow,
         reason: 'manual',
+        globalRules: bundle.rules,
       });
       this.emit({
         runId: null,

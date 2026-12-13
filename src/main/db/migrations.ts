@@ -107,4 +107,22 @@ export const MIGRATIONS: Migration[] = [
       CREATE INDEX idx_premium_skills_expiry ON premium_skills(entitlement_ends_at);
     `,
   },
+  {
+    version: 5,
+    sql: `
+      CREATE TABLE premium_catalog (
+        skill_id TEXT PRIMARY KEY,
+        slug TEXT NOT NULL,
+        name TEXT NOT NULL,
+        summary TEXT NOT NULL DEFAULT '',
+        description TEXT NOT NULL DEFAULT '',
+        price_idr INTEGER NOT NULL DEFAULT 0,
+        trial_days INTEGER NOT NULL DEFAULT 7,
+        version TEXT NOT NULL DEFAULT '',
+        updated_at TEXT NOT NULL
+      );
+
+      CREATE INDEX idx_premium_catalog_name ON premium_catalog(name);
+    `,
+  },
 ];

@@ -12,6 +12,19 @@ type CatalogResponse = {
   skills: PlatformSkill[];
 };
 
+type PublicCatalogSkill = {
+  id: string;
+  slug: string;
+  name: string;
+  summary: string;
+  description: string;
+  priceIdr: number;
+  trialDays: number;
+  version: string;
+  coverUrl?: string;
+  updatedAt: string;
+};
+
 type CheckoutResponse = {
   order: {
     id: string;
@@ -63,6 +76,29 @@ export class PlatformClient {
 
   catalog(token: string): Promise<PlatformSkill[]> {
     return this.request<CatalogResponse>('/api/app/catalog', { token }).then((value) => value.skills);
+  }
+
+  publicCatalog(): Promise<PlatformSkill[]> {
+    return this.request<{ skills: PublicCatalogSkill[] }>('/api/public/skills').then((value) =>
+      value.skills.map((skill) => ({
+        id: skill.id,
+        slug: skill.slug,
+        name: skill.name,
+        summary: skill.summary,
+        description: skill.description,
+        priceIdr: skill.priceIdr,
+        trialDays: skill.trialDays,
+        version: skill.version,
+        ...(skill.coverUrl ? { coverUrl: skill.coverUrl } : {}),
+        access: {
+          skillId: skill.id,
+          active: false,
+          source: 'none' as const,
+          trialAvailable: false,
+          trialDays: skill.trialDays,
+        },
+      })),
+    );
   }
 
   startTrial(token: string, skillId: string): Promise<PlatformSkill[]> {

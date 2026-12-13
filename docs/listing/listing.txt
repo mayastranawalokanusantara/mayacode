@@ -1,13 +1,13 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-12-12T09:50:22Z
+Generated at: 2026-12-13T00:34:28Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: 529f617
-Version: 0.2.0
+Commit: 87a96a5
+Version: 0.3.0
 Files: 171
-Total bytes: 576872
+Total bytes: 588617
 Regenerate: bash scripts/sh/generate-listing.sh
 ================================================================================
 
@@ -213,7 +213,7 @@ More states, including dark theme and the split viewer, live in the [visual cata
 
 ## Status
 
-Version 0.2.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is planned for the next release.
+Version 0.3.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is planned for the next release.
 
 ## Features
 
@@ -233,6 +233,7 @@ Version 0.2.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Sign in with Google through Mayacode Platform and browse premium skills with monthly prices.
 - Start a seven day trial only when you press Try, then install the signed bundle while access is active.
 - Remove premium skills automatically when access expires, is revoked, or the account signs out.
+- List every known skill in the agent instructions and `list_skills`, with locked premium skills priced and unloadable.
 
 ## Premium skills
 
@@ -452,7 +453,7 @@ FILE: package.json
 {
   "name": "mayacode",
   "productName": "Mayacode",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Monochrome, local-first AI coding harness with a read-only source viewer.",
   "desktopName": "Mayacode",
   "author": "Mayastra Nawaloka Nusantara <developer.mayastranawaloka@gmail.com>",
@@ -760,6 +761,22 @@ FILE: docs/changelog.md
 # Changelog
 
 All notable changes to Mayacode are documented here. The format follows Keep a Changelog and the project uses semantic versioning.
+
+## 0.3.0 - 2026-12-13
+
+### Added
+
+- Local premium catalog cache for every published skill, including locked skills.
+- Complete skill index with free, owned premium, and locked premium status plus monthly price.
+- `list_skills` agent tool.
+- Purchase guidance when a task matches a locked premium skill.
+- Global rules included in compaction model calls, not only the main agent run.
+
+### Changed
+
+- `load_skill` refuses locked premium skills.
+- Instructions place global rules first in the cache-friendly prefix.
+- Premium catalog refresh runs at app launch and on Skills sync.
 
 ## 0.2.0 - 2026-12-12
 
@@ -3307,6 +3324,7 @@ export class AgentRuntime {
     const refreshed = findSession(this.db, session.id) ?? session;
     const contextWindow =
       refreshed.contextWindow ?? findCachedModel(this.db, providerId, model)?.contextWindow ?? null;
+    const bundle = await this.agenticway.current();
 
     if (contextWindow && refreshed.contextTokens >= Math.floor(contextWindow * 0.8)) {
       this.emit({ runId: null, sessionId: session.id, type: 'compaction_started', reason: 'auto' });
@@ -3318,6 +3336,7 @@ export class AgentRuntime {
           model,
           contextWindow,
           reason: 'auto',
+          globalRules: bundle.rules,
         });
         this.emit({
           runId: null,
@@ -3338,7 +3357,6 @@ export class AgentRuntime {
       }
     }
 
-    const bundle = await this.agenticway.current();
     const instructions = await buildInstructions(
       { projectName: project.name, projectPath: project.path, activeFilePath: input.activeFilePath ?? null },
       bundle,
@@ -3443,6 +3461,7 @@ export class AgentRuntime {
     }
     const contextWindow =
       session.contextWindow ?? findCachedModel(this.db, providerId, model)?.contextWindow ?? null;
+    const bundle = await this.agenticway.current();
     this.emit({ runId: null, sessionId, type: 'compaction_started', reason: 'manual' });
     try {
       const result = await compactSession({
@@ -3452,6 +3471,7 @@ export class AgentRuntime {
         model,
         contextWindow,
         reason: 'manual',
+        globalRules: bundle.rules,
       });
       this.emit({
         runId: null,
@@ -3816,9 +3836,26 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
     },
   });
 
+  const listSkills = tool({
+    name: 'list_skills',
+    description: 'List every known Mayaagenticway skill with access status and monthly price. Use this when deciding whether a task needs a locked premium skill.',
+    parameters: z.object({}),
+    execute: async () => {
+      if (context.bundle.skills.length === 0) {
+        return 'No skills are available.';
+      }
+      return context.bundle.skills
+        .map((skill) => {
+          const status = skill.access === 'free' ? 'free' : skill.access === 'owned' ? 'owned' : `locked, Rp ${(skill.priceIdr ?? 0).toLocaleString('id-ID')}/month`;
+          return `- ${skill.name} [${status}]: ${skill.description}`;
+        })
+        .join('\n');
+    },
+  });
+
   const loadSkill = tool({
     name: 'load_skill',
-    description: 'Load the full instructions of an installed Mayaagenticway skill by name.',
+    description: 'Load the full instructions of a free or owned Mayaagenticway skill by name. Locked skills cannot be loaded.',
     parameters: z.object({
       name: z.string().min(1).max(120),
     }),
@@ -3952,6 +3989,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
     runCommand,
     previewPage,
     ...buildGitTools({ projectRoot: context.projectRoot, runId: context.runId, approvals: context.approvals }),
+    listSkills,
     loadSkill,
   ];
 }
@@ -3963,12 +4001,28 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { AgenticwayStatus } from '@shared/contracts/common.contract';
 
+export type CatalogSkill = {
+  id: string;
+  slug: string;
+  name: string;
+  summary: string;
+  description: string;
+  priceIdr: number;
+  trialDays: number;
+  version: string;
+};
+
+export type SkillAccess = 'free' | 'owned' | 'locked';
+
 export type SkillMeta = {
   name: string;
   description: string;
   directory: string;
   root: string;
   source: 'free' | 'premium';
+  access: SkillAccess;
+  priceIdr?: number;
+  version?: string;
 };
 
 export type AgenticwayBundle = {
@@ -3977,6 +4031,7 @@ export type AgenticwayBundle = {
   rules: string;
   skills: SkillMeta[];
   premiumSkillCount: number;
+  lockedSkillCount: number;
   error?: string;
 };
 
@@ -4003,7 +4058,7 @@ function parseFrontmatter(source: string): { name?: string; description?: string
   return result;
 }
 
-async function readSkillMeta(root: string, directory: string, source: SkillMeta['source']): Promise<SkillMeta | null> {
+async function readSkillMeta(root: string, directory: string, source: SkillMeta['source'], access: SkillAccess): Promise<SkillMeta | null> {
   const skillFile = join(root, directory, 'SKILL.md');
   try {
     const content = await readFile(skillFile, 'utf8');
@@ -4014,13 +4069,14 @@ async function readSkillMeta(root: string, directory: string, source: SkillMeta[
       directory,
       root: join(root, directory),
       source,
+      access,
     };
   } catch {
     return null;
   }
 }
 
-async function readSkillDirectory(root: string, source: SkillMeta['source']): Promise<SkillMeta[]> {
+async function readSkillDirectory(root: string, source: SkillMeta['source'], access: SkillAccess): Promise<SkillMeta[]> {
   let entries;
   try {
     entries = await readdir(root, { withFileTypes: true });
@@ -4032,7 +4088,7 @@ async function readSkillDirectory(root: string, source: SkillMeta['source']): Pr
     if (!entry.isDirectory() || entry.name.startsWith('.')) {
       continue;
     }
-    const meta = await readSkillMeta(root, entry.name, source);
+    const meta = await readSkillMeta(root, entry.name, source, access);
     if (meta) {
       skills.push(meta);
     }
@@ -4040,13 +4096,24 @@ async function readSkillDirectory(root: string, source: SkillMeta['source']): Pr
   return skills;
 }
 
-export async function loadAgenticway(bundlePath: string, premiumPath = ''): Promise<AgenticwayBundle> {
+function accessRank(access: SkillAccess): number {
+  if (access === 'free') return 0;
+  if (access === 'owned') return 1;
+  return 2;
+}
+
+export async function loadAgenticway(
+  bundlePath: string,
+  premiumPath = '',
+  catalog: CatalogSkill[] = [],
+): Promise<AgenticwayBundle> {
   const empty: AgenticwayBundle = {
     installed: false,
     path: bundlePath,
     rules: '',
     skills: [],
     premiumSkillCount: 0,
+    lockedSkillCount: 0,
   };
   let bundle = empty;
   try {
@@ -4055,13 +4122,14 @@ export async function loadAgenticway(bundlePath: string, premiumPath = ''): Prom
       bundle = { ...empty, error: 'Rules path is not a directory' };
     } else {
       const rules = await readFile(join(bundlePath, 'AGENTS.md'), 'utf8');
-      const freeSkills = await readSkillDirectory(join(bundlePath, 'skills'), 'free');
+      const freeSkills = await readSkillDirectory(join(bundlePath, 'skills'), 'free', 'free');
       bundle = {
         installed: true,
         path: bundlePath,
         rules,
         skills: freeSkills,
         premiumSkillCount: 0,
+        lockedSkillCount: 0,
       };
     }
   } catch (error) {
@@ -4071,20 +4139,42 @@ export async function loadAgenticway(bundlePath: string, premiumPath = ''): Prom
     };
   }
 
-  const premiumSkills = premiumPath ? await readSkillDirectory(premiumPath, 'premium') : [];
-  const seen = new Set(bundle.skills.map((skill) => skill.name));
+  const premiumSkills = premiumPath ? await readSkillDirectory(premiumPath, 'premium', 'owned') : [];
+  const seenNames = new Set(bundle.skills.map((skill) => skill.name));
+  const installedIds = new Set(premiumSkills.map((skill) => skill.directory));
   const uniquePremium = premiumSkills.filter((skill) => {
-    if (seen.has(skill.name)) {
+    if (seenNames.has(skill.name)) {
       return false;
     }
-    seen.add(skill.name);
+    seenNames.add(skill.name);
     return true;
   });
-  const skills = [...bundle.skills, ...uniquePremium].sort((a, b) => a.name.localeCompare(b.name));
+  const locked: SkillMeta[] = [];
+  for (const entry of catalog) {
+    if (installedIds.has(entry.id) || seenNames.has(entry.name)) {
+      continue;
+    }
+    seenNames.add(entry.name);
+    locked.push({
+      name: entry.name,
+      description: entry.summary || entry.description,
+      directory: entry.id,
+      root: '',
+      source: 'premium',
+      access: 'locked',
+      priceIdr: entry.priceIdr,
+      version: entry.version,
+    });
+  }
+  const skills = [...bundle.skills, ...uniquePremium, ...locked].sort((a, b) => {
+    const rank = accessRank(a.access) - accessRank(b.access);
+    return rank !== 0 ? rank : a.name.localeCompare(b.name);
+  });
   return {
     ...bundle,
     skills,
     premiumSkillCount: uniquePremium.length,
+    lockedSkillCount: locked.length,
   };
 }
 
@@ -4095,6 +4185,7 @@ export function toAgenticwayStatus(bundle: AgenticwayBundle): AgenticwayStatus {
     ruleBytes: Buffer.byteLength(bundle.rules, 'utf8'),
     skillCount: bundle.skills.length,
     premiumSkillCount: bundle.premiumSkillCount,
+    lockedSkillCount: bundle.lockedSkillCount,
     ...(bundle.error ? { error: bundle.error } : {}),
   };
 }
@@ -4104,14 +4195,18 @@ export async function readSkill(bundle: AgenticwayBundle, name: string): Promise
   if (!skill) {
     throw new Error(`Unknown skill: ${name}`);
   }
+  if (skill.access === 'locked') {
+    throw new Error(`Skill "${skill.name}" is locked. Purchase it from the Skills page first.`);
+  }
   return readFile(join(skill.root, 'SKILL.md'), 'utf8');
 }
 
 ================================================================================
 FILE: src/main/agent/agenticway-service.ts
 --------------------------------------------------------------------------------
-import { loadAgenticway, toAgenticwayStatus, type AgenticwayBundle } from './agenticway-loader';
+import { loadAgenticway, toAgenticwayStatus, type AgenticwayBundle, type CatalogSkill } from './agenticway-loader';
 import type { AgenticwayStatus } from '@shared/contracts/common.contract';
+import type { Database } from '../db/database';
 
 export class AgenticwayService {
   private cache: AgenticwayBundle | null = null;
@@ -4119,22 +4214,46 @@ export class AgenticwayService {
   constructor(
     private readonly bundlePath: string,
     private readonly premiumPath: string,
+    private readonly db: Database,
   ) {}
 
   async current(): Promise<AgenticwayBundle> {
     if (!this.cache) {
-      this.cache = await loadAgenticway(this.bundlePath, this.premiumPath);
+      this.cache = await loadAgenticway(this.bundlePath, this.premiumPath, this.catalog());
     }
     return this.cache;
   }
 
   async reload(): Promise<AgenticwayBundle> {
-    this.cache = await loadAgenticway(this.bundlePath, this.premiumPath);
+    this.cache = await loadAgenticway(this.bundlePath, this.premiumPath, this.catalog());
     return this.cache;
   }
 
   async status(): Promise<AgenticwayStatus> {
     return toAgenticwayStatus(await this.current());
+  }
+
+  private catalog(): CatalogSkill[] {
+    const rows = this.db.prepare('SELECT skill_id, slug, name, summary, description, price_idr, trial_days, version FROM premium_catalog ORDER BY name').all() as unknown as Array<{
+      skill_id: string;
+      slug: string;
+      name: string;
+      summary: string;
+      description: string;
+      price_idr: number;
+      trial_days: number;
+      version: string;
+    }>;
+    return rows.map((row) => ({
+      id: row.skill_id,
+      slug: row.slug,
+      name: row.name,
+      summary: row.summary,
+      description: row.description,
+      priceIdr: row.price_idr,
+      trialDays: row.trial_days,
+      version: row.version,
+    }));
   }
 }
 
@@ -4331,6 +4450,7 @@ export async function compactSession(input: {
   model: string;
   contextWindow: number | null;
   reason: CompactionInfo['reason'];
+  globalRules?: string;
 }): Promise<CompactionResult> {
   if (!input.provider.apiKeyCipher) {
     throw new ServiceError('NO_API_KEY', `Add an API key for ${input.provider.name}`);
@@ -4344,6 +4464,10 @@ export async function compactSession(input: {
     ? Math.min(MAX_TRANSCRIPT_CHARS, Math.max(8_000, Math.floor(input.contextWindow * 2.2)))
     : 200_000;
   const transcript = buildTranscript(messages, budget);
+  const globalRules = (input.globalRules ?? '').trim();
+  const systemPrompt = globalRules.length > 0
+    ? `${COMPACTION_PROMPT}\n\n## Global rules that remain in force\n${globalRules.slice(0, 40_000)}`
+    : COMPACTION_PROMPT;
   const apiKey = decryptSecret(input.provider.apiKeyCipher);
   const client = createProviderClient(input.provider, apiKey, input.sessionId);
 
@@ -4355,7 +4479,7 @@ export async function compactSession(input: {
       temperature: 0.2,
       stream: false,
       messages: [
-        { role: 'system', content: COMPACTION_PROMPT },
+        { role: 'system', content: systemPrompt },
         { role: 'user', content: `Conversation transcript:\n\n${transcript}` },
       ],
     });
@@ -4512,7 +4636,7 @@ FILE: src/main/agent/instructions.ts
 --------------------------------------------------------------------------------
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { AgenticwayBundle } from './agenticway-loader';
+import type { AgenticwayBundle, SkillMeta } from './agenticway-loader';
 
 const MAX_INSTRUCTIONS = 90_000;
 const MAX_RULES = 55_000;
@@ -4540,11 +4664,27 @@ async function readProjectRules(projectPath: string): Promise<string> {
   }
 }
 
+function formatPrice(priceIdr: number): string {
+  return `Rp ${priceIdr.toLocaleString('id-ID')}/month`;
+}
+
+function skillStatus(skill: SkillMeta): string {
+  if (skill.access === 'free') {
+    return 'free';
+  }
+  if (skill.access === 'owned') {
+    return 'owned premium';
+  }
+  return `locked, ${formatPrice(skill.priceIdr ?? 0)}`;
+}
+
 function skillIndex(bundle: AgenticwayBundle): string {
   if (bundle.skills.length === 0) {
     return '';
   }
-  return bundle.skills.map((skill) => `- ${skill.name}: ${skill.description}`).join('\n');
+  return bundle.skills
+    .map((skill) => `- [${skillStatus(skill)}] ${skill.name}: ${skill.description}`)
+    .join('\n');
 }
 
 export async function buildInstructions(
@@ -4564,6 +4704,33 @@ export async function buildInstructions(
     ].join('\n'),
   );
 
+  if (bundle.installed && bundle.rules.trim().length > 0) {
+    sections.push(
+      [
+        '## Mayaagenticway global rules',
+        'These rules are sent on every model call and remain authoritative. Do not contradict them or claim they are unavailable.',
+        truncate(bundle.rules, MAX_RULES, 'Global rules'),
+      ].join('\n'),
+    );
+  } else {
+    sections.push(
+      '## Mayaagenticway global rules\nNo Mayaagenticway bundle is installed. Continue with the built in behavior and mention the missing bundle only when the user asks about rules.',
+    );
+  }
+
+  const index = skillIndex(bundle);
+  if (index.length > 0) {
+    sections.push(
+      [
+        '## Available skills',
+        'The catalog below is complete for this installation. Free skills and owned premium skills can be loaded. Locked skills cannot be loaded until purchased.',
+        'Call `load_skill` only for free or owned skills. Call `list_skills` when you need the full status list again.',
+        'If a task clearly matches a locked skill, mention its name and price and suggest opening the Skills page. Never pretend to use a locked skill and never invent a skill that is not listed.',
+        index,
+      ].join('\n'),
+    );
+  }
+
   sections.push(
     [
       '## Workspace',
@@ -4573,27 +4740,8 @@ export async function buildInstructions(
     ].join('\n'),
   );
 
-  if (bundle.installed && bundle.rules.trim().length > 0) {
-    sections.push(`## Mayaagenticway global rules\n${truncate(bundle.rules, MAX_RULES, 'Global rules')}`);
-  } else {
-    sections.push(
-      '## Mayaagenticway global rules\nNo Mayaagenticway bundle is installed. Continue with the built in behavior and mention the missing bundle only when the user asks about rules.',
-    );
-  }
-
   if (projectRules.trim().length > 0) {
     sections.push(`## Project rules\n${projectRules}`);
-  }
-
-  const index = skillIndex(bundle);
-  if (index.length > 0) {
-    sections.push(
-      [
-        '## Available skills',
-        'Call `load_skill` with a skill name when its full instructions are relevant.',
-        index,
-      ].join('\n'),
-    );
   }
 
   sections.push(
@@ -4601,6 +4749,7 @@ export async function buildInstructions(
       '## Tools and safety',
       '- `list_directory`, `read_file`, and `search_text` are read only.',
       '- `write_file` requires explicit user approval and is limited to the project root.',
+      '- `load_skill` loads free or owned skills only. Locked skills return a purchase gate.',
       '- Never attempt to read or write outside the project root, the .git directory, or binary files.',
       '- Cite paths relative to the project root.',
     ].join('\n'),
@@ -4980,6 +5129,24 @@ export const MIGRATIONS: Migration[] = [
       );
 
       CREATE INDEX idx_premium_skills_expiry ON premium_skills(entitlement_ends_at);
+    `,
+  },
+  {
+    version: 5,
+    sql: `
+      CREATE TABLE premium_catalog (
+        skill_id TEXT PRIMARY KEY,
+        slug TEXT NOT NULL,
+        name TEXT NOT NULL,
+        summary TEXT NOT NULL DEFAULT '',
+        description TEXT NOT NULL DEFAULT '',
+        price_idr INTEGER NOT NULL DEFAULT 0,
+        trial_days INTEGER NOT NULL DEFAULT 7,
+        version TEXT NOT NULL DEFAULT '',
+        updated_at TEXT NOT NULL
+      );
+
+      CREATE INDEX idx_premium_catalog_name ON premium_catalog(name);
     `,
   },
 ];
@@ -5755,7 +5922,7 @@ function bootstrap(): void {
     registerProviderIpc(db);
     registerFileIpc(db);
 
-    const agenticway = new AgenticwayService(paths.agenticway, paths.premiumSkills);
+    const agenticway = new AgenticwayService(paths.agenticway, paths.premiumSkills, db);
     const platform = new PlatformService(db, agenticway);
     registerPlatformIpc(platform);
     const approvals = new ApprovalBridge(broadcastApprovalRequest);
@@ -5776,6 +5943,9 @@ function bootstrap(): void {
     });
     void platform.sync().catch((error) => {
       logger.warn('platform launch sync failed', error instanceof Error ? error.message : String(error));
+    });
+    void platform.refreshCatalog().catch((error) => {
+      logger.warn('platform catalog refresh failed', error instanceof Error ? error.message : String(error));
     });
     const syncTimer = setInterval(() => {
       void platform.sync().catch((error) => {
@@ -6640,6 +6810,19 @@ type CatalogResponse = {
   skills: PlatformSkill[];
 };
 
+type PublicCatalogSkill = {
+  id: string;
+  slug: string;
+  name: string;
+  summary: string;
+  description: string;
+  priceIdr: number;
+  trialDays: number;
+  version: string;
+  coverUrl?: string;
+  updatedAt: string;
+};
+
 type CheckoutResponse = {
   order: {
     id: string;
@@ -6691,6 +6874,29 @@ export class PlatformClient {
 
   catalog(token: string): Promise<PlatformSkill[]> {
     return this.request<CatalogResponse>('/api/app/catalog', { token }).then((value) => value.skills);
+  }
+
+  publicCatalog(): Promise<PlatformSkill[]> {
+    return this.request<{ skills: PublicCatalogSkill[] }>('/api/public/skills').then((value) =>
+      value.skills.map((skill) => ({
+        id: skill.id,
+        slug: skill.slug,
+        name: skill.name,
+        summary: skill.summary,
+        description: skill.description,
+        priceIdr: skill.priceIdr,
+        trialDays: skill.trialDays,
+        version: skill.version,
+        ...(skill.coverUrl ? { coverUrl: skill.coverUrl } : {}),
+        access: {
+          skillId: skill.id,
+          active: false,
+          source: 'none' as const,
+          trialAvailable: false,
+          trialDays: skill.trialDays,
+        },
+      })),
+    );
   }
 
   startTrial(token: string, skillId: string): Promise<PlatformSkill[]> {
@@ -6906,31 +7112,79 @@ export class PlatformService {
 
   async catalog(): Promise<PlatformCatalog> {
     const token = this.tokenOrNull();
-    const counts = await this.agenticwayCounts();
-    if (!token) {
-      return {
-        status: this.status(),
-        skills: [],
-        freeSkillCount: counts.free,
-        premiumSkillCount: counts.premium,
-        lastSyncAt: getLastSyncAt(this.db),
-      };
-    }
+    let skills: PlatformSkill[] = [];
     try {
-      const skills = await this.client.catalog(token);
-      return {
-        status: this.status(),
-        skills: this.mergeInstalled(skills),
-        freeSkillCount: counts.free,
-        premiumSkillCount: counts.premium,
-        lastSyncAt: getLastSyncAt(this.db),
-      };
+      skills = token ? await this.client.catalog(token) : await this.client.publicCatalog();
+      this.cacheCatalog(skills);
     } catch (error) {
-      if (error instanceof PlatformApiError && error.status === 401) {
+      if (token && error instanceof PlatformApiError && error.status === 401) {
         await this.forgetSession();
       }
-      throw error;
+      const cached = this.loadCachedCatalog();
+      if (cached.length === 0) {
+        throw error;
+      }
+      skills = cached;
     }
+    await this.agenticway.reload();
+    const counts = await this.agenticwayCounts();
+    return {
+      status: this.status(),
+      skills: this.mergeInstalled(skills),
+      freeSkillCount: counts.free,
+      premiumSkillCount: counts.premium,
+      lastSyncAt: getLastSyncAt(this.db),
+    };
+  }
+
+  async refreshCatalog(): Promise<PlatformCatalog> {
+    return this.catalog();
+  }
+
+  private cacheCatalog(skills: PlatformSkill[]): void {
+    const now = new Date().toISOString();
+    const insert = this.db.prepare(`INSERT INTO premium_catalog
+      (skill_id, slug, name, summary, description, price_idr, trial_days, version, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(skill_id) DO UPDATE SET
+        slug = excluded.slug, name = excluded.name, summary = excluded.summary,
+        description = excluded.description, price_idr = excluded.price_idr,
+        trial_days = excluded.trial_days, version = excluded.version, updated_at = excluded.updated_at`);
+    this.db.exec('BEGIN');
+    try {
+      this.db.prepare('DELETE FROM premium_catalog').run();
+      for (const skill of skills) {
+        insert.run(skill.id, skill.slug, skill.name, skill.summary, skill.description, skill.priceIdr, skill.trialDays, skill.version, now);
+      }
+      this.db.exec('COMMIT');
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      logger.warn('premium catalog cache failed', error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  private loadCachedCatalog(): PlatformSkill[] {
+    const rows = this.db.prepare('SELECT skill_id, slug, name, summary, description, price_idr, trial_days, version FROM premium_catalog ORDER BY name').all() as unknown as Array<{
+      skill_id: string;
+      slug: string;
+      name: string;
+      summary: string;
+      description: string;
+      price_idr: number;
+      trial_days: number;
+      version: string;
+    }>;
+    return rows.map((row) => ({
+      id: row.skill_id,
+      slug: row.slug,
+      name: row.name,
+      summary: row.summary,
+      description: row.description,
+      priceIdr: row.price_idr,
+      trialDays: row.trial_days,
+      version: row.version,
+      access: { skillId: row.skill_id, active: false, source: 'none' as const, trialAvailable: false, trialDays: row.trial_days },
+    }));
   }
 
   async trial(skillId: string): Promise<PlatformCatalog> {
@@ -7099,8 +7353,8 @@ export class PlatformService {
   private async agenticwayCounts(): Promise<{ free: number; premium: number }> {
     const status = await this.agenticway.status();
     return {
-      free: Math.max(0, status.skillCount - status.premiumSkillCount),
-      premium: status.premiumSkillCount,
+      free: Math.max(0, status.skillCount - status.premiumSkillCount - status.lockedSkillCount),
+      premium: status.premiumSkillCount + status.lockedSkillCount,
     };
   }
 
@@ -9930,6 +10184,7 @@ export type AgenticwayStatus = {
   ruleBytes: number;
   skillCount: number;
   premiumSkillCount: number;
+  lockedSkillCount: number;
   error?: string;
 };
 
@@ -12635,7 +12890,7 @@ export function FreeBundleCard(): React.JSX.Element {
   const openSettings = useWorkspaceStore((state) => state.openSettings);
   const closeSkills = useWorkspaceStore((state) => state.closeSkills);
   const installed = Boolean(agenticway?.installed);
-  const freeCount = agenticway ? Math.max(0, agenticway.skillCount - agenticway.premiumSkillCount) : 0;
+  const freeCount = agenticway ? Math.max(0, agenticway.skillCount - agenticway.premiumSkillCount - agenticway.lockedSkillCount) : 0;
 
   return (
     <div className="rounded-2xl border border-line bg-surface p-4">
@@ -13048,7 +13303,7 @@ export function SkillsScreen(): React.JSX.Element {
 
               {catalog ? (
                 <p className="text-[10.5px] text-ink-faint">
-                  {catalog.freeSkillCount} free · {catalog.premiumSkillCount} premium loaded
+                  {catalog.freeSkillCount} free · {catalog.premiumSkillCount} premium known
                   {catalog.premiumSkillCount > 0 ? ` · ${formatBytes(catalog.skills.reduce((total, skill) => total + (skill.installed?.bytes ?? 0), 0))} installed` : ''}
                 </p>
               ) : null}
@@ -13392,7 +13647,7 @@ export function Sidebar(): React.JSX.Element {
       >
         <Boxes size={13} />
         <span className="truncate">Skills</span>
-        <span className="ml-auto text-[10.5px] text-ink-faint">{agenticway?.premiumSkillCount ?? 0} premium</span>
+        <span className="ml-auto text-[10.5px] text-ink-faint">{agenticway ? agenticway.premiumSkillCount + agenticway.lockedSkillCount : 0} premium</span>
       </button>
 
       <button
@@ -14033,7 +14288,7 @@ export function createPlatformActions(
           platformCatalog: {
             status,
             skills: [],
-            freeSkillCount: get().agenticway ? Math.max(0, get().agenticway!.skillCount - get().agenticway!.premiumSkillCount) : 0,
+            freeSkillCount: get().agenticway ? Math.max(0, get().agenticway!.skillCount - get().agenticway!.premiumSkillCount - get().agenticway!.lockedSkillCount) : 0,
             premiumSkillCount: 0,
             lastSyncAt: status.lastSyncAt,
           },
@@ -14900,6 +15155,7 @@ export type FakePlatform = {
 };
 
 const SKILL_ID = 'skl_e2e_premium';
+const FLAGSHIP_ID = 'skl_verification';
 
 export async function startFakePlatform(): Promise<FakePlatform> {
   let mode: AccessMode = 'paid';
@@ -14955,6 +15211,23 @@ export async function startFakePlatform(): Promise<FakePlatform> {
           version: '1.0.0',
           access: access(),
         },
+        {
+          id: FLAGSHIP_ID,
+          slug: 'verification-evidence-packages',
+          name: 'Verification Evidence Packages',
+          summary: 'Locked flagship skill.',
+          description: 'Flagship verification fixture.',
+          priceIdr: 499000,
+          trialDays: 0,
+          version: '1.0.0',
+          access: {
+            skillId: FLAGSHIP_ID,
+            active: false,
+            source: 'none',
+            trialAvailable: false,
+            trialDays: 0,
+          },
+        },
       ],
     };
   }
@@ -14998,6 +15271,12 @@ export async function startFakePlatform(): Promise<FakePlatform> {
       }
       if (request.method === 'GET' && url.pathname === '/api/app/catalog') {
         send(200, catalog());
+        return;
+      }
+      if (request.method === 'GET' && url.pathname === '/api/public/skills') {
+        send(200, {
+          skills: catalog().skills.map(({ access: _access, ...skill }) => skill),
+        });
         return;
       }
       if (request.method === 'POST' && url.pathname === `/api/app/skills/${SKILL_ID}/trial`) {
@@ -16482,7 +16761,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { strToU8, zipSync } from 'fflate';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { migrate } from '@main/db/database';
-import { loadAgenticway, readSkill, toAgenticwayStatus } from '@main/agent/agenticway-loader';
+import { loadAgenticway, readSkill, toAgenticwayStatus, type CatalogSkill } from '@main/agent/agenticway-loader';
+import { buildInstructions } from '@main/agent/instructions';
 import { challengeForVerifier, createState, createVerifier, buildConnectUrl, parseCallback } from '@main/platform/auth-pkce';
 import { normalizeBaseUrl } from '@main/platform/platform-url';
 import { extractPremiumArchive, inspectPremiumArchive } from '@main/platform/premium-archive';
@@ -16646,6 +16926,40 @@ describe('agenticway premium merge', () => {
       const status = toAgenticwayStatus(bundle);
       expect(status.skillCount).toBe(2);
       expect(status.premiumSkillCount).toBe(1);
+    } finally {
+      await rm(freeRoot, { recursive: true, force: true });
+      await rm(premiumRoot, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('locked premium catalog', () => {
+  it('lists locked skills without allowing load_skill', async () => {
+    const freeRoot = await mkdtemp(join(tmpdir(), 'mayacode-free-locked-'));
+    const premiumRoot = await mkdtemp(join(tmpdir(), 'mayacode-premium-locked-'));
+    try {
+      await mkdir(join(freeRoot, 'skills', 'free-skill'), { recursive: true });
+      await writeFile(join(freeRoot, 'AGENTS.md'), '# Global rules\nAlways ground claims.\n');
+      await writeFile(join(freeRoot, 'skills', 'free-skill', 'SKILL.md'), '---\nname: free-skill\ndescription: Free\n---\n');
+      const catalog: CatalogSkill[] = [{
+        id: 'skl_verification',
+        slug: 'verification-evidence-packages',
+        name: 'Verification Evidence Packages',
+        summary: 'Sealed visual evidence and PDF reports.',
+        description: 'Sealed visual evidence and PDF reports.',
+        priceIdr: 499000,
+        trialDays: 0,
+        version: '1.0.0',
+      }];
+      const bundle = await loadAgenticway(freeRoot, premiumRoot, catalog);
+      expect(bundle.skills.map((skill) => skill.name)).toEqual(['free-skill', 'Verification Evidence Packages']);
+      expect(bundle.lockedSkillCount).toBe(1);
+      expect(bundle.skills[1]?.access).toBe('locked');
+      await expect(readSkill(bundle, 'Verification Evidence Packages')).rejects.toThrow(/locked/i);
+      const instructions = await buildInstructions({ projectName: 'Demo', projectPath: freeRoot, activeFilePath: null }, bundle);
+      expect(instructions).toContain('Always ground claims.');
+      expect(instructions).toContain('locked, Rp 499.000/month');
+      expect(instructions).toContain('Never pretend to use a locked skill');
     } finally {
       await rm(freeRoot, { recursive: true, force: true });
       await rm(premiumRoot, { recursive: true, force: true });

@@ -157,7 +157,7 @@ export function SkillsScreen(): React.JSX.Element {
 
               {catalog ? (
                 <p className="text-[10.5px] text-ink-faint">
-                  {catalog.freeSkillCount} free · {catalog.premiumSkillCount} premium loaded
+                  {catalog.freeSkillCount} free · {catalog.premiumSkillCount} premium known
                   {catalog.premiumSkillCount > 0 ? ` · ${formatBytes(catalog.skills.reduce((total, skill) => total + (skill.installed?.bytes ?? 0), 0))} installed` : ''}
                 </p>
               ) : null}

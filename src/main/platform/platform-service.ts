@@ -91,31 +91,79 @@ export class PlatformService {
 
   async catalog(): Promise<PlatformCatalog> {
     const token = this.tokenOrNull();
-    const counts = await this.agenticwayCounts();
-    if (!token) {
-      return {
-        status: this.status(),
-        skills: [],
-        freeSkillCount: counts.free,
-        premiumSkillCount: counts.premium,
-        lastSyncAt: getLastSyncAt(this.db),
-      };
-    }
+    let skills: PlatformSkill[] = [];
     try {
-      const skills = await this.client.catalog(token);
-      return {
-        status: this.status(),
-        skills: this.mergeInstalled(skills),
-        freeSkillCount: counts.free,
-        premiumSkillCount: counts.premium,
-        lastSyncAt: getLastSyncAt(this.db),
-      };
+      skills = token ? await this.client.catalog(token) : await this.client.publicCatalog();
+      this.cacheCatalog(skills);
     } catch (error) {
-      if (error instanceof PlatformApiError && error.status === 401) {
+      if (token && error instanceof PlatformApiError && error.status === 401) {
         await this.forgetSession();
       }
-      throw error;
+      const cached = this.loadCachedCatalog();
+      if (cached.length === 0) {
+        throw error;
+      }
+      skills = cached;
     }
+    await this.agenticway.reload();
+    const counts = await this.agenticwayCounts();
+    return {
+      status: this.status(),
+      skills: this.mergeInstalled(skills),
+      freeSkillCount: counts.free,
+      premiumSkillCount: counts.premium,
+      lastSyncAt: getLastSyncAt(this.db),
+    };
+  }
+
+  async refreshCatalog(): Promise<PlatformCatalog> {
+    return this.catalog();
+  }
+
+  private cacheCatalog(skills: PlatformSkill[]): void {
+    const now = new Date().toISOString();
+    const insert = this.db.prepare(`INSERT INTO premium_catalog
+      (skill_id, slug, name, summary, description, price_idr, trial_days, version, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(skill_id) DO UPDATE SET
+        slug = excluded.slug, name = excluded.name, summary = excluded.summary,
+        description = excluded.description, price_idr = excluded.price_idr,
+        trial_days = excluded.trial_days, version = excluded.version, updated_at = excluded.updated_at`);
+    this.db.exec('BEGIN');
+    try {
+      this.db.prepare('DELETE FROM premium_catalog').run();
+      for (const skill of skills) {
+        insert.run(skill.id, skill.slug, skill.name, skill.summary, skill.description, skill.priceIdr, skill.trialDays, skill.version, now);
+      }
+      this.db.exec('COMMIT');
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      logger.warn('premium catalog cache failed', error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  private loadCachedCatalog(): PlatformSkill[] {
+    const rows = this.db.prepare('SELECT skill_id, slug, name, summary, description, price_idr, trial_days, version FROM premium_catalog ORDER BY name').all() as unknown as Array<{
+      skill_id: string;
+      slug: string;
+      name: string;
+      summary: string;
+      description: string;
+      price_idr: number;
+      trial_days: number;
+      version: string;
+    }>;
+    return rows.map((row) => ({
+      id: row.skill_id,
+      slug: row.slug,
+      name: row.name,
+      summary: row.summary,
+      description: row.description,
+      priceIdr: row.price_idr,
+      trialDays: row.trial_days,
+      version: row.version,
+      access: { skillId: row.skill_id, active: false, source: 'none' as const, trialAvailable: false, trialDays: row.trial_days },
+    }));
   }
 
   async trial(skillId: string): Promise<PlatformCatalog> {
@@ -284,8 +332,8 @@ export class PlatformService {
   private async agenticwayCounts(): Promise<{ free: number; premium: number }> {
     const status = await this.agenticway.status();
     return {
-      free: Math.max(0, status.skillCount - status.premiumSkillCount),
-      premium: status.premiumSkillCount,
+      free: Math.max(0, status.skillCount - status.premiumSkillCount - status.lockedSkillCount),
+      premium: status.premiumSkillCount + status.lockedSkillCount,
     };
   }
 

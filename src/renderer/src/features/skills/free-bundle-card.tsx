@@ -6,7 +6,7 @@ export function FreeBundleCard(): React.JSX.Element {
   const openSettings = useWorkspaceStore((state) => state.openSettings);
   const closeSkills = useWorkspaceStore((state) => state.closeSkills);
   const installed = Boolean(agenticway?.installed);
-  const freeCount = agenticway ? Math.max(0, agenticway.skillCount - agenticway.premiumSkillCount) : 0;
+  const freeCount = agenticway ? Math.max(0, agenticway.skillCount - agenticway.premiumSkillCount - agenticway.lockedSkillCount) : 0;
 
   return (
     <div className="rounded-2xl border border-line bg-surface p-4">

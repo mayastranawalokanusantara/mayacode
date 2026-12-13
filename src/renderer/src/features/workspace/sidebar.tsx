@@ -82,7 +82,7 @@ export function Sidebar(): React.JSX.Element {
       >
         <Boxes size={13} />
         <span className="truncate">Skills</span>
-        <span className="ml-auto text-[10.5px] text-ink-faint">{agenticway?.premiumSkillCount ?? 0} premium</span>
+        <span className="ml-auto text-[10.5px] text-ink-faint">{agenticway ? agenticway.premiumSkillCount + agenticway.lockedSkillCount : 0} premium</span>
       </button>
 
       <button

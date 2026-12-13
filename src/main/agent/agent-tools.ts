@@ -202,9 +202,26 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
     },
   });
 
+  const listSkills = tool({
+    name: 'list_skills',
+    description: 'List every known Mayaagenticway skill with access status and monthly price. Use this when deciding whether a task needs a locked premium skill.',
+    parameters: z.object({}),
+    execute: async () => {
+      if (context.bundle.skills.length === 0) {
+        return 'No skills are available.';
+      }
+      return context.bundle.skills
+        .map((skill) => {
+          const status = skill.access === 'free' ? 'free' : skill.access === 'owned' ? 'owned' : `locked, Rp ${(skill.priceIdr ?? 0).toLocaleString('id-ID')}/month`;
+          return `- ${skill.name} [${status}]: ${skill.description}`;
+        })
+        .join('\n');
+    },
+  });
+
   const loadSkill = tool({
     name: 'load_skill',
-    description: 'Load the full instructions of an installed Mayaagenticway skill by name.',
+    description: 'Load the full instructions of a free or owned Mayaagenticway skill by name. Locked skills cannot be loaded.',
     parameters: z.object({
       name: z.string().min(1).max(120),
     }),
@@ -338,6 +355,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
     runCommand,
     previewPage,
     ...buildGitTools({ projectRoot: context.projectRoot, runId: context.runId, approvals: context.approvals }),
+    listSkills,
     loadSkill,
   ];
 }

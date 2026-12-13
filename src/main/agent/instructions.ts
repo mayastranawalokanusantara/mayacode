@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { AgenticwayBundle } from './agenticway-loader';
+import type { AgenticwayBundle, SkillMeta } from './agenticway-loader';
 
 const MAX_INSTRUCTIONS = 90_000;
 const MAX_RULES = 55_000;
@@ -28,11 +28,27 @@ async function readProjectRules(projectPath: string): Promise<string> {
   }
 }
 
+function formatPrice(priceIdr: number): string {
+  return `Rp ${priceIdr.toLocaleString('id-ID')}/month`;
+}
+
+function skillStatus(skill: SkillMeta): string {
+  if (skill.access === 'free') {
+    return 'free';
+  }
+  if (skill.access === 'owned') {
+    return 'owned premium';
+  }
+  return `locked, ${formatPrice(skill.priceIdr ?? 0)}`;
+}
+
 function skillIndex(bundle: AgenticwayBundle): string {
   if (bundle.skills.length === 0) {
     return '';
   }
-  return bundle.skills.map((skill) => `- ${skill.name}: ${skill.description}`).join('\n');
+  return bundle.skills
+    .map((skill) => `- [${skillStatus(skill)}] ${skill.name}: ${skill.description}`)
+    .join('\n');
 }
 
 export async function buildInstructions(
@@ -52,6 +68,33 @@ export async function buildInstructions(
     ].join('\n'),
   );
 
+  if (bundle.installed && bundle.rules.trim().length > 0) {
+    sections.push(
+      [
+        '## Mayaagenticway global rules',
+        'These rules are sent on every model call and remain authoritative. Do not contradict them or claim they are unavailable.',
+        truncate(bundle.rules, MAX_RULES, 'Global rules'),
+      ].join('\n'),
+    );
+  } else {
+    sections.push(
+      '## Mayaagenticway global rules\nNo Mayaagenticway bundle is installed. Continue with the built in behavior and mention the missing bundle only when the user asks about rules.',
+    );
+  }
+
+  const index = skillIndex(bundle);
+  if (index.length > 0) {
+    sections.push(
+      [
+        '## Available skills',
+        'The catalog below is complete for this installation. Free skills and owned premium skills can be loaded. Locked skills cannot be loaded until purchased.',
+        'Call `load_skill` only for free or owned skills. Call `list_skills` when you need the full status list again.',
+        'If a task clearly matches a locked skill, mention its name and price and suggest opening the Skills page. Never pretend to use a locked skill and never invent a skill that is not listed.',
+        index,
+      ].join('\n'),
+    );
+  }
+
   sections.push(
     [
       '## Workspace',
@@ -61,27 +104,8 @@ export async function buildInstructions(
     ].join('\n'),
   );
 
-  if (bundle.installed && bundle.rules.trim().length > 0) {
-    sections.push(`## Mayaagenticway global rules\n${truncate(bundle.rules, MAX_RULES, 'Global rules')}`);
-  } else {
-    sections.push(
-      '## Mayaagenticway global rules\nNo Mayaagenticway bundle is installed. Continue with the built in behavior and mention the missing bundle only when the user asks about rules.',
-    );
-  }
-
   if (projectRules.trim().length > 0) {
     sections.push(`## Project rules\n${projectRules}`);
-  }
-
-  const index = skillIndex(bundle);
-  if (index.length > 0) {
-    sections.push(
-      [
-        '## Available skills',
-        'Call `load_skill` with a skill name when its full instructions are relevant.',
-        index,
-      ].join('\n'),
-    );
   }
 
   sections.push(
@@ -89,6 +113,7 @@ export async function buildInstructions(
       '## Tools and safety',
       '- `list_directory`, `read_file`, and `search_text` are read only.',
       '- `write_file` requires explicit user approval and is limited to the project root.',
+      '- `load_skill` loads free or owned skills only. Locked skills return a purchase gate.',
       '- Never attempt to read or write outside the project root, the .git directory, or binary files.',
       '- Cite paths relative to the project root.',
     ].join('\n'),

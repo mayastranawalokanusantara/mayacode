@@ -120,7 +120,7 @@ The Skills surface explains that premium skills require a Google account, expose
 
 ![Platform skills signed in](./screenshots/20-platform-skills-signed-in.png)
 
-A signed in account sees the premium catalog with the monthly price, trial badge, access window, and install action.
+A signed in account sees the complete premium catalog, including a locked flagship skill with its price. Owned skills expose install, update, and access window actions.
 
 ## 21. Premium skill installed
 

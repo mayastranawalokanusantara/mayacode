@@ -81,7 +81,7 @@ export function createPlatformActions(
           platformCatalog: {
             status,
             skills: [],
-            freeSkillCount: get().agenticway ? Math.max(0, get().agenticway!.skillCount - get().agenticway!.premiumSkillCount) : 0,
+            freeSkillCount: get().agenticway ? Math.max(0, get().agenticway!.skillCount - get().agenticway!.premiumSkillCount - get().agenticway!.lockedSkillCount) : 0,
             premiumSkillCount: 0,
             lastSyncAt: status.lastSyncAt,
           },

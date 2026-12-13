@@ -108,6 +108,7 @@ export async function compactSession(input: {
   model: string;
   contextWindow: number | null;
   reason: CompactionInfo['reason'];
+  globalRules?: string;
 }): Promise<CompactionResult> {
   if (!input.provider.apiKeyCipher) {
     throw new ServiceError('NO_API_KEY', `Add an API key for ${input.provider.name}`);
@@ -121,6 +122,10 @@ export async function compactSession(input: {
     ? Math.min(MAX_TRANSCRIPT_CHARS, Math.max(8_000, Math.floor(input.contextWindow * 2.2)))
     : 200_000;
   const transcript = buildTranscript(messages, budget);
+  const globalRules = (input.globalRules ?? '').trim();
+  const systemPrompt = globalRules.length > 0
+    ? `${COMPACTION_PROMPT}\n\n## Global rules that remain in force\n${globalRules.slice(0, 40_000)}`
+    : COMPACTION_PROMPT;
   const apiKey = decryptSecret(input.provider.apiKeyCipher);
   const client = createProviderClient(input.provider, apiKey, input.sessionId);
 
@@ -132,7 +137,7 @@ export async function compactSession(input: {
       temperature: 0.2,
       stream: false,
       messages: [
-        { role: 'system', content: COMPACTION_PROMPT },
+        { role: 'system', content: systemPrompt },
         { role: 'user', content: `Conversation transcript:\n\n${transcript}` },
       ],
     });
