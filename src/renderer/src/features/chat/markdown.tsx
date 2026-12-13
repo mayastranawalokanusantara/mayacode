@@ -1,14 +1,24 @@
-import { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Check, Copy } from 'lucide-react';
 
-function CodeBlock({ children, className }: { children?: React.ReactNode; className?: string }): React.JSX.Element {
+function languageOf(children: React.ReactNode): string {
+  const child = React.Children.toArray(children)[0];
+  if (!React.isValidElement(child)) {
+    return 'text';
+  }
+  const className = (child.props as { className?: string }).className ?? '';
+  return /language-([\w-]+)/.exec(className)?.[1] ?? 'text';
+}
+
+function CodeBlock({ children }: { children?: React.ReactNode }): React.JSX.Element {
   const [copied, setCopied] = useState(false);
-  const text = String(children ?? '').replace(/\n$/, '');
-  const language = /language-([\w-]+)/.exec(className ?? '')?.[1] ?? 'text';
+  const preRef = useRef<HTMLPreElement | null>(null);
+  const language = languageOf(children);
 
   async function copy(): Promise<void> {
+    const text = preRef.current?.innerText ?? '';
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -19,7 +29,7 @@ function CodeBlock({ children, className }: { children?: React.ReactNode; classN
   }
 
   return (
-    <div className="my-3 overflow-hidden rounded-lg border border-line bg-[var(--code-bg)]">
+    <div className="my-4 overflow-hidden rounded-lg border border-line bg-[var(--code-bg)]">
       <div className="flex h-8 items-center justify-between border-b border-line px-3">
         <span className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-ink-faint">{language}</span>
         <button
@@ -32,8 +42,8 @@ function CodeBlock({ children, className }: { children?: React.ReactNode; classN
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
-      <pre className="overflow-x-auto p-3 font-mono text-[12px] leading-[1.65]">
-        <code>{text}</code>
+      <pre ref={preRef} className="overflow-x-auto p-3.5 font-mono text-[12px] leading-[1.7]">
+        {children}
       </pre>
     </div>
   );
@@ -41,39 +51,51 @@ function CodeBlock({ children, className }: { children?: React.ReactNode; classN
 
 export function Markdown({ content }: { content: string }): React.JSX.Element {
   return (
-    <div className="text-[13.5px] leading-[1.7] text-ink">
+    <div className="markdown-body text-[13.5px] leading-[1.7] text-ink">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          p: ({ children }) => <p className="mb-2.5 last:mb-0">{children}</p>,
-          h1: ({ children }) => <h1 className="mb-2 mt-4 text-[17px] font-semibold tracking-[-0.01em]">{children}</h1>,
-          h2: ({ children }) => <h2 className="mb-2 mt-4 text-[15px] font-semibold">{children}</h2>,
-          h3: ({ children }) => <h3 className="mb-1.5 mt-3 text-[13.5px] font-semibold">{children}</h3>,
-          ul: ({ children }) => <ul className="mb-2.5 list-disc space-y-1 pl-5">{children}</ul>,
-          ol: ({ children }) => <ol className="mb-2.5 list-decimal space-y-1 pl-5">{children}</ol>,
-          li: ({ children }) => <li className="leading-[1.65]">{children}</li>,
+          p: ({ children }) => <p className="mb-3 last:mb-0">{children}</p>,
+          h1: ({ children }) => <h1 className="mb-2.5 mt-5 text-[18px] font-semibold tracking-[-0.02em]">{children}</h1>,
+          h2: ({ children }) => <h2 className="mb-2 mt-5 text-[15.5px] font-semibold tracking-[-0.01em]">{children}</h2>,
+          h3: ({ children }) => <h3 className="mb-1.5 mt-4 text-[13.5px] font-semibold">{children}</h3>,
+          ul: ({ children }) => <ul className="mb-3 list-disc space-y-1.5 pl-5">{children}</ul>,
+          ol: ({ children }) => <ol className="mb-3 list-decimal space-y-1.5 pl-5">{children}</ol>,
+          li: ({ children }) => <li className="leading-[1.7] [&>p]:mb-1 [&>p]:last:mb-0">{children}</li>,
           a: ({ children, href }) => (
-            <a href={href} className="underline decoration-line-strong underline-offset-2 hover:decoration-ink" target="_blank" rel="noreferrer">
+            <a
+              href={href}
+              className="underline decoration-line-strong underline-offset-2 hover:decoration-ink"
+              target="_blank"
+              rel="noreferrer"
+            >
               {children}
             </a>
           ),
           blockquote: ({ children }) => (
-            <blockquote className="my-2 border-l-2 border-line-strong pl-3 text-ink-muted">{children}</blockquote>
+            <blockquote className="my-3 border-l-2 border-line-strong py-0.5 pl-3 text-ink-muted">{children}</blockquote>
+          ),
+          hr: () => <hr className="my-5 border-line" />,
+          img: ({ src, alt }) => (
+            <img src={src} alt={alt ?? ''} className="my-3 max-h-[360px] max-w-full rounded-lg border border-line" />
           ),
           table: ({ children }) => (
-            <div className="my-3 overflow-x-auto rounded-lg border border-line">
+            <div className="my-4 overflow-x-auto rounded-lg border border-line">
               <table className="w-full border-collapse text-[12.5px]">{children}</table>
             </div>
           ),
-          th: ({ children }) => <th className="border-b border-line px-2.5 py-1.5 text-left font-medium">{children}</th>,
-          td: ({ children }) => <td className="border-b border-line px-2.5 py-1.5 align-top last:border-b-0">{children}</td>,
-          code: ({ className, children }) =>
-            className?.includes('language-') ? (
-              <CodeBlock className={className}>{children}</CodeBlock>
-            ) : (
-              <code className="rounded bg-[var(--code-bg)] px-1 py-0.5 font-mono text-[12px]">{children}</code>
-            ),
-          pre: ({ children }) => <>{children}</>,
+          th: ({ children }) => (
+            <th className="border-b border-line bg-surface px-2.5 py-2 text-left font-medium">{children}</th>
+          ),
+          td: ({ children }) => (
+            <td className="border-b border-line px-2.5 py-2 align-top last:border-b-0">{children}</td>
+          ),
+          pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
+          code: ({ className, children }) => (
+            <code className={`rounded bg-[var(--code-bg)] px-1 py-0.5 font-mono text-[12px] ${className ?? ''}`}>
+              {children}
+            </code>
+          ),
         }}
       >
         {content}

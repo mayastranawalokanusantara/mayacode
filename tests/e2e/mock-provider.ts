@@ -197,21 +197,23 @@ export class MockProvider {
       const wantsPreview = isPreviewPrompt && !hasToolAfterUser;
       const wantsCommand = isCommandPrompt && !hasToolAfterUser;
       const wantsSkill = /read the mock skill/i.test(userText) && !hasToolAfterUser;
-      const content = hasToolResult
-        ? /read the mock skill/i.test(userText)
-          ? 'Skill applied.'
-          : isPreviewPrompt
-            ? 'Preview ready.'
-            : isCommandPrompt
-              ? 'Command finished.'
-              : 'Write request handled.'
-        : largeContext
-          ? 'Context marked.'
-          : /continue after compaction/i.test(userText)
-            ? 'Compaction complete.'
-            : hasImageContent(messages)
-              ? 'The image is red.'
-              : 'Hello from the mock provider.';
+      const content = /render markdown/i.test(userText)
+        ? '# Tree diagram\n\n```\nproject\n├── src\n│   └── main.ts\n└── README.md\n```\n\n- first item\n- second item'
+        : hasToolResult
+          ? /read the mock skill/i.test(userText)
+            ? 'Skill applied.'
+            : isPreviewPrompt
+              ? 'Preview ready.'
+              : isCommandPrompt
+                ? 'Command finished.'
+                : 'Write request handled.'
+          : largeContext
+            ? 'Context marked.'
+            : /continue after compaction/i.test(userText)
+              ? 'Compaction complete.'
+              : hasImageContent(messages)
+                ? 'The image is red.'
+                : 'Hello from the mock provider.';
 
       startStream(response);
       writeEvent(response, {

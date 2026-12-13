@@ -202,3 +202,10 @@ Settings > Safety has one master switch for every action plus granular toggles f
 ![Always allow chat](./screenshots/33-always-allow-chat.png)
 
 After enabling Always Allow, the agent writes and runs commands without an approval dialog. The action and result remain visible in chat, and Ask every time restores prompts.
+
+
+## 34. Markdown code block rendering
+
+![Markdown code block rendering](./screenshots/34-markdown-code-block.png)
+
+Fenced blocks without a language render as real code blocks with preserved line breaks, tree characters, a language label, and a copy action. Inline code stays compact.

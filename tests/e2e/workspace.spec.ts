@@ -223,6 +223,16 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByRole('img', { name: 'Preview screenshot' })).toBeVisible();
     await screenshot(window, '17-preview-capture.png');
 
+    await composer.fill('render markdown');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByRole('heading', { name: 'Tree diagram' })).toBeVisible();
+    const codeBlock = window.locator('.markdown-body pre').last();
+    await expect(codeBlock).toBeVisible();
+    expect(await codeBlock.innerText()).toContain('project\n├── src');
+    await expect(window.getByRole('button', { name: 'Copy code' }).last()).toBeVisible();
+    await screenshot(window, '34-markdown-code-block.png');
+
     await composer.fill('read the mock skill');
     await window.getByRole('button', { name: 'Send message' }).click();
     await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible({ timeout: 20_000 });

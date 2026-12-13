@@ -178,3 +178,19 @@
     transform: none;
   }
 }
+
+.markdown-body pre code {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.markdown-body pre {
+  margin: 0;
+}
+
+.markdown-body input[type='checkbox'] {
+  accent-color: #111111;
+}

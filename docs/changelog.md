@@ -25,6 +25,7 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - Installer and build output now use a compact step list, live progress bars, one timestamped log file, and a concise final summary.
 - Skill loading now shows `reading skill <name>` and hides the skill body from the chat; the model still receives the full instructions.
 - Approval dialogs now offer Always Allow for file changes and terminal commands. Settings > Safety saves each toggle immediately, includes a master switch for every action, and applies changes to the current run through live preference reads.
+- Markdown fenced code blocks without a language now render as true blocks, preserve directory trees and line breaks, and expose a copy action. Chat spacing for headings, lists, tables, and quotes is improved.
 - The center pane now routes text to Monaco and non-code files to a dedicated viewer.
 - Code and text viewing stay free. Non-code viewers and document attachments require the workspace pack. Image paste for coding context stays free.
 - Content Security Policy allows local blob media while keeping scripts self-only.
