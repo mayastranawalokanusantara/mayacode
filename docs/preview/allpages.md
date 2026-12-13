@@ -133,3 +133,52 @@ The signed bundle is verified and extracted into the App Data premium directory.
 ![Premium access revoked](./screenshots/22-platform-skills-revoked.png)
 
 After platform sync reports no active entitlement, the skill directory is removed, the card returns to the trial path, and the agent index drops the skill.
+
+
+## 23. Staged document attachment
+
+![Staged document attachment](./screenshots/23-docx-attachment.png)
+
+A DOCX is staged in the private temp area and shown as a chip in the composer. The agent can list it and copy it into the project with `save_attachment` after approval.
+
+## 24. PDF viewer
+
+![PDF viewer](./screenshots/24-pdf-viewer.png)
+
+PDF pages render locally with page navigation and zoom. The file stays in the project and is never uploaded.
+
+## 25. DOCX viewer
+
+![DOCX viewer](./screenshots/25-docx-viewer.png)
+
+DOCX headings, paragraphs, and tables render in the center pane with the original page width.
+
+## 26. PPTX viewer
+
+![PPTX viewer](./screenshots/26-pptx-viewer.png)
+
+Slides are parsed locally with text, shape order, and embedded images. Complex charts and transitions are omitted by design.
+
+## 27. Spreadsheet viewer
+
+![Spreadsheet viewer](./screenshots/27-spreadsheet-viewer.png)
+
+XLSX, XLS, CSV, and TSV files open as a sheet table with row and column counts.
+
+## 28. Image viewer
+
+![Image viewer](./screenshots/28-image-viewer.png)
+
+PNG, JPEG, WebP, GIF, AVIF, and BMP images render locally with object contain scaling.
+
+## 29. Audio viewer
+
+![Audio viewer](./screenshots/29-audio-viewer.png)
+
+Local audio plays through the native controls with metadata preloading. Video uses the same local blob path.
+
+## 30. Paid viewer gate
+
+![Paid viewer gate](./screenshots/30-viewer-paywall.png)
+
+A locked non-code file shows the workspace price, trial state, wallet kitten, and a direct path to the Skills page. Code and text stay free.

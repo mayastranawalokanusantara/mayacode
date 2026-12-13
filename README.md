@@ -1,6 +1,6 @@
 # Mayacode
 
-Mayacode is a monochrome, local first AI coding harness for Linux. It pairs a project explorer with a focused chat surface and a read only source viewer, so you can read the real code while talking to a model in the same window.
+Mayacode is a monochrome, local first AI coding harness for Linux. It pairs a project explorer with a focused chat surface and a read only viewer, so you can read real code, documents, and media while talking to a model in the same window.
 
 - The left rail always shows the opened project.
 - With no file open, chat takes the center.
@@ -17,13 +17,15 @@ More states, including dark theme and the split viewer, live in the [visual cata
 
 ## Status
 
-Version 0.3.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is planned for the next release.
+Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is planned for the next release.
 
 ## Features
 
 - Open any local folder and browse it with a lazy, read only explorer.
 - Read source with Monaco in a dedicated viewer without leaving the conversation.
-- Chat with streaming output, tool activity rows, Markdown rendering, and clipboard image paste.
+- Chat with streaming output, tool activity rows, Markdown rendering, clipboard image paste, file picker, and drag and drop attachments.
+- Stage attachments in a private temp area and copy them into the project with explicit approval through `save_attachment`.
+- Preview PDF, DOCX, PPTX, XLSX, CSV, images, video, and audio in the center pane.
 - Per turn token counts, a live context usage bar, and a manual Compact action.
 - Automatic context compaction near the model window limit with a complete structured handoff.
 - No artificial assistant turn cap. Provider limits and the stop control govern run length.
@@ -38,16 +40,21 @@ Version 0.3.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Start a seven day trial only when you press Try, then install the signed bundle while access is active.
 - Remove premium skills automatically when access expires, is revoked, or the account signs out.
 - List every known skill in the agent instructions and `list_skills`, with locked premium skills priced and unloadable.
+- Paid Document and Media Workspace pack unlocks every non-code viewer and document attachment action. Code and text viewing, plus screenshot paste for coding context, stay free.
 
 ## Premium skills
 
 Premium skills are sold on Mayacode Platform, a closed control plane. The desktop app never contains the premium skill source. Open Skills from the title bar, sign in with Google in the system browser, then install any skill with active access.
 
+The Document and Media Workspace pack is the entitlement for PDF, DOCX, PPTX, XLSX, CSV, image, video, and audio viewers. It also unlocks document attachments. Image paste for coding screenshots stays free, and code or text files always open without a subscription.
+
+Current launch catalog includes PRD Master, Everything Workflow, LaTeX Engineering, Scopus Writing, DOCX Editing, the verification flagship, and the workspace pack alongside the earlier premium skills.
+
 ```text
 ${XDG_DATA_HOME:-$HOME/.local/share}/mayacode/premium-skills
 ```
 
-The app verifies the size, SHA-256, ZIP structure, and paths before extracting. Entitlement sync runs at launch, on window focus, and every six hours. Expired, revoked, or signed out skills are removed at the next sync.
+The app verifies the size, SHA-256, ZIP structure, and paths before extracting. Entitlement sync runs at launch, on window focus, and every six hours. Expired, revoked, or signed out skills are removed at the next sync. The workspace entitlement is cached with the catalog so the paid viewers keep working offline until the access window ends.
 
 Set the platform origin for local development or a private deployment:
 
@@ -150,6 +157,8 @@ The application never embeds the rules. If the bundle is missing, Mayacode still
 - Surgical `apply_patch` edits, Git status/diff/log/commit tools, and lightweight symbol search without a language server.
 - Local page preview uses the bundled Electron Chromium, captures a screenshot, DOM text, and console warnings.
 - Read-only command prefixes can be trusted in Settings to reduce approval friction while keeping writes and commits guarded.
+- Attachments are staged with 0600 permissions, sanitized names, and a 25 MB per-file limit. Document attachments and non-code viewers require the workspace entitlement.
+- PDF, DOCX, PPTX, spreadsheets, images, video, and audio render locally. User files are never uploaded to a third party and macros are not executed.
 - Linux is the supported package today. Windows terminal, path, icon, NSIS, build, and install scaffolding is present for the next release.
 - Every write shows an expanded line diff. Additions use translucent green, removals use translucent red, and other tool output stays collapsed.
 - Logs redact bearer tokens and key shaped strings.
@@ -170,7 +179,7 @@ Design decisions and contracts live in [`docs/prds`](./docs/prds).
 
 ## Testing
 
-Unit tests run with Vitest. End to end tests launch the real Electron window with Playwright against a local mock provider, so no credentials are required in CI. Visual evidence is stored under `docs/preview`.
+Unit tests run with Vitest. End to end tests launch the real Electron window with Playwright against a local mock provider and a fake platform, so no credentials are required in CI. The suite covers paid and locked viewers, attachment staging, PDF, DOCX, PPTX, spreadsheet, image, audio, and viewer paywall states. Visual evidence is stored under `docs/preview`.
 
 ```bash
 npm test

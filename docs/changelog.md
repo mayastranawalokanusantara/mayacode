@@ -2,6 +2,30 @@
 
 All notable changes to Mayacode are documented here. The format follows Keep a Changelog and the project uses semantic versioning.
 
+## 0.4.0 - 2026-12-13
+
+### Added
+
+- File picker, drag and drop, and clipboard attachments with a 25 MB per-file and 100 MB per-message limit.
+- Private temp staging with sanitized names, 0600 permissions, and seven day cleanup.
+- `list_attachments` and `save_attachment` agent tools with explicit copy approval and project path guarding.
+- Persisted attachment metadata and chips in chat messages.
+- PDF viewer with page navigation and zoom.
+- DOCX viewer with local document rendering.
+- PPTX viewer with local slide parsing, text, shapes, and embedded images.
+- XLSX and CSV viewer with a sheet table.
+- Image, video, and audio viewers with local blob playback.
+- Document and Media Workspace entitlement gate with a paywall and monthly price.
+- Wallet kitten mascot across skills pricing, checkout, landing, and viewer paywall.
+- End to end fixtures and coverage for attachment staging, PDF, DOCX, PPTX, spreadsheet, image, audio, and locked viewer states.
+
+### Changed
+
+- The center pane now routes text to Monaco and non-code files to a dedicated viewer.
+- Code and text viewing stay free. Non-code viewers and document attachments require the workspace pack. Image paste for coding context stays free.
+- Content Security Policy allows local blob media while keeping scripts self-only.
+- Preview catalogue now includes the paid viewer and attachment states.
+
 ## 0.3.0 - 2026-12-13
 
 ### Added
