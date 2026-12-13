@@ -1,13 +1,13 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-12-13T05:13:35Z
+Generated at: 2026-12-13T07:20:03Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: 04a430a
+Commit: 07157ce
 Version: 0.4.0
-Files: 186
-Total bytes: 685915
+Files: 187
+Total bytes: 695372
 Regenerate: bash scripts/sh/generate-listing.sh
 ================================================================================
 
@@ -184,26 +184,27 @@ TABLE OF CONTENTS
 164. src/renderer/src/stores/store.ts
 165. src/renderer/src/stores/types.ts
 166. src/renderer/src/styles/globals.css
-167. tests/e2e/env.d.ts
-168. tests/e2e/fake-platform.ts
-169. tests/e2e/helpers.ts
-170. tests/e2e/mock-provider.ts
-171. tests/e2e/platform.spec.ts
-172. tests/e2e/workspace.spec.ts
-173. tests/unit/agent.test.ts
-174. tests/unit/attachments.test.ts
-175. tests/unit/command-policy.test.ts
-176. tests/unit/db.test.ts
-177. tests/unit/diff.test.ts
-178. tests/unit/files.test.ts
-179. tests/unit/git.test.ts
-180. tests/unit/patch.test.ts
-181. tests/unit/platform-client.test.ts
-182. tests/unit/platform.test.ts
-183. tests/unit/preview-policy.test.ts
-184. tests/unit/providers.test.ts
-185. tests/unit/symbols.test.ts
-186. tests/unit/terminal.test.ts
+167. tests/unit/settings.test.ts
+168. tests/e2e/env.d.ts
+169. tests/e2e/fake-platform.ts
+170. tests/e2e/helpers.ts
+171. tests/e2e/mock-provider.ts
+172. tests/e2e/platform.spec.ts
+173. tests/e2e/workspace.spec.ts
+174. tests/unit/agent.test.ts
+175. tests/unit/attachments.test.ts
+176. tests/unit/command-policy.test.ts
+177. tests/unit/db.test.ts
+178. tests/unit/diff.test.ts
+179. tests/unit/files.test.ts
+180. tests/unit/git.test.ts
+181. tests/unit/patch.test.ts
+182. tests/unit/platform-client.test.ts
+183. tests/unit/platform.test.ts
+184. tests/unit/preview-policy.test.ts
+185. tests/unit/providers.test.ts
+186. tests/unit/symbols.test.ts
+187. tests/unit/terminal.test.ts
 ================================================================================
 
 ================================================================================
@@ -245,7 +246,7 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Discover models at runtime from the provider model list.
 - Keep projects, sessions, messages, providers, and preferences in SQLite.
 - Switch between monochrome light and dark themes.
-- Approve every agent file write explicitly.
+- Approve agent file writes explicitly, or enable Always Allow for file changes and terminal commands from the approval dialog or Settings > Safety.
 - Load Mayaagenticway rules and skills without vendoring them into this repository.
 - Sign in with Google through Mayacode Platform and browse premium skills with monthly prices.
 - Start a seven day trial only when you press Try, then install the signed bundle while access is active.
@@ -820,6 +821,7 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - The app icon and in-app mark now use the platform triangle inverted: black downward triangle outline on a white tile.
 - Installer and build output now use a compact step list, live progress bars, one timestamped log file, and a concise final summary.
 - Skill loading now shows `reading skill <name>` and hides the skill body from the chat; the model still receives the full instructions.
+- Approval dialogs now offer Always Allow for file changes and terminal commands, with persistent settings and a reset action under Settings > Safety.
 - The center pane now routes text to Monaco and non-code files to a dedicated viewer.
 - Code and text viewing stay free. Non-code viewers and document attachments require the workspace pack. Image paste for coding context stays free.
 - Content Security Policy allows local blob media while keeping scripts self-only.
@@ -3466,7 +3468,7 @@ import {
 } from '../db/repositories/sessions.repository';
 import { findProviderRecord } from '../db/repositories/providers.repository';
 import { findCachedModel } from '../db/repositories/provider-models.repository';
-import { getPreferences } from '../settings/settings.service';
+import { getPreferences, updatePreferences } from '../settings/settings.service';
 import { decryptSecret } from '../providers/key-vault';
 import { createProviderClient } from '../providers/client.factory';
 import { ServiceError } from '../errors';
@@ -3689,6 +3691,8 @@ export class AgentRuntime {
       attachments,
       attachmentRoot: paths.attachmentsTemp,
       trustedCommands: prefs.trustedCommands,
+      autoApproveFileChanges: prefs.autoApproveFileChanges,
+      autoApproveCommands: prefs.autoApproveCommands,
       emitTerminalOutput: (toolId, stream, chunk) => {
         this.emit({ runId, sessionId: session.id, type: 'terminal_output', toolId, stream, chunk });
       },
@@ -3723,8 +3727,16 @@ export class AgentRuntime {
     run.controller.abort();
   }
 
-  respondToApproval(approvalId: string, approved: boolean): void {
-    this.approvals.respond(approvalId, approved);
+  respondToApproval(approvalId: string, approved: boolean, alwaysAllow = false): void {
+    const request = this.approvals.respond(approvalId, approved);
+    if (!approved || !alwaysAllow || !request) {
+      return;
+    }
+    if (request.kind === 'command') {
+      updatePreferences(this.db, { autoApproveCommands: true });
+      return;
+    }
+    updatePreferences(this.db, { autoApproveFileChanges: true });
   }
 
   async compactNow(sessionId: string): Promise<{ summary: string; estimatedTokens: number }> {
@@ -3963,6 +3975,8 @@ export type ToolContext = {
   attachments: FileAttachment[];
   attachmentRoot: string;
   trustedCommands: string[];
+  autoApproveFileChanges: boolean;
+  autoApproveCommands: boolean;
   emitTerminalOutput?: (toolId: string, stream: TerminalStream, chunk: string) => void;
   emitPreviewImage?: (toolId: string, dataUrl: string) => void;
 };
@@ -4061,7 +4075,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
   const writeFile = tool({
     name: 'write_file',
     description:
-      'Write a UTF-8 file inside the project. The user must approve each write. Prefer minimal, focused files.',
+      'Write a UTF-8 file inside the project. The user must approve each write unless Always Allow is enabled. Prefer minimal, focused files.',
     parameters: z.object({
       path: z.string().min(1).max(400),
       content: z.string().max(400_000),
@@ -4070,7 +4084,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
       try {
         const previous = await readExistingText(context.projectRoot, path);
         const diff = buildUnifiedDiff(previous ?? '', content, path);
-        const approved = await context.approvals.request(context.runId, path, content, diff);
+        const approved = context.autoApproveFileChanges || (await context.approvals.request(context.runId, path, content, diff));
         if (!approved) {
           return 'The user denied this write request.';
         }
@@ -4190,12 +4204,9 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
       try {
         const source = attachmentFilePath(context.attachmentRoot, attachment);
         const info = await stat(source);
-        const approved = await context.approvals.requestFileCopy(
-          context.runId,
-          path,
-          attachment.name,
-          info.size,
-        );
+        const approved =
+          context.autoApproveFileChanges ||
+          (await context.approvals.requestFileCopy(context.runId, path, attachment.name, info.size));
         if (!approved) {
           return 'The user denied this file copy.';
         }
@@ -4215,7 +4226,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
   const applyPatch = tool({
     name: 'apply_patch',
     description:
-      'Apply surgical text edits to an existing file. Each edit replaces exact oldText with newText. oldText must match once unless replaceAll is true. Requires approval and shows a diff. Prefer this over rewriting a whole file.',
+      'Apply surgical text edits to an existing file. Each edit replaces exact oldText with newText. oldText must match once unless replaceAll is true. Requires approval unless Always Allow is enabled. Prefer this over rewriting a whole file.',
     parameters: z.object({
       path: z.string().min(1).max(400),
       edits: z
@@ -4240,7 +4251,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
           return `Error: ${result.error}`;
         }
         const diff = buildUnifiedDiff(previous, result.content, path);
-        const approved = await context.approvals.request(context.runId, path, result.content, diff);
+        const approved = context.autoApproveFileChanges || (await context.approvals.request(context.runId, path, result.content, diff));
         if (!approved) {
           return 'The user denied this patch.';
         }
@@ -4255,7 +4266,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
   const runCommand = tool({
     name: 'run_command',
     description:
-      'Run a shell command inside the project. Every command requires explicit user approval. Uses bash on Linux, zsh on macOS, and PowerShell on Windows. Output is capped and the command is killed after the timeout.',
+      'Run a shell command inside the project. Commands require explicit approval unless Always Allow or a trusted prefix matches. Uses bash on Linux, zsh on macOS, and PowerShell on Windows. Output is capped and the command is killed after the timeout.',
     parameters: z.object({
       command: z.string().min(1).max(4000).describe('Shell command to run.'),
       cwd: z.string().max(400).optional().describe('Relative directory inside the project. Defaults to the root.'),
@@ -4277,7 +4288,13 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
         }
       }
       const displayCwd = relative(context.projectRoot, directory).split('\\').join('/') || '.';
-      const autoApproved = isTrustedCommand(command, context.trustedCommands);
+      const trusted = isTrustedCommand(command, context.trustedCommands);
+      const autoApproved = context.autoApproveCommands || trusted;
+      const approvalLabel = context.autoApproveCommands
+        ? 'auto-approved always allow'
+        : trusted
+          ? 'auto-approved read-only'
+          : 'approved by user';
       if (!autoApproved) {
         const approved = await context.approvals.requestCommand(context.runId, command, displayCwd, timeout);
         if (!approved) {
@@ -4296,7 +4313,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
         });
         const summary = [
           `$ ${result.command}`,
-          `exit ${result.exitCode} · ${(result.durationMs / 1000).toFixed(1)}s · cwd ${displayCwd} · ${autoApproved ? 'auto-approved read-only' : 'approved by user'}`,
+          `exit ${result.exitCode} · ${(result.durationMs / 1000).toFixed(1)}s · cwd ${displayCwd} · ${approvalLabel}`,
           result.timedOut ? 'status: timed out' : '',
           result.aborted ? 'status: aborted' : '',
           result.truncated ? 'output: truncated' : '',
@@ -4610,6 +4627,7 @@ type Pending = {
   resolve: (approved: boolean) => void;
   timer: NodeJS.Timeout;
   runId: string;
+  request: ApprovalRequest;
 };
 
 const APPROVAL_TIMEOUT_MS = 120_000;
@@ -4625,7 +4643,7 @@ export class ApprovalBridge {
         this.pending.delete(payload.approvalId);
         resolve(false);
       }, APPROVAL_TIMEOUT_MS);
-      this.pending.set(payload.approvalId, { resolve, timer, runId: payload.runId });
+      this.pending.set(payload.approvalId, { resolve, timer, runId: payload.runId, request: payload });
       this.emit(payload);
     });
   }
@@ -4674,14 +4692,15 @@ export class ApprovalBridge {
     });
   }
 
-  respond(approvalId: string, approved: boolean): void {
+  respond(approvalId: string, approved: boolean): ApprovalRequest | null {
     const entry = this.pending.get(approvalId);
     if (!entry) {
-      return;
+      return null;
     }
     clearTimeout(entry.timer);
     this.pending.delete(approvalId);
     entry.resolve(approved);
+    return entry.request;
   }
 
   cancelRun(runId: string): void {
@@ -6672,6 +6691,7 @@ const compactSchema = z.object({
 const approvalSchema = z.object({
   approvalId: z.string().min(1).max(200),
   approved: z.boolean(),
+  alwaysAllow: z.boolean().optional(),
 });
 
 export function broadcastApprovalRequest(request: ApprovalRequest): void {
@@ -6723,7 +6743,7 @@ export function registerChatIpc(
   ipcMain.handle(IPC.approvalResponse, (_event, raw) =>
     asIpc(() => {
       const input = parseInput(approvalSchema, raw);
-      runtime.respondToApproval(input.approvalId, input.approved);
+      runtime.respondToApproval(input.approvalId, input.approved, input.alwaysAllow ?? false);
       return null;
     }),
   );
@@ -7084,6 +7104,8 @@ const themeSchema = z.enum(['system', 'light', 'dark']);
 const patchSchema = z.object({
   theme: themeSchema.optional(),
   trustedCommands: z.array(z.string().max(200)).max(50).optional(),
+  autoApproveFileChanges: z.boolean().optional(),
+  autoApproveCommands: z.boolean().optional(),
   defaultProviderId: z.string().max(200).nullable().optional(),
   defaultModel: z.string().max(200).nullable().optional(),
   lastProjectId: z.string().max(200).nullable().optional(),
@@ -10275,6 +10297,8 @@ export const DEFAULT_TRUSTED_COMMANDS = ['git status', 'git log --oneline', 'pwd
 export const DEFAULT_PREFERENCES: Preferences = {
   theme: 'system',
   trustedCommands: DEFAULT_TRUSTED_COMMANDS,
+  autoApproveFileChanges: false,
+  autoApproveCommands: false,
   defaultProviderId: null,
   defaultModel: null,
   lastProjectId: null,
@@ -10287,6 +10311,16 @@ function asTheme(value: string | null): ThemeMode {
 
 function asNullable(value: string | null): string | null {
   return value && value.trim().length > 0 ? value : null;
+}
+
+function asBoolean(value: string | null, fallback = false): boolean {
+  if (value === 'true') {
+    return true;
+  }
+  if (value === 'false') {
+    return false;
+  }
+  return fallback;
 }
 
 function asTrustedCommands(value: string | null): string[] {
@@ -10309,6 +10343,8 @@ export function getPreferences(db: Database): Preferences {
   return {
     theme: asTheme(raw['theme'] ?? null),
     trustedCommands: asTrustedCommands(raw['trustedCommands'] ?? null),
+    autoApproveFileChanges: asBoolean(raw['autoApproveFileChanges'] ?? null),
+    autoApproveCommands: asBoolean(raw['autoApproveCommands'] ?? null),
     defaultProviderId: asNullable(raw['defaultProviderId'] ?? null),
     defaultModel: asNullable(raw['defaultModel'] ?? null),
     lastProjectId: asNullable(raw['lastProjectId'] ?? null),
@@ -10323,6 +10359,8 @@ export function updatePreferences(db: Database, patch: Partial<Preferences>): Pr
   }
   writePreference(db, 'theme', next.theme);
   writePreference(db, 'trustedCommands', JSON.stringify(next.trustedCommands));
+  writePreference(db, 'autoApproveFileChanges', String(next.autoApproveFileChanges));
+  writePreference(db, 'autoApproveCommands', String(next.autoApproveCommands));
   writePreference(db, 'defaultProviderId', next.defaultProviderId ?? '');
   writePreference(db, 'defaultModel', next.defaultModel ?? '');
   writePreference(db, 'lastProjectId', next.lastProjectId ?? '');
@@ -10662,8 +10700,8 @@ const bridge: MayacodeBridge = {
     stop: (runId: string): Promise<IpcResult<null>> => ipcRenderer.invoke(IPC.chatStop, runId),
     compact: (sessionId: string): Promise<IpcResult<{ summary: string; estimatedTokens: number }>> =>
       ipcRenderer.invoke(IPC.chatCompact, { sessionId }),
-    respondToApproval: (approvalId: string, approved: boolean): Promise<IpcResult<null>> =>
-      ipcRenderer.invoke(IPC.approvalResponse, { approvalId, approved }),
+    respondToApproval: (approvalId: string, approved: boolean, alwaysAllow = false): Promise<IpcResult<null>> =>
+      ipcRenderer.invoke(IPC.approvalResponse, { approvalId, approved, alwaysAllow }),
     onEvent: (listener: (event: ChatStreamEvent) => void): Unsubscribe => subscribe(IPC.chatEvent, listener),
     onApproval: (listener: (request: ApprovalRequest) => void): Unsubscribe =>
       subscribe(IPC.approvalRequest, listener),
@@ -10793,7 +10831,7 @@ export type MayacodeBridge = {
     ): Promise<IpcResult<{ runId: string }>>;
     stop(runId: string): Promise<IpcResult<null>>;
     compact(sessionId: string): Promise<IpcResult<{ summary: string; estimatedTokens: number }>>;
-    respondToApproval(approvalId: string, approved: boolean): Promise<IpcResult<null>>;
+    respondToApproval(approvalId: string, approved: boolean, alwaysAllow?: boolean): Promise<IpcResult<null>>;
     onEvent(listener: (event: ChatStreamEvent) => void): Unsubscribe;
     onApproval(listener: (request: ApprovalRequest) => void): Unsubscribe;
     onToolActivity(listener: (tool: ToolActivity) => void): Unsubscribe;
@@ -11006,6 +11044,8 @@ export type ResolvedTheme = 'light' | 'dark';
 export type Preferences = {
   theme: ThemeMode;
   trustedCommands: string[];
+  autoApproveFileChanges: boolean;
+  autoApproveCommands: boolean;
   defaultProviderId: string | null;
   defaultModel: string | null;
   lastProjectId: string | null;
@@ -11747,6 +11787,7 @@ export {};
 ================================================================================
 FILE: src/renderer/src/features/approvals/approval-dialog.tsx
 --------------------------------------------------------------------------------
+import { useEffect, useState } from 'react';
 import { Files, ShieldAlert, Terminal } from 'lucide-react';
 import type { ApprovalRequest } from '@shared/contracts/chat.contract';
 import { useWorkspaceStore } from '../../stores/store';
@@ -11755,8 +11796,13 @@ import { DiffView } from '../chat/diff-view';
 
 export function ApprovalDialog({ request }: { request: ApprovalRequest }): React.JSX.Element {
   const respond = useWorkspaceStore((state) => state.respondApproval);
+  const [alwaysAllow, setAlwaysAllow] = useState(false);
   const isCommand = request.kind === 'command';
   const isCopy = request.kind === 'file_copy';
+
+  useEffect(() => {
+    setAlwaysAllow(false);
+  }, [request.approvalId]);
 
   return (
     <div
@@ -11827,6 +11873,25 @@ export function ApprovalDialog({ request }: { request: ApprovalRequest }): React
           </pre>
         )}
 
+        <div className="border-b border-line px-5 py-3">
+          <label className="flex cursor-pointer items-start gap-2.5 text-[11px] leading-relaxed text-ink-muted">
+            <input
+              type="checkbox"
+              checked={alwaysAllow}
+              onChange={(event) => setAlwaysAllow(event.target.checked)}
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded-[4px] border-line accent-[#111111]"
+            />
+            <span>
+              <span className="font-medium text-ink">
+                {isCommand ? 'Always allow terminal commands' : 'Always allow file changes'}
+              </span>
+              {isCommand
+                ? ' Commands will run without this dialog in every project. You can turn this off in Settings > Safety.'
+                : ' Writes, patches, and attachment copies will run without this dialog. The project path guard stays active. You can turn this off in Settings > Safety.'}
+            </span>
+          </label>
+        </div>
+
         <div className="flex justify-end gap-2 px-5 py-3.5">
           <button
             type="button"
@@ -11837,7 +11902,7 @@ export function ApprovalDialog({ request }: { request: ApprovalRequest }): React
           </button>
           <button
             type="button"
-            onClick={() => void respond(true)}
+            onClick={() => void respond(true, alwaysAllow)}
             className="h-8 rounded-md bg-inverse px-3 text-[12.5px] font-medium text-inverse-text transition-opacity hover:opacity-90"
           >
             {isCommand ? 'Run command' : isCopy ? 'Approve copy' : 'Approve write'}
@@ -13832,14 +13897,50 @@ import { useEffect, useState } from 'react';
 import { call, errorMessage } from '../../lib/bridge';
 import { useWorkspaceStore } from '../../stores/store';
 
+function Toggle({
+  checked,
+  onChange,
+  title,
+  description,
+  warning,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  title: string;
+  description: string;
+  warning?: string;
+}): React.JSX.Element {
+  return (
+    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-canvas px-4 py-3">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        className="mt-0.5 h-4 w-4 shrink-0 rounded-[4px] border-line accent-[#111111]"
+      />
+      <span className="min-w-0">
+        <span className="block text-[12px] font-medium text-ink">{title}</span>
+        <span className="mt-0.5 block text-[11px] leading-relaxed text-ink-muted">{description}</span>
+        {warning ? <span className="mt-1 block text-[10.5px] leading-relaxed text-danger">{warning}</span> : null}
+      </span>
+    </label>
+  );
+}
+
 export function SafetyPanel(): React.JSX.Element {
   const pushNotice = useWorkspaceStore((state) => state.pushNotice);
   const [commands, setCommands] = useState('');
+  const [autoFile, setAutoFile] = useState(false);
+  const [autoCommands, setAutoCommands] = useState(false);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     call(window.mayacode.settings.get())
-      .then((preferences) => setCommands(preferences.trustedCommands.join('\n')))
+      .then((preferences) => {
+        setCommands(preferences.trustedCommands.join('\n'));
+        setAutoFile(preferences.autoApproveFileChanges);
+        setAutoCommands(preferences.autoApproveCommands);
+      })
       .catch((error) => pushNotice('error', errorMessage(error)));
   }, [pushNotice]);
 
@@ -13850,8 +13951,33 @@ export function SafetyPanel(): React.JSX.Element {
         .split('\n')
         .map((line) => line.trim())
         .filter((line) => line.length > 0);
-      await call(window.mayacode.settings.update({ trustedCommands }));
-      pushNotice('success', 'Command trust list saved');
+      await call(
+        window.mayacode.settings.update({
+          trustedCommands,
+          autoApproveFileChanges: autoFile,
+          autoApproveCommands: autoCommands,
+        }),
+      );
+      pushNotice('success', 'Safety settings saved');
+    } catch (error) {
+      pushNotice('error', errorMessage(error));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function resetApprovals(): Promise<void> {
+    setSaving(true);
+    try {
+      await call(
+        window.mayacode.settings.update({
+          autoApproveFileChanges: false,
+          autoApproveCommands: false,
+        }),
+      );
+      setAutoFile(false);
+      setAutoCommands(false);
+      pushNotice('success', 'Approval prompts restored for every action');
     } catch (error) {
       pushNotice('error', errorMessage(error));
     } finally {
@@ -13862,35 +13988,60 @@ export function SafetyPanel(): React.JSX.Element {
   return (
     <div className="p-5">
       <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Safety</h2>
-      <p className="mt-1 text-[12px] text-ink-muted">
-        Commands listed here run without an approval dialog. Everything else still asks first.
+      <p className="mt-1 text-[12px] leading-relaxed text-ink-muted">
+        Approve actions once, or choose what the agent can do without a dialog. The project path guard and the
+        project-root boundary stay active.
       </p>
 
-      <label className="mt-5 grid gap-1 text-[11px] text-ink-muted">
-        Trusted command prefixes, one per line
+      <div className="mt-5 grid gap-2.5">
+        <Toggle
+          checked={autoFile}
+          onChange={setAutoFile}
+          title="Always allow file changes"
+          description="Skip approval for writes, patches, and attachment copies into the project. Diffs still appear in chat."
+        />
+        <Toggle
+          checked={autoCommands}
+          onChange={setAutoCommands}
+          title="Always allow terminal commands"
+          description="Skip approval for every command, including commands with shell operators."
+          warning="Only enable this if you trust the agent with your user permissions. You can reset it below."
+        />
+      </div>
+
+      <div className="mt-5 border-t border-line pt-5">
+        <p className="text-[11px] text-ink-muted">Trusted command prefixes, one per line</p>
         <textarea
           value={commands}
           onChange={(event) => setCommands(event.target.value)}
-          rows={6}
+          rows={5}
           spellCheck={false}
-          className="rounded-md border border-line bg-surface px-2.5 py-2 font-mono text-[11px] text-ink outline-none focus:border-line-strong"
+          className="mt-1.5 w-full rounded-md border border-line bg-surface px-2.5 py-2 font-mono text-[11px] text-ink outline-none focus:border-line-strong"
         />
-      </label>
+        <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
+          Prefixes auto-approve read-only style commands only when they contain no shell operators or absolute paths.
+          This is narrower than Always allow terminal commands.
+        </p>
+      </div>
 
-      <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
-        A command is auto-approved only when it starts with one of these prefixes, has no shell operators such as
-        pipes, semicolons, redirection, or command chaining, and contains no absolute path. Write commands, patches,
-        and git commits still require approval.
-      </p>
-
-      <button
-        type="button"
-        onClick={() => void save()}
-        disabled={saving}
-        className="mt-3 h-8 rounded-md bg-inverse px-3 text-[12px] font-medium text-inverse-text transition-opacity hover:opacity-90 disabled:opacity-40"
-      >
-        {saving ? 'Saving' : 'Save trust list'}
-      </button>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => void save()}
+          disabled={saving}
+          className="h-8 rounded-md bg-inverse px-3 text-[12px] font-medium text-inverse-text transition-opacity hover:opacity-90 disabled:opacity-40"
+        >
+          {saving ? 'Saving' : 'Save safety settings'}
+        </button>
+        <button
+          type="button"
+          onClick={() => void resetApprovals()}
+          disabled={saving}
+          className="h-8 rounded-md border border-line px-3 text-[12px] text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink disabled:opacity-40"
+        >
+          Ask every time
+        </button>
+      </div>
     </div>
   );
 }
@@ -17075,14 +17226,22 @@ export function createUiActions(
 
     setApproval: (request) => set({ approval: request }),
 
-    respondApproval: async (approved) => {
+    respondApproval: async (approved, alwaysAllow = false) => {
       const request = get().approval;
       if (!request) {
         return;
       }
       set({ approval: null });
       try {
-        await call(window.mayacode.chat.respondToApproval(request.approvalId, approved));
+        await call(window.mayacode.chat.respondToApproval(request.approvalId, approved, alwaysAllow));
+        if (approved && alwaysAllow) {
+          get().pushNotice(
+            'info',
+            request.kind === 'command'
+              ? 'Always allow enabled for terminal commands. Change this in Settings > Safety.'
+              : 'Always allow enabled for file changes. Change this in Settings > Safety.',
+          );
+        }
       } catch (error) {
         get().pushNotice('error', errorMessage(error));
       }
@@ -17278,7 +17437,7 @@ export type WorkspaceActions = {
   pushNotice: (kind: Notice['kind'], message: string) => void;
   dismissNotice: (id: string) => void;
   setApproval: (request: ApprovalRequest | null) => void;
-  respondApproval: (approved: boolean) => Promise<void>;
+  respondApproval: (approved: boolean, alwaysAllow?: boolean) => Promise<void>;
   handleChatEvent: (event: import('@shared/contracts/chat.contract').ChatStreamEvent) => void;
 };
 
@@ -17471,6 +17630,46 @@ FILE: src/renderer/src/styles/globals.css
     transform: none;
   }
 }
+
+================================================================================
+FILE: tests/unit/settings.test.ts
+--------------------------------------------------------------------------------
+import { describe, expect, it } from 'vitest';
+import { DatabaseSync } from 'node:sqlite';
+import { migrate } from '@main/db/database';
+import { getPreferences, updatePreferences } from '@main/settings/settings.service';
+
+function createDatabase(): DatabaseSync {
+  const db = new DatabaseSync(':memory:');
+  db.exec('PRAGMA foreign_keys = ON');
+  migrate(db);
+  return db;
+}
+
+describe('approval preferences', () => {
+  it('defaults to asking for every action', () => {
+    const db = createDatabase();
+    const preferences = getPreferences(db);
+    expect(preferences.autoApproveFileChanges).toBe(false);
+    expect(preferences.autoApproveCommands).toBe(false);
+    db.close();
+  });
+
+  it('persists always-allow toggles and can reset them', () => {
+    const db = createDatabase();
+    updatePreferences(db, { autoApproveFileChanges: true, autoApproveCommands: true });
+    expect(getPreferences(db)).toMatchObject({
+      autoApproveFileChanges: true,
+      autoApproveCommands: true,
+    });
+    updatePreferences(db, { autoApproveFileChanges: false, autoApproveCommands: false });
+    expect(getPreferences(db)).toMatchObject({
+      autoApproveFileChanges: false,
+      autoApproveCommands: false,
+    });
+    db.close();
+  });
+});
 
 ================================================================================
 FILE: tests/e2e/env.d.ts
@@ -18410,7 +18609,7 @@ test.describe.serial('mayacode workspace', () => {
     await screenshot(window, '07-providers-settings.png');
     await settings.getByRole('button', { name: 'Appearance' }).click();
     await screenshot(window, '10-appearance-settings.png');
-    await settings.getByRole('button', { name: 'Safety' }).click();
+    await settings.getByRole('button', { name: 'Safety', exact: true }).click();
     await screenshot(window, '18-safety-settings.png');
     await settings.getByRole('button', { name: 'Close settings' }).click();
 
@@ -18535,6 +18734,31 @@ test.describe.serial('mayacode workspace', () => {
     await commandRow.click();
     await expect(window.getByText('terminal-ok')).toBeVisible();
     await screenshot(window, '16-terminal-output.png');
+
+    await window.getByRole('button', { name: 'Open settings' }).click();
+    await settings.getByRole('button', { name: 'Safety', exact: true }).click();
+    const allowFiles = settings.getByRole('checkbox', { name: /Always allow file changes/ });
+    const allowCommands = settings.getByRole('checkbox', { name: /Always allow terminal commands/ });
+    await expect(allowFiles).toBeVisible();
+    await allowFiles.check();
+    await allowCommands.check();
+    await screenshot(window, '32-always-allow-settings.png');
+    await settings.getByRole('button', { name: 'Save safety settings' }).click();
+    await expect(window.getByRole('status').filter({ hasText: 'Safety settings saved' })).toBeVisible();
+    await window.getByRole('button', { name: 'Dismiss notification' }).click();
+    await settings.getByRole('button', { name: 'Close settings' }).click();
+
+    await composer.fill('write a note to the project again');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('Write request handled.').last()).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    expect(await readFile(join(fixture.projectDir, 'note.txt'), 'utf8')).toBe('hello from mock');
+
+    await composer.fill('run a terminal command');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('Command finished.').last()).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    await screenshot(window, '33-always-allow-chat.png');
 
     await composer.fill('preview the page');
     await window.getByRole('button', { name: 'Send message' }).click();

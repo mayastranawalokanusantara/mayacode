@@ -53,7 +53,7 @@ export type MayacodeBridge = {
     ): Promise<IpcResult<{ runId: string }>>;
     stop(runId: string): Promise<IpcResult<null>>;
     compact(sessionId: string): Promise<IpcResult<{ summary: string; estimatedTokens: number }>>;
-    respondToApproval(approvalId: string, approved: boolean): Promise<IpcResult<null>>;
+    respondToApproval(approvalId: string, approved: boolean, alwaysAllow?: boolean): Promise<IpcResult<null>>;
     onEvent(listener: (event: ChatStreamEvent) => void): Unsubscribe;
     onApproval(listener: (request: ApprovalRequest) => void): Unsubscribe;
     onToolActivity(listener: (tool: ToolActivity) => void): Unsubscribe;

@@ -80,14 +80,22 @@ export function createUiActions(
 
     setApproval: (request) => set({ approval: request }),
 
-    respondApproval: async (approved) => {
+    respondApproval: async (approved, alwaysAllow = false) => {
       const request = get().approval;
       if (!request) {
         return;
       }
       set({ approval: null });
       try {
-        await call(window.mayacode.chat.respondToApproval(request.approvalId, approved));
+        await call(window.mayacode.chat.respondToApproval(request.approvalId, approved, alwaysAllow));
+        if (approved && alwaysAllow) {
+          get().pushNotice(
+            'info',
+            request.kind === 'command'
+              ? 'Always allow enabled for terminal commands. Change this in Settings > Safety.'
+              : 'Always allow enabled for file changes. Change this in Settings > Safety.',
+          );
+        }
       } catch (error) {
         get().pushNotice('error', errorMessage(error));
       }

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Files, ShieldAlert, Terminal } from 'lucide-react';
 import type { ApprovalRequest } from '@shared/contracts/chat.contract';
 import { useWorkspaceStore } from '../../stores/store';
@@ -6,8 +7,13 @@ import { DiffView } from '../chat/diff-view';
 
 export function ApprovalDialog({ request }: { request: ApprovalRequest }): React.JSX.Element {
   const respond = useWorkspaceStore((state) => state.respondApproval);
+  const [alwaysAllow, setAlwaysAllow] = useState(false);
   const isCommand = request.kind === 'command';
   const isCopy = request.kind === 'file_copy';
+
+  useEffect(() => {
+    setAlwaysAllow(false);
+  }, [request.approvalId]);
 
   return (
     <div
@@ -78,6 +84,25 @@ export function ApprovalDialog({ request }: { request: ApprovalRequest }): React
           </pre>
         )}
 
+        <div className="border-b border-line px-5 py-3">
+          <label className="flex cursor-pointer items-start gap-2.5 text-[11px] leading-relaxed text-ink-muted">
+            <input
+              type="checkbox"
+              checked={alwaysAllow}
+              onChange={(event) => setAlwaysAllow(event.target.checked)}
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded-[4px] border-line accent-[#111111]"
+            />
+            <span>
+              <span className="font-medium text-ink">
+                {isCommand ? 'Always allow terminal commands' : 'Always allow file changes'}
+              </span>
+              {isCommand
+                ? ' Commands will run without this dialog in every project. You can turn this off in Settings > Safety.'
+                : ' Writes, patches, and attachment copies will run without this dialog. The project path guard stays active. You can turn this off in Settings > Safety.'}
+            </span>
+          </label>
+        </div>
+
         <div className="flex justify-end gap-2 px-5 py-3.5">
           <button
             type="button"
@@ -88,7 +113,7 @@ export function ApprovalDialog({ request }: { request: ApprovalRequest }): React
           </button>
           <button
             type="button"
-            onClick={() => void respond(true)}
+            onClick={() => void respond(true, alwaysAllow)}
             className="h-8 rounded-md bg-inverse px-3 text-[12.5px] font-medium text-inverse-text transition-opacity hover:opacity-90"
           >
             {isCommand ? 'Run command' : isCopy ? 'Approve copy' : 'Approve write'}

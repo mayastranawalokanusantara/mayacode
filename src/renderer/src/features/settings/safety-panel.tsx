@@ -2,14 +2,50 @@ import { useEffect, useState } from 'react';
 import { call, errorMessage } from '../../lib/bridge';
 import { useWorkspaceStore } from '../../stores/store';
 
+function Toggle({
+  checked,
+  onChange,
+  title,
+  description,
+  warning,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  title: string;
+  description: string;
+  warning?: string;
+}): React.JSX.Element {
+  return (
+    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-canvas px-4 py-3">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        className="mt-0.5 h-4 w-4 shrink-0 rounded-[4px] border-line accent-[#111111]"
+      />
+      <span className="min-w-0">
+        <span className="block text-[12px] font-medium text-ink">{title}</span>
+        <span className="mt-0.5 block text-[11px] leading-relaxed text-ink-muted">{description}</span>
+        {warning ? <span className="mt-1 block text-[10.5px] leading-relaxed text-danger">{warning}</span> : null}
+      </span>
+    </label>
+  );
+}
+
 export function SafetyPanel(): React.JSX.Element {
   const pushNotice = useWorkspaceStore((state) => state.pushNotice);
   const [commands, setCommands] = useState('');
+  const [autoFile, setAutoFile] = useState(false);
+  const [autoCommands, setAutoCommands] = useState(false);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     call(window.mayacode.settings.get())
-      .then((preferences) => setCommands(preferences.trustedCommands.join('\n')))
+      .then((preferences) => {
+        setCommands(preferences.trustedCommands.join('\n'));
+        setAutoFile(preferences.autoApproveFileChanges);
+        setAutoCommands(preferences.autoApproveCommands);
+      })
       .catch((error) => pushNotice('error', errorMessage(error)));
   }, [pushNotice]);
 
@@ -20,8 +56,33 @@ export function SafetyPanel(): React.JSX.Element {
         .split('\n')
         .map((line) => line.trim())
         .filter((line) => line.length > 0);
-      await call(window.mayacode.settings.update({ trustedCommands }));
-      pushNotice('success', 'Command trust list saved');
+      await call(
+        window.mayacode.settings.update({
+          trustedCommands,
+          autoApproveFileChanges: autoFile,
+          autoApproveCommands: autoCommands,
+        }),
+      );
+      pushNotice('success', 'Safety settings saved');
+    } catch (error) {
+      pushNotice('error', errorMessage(error));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function resetApprovals(): Promise<void> {
+    setSaving(true);
+    try {
+      await call(
+        window.mayacode.settings.update({
+          autoApproveFileChanges: false,
+          autoApproveCommands: false,
+        }),
+      );
+      setAutoFile(false);
+      setAutoCommands(false);
+      pushNotice('success', 'Approval prompts restored for every action');
     } catch (error) {
       pushNotice('error', errorMessage(error));
     } finally {
@@ -32,35 +93,60 @@ export function SafetyPanel(): React.JSX.Element {
   return (
     <div className="p-5">
       <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Safety</h2>
-      <p className="mt-1 text-[12px] text-ink-muted">
-        Commands listed here run without an approval dialog. Everything else still asks first.
+      <p className="mt-1 text-[12px] leading-relaxed text-ink-muted">
+        Approve actions once, or choose what the agent can do without a dialog. The project path guard and the
+        project-root boundary stay active.
       </p>
 
-      <label className="mt-5 grid gap-1 text-[11px] text-ink-muted">
-        Trusted command prefixes, one per line
+      <div className="mt-5 grid gap-2.5">
+        <Toggle
+          checked={autoFile}
+          onChange={setAutoFile}
+          title="Always allow file changes"
+          description="Skip approval for writes, patches, and attachment copies into the project. Diffs still appear in chat."
+        />
+        <Toggle
+          checked={autoCommands}
+          onChange={setAutoCommands}
+          title="Always allow terminal commands"
+          description="Skip approval for every command, including commands with shell operators."
+          warning="Only enable this if you trust the agent with your user permissions. You can reset it below."
+        />
+      </div>
+
+      <div className="mt-5 border-t border-line pt-5">
+        <p className="text-[11px] text-ink-muted">Trusted command prefixes, one per line</p>
         <textarea
           value={commands}
           onChange={(event) => setCommands(event.target.value)}
-          rows={6}
+          rows={5}
           spellCheck={false}
-          className="rounded-md border border-line bg-surface px-2.5 py-2 font-mono text-[11px] text-ink outline-none focus:border-line-strong"
+          className="mt-1.5 w-full rounded-md border border-line bg-surface px-2.5 py-2 font-mono text-[11px] text-ink outline-none focus:border-line-strong"
         />
-      </label>
+        <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
+          Prefixes auto-approve read-only style commands only when they contain no shell operators or absolute paths.
+          This is narrower than Always allow terminal commands.
+        </p>
+      </div>
 
-      <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
-        A command is auto-approved only when it starts with one of these prefixes, has no shell operators such as
-        pipes, semicolons, redirection, or command chaining, and contains no absolute path. Write commands, patches,
-        and git commits still require approval.
-      </p>
-
-      <button
-        type="button"
-        onClick={() => void save()}
-        disabled={saving}
-        className="mt-3 h-8 rounded-md bg-inverse px-3 text-[12px] font-medium text-inverse-text transition-opacity hover:opacity-90 disabled:opacity-40"
-      >
-        {saving ? 'Saving' : 'Save trust list'}
-      </button>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => void save()}
+          disabled={saving}
+          className="h-8 rounded-md bg-inverse px-3 text-[12px] font-medium text-inverse-text transition-opacity hover:opacity-90 disabled:opacity-40"
+        >
+          {saving ? 'Saving' : 'Save safety settings'}
+        </button>
+        <button
+          type="button"
+          onClick={() => void resetApprovals()}
+          disabled={saving}
+          className="h-8 rounded-md border border-line px-3 text-[12px] text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink disabled:opacity-40"
+        >
+          Ask every time
+        </button>
+      </div>
     </div>
   );
 }

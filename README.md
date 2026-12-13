@@ -34,7 +34,7 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Discover models at runtime from the provider model list.
 - Keep projects, sessions, messages, providers, and preferences in SQLite.
 - Switch between monochrome light and dark themes.
-- Approve every agent file write explicitly.
+- Approve agent file writes explicitly, or enable Always Allow for file changes and terminal commands from the approval dialog or Settings > Safety.
 - Load Mayaagenticway rules and skills without vendoring them into this repository.
 - Sign in with Google through Mayacode Platform and browse premium skills with monthly prices.
 - Start a seven day trial only when you press Try, then install the signed bundle while access is active.

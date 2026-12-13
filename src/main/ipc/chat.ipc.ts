@@ -68,6 +68,7 @@ const compactSchema = z.object({
 const approvalSchema = z.object({
   approvalId: z.string().min(1).max(200),
   approved: z.boolean(),
+  alwaysAllow: z.boolean().optional(),
 });
 
 export function broadcastApprovalRequest(request: ApprovalRequest): void {
@@ -119,7 +120,7 @@ export function registerChatIpc(
   ipcMain.handle(IPC.approvalResponse, (_event, raw) =>
     asIpc(() => {
       const input = parseInput(approvalSchema, raw);
-      runtime.respondToApproval(input.approvalId, input.approved);
+      runtime.respondToApproval(input.approvalId, input.approved, input.alwaysAllow ?? false);
       return null;
     }),
   );

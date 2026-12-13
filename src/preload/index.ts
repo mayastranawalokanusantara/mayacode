@@ -68,8 +68,8 @@ const bridge: MayacodeBridge = {
     stop: (runId: string): Promise<IpcResult<null>> => ipcRenderer.invoke(IPC.chatStop, runId),
     compact: (sessionId: string): Promise<IpcResult<{ summary: string; estimatedTokens: number }>> =>
       ipcRenderer.invoke(IPC.chatCompact, { sessionId }),
-    respondToApproval: (approvalId: string, approved: boolean): Promise<IpcResult<null>> =>
-      ipcRenderer.invoke(IPC.approvalResponse, { approvalId, approved }),
+    respondToApproval: (approvalId: string, approved: boolean, alwaysAllow = false): Promise<IpcResult<null>> =>
+      ipcRenderer.invoke(IPC.approvalResponse, { approvalId, approved, alwaysAllow }),
     onEvent: (listener: (event: ChatStreamEvent) => void): Unsubscribe => subscribe(IPC.chatEvent, listener),
     onApproval: (listener: (request: ApprovalRequest) => void): Unsubscribe =>
       subscribe(IPC.approvalRequest, listener),

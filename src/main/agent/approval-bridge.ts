@@ -5,6 +5,7 @@ type Pending = {
   resolve: (approved: boolean) => void;
   timer: NodeJS.Timeout;
   runId: string;
+  request: ApprovalRequest;
 };
 
 const APPROVAL_TIMEOUT_MS = 120_000;
@@ -20,7 +21,7 @@ export class ApprovalBridge {
         this.pending.delete(payload.approvalId);
         resolve(false);
       }, APPROVAL_TIMEOUT_MS);
-      this.pending.set(payload.approvalId, { resolve, timer, runId: payload.runId });
+      this.pending.set(payload.approvalId, { resolve, timer, runId: payload.runId, request: payload });
       this.emit(payload);
     });
   }
@@ -69,14 +70,15 @@ export class ApprovalBridge {
     });
   }
 
-  respond(approvalId: string, approved: boolean): void {
+  respond(approvalId: string, approved: boolean): ApprovalRequest | null {
     const entry = this.pending.get(approvalId);
     if (!entry) {
-      return;
+      return null;
     }
     clearTimeout(entry.timer);
     this.pending.delete(approvalId);
     entry.resolve(approved);
+    return entry.request;
   }
 
   cancelRun(runId: string): void {

@@ -105,7 +105,7 @@ export type WorkspaceActions = {
   pushNotice: (kind: Notice['kind'], message: string) => void;
   dismissNotice: (id: string) => void;
   setApproval: (request: ApprovalRequest | null) => void;
-  respondApproval: (approved: boolean) => Promise<void>;
+  respondApproval: (approved: boolean, alwaysAllow?: boolean) => Promise<void>;
   handleChatEvent: (event: import('@shared/contracts/chat.contract').ChatStreamEvent) => void;
 };
 

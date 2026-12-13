@@ -43,6 +43,8 @@ export type ToolContext = {
   attachments: FileAttachment[];
   attachmentRoot: string;
   trustedCommands: string[];
+  autoApproveFileChanges: boolean;
+  autoApproveCommands: boolean;
   emitTerminalOutput?: (toolId: string, stream: TerminalStream, chunk: string) => void;
   emitPreviewImage?: (toolId: string, dataUrl: string) => void;
 };
@@ -141,7 +143,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
   const writeFile = tool({
     name: 'write_file',
     description:
-      'Write a UTF-8 file inside the project. The user must approve each write. Prefer minimal, focused files.',
+      'Write a UTF-8 file inside the project. The user must approve each write unless Always Allow is enabled. Prefer minimal, focused files.',
     parameters: z.object({
       path: z.string().min(1).max(400),
       content: z.string().max(400_000),
@@ -150,7 +152,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
       try {
         const previous = await readExistingText(context.projectRoot, path);
         const diff = buildUnifiedDiff(previous ?? '', content, path);
-        const approved = await context.approvals.request(context.runId, path, content, diff);
+        const approved = context.autoApproveFileChanges || (await context.approvals.request(context.runId, path, content, diff));
         if (!approved) {
           return 'The user denied this write request.';
         }
@@ -270,12 +272,9 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
       try {
         const source = attachmentFilePath(context.attachmentRoot, attachment);
         const info = await stat(source);
-        const approved = await context.approvals.requestFileCopy(
-          context.runId,
-          path,
-          attachment.name,
-          info.size,
-        );
+        const approved =
+          context.autoApproveFileChanges ||
+          (await context.approvals.requestFileCopy(context.runId, path, attachment.name, info.size));
         if (!approved) {
           return 'The user denied this file copy.';
         }
@@ -295,7 +294,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
   const applyPatch = tool({
     name: 'apply_patch',
     description:
-      'Apply surgical text edits to an existing file. Each edit replaces exact oldText with newText. oldText must match once unless replaceAll is true. Requires approval and shows a diff. Prefer this over rewriting a whole file.',
+      'Apply surgical text edits to an existing file. Each edit replaces exact oldText with newText. oldText must match once unless replaceAll is true. Requires approval unless Always Allow is enabled. Prefer this over rewriting a whole file.',
     parameters: z.object({
       path: z.string().min(1).max(400),
       edits: z
@@ -320,7 +319,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
           return `Error: ${result.error}`;
         }
         const diff = buildUnifiedDiff(previous, result.content, path);
-        const approved = await context.approvals.request(context.runId, path, result.content, diff);
+        const approved = context.autoApproveFileChanges || (await context.approvals.request(context.runId, path, result.content, diff));
         if (!approved) {
           return 'The user denied this patch.';
         }
@@ -335,7 +334,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
   const runCommand = tool({
     name: 'run_command',
     description:
-      'Run a shell command inside the project. Every command requires explicit user approval. Uses bash on Linux, zsh on macOS, and PowerShell on Windows. Output is capped and the command is killed after the timeout.',
+      'Run a shell command inside the project. Commands require explicit approval unless Always Allow or a trusted prefix matches. Uses bash on Linux, zsh on macOS, and PowerShell on Windows. Output is capped and the command is killed after the timeout.',
     parameters: z.object({
       command: z.string().min(1).max(4000).describe('Shell command to run.'),
       cwd: z.string().max(400).optional().describe('Relative directory inside the project. Defaults to the root.'),
@@ -357,7 +356,13 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
         }
       }
       const displayCwd = relative(context.projectRoot, directory).split('\\').join('/') || '.';
-      const autoApproved = isTrustedCommand(command, context.trustedCommands);
+      const trusted = isTrustedCommand(command, context.trustedCommands);
+      const autoApproved = context.autoApproveCommands || trusted;
+      const approvalLabel = context.autoApproveCommands
+        ? 'auto-approved always allow'
+        : trusted
+          ? 'auto-approved read-only'
+          : 'approved by user';
       if (!autoApproved) {
         const approved = await context.approvals.requestCommand(context.runId, command, displayCwd, timeout);
         if (!approved) {
@@ -376,7 +381,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
         });
         const summary = [
           `$ ${result.command}`,
-          `exit ${result.exitCode} · ${(result.durationMs / 1000).toFixed(1)}s · cwd ${displayCwd} · ${autoApproved ? 'auto-approved read-only' : 'approved by user'}`,
+          `exit ${result.exitCode} · ${(result.durationMs / 1000).toFixed(1)}s · cwd ${displayCwd} · ${approvalLabel}`,
           result.timedOut ? 'status: timed out' : '',
           result.aborted ? 'status: aborted' : '',
           result.truncated ? 'output: truncated' : '',

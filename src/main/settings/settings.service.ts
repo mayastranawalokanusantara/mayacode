@@ -7,6 +7,8 @@ export const DEFAULT_TRUSTED_COMMANDS = ['git status', 'git log --oneline', 'pwd
 export const DEFAULT_PREFERENCES: Preferences = {
   theme: 'system',
   trustedCommands: DEFAULT_TRUSTED_COMMANDS,
+  autoApproveFileChanges: false,
+  autoApproveCommands: false,
   defaultProviderId: null,
   defaultModel: null,
   lastProjectId: null,
@@ -19,6 +21,16 @@ function asTheme(value: string | null): ThemeMode {
 
 function asNullable(value: string | null): string | null {
   return value && value.trim().length > 0 ? value : null;
+}
+
+function asBoolean(value: string | null, fallback = false): boolean {
+  if (value === 'true') {
+    return true;
+  }
+  if (value === 'false') {
+    return false;
+  }
+  return fallback;
 }
 
 function asTrustedCommands(value: string | null): string[] {
@@ -41,6 +53,8 @@ export function getPreferences(db: Database): Preferences {
   return {
     theme: asTheme(raw['theme'] ?? null),
     trustedCommands: asTrustedCommands(raw['trustedCommands'] ?? null),
+    autoApproveFileChanges: asBoolean(raw['autoApproveFileChanges'] ?? null),
+    autoApproveCommands: asBoolean(raw['autoApproveCommands'] ?? null),
     defaultProviderId: asNullable(raw['defaultProviderId'] ?? null),
     defaultModel: asNullable(raw['defaultModel'] ?? null),
     lastProjectId: asNullable(raw['lastProjectId'] ?? null),
@@ -55,6 +69,8 @@ export function updatePreferences(db: Database, patch: Partial<Preferences>): Pr
   }
   writePreference(db, 'theme', next.theme);
   writePreference(db, 'trustedCommands', JSON.stringify(next.trustedCommands));
+  writePreference(db, 'autoApproveFileChanges', String(next.autoApproveFileChanges));
+  writePreference(db, 'autoApproveCommands', String(next.autoApproveCommands));
   writePreference(db, 'defaultProviderId', next.defaultProviderId ?? '');
   writePreference(db, 'defaultModel', next.defaultModel ?? '');
   writePreference(db, 'lastProjectId', next.lastProjectId ?? '');

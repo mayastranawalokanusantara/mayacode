@@ -42,6 +42,8 @@ export type ResolvedTheme = 'light' | 'dark';
 export type Preferences = {
   theme: ThemeMode;
   trustedCommands: string[];
+  autoApproveFileChanges: boolean;
+  autoApproveCommands: boolean;
   defaultProviderId: string | null;
   defaultModel: string | null;
   lastProjectId: string | null;

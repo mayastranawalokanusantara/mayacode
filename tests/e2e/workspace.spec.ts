@@ -67,7 +67,7 @@ test.describe.serial('mayacode workspace', () => {
     await screenshot(window, '07-providers-settings.png');
     await settings.getByRole('button', { name: 'Appearance' }).click();
     await screenshot(window, '10-appearance-settings.png');
-    await settings.getByRole('button', { name: 'Safety' }).click();
+    await settings.getByRole('button', { name: 'Safety', exact: true }).click();
     await screenshot(window, '18-safety-settings.png');
     await settings.getByRole('button', { name: 'Close settings' }).click();
 
@@ -192,6 +192,31 @@ test.describe.serial('mayacode workspace', () => {
     await commandRow.click();
     await expect(window.getByText('terminal-ok')).toBeVisible();
     await screenshot(window, '16-terminal-output.png');
+
+    await window.getByRole('button', { name: 'Open settings' }).click();
+    await settings.getByRole('button', { name: 'Safety', exact: true }).click();
+    const allowFiles = settings.getByRole('checkbox', { name: /Always allow file changes/ });
+    const allowCommands = settings.getByRole('checkbox', { name: /Always allow terminal commands/ });
+    await expect(allowFiles).toBeVisible();
+    await allowFiles.check();
+    await allowCommands.check();
+    await screenshot(window, '32-always-allow-settings.png');
+    await settings.getByRole('button', { name: 'Save safety settings' }).click();
+    await expect(window.getByRole('status').filter({ hasText: 'Safety settings saved' })).toBeVisible();
+    await window.getByRole('button', { name: 'Dismiss notification' }).click();
+    await settings.getByRole('button', { name: 'Close settings' }).click();
+
+    await composer.fill('write a note to the project again');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('Write request handled.').last()).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    expect(await readFile(join(fixture.projectDir, 'note.txt'), 'utf8')).toBe('hello from mock');
+
+    await composer.fill('run a terminal command');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('Command finished.').last()).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    await screenshot(window, '33-always-allow-chat.png');
 
     await composer.fill('preview the page');
     await window.getByRole('button', { name: 'Send message' }).click();

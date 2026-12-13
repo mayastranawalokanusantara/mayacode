@@ -189,3 +189,16 @@ A locked non-code file shows the workspace price, trial state, wallet kitten, an
 ![Skill reading indicator](./screenshots/31-skill-reading.png)
 
 When the agent loads a skill, the chat shows `reading skill mock-skill` with a book icon. The skill body is not rendered, stored as display text, or expandable. Failed loads still show their error.
+
+
+## 32. Always allow settings
+
+![Always allow settings](./screenshots/32-always-allow-settings.png)
+
+Settings > Safety can skip approval for file changes or every terminal command. File changes still use the project path guard. Commands show an explicit warning because shell operators are allowed.
+
+## 33. Always allow chat
+
+![Always allow chat](./screenshots/33-always-allow-chat.png)
+
+After enabling Always Allow, the agent writes and runs commands without an approval dialog. The action and result remain visible in chat, and Ask every time restores prompts.

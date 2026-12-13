@@ -19,7 +19,7 @@ import {
 } from '../db/repositories/sessions.repository';
 import { findProviderRecord } from '../db/repositories/providers.repository';
 import { findCachedModel } from '../db/repositories/provider-models.repository';
-import { getPreferences } from '../settings/settings.service';
+import { getPreferences, updatePreferences } from '../settings/settings.service';
 import { decryptSecret } from '../providers/key-vault';
 import { createProviderClient } from '../providers/client.factory';
 import { ServiceError } from '../errors';
@@ -242,6 +242,8 @@ export class AgentRuntime {
       attachments,
       attachmentRoot: paths.attachmentsTemp,
       trustedCommands: prefs.trustedCommands,
+      autoApproveFileChanges: prefs.autoApproveFileChanges,
+      autoApproveCommands: prefs.autoApproveCommands,
       emitTerminalOutput: (toolId, stream, chunk) => {
         this.emit({ runId, sessionId: session.id, type: 'terminal_output', toolId, stream, chunk });
       },
@@ -276,8 +278,16 @@ export class AgentRuntime {
     run.controller.abort();
   }
 
-  respondToApproval(approvalId: string, approved: boolean): void {
-    this.approvals.respond(approvalId, approved);
+  respondToApproval(approvalId: string, approved: boolean, alwaysAllow = false): void {
+    const request = this.approvals.respond(approvalId, approved);
+    if (!approved || !alwaysAllow || !request) {
+      return;
+    }
+    if (request.kind === 'command') {
+      updatePreferences(this.db, { autoApproveCommands: true });
+      return;
+    }
+    updatePreferences(this.db, { autoApproveFileChanges: true });
   }
 
   async compactNow(sessionId: string): Promise<{ summary: string; estimatedTokens: number }> {
