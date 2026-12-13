@@ -7,6 +7,7 @@ import { Markdown } from './markdown';
 import { ToolRow } from './tool-row';
 import { CompactionCard } from './compaction-card';
 import { PlanBlock } from './plan-block';
+import { ReconnectNotice } from './reconnect-notice';
 import { formatBytes, formatTokens, relativeTime } from '../../lib/format';
 
 type Entry =
@@ -81,7 +82,7 @@ function StreamingTimeline({ parts, running }: { parts: StreamingPart[]; running
           <div key={group.part.id}>
             <Markdown content={group.part.text} />
             {running && last === group ? (
-              <span className="mt-1 inline-block h-3 w-[6px] animate-pulse bg-ink-muted" />
+              <span className="mt-1 inline-block h-3 w-[6px] animate-caret bg-ink-muted" />
             ) : null}
           </div>
         ),
@@ -181,11 +182,12 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
       ),
     [streaming.parts],
   );
+  const reconnecting = Boolean(streaming.reconnect);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ block: 'end' }));
     return () => cancelAnimationFrame(frame);
-  }, [entries.length, streamedChars]);
+  }, [entries.length, streamedChars, reconnecting]);
 
   if (entries.length === 0 && !streaming.runId) {
     return (
@@ -309,6 +311,8 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
         <StreamingTimeline parts={streaming.parts} running={Boolean(streaming.runId)} />
       ) : null}
 
+      {streaming.reconnect ? <ReconnectNotice reconnect={streaming.reconnect} /> : null}
+
       {streaming.reasoning ? (
         <details className="rounded-md border border-line bg-surface-muted/50 px-2.5 py-1.5 text-[11.5px] text-ink-muted">
           <summary className="cursor-pointer select-none">Reasoning</summary>
@@ -322,7 +326,7 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
         </div>
       ) : null}
 
-      {streaming.runId && streaming.parts.length === 0 ? (
+      {streaming.runId && streaming.parts.length === 0 && !streaming.reconnect ? (
         <p className="text-[12px] text-ink-faint">Thinking</p>
       ) : null}
 

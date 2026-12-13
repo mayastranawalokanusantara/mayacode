@@ -80,7 +80,7 @@ export function SkillsScreen(): React.JSX.Element {
             disabled={!signedIn || syncing}
             className="flex h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-[11px] text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink disabled:opacity-40"
           >
-            <RefreshCw size={12} className={syncing ? 'animate-spin' : undefined} />
+            <RefreshCw size={12} className={syncing ? 'animate-spin-slow' : undefined} />
             Sync
           </button>
           {signedIn ? (

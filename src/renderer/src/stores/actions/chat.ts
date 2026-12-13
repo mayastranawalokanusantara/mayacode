@@ -43,7 +43,10 @@ export function createChatActions(
       if (state.activeSessionId !== sessionId) {
         return {};
       }
-      const parts = [...state.streaming.parts];
+      const replaceText = state.streaming.reconnect?.connecting === true && text.length > 0;
+      const parts = replaceText
+        ? state.streaming.parts.filter((part) => part.kind !== 'text')
+        : [...state.streaming.parts];
       if (text.length > 0) {
         const last = parts[parts.length - 1];
         if (last?.kind === 'text') {
@@ -55,8 +58,17 @@ export function createChatActions(
       return {
         streaming: {
           ...state.streaming,
-          ...(text.length > 0 ? { text: state.streaming.text + text, parts, turnHasText: true } : {}),
-          ...(reasoning.length > 0 ? { reasoning: state.streaming.reasoning + reasoning } : {}),
+          ...(text.length > 0
+            ? {
+                text: replaceText ? text : state.streaming.text + text,
+                parts,
+                turnHasText: true,
+                reconnect: undefined,
+              }
+            : {}),
+          ...(reasoning.length > 0
+            ? { reasoning: state.streaming.reasoning + reasoning, reconnect: undefined }
+            : {}),
         },
       };
     });
@@ -160,11 +172,36 @@ export function createChatActions(
         set((current) => ({
           plan: event.plan,
           messages: upsertMessage(current.messages, event.message),
+          streaming: { ...current.streaming, reconnect: undefined },
         }));
         return;
       }
       if (event.type === 'run_started') {
         set({ streaming: emptyStreaming(event.runId) });
+        return;
+      }
+      if (event.type === 'connection_retrying') {
+        set((current) => ({
+          streaming: {
+            ...current.streaming,
+            reconnect: {
+              attempt: event.attempt,
+              delayMs: event.delayMs,
+              nextRetryAt: event.nextRetryAt,
+            },
+          },
+        }));
+        return;
+      }
+      if (event.type === 'connection_restored') {
+        set((current) => ({
+          streaming: {
+            ...current.streaming,
+            reconnect: current.streaming.reconnect
+              ? { ...current.streaming.reconnect, connecting: true }
+              : { attempt: 1, delayMs: 0, nextRetryAt: new Date().toISOString(), connecting: true },
+          },
+        }));
         return;
       }
       if (event.type === 'tool_started' || event.type === 'tool_finished') {
@@ -188,6 +225,7 @@ export function createChatActions(
               ...current.streaming,
               tools: [...others, tool],
               parts,
+              reconnect: undefined,
               ...(event.type === 'tool_started' ? { pendingUsage: undefined } : {}),
             },
           };

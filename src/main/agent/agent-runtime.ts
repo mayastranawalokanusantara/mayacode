@@ -26,6 +26,12 @@ import { ServiceError } from '../errors';
 import { buildInstructions } from './instructions';
 import { paths } from '../paths';
 import { savePlan } from '../db/repositories/plans.repository';
+import {
+  isRetryableProviderError,
+  reconnectDelayMs,
+  reconnectWindowExceeded,
+  sleepWithAbort,
+} from './reconnect-policy';
 import { compactSession } from './compaction.service';
 import { recordContextUsage } from '../projects/session.service';
 import { buildAgentTools } from './agent-tools';
@@ -390,6 +396,41 @@ export class AgentRuntime {
     });
   }
 
+  private persistFailedRun(sessionId: string, text: string, usage: TokenUsage | undefined, markStop: boolean): void {
+    const partial = text.trim();
+    if (partial.length > 0) {
+      const recent = listMessages(this.db, sessionId);
+      const lastUserIndex = recent.map((item) => item.role).lastIndexOf('user');
+      const alreadyPersisted = recent
+        .slice(lastUserIndex + 1)
+        .some((item) => item.role === 'assistant' && item.text.trim() === partial);
+      if (!alreadyPersisted) {
+        appendMessage(this.db, {
+          sessionId,
+          role: 'assistant',
+          payload: {
+            type: 'message',
+            role: 'assistant',
+            content: [{ type: 'output_text', text: partial }],
+          },
+          text: partial,
+          ...(usage ? { usage } : {}),
+          interrupted: true,
+        });
+      }
+    }
+    if (markStop) {
+      appendMessage(this.db, {
+        sessionId,
+        role: 'system',
+        payload: { type: 'message', role: 'system', content: [] },
+        text: '',
+        interruptedAt: new Date().toISOString(),
+        displayOnly: true,
+      });
+    }
+  }
+
   private async execute(input: {
     runId: string;
     sessionId: string;
@@ -400,8 +441,10 @@ export class AgentRuntime {
     const { runId, sessionId, controller, runner, agent } = input;
     const tools = new Map<string, ToolActivity>();
     let usage: TokenUsage | undefined;
-    let collectedText = '';
+    let lastPartial = '';
     let turn = 0;
+    let retryAttempt = 0;
+    let reconnectStartedAt: number | null = null;
     const sessionStore = new SqliteAgentSession(this.db, sessionId);
     const onUsage = (next: TokenUsage): void => {
       usage = next;
@@ -411,60 +454,98 @@ export class AgentRuntime {
       this.emit({ runId, sessionId, type: 'turn_usage', turn, usage: next });
     };
     try {
-      const result = await runner.run(agent, [], {
-        session: sessionStore,
-        stream: true,
-        signal: controller.signal,
-        maxTurns: null,
-      });
+      for (;;) {
+        let attemptText = '';
+        let madeProgress = false;
+        try {
+          const result = await runner.run(agent, [], {
+            session: sessionStore,
+            stream: true,
+            signal: controller.signal,
+            maxTurns: null,
+          });
 
-      for await (const event of result as AsyncIterable<RunStreamEvent>) {
-        if (event.type === 'raw_model_stream_event') {
-          const data = event.data as RawEvent;
-          if (data.type === 'output_text_delta' && typeof data.delta === 'string') {
-            collectedText += data.delta;
+          for await (const event of result as AsyncIterable<RunStreamEvent>) {
+            if (event.type === 'raw_model_stream_event') {
+              const data = event.data as RawEvent;
+              if (data.type === 'output_text_delta' && typeof data.delta === 'string') {
+                attemptText += data.delta;
+                lastPartial = attemptText;
+              }
+              if (data.type === 'output_text_delta' || data.type === 'response_done') {
+                madeProgress = true;
+              }
+            }
+            if (event.type === 'run_item_stream_event') {
+              madeProgress = true;
+              if (event.name === 'tool_called') {
+                attemptText = '';
+                lastPartial = '';
+              }
+            }
+            this.handleEvent(runId, sessionId, event, tools, onUsage);
           }
-        }
-        if (event.type === 'run_item_stream_event' && event.name === 'tool_called') {
-          collectedText = '';
-        }
-        this.handleEvent(runId, sessionId, event, tools, onUsage);
-      }
 
-      if (controller.signal.aborted) {
-        this.persistStoppedRun(sessionId, collectedText, usage);
-        this.emit({ runId, sessionId, type: 'run_cancelled' });
-        return;
-      }
-      this.emit({ runId, sessionId, type: 'run_finished', ...(usage ? { usage } : {}) });
-    } catch (error) {
-      if (controller.signal.aborted) {
-        this.persistStoppedRun(sessionId, collectedText, usage);
-        this.emit({ runId, sessionId, type: 'run_cancelled' });
-      } else {
-        const partial = collectedText.trim();
-        if (partial.length > 0) {
-          const recent = listMessages(this.db, sessionId);
-          const lastUserIndex = recent.map((item) => item.role).lastIndexOf('user');
-          const alreadyPersisted = recent
-            .slice(lastUserIndex + 1)
-            .some((item) => item.role === 'assistant' && item.text.trim() === partial);
-          if (!alreadyPersisted) {
-            appendMessage(this.db, {
+          if (controller.signal.aborted) {
+            this.persistStoppedRun(sessionId, lastPartial, usage);
+            this.emit({ runId, sessionId, type: 'run_cancelled' });
+            return;
+          }
+          this.emit({ runId, sessionId, type: 'run_finished', ...(usage ? { usage } : {}) });
+          return;
+        } catch (error) {
+          if (controller.signal.aborted) {
+            this.persistStoppedRun(sessionId, lastPartial, usage);
+            this.emit({ runId, sessionId, type: 'run_cancelled' });
+            return;
+          }
+          if (!isRetryableProviderError(error)) {
+            this.persistFailedRun(sessionId, lastPartial, usage, false);
+            this.emit({ runId, sessionId, type: 'run_failed', error: mapError(error) });
+            return;
+          }
+          if (madeProgress) {
+            retryAttempt = 0;
+            reconnectStartedAt = null;
+          }
+          if (reconnectStartedAt === null) {
+            reconnectStartedAt = Date.now();
+          }
+          retryAttempt += 1;
+          const delay = reconnectDelayMs(retryAttempt);
+          const now = Date.now();
+          if (reconnectWindowExceeded(reconnectStartedAt, now, delay)) {
+            this.persistFailedRun(sessionId, lastPartial, usage, true);
+            this.emit({
+              runId,
               sessionId,
-              role: 'assistant',
-              payload: {
-                type: 'message',
-                role: 'assistant',
-                content: [{ type: 'output_text', text: partial }],
+              type: 'run_failed',
+              error: {
+                code: 'PROVIDER_UNREACHABLE',
+                message:
+                  'The provider connection could not be restored within 60 minutes. Partial output is kept. Send a follow up message to continue.',
+                detail: error instanceof Error ? error.message : String(error),
               },
-              text: partial,
-              ...(usage ? { usage } : {}),
-              interrupted: true,
             });
+            return;
           }
+          this.emit({
+            runId,
+            sessionId,
+            type: 'connection_retrying',
+            attempt: retryAttempt,
+            delayMs: delay,
+            nextRetryAt: new Date(now + delay).toISOString(),
+          });
+          const slept = await sleepWithAbort(delay, controller.signal);
+          if (!slept) {
+            this.persistStoppedRun(sessionId, lastPartial, usage);
+            this.emit({ runId, sessionId, type: 'run_cancelled' });
+            return;
+          }
+          sessionStore.resetUsage();
+          this.emit({ runId, sessionId, type: 'connection_restored' });
         }
-        this.emit({ runId, sessionId, type: 'run_failed', error: mapError(error) });
       }
     } finally {
       this.active.delete(runId);

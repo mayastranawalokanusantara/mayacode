@@ -127,12 +127,25 @@ test.describe.serial('mayacode workspace', () => {
     await composer.fill('drop the connection mid stream');
     await window.getByRole('button', { name: 'Send message' }).click();
     await expect(window.getByText('Partial answer kept.')).toBeVisible();
-    await expect(window.getByText('Interrupted', { exact: true })).toBeVisible();
-    await expect(
-      window.getByRole('status').filter({ hasText: 'The provider connection was interrupted' }),
-    ).toBeVisible();
+    await expect(window.getByText('Connection lost')).toBeVisible({ timeout: 10_000 });
+    await expect(window.getByText(/Reconnecting (in \d+s|now)/)).toBeVisible();
+    await expect(window.getByText(/up to 60 minutes/)).toBeVisible();
     await screenshot(window, '14-interrupted-partial.png');
-    await window.getByRole('button', { name: 'Dismiss notification' }).click();
+    await expect(window.getByText('Connection recovered.')).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    await expect(window.getByText('Connection lost')).toHaveCount(0);
+    await expect(window.getByText(/This part must survive/)).toHaveCount(0);
+    expect(mock.requestsFor('drop the connection mid stream')).toBeGreaterThanOrEqual(2);
+
+    await composer.fill('drop forever while I stop');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('Partial answer kept.')).toBeVisible();
+    await expect(window.getByText('Connection lost')).toBeVisible({ timeout: 10_000 });
+    await window.getByRole('button', { name: 'Stop', exact: true }).click();
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByText('Partial answer kept.')).toBeVisible();
+    await expect(window.getByText(/Interrupted at /)).toBeVisible();
+    await screenshot(window, '39-reconnect-stop.png');
 
     await window.evaluate(() => {
       const row = [...document.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'README.md');
@@ -291,7 +304,7 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByText(/Slow answer started\./)).toBeVisible({ timeout: 10_000 });
     await window.getByRole('button', { name: 'Stop run' }).click();
     await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible({ timeout: 20_000 });
-    await expect(window.getByText(/Interrupted at /)).toBeVisible();
+    await expect(window.getByText(/Interrupted at /).last()).toBeVisible();
     await expect(window.getByText(/Slow answer started\./)).toBeVisible();
     await screenshot(window, '37-interrupted-stop.png');
 
@@ -330,6 +343,7 @@ test.describe.serial('mayacode workspace', () => {
     await expect(launched.window.getByText('The image is red.')).toBeVisible();
     await expect(launched.window.getByRole('img', { name: 'pasted.png' })).toBeVisible();
     await expect(launched.window.getByText('Inspect files').last()).toBeVisible();
+    await expect(launched.window.getByText('Connection recovered.')).toBeVisible();
     await expect(
       launched.window.getByTestId('chat-timeline').locator('[data-chat-entry="plan"]'),
     ).toHaveCount(2);

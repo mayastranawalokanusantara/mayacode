@@ -110,6 +110,15 @@ export type ApprovalRequest = {
 
 export type ChatStreamEvent =
   | { runId: string; sessionId: string; type: 'run_started' }
+  | {
+      runId: string;
+      sessionId: string;
+      type: 'connection_retrying';
+      attempt: number;
+      delayMs: number;
+      nextRetryAt: string;
+    }
+  | { runId: string; sessionId: string; type: 'connection_restored' }
   | { runId: string; sessionId: string; type: 'plan_updated'; plan: AgentPlan; message: ChatMessage }
   | { runId: string; sessionId: string; type: 'text_delta'; delta: string }
   | { runId: string; sessionId: string; type: 'reasoning_delta'; delta: string }

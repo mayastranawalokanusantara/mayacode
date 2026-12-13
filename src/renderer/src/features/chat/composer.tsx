@@ -214,7 +214,7 @@ export function Composer({
                 className="grid h-7 w-7 place-items-center rounded-md text-ink-faint transition-colors hover:bg-surface-muted hover:text-ink"
               >
                 {staging ? (
-                  <span className="h-3 w-3 animate-spin rounded-full border border-line-strong border-t-ink" />
+                  <span className="h-3 w-3 animate-spin-slow rounded-full border border-line-strong border-t-ink" />
                 ) : (
                   <Paperclip size={13} />
                 )}

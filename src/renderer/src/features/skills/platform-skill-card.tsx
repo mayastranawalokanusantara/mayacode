@@ -75,7 +75,7 @@ export function PlatformSkillCard({
         <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line pt-3">
           {busy ? (
             <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-surface-muted px-3 text-[11.5px] text-ink-muted">
-              <span className="h-3 w-3 animate-spin rounded-full border border-line-strong border-t-ink" />
+              <span className="h-3 w-3 animate-spin-slow rounded-full border border-line-strong border-t-ink" />
               Working
             </span>
           ) : skill.access.active ? (

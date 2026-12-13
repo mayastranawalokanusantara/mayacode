@@ -69,7 +69,7 @@ export function PlatformLoginPanel({
           className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#111111] px-4 text-[12.5px] font-medium text-white transition-colors hover:bg-[#262626] disabled:opacity-50"
         >
           {submitting ? (
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border border-white/30 border-t-white" />
+            <span className="h-3.5 w-3.5 animate-spin-slow rounded-full border border-white/30 border-t-white" />
           ) : (
             <svg width="15" height="15" viewBox="0 0 18 18" aria-hidden="true">
               <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.91c1.7-1.57 2.69-3.88 2.69-6.62Z" />

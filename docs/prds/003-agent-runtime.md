@@ -181,6 +181,8 @@ The UI reads messages from the same table. Persistence and rendering therefore c
 | `update_plan` tool call | `plan_updated` with the persisted plan |
 | model response completion | `turn_usage` with per turn input and output tokens |
 | run completion | `run_finished` with usage |
+| retryable failure | `connection_retrying` with attempt, delay, and next retry time |
+| retry attempt starting | `connection_restored` |
 | abort | `run_cancelled` |
 | error | `run_failed` |
 
@@ -201,6 +203,16 @@ Plan state:
 - The runtime persists text collected during the active model turn when the SDK has not stored it yet.
 - The runtime appends a display only system marker with the stop timestamp. The marker is excluded from model input.
 - The UI keeps partial text and finished tool rows, then shows an `Interrupted at <time>` divider.
+
+Connection recovery:
+
+- Retryable failures are network and connection errors, timeouts, 408, 425, 429, and 5xx responses including 529.
+- Auth, validation, path, approval, and application errors are never retried.
+- Retry delays start at 2 seconds and double to a 30 second cap.
+- The reconnect window is 60 minutes from the first retryable failure. Real progress resets the window and the backoff.
+- The runtime keeps the latest partial text in the streaming state while waiting. The first text from the next attempt replaces it, so duplicate attempts never stack in the transcript.
+- A manual stop during the wait or a retry request persists the latest partial text and adds the interruption marker.
+- When the window expires, the runtime persists the latest partial text, adds the interruption marker, and emits `run_failed` with a 60 minute message.
 
 ## 3.6 Token accounting and context compaction
 
@@ -333,7 +345,7 @@ Tool output policy:
 | Provider has no key | Composer disabled with a prompt to add a key |
 | Model missing | Model picker opens and the run does not start |
 | Unauthorized | Inline error with a link to provider settings |
-| Network failure | Inline error, partial text kept and marked interrupted, prompt to continue |
+| Network failure | Auto reconnect for up to 60 minutes. If the window expires, inline error with partial text kept and marked interrupted |
 | Context length error | Inline error that suggests a smaller context or a new session |
 | Aborted | Partial output is persisted and marked interrupted, stop state clears |
 | Tool error | Tool row shows failure, run continues |

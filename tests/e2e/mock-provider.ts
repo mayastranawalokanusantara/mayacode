@@ -73,7 +73,12 @@ function finish(response: ServerResponse): void {
 
 export class MockProvider {
   private server: Server | null = null;
+  private readonly requests = new Map<string, number>();
   port = 0;
+
+  requestsFor(text: string): number {
+    return this.requests.get(text) ?? 0;
+  }
 
   get baseUrl(): string {
     return `http://127.0.0.1:${this.port}/v1`;
@@ -125,6 +130,8 @@ export class MockProvider {
       const messages = body.messages ?? [];
       const hasToolResult = messages.some((message) => message.role === 'tool');
       const userText = lastUserText(messages);
+      const requestCount = (this.requests.get(userText) ?? 0) + 1;
+      this.requests.set(userText, requestCount);
       const largeContext = /large context/i.test(userText);
       const promptTokens = largeContext ? 120_000 : 12;
       const isCompaction = messages.some(
@@ -165,7 +172,7 @@ export class MockProvider {
         return;
       }
 
-      if (/drop the connection/i.test(userText)) {
+      if ((/drop the connection/i.test(userText) && requestCount === 1) || /drop forever/i.test(userText)) {
         startStream(response);
         writeEvent(response, {
           id: 'mock-drop',
@@ -222,7 +229,11 @@ export class MockProvider {
               ? 'Compaction complete.'
               : hasImageContent(messages)
                 ? 'The image is red.'
-                : 'Hello from the mock provider.';
+                : /drop the connection/i.test(userText)
+                  ? 'Connection recovered.'
+                  : /drop forever/i.test(userText)
+                    ? 'Connection recovered.'
+                    : 'Hello from the mock provider.';
 
       startStream(response);
       writeEvent(response, {

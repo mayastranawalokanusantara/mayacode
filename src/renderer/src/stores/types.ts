@@ -34,6 +34,13 @@ export type StreamingToolPart = {
 
 export type StreamingPart = StreamingTextPart | StreamingToolPart;
 
+export type ReconnectState = {
+  attempt: number;
+  delayMs: number;
+  nextRetryAt: string;
+  connecting?: boolean;
+};
+
 export type StreamingState = {
   runId: string | null;
   text: string;
@@ -44,6 +51,7 @@ export type StreamingState = {
   pendingUsage?: import('@shared/contracts/chat.contract').TokenUsage;
   turnHasText?: boolean;
   compacting: boolean;
+  reconnect?: ReconnectState;
 };
 
 export type WorkspaceState = {

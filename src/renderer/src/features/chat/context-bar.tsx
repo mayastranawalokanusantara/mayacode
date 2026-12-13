@@ -45,7 +45,7 @@ export function ContextBar(): React.JSX.Element | null {
       </div>
 
       {compacting ? (
-        <span className="shrink-0 animate-pulse text-[10px] text-ink-muted">Compacting context</span>
+        <span className="shrink-0 animate-caret text-[10px] text-ink-muted">Compacting context</span>
       ) : (
         <button
           type="button"

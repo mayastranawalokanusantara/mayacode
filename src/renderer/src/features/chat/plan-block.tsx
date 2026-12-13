@@ -8,7 +8,7 @@ function StepIcon({ status, running }: { status: PlanStep['status']; running: bo
   }
   if (status === 'in_progress') {
     return running ? (
-      <Loader2 size={13} className="shrink-0 animate-spin text-ink" />
+      <Loader2 size={13} className="shrink-0 animate-spin-slow text-ink" />
     ) : (
       <CircleDot size={13} className="shrink-0 text-ink-muted" />
     );

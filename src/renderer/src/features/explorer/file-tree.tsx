@@ -19,7 +19,7 @@ export function FileTree({ path, depth }: FileTreeProps): React.JSX.Element {
   if (!nodes) {
     return (
       <div className="px-3 py-1.5 text-[11.5px] text-ink-faint">
-        <Loader2 size={12} className="inline animate-spin" />
+        <Loader2 size={12} className="inline animate-spin-slow" />
       </div>
     );
   }
@@ -55,7 +55,7 @@ export function FileTree({ path, depth }: FileTreeProps): React.JSX.Element {
                   <Folder size={13} className="shrink-0 text-ink-muted" />
                 )}
                 <span className="truncate">{node.name}</span>
-                {loadingDirs[node.path] ? <Loader2 size={11} className="ml-auto animate-spin text-ink-faint" /> : null}
+                {loadingDirs[node.path] ? <Loader2 size={11} className="ml-auto animate-spin-slow text-ink-faint" /> : null}
               </button>
               {isOpen ? <FileTree path={node.path} depth={depth + 1} /> : null}
             </div>

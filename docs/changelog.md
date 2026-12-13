@@ -31,6 +31,8 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - The agent now plans multi-step work through `update_plan`, and each response gets an inline plan card with completed checks, an active step, pending circles, and a progress bar. Plan updates rewrite the same card instead of adding duplicates.
 - Assistant text and tool activity now render in chronological order. Consecutive tool calls group into one activity card, and assistant text between tools breaks the group.
 - Stopping a run keeps the partial answer and completed tool work in history, then adds an `Interrupted at` marker with the stop timestamp. Restored sessions keep the marker and the partial work.
+- Transient provider connection errors, timeouts, rate limits, and 5xx responses now reconnect automatically with exponential backoff for up to 60 minutes. Partial output stays visible during the wait, and the run only fails when the window expires.
+- Spinners now rotate over 2.2 seconds and the streaming caret pulses over 3.2 seconds instead of using the default fast animations.
 - The center pane now routes text to Monaco and non-code files to a dedicated viewer.
 - Code and text viewing stay free. Non-code viewers and document attachments require the workspace pack. Image paste for coding context stays free.
 - Content Security Policy allows local blob media while keeping scripts self-only.

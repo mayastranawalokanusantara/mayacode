@@ -85,7 +85,7 @@ export const ToolRow = memo(function ToolRow({
         </span>
       ) : null}
       {tool.status === 'running' ? (
-        <Loader2 size={11} className="shrink-0 animate-spin text-ink-faint" />
+        <Loader2 size={11} className="shrink-0 animate-spin-slow text-ink-faint" />
       ) : tool.status === 'failed' ? (
         <X size={11} className="shrink-0 text-danger" />
       ) : (

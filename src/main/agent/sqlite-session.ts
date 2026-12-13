@@ -146,6 +146,10 @@ export class SqliteAgentSession implements Session {
     this.turnUsages.push(usage);
   }
 
+  resetUsage(): void {
+    this.turnUsages = [];
+  }
+
   async getSessionId(): Promise<string> {
     return this.sessionId;
   }

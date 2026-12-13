@@ -182,6 +182,7 @@ Shown when no project is open or when the user chooses to switch.
 - Plan card: rendered inside the message timeline at the start of the AI response, directly after the user message that started the run. It has a plan icon, label, completed count, active step, collapsible chevron, 3 px progress bar, and steps with completed checks, an active spinner, or a pending circle. A stopped run shows a paused dot instead of a spinner. Plan updates rewrite the same card, and older runs keep their own historical cards.
 - Assistant text and tool rows render in chronological order. Consecutive tool calls group into one activity card. Assistant text between tool calls breaks the group.
 - A stopped run keeps its partial text and finished tool rows, then shows a centered `Interrupted at <time>` divider with hairlines.
+- A retryable connection drop shows a compact reconnect card under the partial text: slow spinner, `Connection lost`, countdown, attempt number, the 60 minute window, and a Stop action. The card disappears when the next attempt produces text or tool activity.
 - Tool rows: 32 px high, icon, human label, target in muted, spinner while running, check or cross on completion. Other tool output expands on click and stays collapsed by default.
 - Write tools show a `diff` badge and an always expanded unified diff. Added lines use a translucent green background and green text. Removed lines use a translucent red background and red text. Hunk headers stay muted.
 - Terminal tool rows use a terminal icon, show the command as the target, and keep output collapsed until clicked. Output streams into the row while the command runs.
@@ -252,7 +253,8 @@ Shown when no project is open or when the user chooses to switch.
 - Focus ring is 2 px with a 2 px offset and is never removed.
 - The explorer supports arrow keys, Home, End, Enter, and Space.
 - The composer supports screen reader announcements for streaming completion.
-- Reduced motion preference disables layout transitions.
+- Reduced motion preference disables layout transitions and animations.
+- Spinners rotate over 2.2 seconds. The streaming caret pulses over 3.2 seconds.
 - Dialogs use `role="dialog"`, `aria-modal="true"`, and a labelled title.
 
 ## 12. Visual evidence matrix

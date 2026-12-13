@@ -80,11 +80,11 @@ The bar above the composer shows 120k of a 128k window at 94 percent and turns r
 
 Automatic compaction summarizes six messages, resets usage, and keeps the run going with a structured handoff card.
 
-## 14. Interrupted stream
+## 14. Automatic reconnect
 
-![Interrupted stream](./screenshots/14-interrupted-partial.png)
+![Automatic reconnect](./screenshots/14-interrupted-partial.png)
 
-A dropped provider stream keeps the partial answer, marks it interrupted, and shows a recovery message instead of discarding the work.
+A transient provider drop keeps the partial answer visible and shows a reconnect card with the attempt, countdown, the 60 minute window, and a Stop action. The run resumes automatically when the provider returns.
 
 ## 15. Command approval
 
@@ -234,3 +234,9 @@ Stopping a run keeps the partial answer and finished tool work. A timestamped `I
 ![Ordered timeline](./screenshots/38-ordered-timeline.png)
 
 Assistant text and tool activity render in timestamp order. Text before a tool call stays above the row, and text after the result appears below it.
+
+## 39. Stop during reconnect
+
+![Stop during reconnect](./screenshots/39-reconnect-stop.png)
+
+Stopping during the reconnect wait keeps the latest partial answer and adds a timestamped interruption marker. The failed attempt is not discarded silently.

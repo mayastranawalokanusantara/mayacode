@@ -1,13 +1,13 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-12-13T10:31:49Z
+Generated at: 2026-12-13T11:21:12Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: ca622c0
+Commit: c169607
 Version: 0.4.0
-Files: 190
-Total bytes: 738330
+Files: 193
+Total bytes: 754396
 Regenerate: bash scripts/sh/generate-listing.sh
 ================================================================================
 
@@ -44,170 +44,173 @@ TABLE OF CONTENTS
 024. scripts/sh/install.sh
 025. scripts/sh/sudo.sh
 026. scripts/sh/uninstall.sh
-027. src/main/agent/agent-runtime.ts
-028. src/main/agent/agent-tools.ts
-029. src/main/agent/agenticway-loader.ts
-030. src/main/agent/agenticway-service.ts
-031. src/main/agent/approval-bridge.ts
-032. src/main/agent/compaction.service.ts
-033. src/main/agent/git-tools.ts
-034. src/main/agent/instructions.ts
-035. src/main/agent/sqlite-session.ts
-036. src/main/app-version.ts
-037. src/main/attachments/service.ts
-038. src/main/db/database.ts
-039. src/main/db/migrations.ts
-040. src/main/db/repositories/messages.repository.ts
-041. src/main/db/repositories/plans.repository.ts
-042. src/main/db/repositories/projects.repository.ts
-043. src/main/db/repositories/provider-models.repository.ts
-044. src/main/db/repositories/providers.repository.ts
-045. src/main/db/repositories/sessions.repository.ts
-046. src/main/db/repositories/settings.repository.ts
-047. src/main/errors.ts
-048. src/main/index.ts
-049. src/main/ipc/attachments.ipc.ts
-050. src/main/ipc/chat.ipc.ts
-051. src/main/ipc/files.ipc.ts
-052. src/main/ipc/platform.ipc.ts
-053. src/main/ipc/projects.ipc.ts
-054. src/main/ipc/providers.ipc.ts
-055. src/main/ipc/result.ts
-056. src/main/ipc/sessions.ipc.ts
-057. src/main/ipc/settings.ipc.ts
-058. src/main/ipc/system.ipc.ts
-059. src/main/logging/logger.ts
-060. src/main/paths.ts
-061. src/main/platform/auth-flow.ts
-062. src/main/platform/auth-pkce.ts
-063. src/main/platform/platform-client.ts
-064. src/main/platform/platform-service.ts
-065. src/main/platform/platform-store.ts
-066. src/main/platform/platform-url.ts
-067. src/main/platform/premium-archive.ts
-068. src/main/platform/premium-store.ts
-069. src/main/preview/preview-policy.ts
-070. src/main/preview/preview.service.ts
-071. src/main/preview/static-server.ts
-072. src/main/projects/diff.service.ts
-073. src/main/projects/file.service.ts
-074. src/main/projects/git.service.ts
-075. src/main/projects/patch.service.ts
-076. src/main/projects/path-guard.ts
-077. src/main/projects/project.service.ts
-078. src/main/projects/session.service.ts
-079. src/main/projects/symbol.service.ts
-080. src/main/providers/client.factory.ts
-081. src/main/providers/key-mask.ts
-082. src/main/providers/key-vault.ts
-083. src/main/providers/model-catalog.service.ts
-084. src/main/providers/model-parser.ts
-085. src/main/providers/provider.service.ts
-086. src/main/settings/settings.service.ts
-087. src/main/terminal/command-policy.ts
-088. src/main/terminal/shell-adapter.ts
-089. src/main/terminal/terminal-runner.ts
-090. src/main/windows/main-window.ts
-091. src/preload/index.ts
-092. src/shared/constants/diff.ts
-093. src/shared/contracts/bridge.ts
-094. src/shared/contracts/chat.contract.ts
-095. src/shared/contracts/common.contract.ts
-096. src/shared/contracts/ipc-channels.ts
-097. src/shared/contracts/platform.contract.ts
-098. src/shared/contracts/project.contract.ts
-099. src/shared/contracts/provider.contract.ts
-100. src/shared/lib/file-kind.ts
-101. src/renderer/index.html
-102. src/renderer/src/app/App.tsx
-103. src/renderer/src/app/use-bootstrap.ts
-104. src/renderer/src/components/confirm-dialog.tsx
-105. src/renderer/src/components/logo.tsx
-106. src/renderer/src/components/title-bar.tsx
-107. src/renderer/src/components/toasts.tsx
-108. src/renderer/src/components/window-controls.tsx
-109. src/renderer/src/env.d.ts
-110. src/renderer/src/features/approvals/approval-dialog.tsx
-111. src/renderer/src/features/chat/chat-header.tsx
-112. src/renderer/src/features/chat/chat-panel.tsx
-113. src/renderer/src/features/chat/compaction-card.tsx
-114. src/renderer/src/features/chat/composer.tsx
-115. src/renderer/src/features/chat/context-bar.tsx
-116. src/renderer/src/features/chat/diff-view.tsx
-117. src/renderer/src/features/chat/markdown.tsx
-118. src/renderer/src/features/chat/message-list.tsx
-119. src/renderer/src/features/chat/model-picker.tsx
-120. src/renderer/src/features/chat/plan-block.tsx
-121. src/renderer/src/features/chat/tool-row.tsx
-122. src/renderer/src/features/explorer/explorer-panel.tsx
-123. src/renderer/src/features/explorer/file-icon.tsx
-124. src/renderer/src/features/explorer/file-tree.tsx
-125. src/renderer/src/features/providers/provider-form.tsx
-126. src/renderer/src/features/providers/providers-panel.tsx
-127. src/renderer/src/features/sessions/session-list.tsx
-128. src/renderer/src/features/settings/about-panel.tsx
-129. src/renderer/src/features/settings/appearance-panel.tsx
-130. src/renderer/src/features/settings/rules-panel.tsx
-131. src/renderer/src/features/settings/safety-panel.tsx
-132. src/renderer/src/features/settings/settings-modal.tsx
-133. src/renderer/src/features/skills/free-bundle-card.tsx
-134. src/renderer/src/features/skills/platform-login-panel.tsx
-135. src/renderer/src/features/skills/platform-skill-card.tsx
-136. src/renderer/src/features/skills/pricing-mascot.tsx
-137. src/renderer/src/features/skills/skills-screen.tsx
-138. src/renderer/src/features/viewer/docx-viewer.tsx
-139. src/renderer/src/features/viewer/markdown-viewer.tsx
-140. src/renderer/src/features/viewer/media-viewer.tsx
-141. src/renderer/src/features/viewer/monaco-setup.ts
-142. src/renderer/src/features/viewer/pdf-viewer.tsx
-143. src/renderer/src/features/viewer/pptx-viewer.tsx
-144. src/renderer/src/features/viewer/pptx/parse.ts
-145. src/renderer/src/features/viewer/source-viewer.tsx
-146. src/renderer/src/features/viewer/spreadsheet-viewer.tsx
-147. src/renderer/src/features/viewer/viewer-pane.tsx
-148. src/renderer/src/features/viewer/viewer-paywall.tsx
-149. src/renderer/src/features/viewer/viewer-shell.tsx
-150. src/renderer/src/features/welcome/welcome-screen.tsx
-151. src/renderer/src/features/workspace/sidebar.tsx
-152. src/renderer/src/features/workspace/workspace-screen.tsx
-153. src/renderer/src/lib/attachments.ts
-154. src/renderer/src/lib/bridge.ts
-155. src/renderer/src/lib/format.ts
-156. src/renderer/src/lib/images.ts
-157. src/renderer/src/main.tsx
-158. src/renderer/src/stores/actions/bootstrap.ts
-159. src/renderer/src/stores/actions/chat.ts
-160. src/renderer/src/stores/actions/files.ts
-161. src/renderer/src/stores/actions/platform.ts
-162. src/renderer/src/stores/actions/projects.ts
-163. src/renderer/src/stores/actions/providers.ts
-164. src/renderer/src/stores/actions/sessions.ts
-165. src/renderer/src/stores/actions/ui.ts
-166. src/renderer/src/stores/initial.ts
-167. src/renderer/src/stores/store.ts
-168. src/renderer/src/stores/types.ts
-169. src/renderer/src/styles/globals.css
-170. tests/e2e/env.d.ts
-171. tests/e2e/fake-platform.ts
-172. tests/e2e/helpers.ts
-173. tests/e2e/mock-provider.ts
-174. tests/e2e/platform.spec.ts
-175. tests/e2e/workspace.spec.ts
-176. tests/unit/agent.test.ts
-177. tests/unit/attachments.test.ts
-178. tests/unit/command-policy.test.ts
-179. tests/unit/db.test.ts
-180. tests/unit/diff.test.ts
-181. tests/unit/files.test.ts
-182. tests/unit/git.test.ts
-183. tests/unit/patch.test.ts
-184. tests/unit/platform-client.test.ts
-185. tests/unit/platform.test.ts
-186. tests/unit/preview-policy.test.ts
-187. tests/unit/providers.test.ts
-188. tests/unit/settings.test.ts
-189. tests/unit/symbols.test.ts
-190. tests/unit/terminal.test.ts
+027. src/main/agent/reconnect-policy.ts
+028. src/main/agent/agent-runtime.ts
+029. src/main/agent/agent-tools.ts
+030. src/main/agent/agenticway-loader.ts
+031. src/main/agent/agenticway-service.ts
+032. src/main/agent/approval-bridge.ts
+033. src/main/agent/compaction.service.ts
+034. src/main/agent/git-tools.ts
+035. src/main/agent/instructions.ts
+036. src/main/agent/sqlite-session.ts
+037. src/main/app-version.ts
+038. src/main/attachments/service.ts
+039. src/main/db/database.ts
+040. src/main/db/migrations.ts
+041. src/main/db/repositories/messages.repository.ts
+042. src/main/db/repositories/plans.repository.ts
+043. src/main/db/repositories/projects.repository.ts
+044. src/main/db/repositories/provider-models.repository.ts
+045. src/main/db/repositories/providers.repository.ts
+046. src/main/db/repositories/sessions.repository.ts
+047. src/main/db/repositories/settings.repository.ts
+048. src/main/errors.ts
+049. src/main/index.ts
+050. src/main/ipc/attachments.ipc.ts
+051. src/main/ipc/chat.ipc.ts
+052. src/main/ipc/files.ipc.ts
+053. src/main/ipc/platform.ipc.ts
+054. src/main/ipc/projects.ipc.ts
+055. src/main/ipc/providers.ipc.ts
+056. src/main/ipc/result.ts
+057. src/main/ipc/sessions.ipc.ts
+058. src/main/ipc/settings.ipc.ts
+059. src/main/ipc/system.ipc.ts
+060. src/main/logging/logger.ts
+061. src/main/paths.ts
+062. src/main/platform/auth-flow.ts
+063. src/main/platform/auth-pkce.ts
+064. src/main/platform/platform-client.ts
+065. src/main/platform/platform-service.ts
+066. src/main/platform/platform-store.ts
+067. src/main/platform/platform-url.ts
+068. src/main/platform/premium-archive.ts
+069. src/main/platform/premium-store.ts
+070. src/main/preview/preview-policy.ts
+071. src/main/preview/preview.service.ts
+072. src/main/preview/static-server.ts
+073. src/main/projects/diff.service.ts
+074. src/main/projects/file.service.ts
+075. src/main/projects/git.service.ts
+076. src/main/projects/patch.service.ts
+077. src/main/projects/path-guard.ts
+078. src/main/projects/project.service.ts
+079. src/main/projects/session.service.ts
+080. src/main/projects/symbol.service.ts
+081. src/main/providers/client.factory.ts
+082. src/main/providers/key-mask.ts
+083. src/main/providers/key-vault.ts
+084. src/main/providers/model-catalog.service.ts
+085. src/main/providers/model-parser.ts
+086. src/main/providers/provider.service.ts
+087. src/main/settings/settings.service.ts
+088. src/main/terminal/command-policy.ts
+089. src/main/terminal/shell-adapter.ts
+090. src/main/terminal/terminal-runner.ts
+091. src/main/windows/main-window.ts
+092. src/preload/index.ts
+093. src/shared/constants/diff.ts
+094. src/shared/contracts/bridge.ts
+095. src/shared/contracts/chat.contract.ts
+096. src/shared/contracts/common.contract.ts
+097. src/shared/contracts/ipc-channels.ts
+098. src/shared/contracts/platform.contract.ts
+099. src/shared/contracts/project.contract.ts
+100. src/shared/contracts/provider.contract.ts
+101. src/shared/lib/file-kind.ts
+102. src/renderer/src/features/chat/reconnect-notice.tsx
+103. src/renderer/index.html
+104. src/renderer/src/app/App.tsx
+105. src/renderer/src/app/use-bootstrap.ts
+106. src/renderer/src/components/confirm-dialog.tsx
+107. src/renderer/src/components/logo.tsx
+108. src/renderer/src/components/title-bar.tsx
+109. src/renderer/src/components/toasts.tsx
+110. src/renderer/src/components/window-controls.tsx
+111. src/renderer/src/env.d.ts
+112. src/renderer/src/features/approvals/approval-dialog.tsx
+113. src/renderer/src/features/chat/chat-header.tsx
+114. src/renderer/src/features/chat/chat-panel.tsx
+115. src/renderer/src/features/chat/compaction-card.tsx
+116. src/renderer/src/features/chat/composer.tsx
+117. src/renderer/src/features/chat/context-bar.tsx
+118. src/renderer/src/features/chat/diff-view.tsx
+119. src/renderer/src/features/chat/markdown.tsx
+120. src/renderer/src/features/chat/message-list.tsx
+121. src/renderer/src/features/chat/model-picker.tsx
+122. src/renderer/src/features/chat/plan-block.tsx
+123. src/renderer/src/features/chat/tool-row.tsx
+124. src/renderer/src/features/explorer/explorer-panel.tsx
+125. src/renderer/src/features/explorer/file-icon.tsx
+126. src/renderer/src/features/explorer/file-tree.tsx
+127. src/renderer/src/features/providers/provider-form.tsx
+128. src/renderer/src/features/providers/providers-panel.tsx
+129. src/renderer/src/features/sessions/session-list.tsx
+130. src/renderer/src/features/settings/about-panel.tsx
+131. src/renderer/src/features/settings/appearance-panel.tsx
+132. src/renderer/src/features/settings/rules-panel.tsx
+133. src/renderer/src/features/settings/safety-panel.tsx
+134. src/renderer/src/features/settings/settings-modal.tsx
+135. src/renderer/src/features/skills/free-bundle-card.tsx
+136. src/renderer/src/features/skills/platform-login-panel.tsx
+137. src/renderer/src/features/skills/platform-skill-card.tsx
+138. src/renderer/src/features/skills/pricing-mascot.tsx
+139. src/renderer/src/features/skills/skills-screen.tsx
+140. src/renderer/src/features/viewer/docx-viewer.tsx
+141. src/renderer/src/features/viewer/markdown-viewer.tsx
+142. src/renderer/src/features/viewer/media-viewer.tsx
+143. src/renderer/src/features/viewer/monaco-setup.ts
+144. src/renderer/src/features/viewer/pdf-viewer.tsx
+145. src/renderer/src/features/viewer/pptx-viewer.tsx
+146. src/renderer/src/features/viewer/pptx/parse.ts
+147. src/renderer/src/features/viewer/source-viewer.tsx
+148. src/renderer/src/features/viewer/spreadsheet-viewer.tsx
+149. src/renderer/src/features/viewer/viewer-pane.tsx
+150. src/renderer/src/features/viewer/viewer-paywall.tsx
+151. src/renderer/src/features/viewer/viewer-shell.tsx
+152. src/renderer/src/features/welcome/welcome-screen.tsx
+153. src/renderer/src/features/workspace/sidebar.tsx
+154. src/renderer/src/features/workspace/workspace-screen.tsx
+155. src/renderer/src/lib/attachments.ts
+156. src/renderer/src/lib/bridge.ts
+157. src/renderer/src/lib/format.ts
+158. src/renderer/src/lib/images.ts
+159. src/renderer/src/main.tsx
+160. src/renderer/src/stores/actions/bootstrap.ts
+161. src/renderer/src/stores/actions/chat.ts
+162. src/renderer/src/stores/actions/files.ts
+163. src/renderer/src/stores/actions/platform.ts
+164. src/renderer/src/stores/actions/projects.ts
+165. src/renderer/src/stores/actions/providers.ts
+166. src/renderer/src/stores/actions/sessions.ts
+167. src/renderer/src/stores/actions/ui.ts
+168. src/renderer/src/stores/initial.ts
+169. src/renderer/src/stores/store.ts
+170. src/renderer/src/stores/types.ts
+171. src/renderer/src/styles/globals.css
+172. tests/unit/reconnect-policy.test.ts
+173. tests/e2e/env.d.ts
+174. tests/e2e/fake-platform.ts
+175. tests/e2e/helpers.ts
+176. tests/e2e/mock-provider.ts
+177. tests/e2e/platform.spec.ts
+178. tests/e2e/workspace.spec.ts
+179. tests/unit/agent.test.ts
+180. tests/unit/attachments.test.ts
+181. tests/unit/command-policy.test.ts
+182. tests/unit/db.test.ts
+183. tests/unit/diff.test.ts
+184. tests/unit/files.test.ts
+185. tests/unit/git.test.ts
+186. tests/unit/patch.test.ts
+187. tests/unit/platform-client.test.ts
+188. tests/unit/platform.test.ts
+189. tests/unit/preview-policy.test.ts
+190. tests/unit/providers.test.ts
+191. tests/unit/settings.test.ts
+192. tests/unit/symbols.test.ts
+193. tests/unit/terminal.test.ts
 ================================================================================
 
 ================================================================================
@@ -249,7 +252,8 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Per turn token counts, a live context usage bar, and a manual Compact action.
 - Automatic context compaction near the model window limit with a complete structured handoff.
 - No artificial assistant turn cap. Provider limits and the stop control govern run length.
-- Partial answers survive connection drops or user stops and can be continued in the next message.
+- Transient provider drops reconnect with exponential backoff for up to 60 minutes while partial output stays visible. Manual stops keep the partial answer and add a timestamped marker.
+- Spinners and streaming carets animate at a calm pace instead of flashing.
 - Bring your own key for OpenCode Go, DeepSeek, OpenAI, or any OpenAI compatible endpoint.
 - Discover models at runtime from the provider model list.
 - Keep projects, sessions, messages, providers, and preferences in SQLite.
@@ -836,6 +840,8 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - The agent now plans multi-step work through `update_plan`, and each response gets an inline plan card with completed checks, an active step, pending circles, and a progress bar. Plan updates rewrite the same card instead of adding duplicates.
 - Assistant text and tool activity now render in chronological order. Consecutive tool calls group into one activity card, and assistant text between tools breaks the group.
 - Stopping a run keeps the partial answer and completed tool work in history, then adds an `Interrupted at` marker with the stop timestamp. Restored sessions keep the marker and the partial work.
+- Transient provider connection errors, timeouts, rate limits, and 5xx responses now reconnect automatically with exponential backoff for up to 60 minutes. Partial output stays visible during the wait, and the run only fails when the window expires.
+- Spinners now rotate over 2.2 seconds and the streaming caret pulses over 3.2 seconds instead of using the default fast animations.
 - The center pane now routes text to Monaco and non-code files to a dedicated viewer.
 - Code and text viewing stay free. Non-code viewers and document attachments require the workspace pack. Image paste for coding context stays free.
 - Content Security Policy allows local blob media while keeping scripts self-only.
@@ -1685,6 +1691,8 @@ The UI reads messages from the same table. Persistence and rendering therefore c
 | `update_plan` tool call | `plan_updated` with the persisted plan |
 | model response completion | `turn_usage` with per turn input and output tokens |
 | run completion | `run_finished` with usage |
+| retryable failure | `connection_retrying` with attempt, delay, and next retry time |
+| retry attempt starting | `connection_restored` |
 | abort | `run_cancelled` |
 | error | `run_failed` |
 
@@ -1705,6 +1713,16 @@ Plan state:
 - The runtime persists text collected during the active model turn when the SDK has not stored it yet.
 - The runtime appends a display only system marker with the stop timestamp. The marker is excluded from model input.
 - The UI keeps partial text and finished tool rows, then shows an `Interrupted at <time>` divider.
+
+Connection recovery:
+
+- Retryable failures are network and connection errors, timeouts, 408, 425, 429, and 5xx responses including 529.
+- Auth, validation, path, approval, and application errors are never retried.
+- Retry delays start at 2 seconds and double to a 30 second cap.
+- The reconnect window is 60 minutes from the first retryable failure. Real progress resets the window and the backoff.
+- The runtime keeps the latest partial text in the streaming state while waiting. The first text from the next attempt replaces it, so duplicate attempts never stack in the transcript.
+- A manual stop during the wait or a retry request persists the latest partial text and adds the interruption marker.
+- When the window expires, the runtime persists the latest partial text, adds the interruption marker, and emits `run_failed` with a 60 minute message.
 
 ## 3.6 Token accounting and context compaction
 
@@ -1837,7 +1855,7 @@ Tool output policy:
 | Provider has no key | Composer disabled with a prompt to add a key |
 | Model missing | Model picker opens and the run does not start |
 | Unauthorized | Inline error with a link to provider settings |
-| Network failure | Inline error, partial text kept and marked interrupted, prompt to continue |
+| Network failure | Auto reconnect for up to 60 minutes. If the window expires, inline error with partial text kept and marked interrupted |
 | Context length error | Inline error that suggests a smaller context or a new session |
 | Aborted | Partial output is persisted and marked interrupted, stop state clears |
 | Tool error | Tool row shows failure, run continues |
@@ -2046,6 +2064,7 @@ Shown when no project is open or when the user chooses to switch.
 - Plan card: rendered inside the message timeline at the start of the AI response, directly after the user message that started the run. It has a plan icon, label, completed count, active step, collapsible chevron, 3 px progress bar, and steps with completed checks, an active spinner, or a pending circle. A stopped run shows a paused dot instead of a spinner. Plan updates rewrite the same card, and older runs keep their own historical cards.
 - Assistant text and tool rows render in chronological order. Consecutive tool calls group into one activity card. Assistant text between tool calls breaks the group.
 - A stopped run keeps its partial text and finished tool rows, then shows a centered `Interrupted at <time>` divider with hairlines.
+- A retryable connection drop shows a compact reconnect card under the partial text: slow spinner, `Connection lost`, countdown, attempt number, the 60 minute window, and a Stop action. The card disappears when the next attempt produces text or tool activity.
 - Tool rows: 32 px high, icon, human label, target in muted, spinner while running, check or cross on completion. Other tool output expands on click and stays collapsed by default.
 - Write tools show a `diff` badge and an always expanded unified diff. Added lines use a translucent green background and green text. Removed lines use a translucent red background and red text. Hunk headers stay muted.
 - Terminal tool rows use a terminal icon, show the command as the target, and keep output collapsed until clicked. Output streams into the row while the command runs.
@@ -2116,7 +2135,8 @@ Shown when no project is open or when the user chooses to switch.
 - Focus ring is 2 px with a 2 px offset and is never removed.
 - The explorer supports arrow keys, Home, End, Enter, and Space.
 - The composer supports screen reader announcements for streaming completion.
-- Reduced motion preference disables layout transitions.
+- Reduced motion preference disables layout transitions and animations.
+- Spinners rotate over 2.2 seconds. The streaming caret pulses over 3.2 seconds.
 - Dialogs use `role="dialog"`, `aria-modal="true"`, and a labelled title.
 
 ## 12. Visual evidence matrix
@@ -3473,6 +3493,85 @@ else
 fi
 
 ================================================================================
+FILE: src/main/agent/reconnect-policy.ts
+--------------------------------------------------------------------------------
+import { ServiceError } from '../errors';
+
+export const RECONNECT_WINDOW_MS = 60 * 60 * 1000;
+export const RECONNECT_BASE_MS = 2_000;
+export const RECONNECT_MAX_MS = 30_000;
+
+const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504, 529]);
+const RETRYABLE_MESSAGE =
+  /connection|fetch failed|socket hang up|econnreset|econnrefused|enotfound|eai_again|etimedout|terminated|premature close|other side closed|und_err|interrupted|network|stream error/i;
+
+function errorStatus(error: unknown): number | undefined {
+  const status = (error as { status?: unknown }).status;
+  if (typeof status === 'number') {
+    return status;
+  }
+  const cause = (error as { cause?: unknown }).cause;
+  const causeStatus = (cause as { status?: unknown } | undefined)?.status;
+  return typeof causeStatus === 'number' ? causeStatus : undefined;
+}
+
+function errorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    const cause = (error as { cause?: unknown }).cause;
+    return [error.message, cause instanceof Error ? cause.message : ''].filter(Boolean).join(' ');
+  }
+  return String(error);
+}
+
+export function isRetryableProviderError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') {
+    return false;
+  }
+  if (error instanceof ServiceError) {
+    return false;
+  }
+  const name = (error as { name?: unknown }).name;
+  if (name === 'AbortError') {
+    return false;
+  }
+  const status = errorStatus(error);
+  if (status !== undefined) {
+    return RETRYABLE_STATUS.has(status);
+  }
+  if (typeof name === 'string' && name.includes('APIConnection')) {
+    return true;
+  }
+  return RETRYABLE_MESSAGE.test(errorMessage(error));
+}
+
+export function reconnectDelayMs(attempt: number): number {
+  const exponent = Math.max(1, attempt) - 1;
+  return Math.min(RECONNECT_MAX_MS, RECONNECT_BASE_MS * 2 ** exponent);
+}
+
+export function reconnectWindowExceeded(startedAt: number, now: number, nextDelayMs: number): boolean {
+  return now - startedAt + nextDelayMs > RECONNECT_WINDOW_MS;
+}
+
+export function sleepWithAbort(ms: number, signal: AbortSignal): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (signal.aborted) {
+      resolve(false);
+      return;
+    }
+    const onAbort = (): void => {
+      clearTimeout(timer);
+      resolve(false);
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort);
+      resolve(true);
+    }, ms);
+    signal.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+================================================================================
 FILE: src/main/agent/agent-runtime.ts
 --------------------------------------------------------------------------------
 import { randomUUID } from 'node:crypto';
@@ -3503,6 +3602,12 @@ import { ServiceError } from '../errors';
 import { buildInstructions } from './instructions';
 import { paths } from '../paths';
 import { savePlan } from '../db/repositories/plans.repository';
+import {
+  isRetryableProviderError,
+  reconnectDelayMs,
+  reconnectWindowExceeded,
+  sleepWithAbort,
+} from './reconnect-policy';
 import { compactSession } from './compaction.service';
 import { recordContextUsage } from '../projects/session.service';
 import { buildAgentTools } from './agent-tools';
@@ -3867,6 +3972,41 @@ export class AgentRuntime {
     });
   }
 
+  private persistFailedRun(sessionId: string, text: string, usage: TokenUsage | undefined, markStop: boolean): void {
+    const partial = text.trim();
+    if (partial.length > 0) {
+      const recent = listMessages(this.db, sessionId);
+      const lastUserIndex = recent.map((item) => item.role).lastIndexOf('user');
+      const alreadyPersisted = recent
+        .slice(lastUserIndex + 1)
+        .some((item) => item.role === 'assistant' && item.text.trim() === partial);
+      if (!alreadyPersisted) {
+        appendMessage(this.db, {
+          sessionId,
+          role: 'assistant',
+          payload: {
+            type: 'message',
+            role: 'assistant',
+            content: [{ type: 'output_text', text: partial }],
+          },
+          text: partial,
+          ...(usage ? { usage } : {}),
+          interrupted: true,
+        });
+      }
+    }
+    if (markStop) {
+      appendMessage(this.db, {
+        sessionId,
+        role: 'system',
+        payload: { type: 'message', role: 'system', content: [] },
+        text: '',
+        interruptedAt: new Date().toISOString(),
+        displayOnly: true,
+      });
+    }
+  }
+
   private async execute(input: {
     runId: string;
     sessionId: string;
@@ -3877,8 +4017,10 @@ export class AgentRuntime {
     const { runId, sessionId, controller, runner, agent } = input;
     const tools = new Map<string, ToolActivity>();
     let usage: TokenUsage | undefined;
-    let collectedText = '';
+    let lastPartial = '';
     let turn = 0;
+    let retryAttempt = 0;
+    let reconnectStartedAt: number | null = null;
     const sessionStore = new SqliteAgentSession(this.db, sessionId);
     const onUsage = (next: TokenUsage): void => {
       usage = next;
@@ -3888,60 +4030,98 @@ export class AgentRuntime {
       this.emit({ runId, sessionId, type: 'turn_usage', turn, usage: next });
     };
     try {
-      const result = await runner.run(agent, [], {
-        session: sessionStore,
-        stream: true,
-        signal: controller.signal,
-        maxTurns: null,
-      });
+      for (;;) {
+        let attemptText = '';
+        let madeProgress = false;
+        try {
+          const result = await runner.run(agent, [], {
+            session: sessionStore,
+            stream: true,
+            signal: controller.signal,
+            maxTurns: null,
+          });
 
-      for await (const event of result as AsyncIterable<RunStreamEvent>) {
-        if (event.type === 'raw_model_stream_event') {
-          const data = event.data as RawEvent;
-          if (data.type === 'output_text_delta' && typeof data.delta === 'string') {
-            collectedText += data.delta;
+          for await (const event of result as AsyncIterable<RunStreamEvent>) {
+            if (event.type === 'raw_model_stream_event') {
+              const data = event.data as RawEvent;
+              if (data.type === 'output_text_delta' && typeof data.delta === 'string') {
+                attemptText += data.delta;
+                lastPartial = attemptText;
+              }
+              if (data.type === 'output_text_delta' || data.type === 'response_done') {
+                madeProgress = true;
+              }
+            }
+            if (event.type === 'run_item_stream_event') {
+              madeProgress = true;
+              if (event.name === 'tool_called') {
+                attemptText = '';
+                lastPartial = '';
+              }
+            }
+            this.handleEvent(runId, sessionId, event, tools, onUsage);
           }
-        }
-        if (event.type === 'run_item_stream_event' && event.name === 'tool_called') {
-          collectedText = '';
-        }
-        this.handleEvent(runId, sessionId, event, tools, onUsage);
-      }
 
-      if (controller.signal.aborted) {
-        this.persistStoppedRun(sessionId, collectedText, usage);
-        this.emit({ runId, sessionId, type: 'run_cancelled' });
-        return;
-      }
-      this.emit({ runId, sessionId, type: 'run_finished', ...(usage ? { usage } : {}) });
-    } catch (error) {
-      if (controller.signal.aborted) {
-        this.persistStoppedRun(sessionId, collectedText, usage);
-        this.emit({ runId, sessionId, type: 'run_cancelled' });
-      } else {
-        const partial = collectedText.trim();
-        if (partial.length > 0) {
-          const recent = listMessages(this.db, sessionId);
-          const lastUserIndex = recent.map((item) => item.role).lastIndexOf('user');
-          const alreadyPersisted = recent
-            .slice(lastUserIndex + 1)
-            .some((item) => item.role === 'assistant' && item.text.trim() === partial);
-          if (!alreadyPersisted) {
-            appendMessage(this.db, {
+          if (controller.signal.aborted) {
+            this.persistStoppedRun(sessionId, lastPartial, usage);
+            this.emit({ runId, sessionId, type: 'run_cancelled' });
+            return;
+          }
+          this.emit({ runId, sessionId, type: 'run_finished', ...(usage ? { usage } : {}) });
+          return;
+        } catch (error) {
+          if (controller.signal.aborted) {
+            this.persistStoppedRun(sessionId, lastPartial, usage);
+            this.emit({ runId, sessionId, type: 'run_cancelled' });
+            return;
+          }
+          if (!isRetryableProviderError(error)) {
+            this.persistFailedRun(sessionId, lastPartial, usage, false);
+            this.emit({ runId, sessionId, type: 'run_failed', error: mapError(error) });
+            return;
+          }
+          if (madeProgress) {
+            retryAttempt = 0;
+            reconnectStartedAt = null;
+          }
+          if (reconnectStartedAt === null) {
+            reconnectStartedAt = Date.now();
+          }
+          retryAttempt += 1;
+          const delay = reconnectDelayMs(retryAttempt);
+          const now = Date.now();
+          if (reconnectWindowExceeded(reconnectStartedAt, now, delay)) {
+            this.persistFailedRun(sessionId, lastPartial, usage, true);
+            this.emit({
+              runId,
               sessionId,
-              role: 'assistant',
-              payload: {
-                type: 'message',
-                role: 'assistant',
-                content: [{ type: 'output_text', text: partial }],
+              type: 'run_failed',
+              error: {
+                code: 'PROVIDER_UNREACHABLE',
+                message:
+                  'The provider connection could not be restored within 60 minutes. Partial output is kept. Send a follow up message to continue.',
+                detail: error instanceof Error ? error.message : String(error),
               },
-              text: partial,
-              ...(usage ? { usage } : {}),
-              interrupted: true,
             });
+            return;
           }
+          this.emit({
+            runId,
+            sessionId,
+            type: 'connection_retrying',
+            attempt: retryAttempt,
+            delayMs: delay,
+            nextRetryAt: new Date(now + delay).toISOString(),
+          });
+          const slept = await sleepWithAbort(delay, controller.signal);
+          if (!slept) {
+            this.persistStoppedRun(sessionId, lastPartial, usage);
+            this.emit({ runId, sessionId, type: 'run_cancelled' });
+            return;
+          }
+          sessionStore.resetUsage();
+          this.emit({ runId, sessionId, type: 'connection_restored' });
         }
-        this.emit({ runId, sessionId, type: 'run_failed', error: mapError(error) });
       }
     } finally {
       this.active.delete(runId);
@@ -5437,6 +5617,10 @@ export class SqliteAgentSession implements Session {
 
   pushUsage(usage: TokenUsage): void {
     this.turnUsages.push(usage);
+  }
+
+  resetUsage(): void {
+    this.turnUsages = [];
   }
 
   async getSessionId(): Promise<string> {
@@ -11227,6 +11411,15 @@ export type ApprovalRequest = {
 
 export type ChatStreamEvent =
   | { runId: string; sessionId: string; type: 'run_started' }
+  | {
+      runId: string;
+      sessionId: string;
+      type: 'connection_retrying';
+      attempt: number;
+      delayMs: number;
+      nextRetryAt: string;
+    }
+  | { runId: string; sessionId: string; type: 'connection_restored' }
   | { runId: string; sessionId: string; type: 'plan_updated'; plan: AgentPlan; message: ChatMessage }
   | { runId: string; sessionId: string; type: 'text_delta'; delta: string }
   | { runId: string; sessionId: string; type: 'reasoning_delta'; delta: string }
@@ -11642,6 +11835,55 @@ export function attachmentKindFor(name: string, mimeType: string): AttachmentKin
 
 export function isImageAttachment(name: string, mimeType: string): boolean {
   return mimeType.startsWith('image/') || viewerKindForPath(name) === 'image';
+}
+
+================================================================================
+FILE: src/renderer/src/features/chat/reconnect-notice.tsx
+--------------------------------------------------------------------------------
+import { useEffect, useState } from 'react';
+import { Loader2 } from 'lucide-react';
+import { useWorkspaceStore } from '../../stores/store';
+import type { ReconnectState } from '../../stores/types';
+
+export function ReconnectNotice({ reconnect }: { reconnect: ReconnectState }): React.JSX.Element {
+  const stop = useWorkspaceStore((state) => state.stop);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (reconnect.connecting) {
+      return undefined;
+    }
+    const timer = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(timer);
+  }, [reconnect.connecting, reconnect.nextRetryAt]);
+
+  const seconds = Math.max(0, Math.ceil((new Date(reconnect.nextRetryAt).getTime() - now) / 1000));
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex items-start gap-2.5 rounded-xl border border-line bg-surface px-3.5 py-2.5"
+    >
+      <Loader2 size={14} className="mt-[1px] shrink-0 animate-spin-slow text-ink-muted" />
+      <div className="min-w-0 flex-1">
+        <p className="text-[11.5px] font-medium text-ink">Connection lost</p>
+        <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-muted">
+          {reconnect.connecting
+            ? 'Reconnecting now.'
+            : `Reconnecting in ${seconds}s (attempt ${reconnect.attempt}).`}{' '}
+          Mayacode keeps retrying for up to 60 minutes.
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={() => void stop()}
+        className="shrink-0 rounded-md border border-line px-2 py-1 text-[10px] font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+      >
+        Stop
+      </button>
+    </div>
+  );
 }
 
 ================================================================================
@@ -12591,7 +12833,7 @@ export function Composer({
                 className="grid h-7 w-7 place-items-center rounded-md text-ink-faint transition-colors hover:bg-surface-muted hover:text-ink"
               >
                 {staging ? (
-                  <span className="h-3 w-3 animate-spin rounded-full border border-line-strong border-t-ink" />
+                  <span className="h-3 w-3 animate-spin-slow rounded-full border border-line-strong border-t-ink" />
                 ) : (
                   <Paperclip size={13} />
                 )}
@@ -12683,7 +12925,7 @@ export function ContextBar(): React.JSX.Element | null {
       </div>
 
       {compacting ? (
-        <span className="shrink-0 animate-pulse text-[10px] text-ink-muted">Compacting context</span>
+        <span className="shrink-0 animate-caret text-[10px] text-ink-muted">Compacting context</span>
       ) : (
         <button
           type="button"
@@ -12912,6 +13154,7 @@ import { Markdown } from './markdown';
 import { ToolRow } from './tool-row';
 import { CompactionCard } from './compaction-card';
 import { PlanBlock } from './plan-block';
+import { ReconnectNotice } from './reconnect-notice';
 import { formatBytes, formatTokens, relativeTime } from '../../lib/format';
 
 type Entry =
@@ -12986,7 +13229,7 @@ function StreamingTimeline({ parts, running }: { parts: StreamingPart[]; running
           <div key={group.part.id}>
             <Markdown content={group.part.text} />
             {running && last === group ? (
-              <span className="mt-1 inline-block h-3 w-[6px] animate-pulse bg-ink-muted" />
+              <span className="mt-1 inline-block h-3 w-[6px] animate-caret bg-ink-muted" />
             ) : null}
           </div>
         ),
@@ -13086,11 +13329,12 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
       ),
     [streaming.parts],
   );
+  const reconnecting = Boolean(streaming.reconnect);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ block: 'end' }));
     return () => cancelAnimationFrame(frame);
-  }, [entries.length, streamedChars]);
+  }, [entries.length, streamedChars, reconnecting]);
 
   if (entries.length === 0 && !streaming.runId) {
     return (
@@ -13214,6 +13458,8 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
         <StreamingTimeline parts={streaming.parts} running={Boolean(streaming.runId)} />
       ) : null}
 
+      {streaming.reconnect ? <ReconnectNotice reconnect={streaming.reconnect} /> : null}
+
       {streaming.reasoning ? (
         <details className="rounded-md border border-line bg-surface-muted/50 px-2.5 py-1.5 text-[11.5px] text-ink-muted">
           <summary className="cursor-pointer select-none">Reasoning</summary>
@@ -13227,7 +13473,7 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
         </div>
       ) : null}
 
-      {streaming.runId && streaming.parts.length === 0 ? (
+      {streaming.runId && streaming.parts.length === 0 && !streaming.reconnect ? (
         <p className="text-[12px] text-ink-faint">Thinking</p>
       ) : null}
 
@@ -13414,7 +13660,7 @@ function StepIcon({ status, running }: { status: PlanStep['status']; running: bo
   }
   if (status === 'in_progress') {
     return running ? (
-      <Loader2 size={13} className="shrink-0 animate-spin text-ink" />
+      <Loader2 size={13} className="shrink-0 animate-spin-slow text-ink" />
     ) : (
       <CircleDot size={13} className="shrink-0 text-ink-muted" />
     );
@@ -13584,7 +13830,7 @@ export const ToolRow = memo(function ToolRow({
         </span>
       ) : null}
       {tool.status === 'running' ? (
-        <Loader2 size={11} className="shrink-0 animate-spin text-ink-faint" />
+        <Loader2 size={11} className="shrink-0 animate-spin-slow text-ink-faint" />
       ) : tool.status === 'failed' ? (
         <X size={11} className="shrink-0 text-danger" />
       ) : (
@@ -13761,7 +14007,7 @@ export function FileTree({ path, depth }: FileTreeProps): React.JSX.Element {
   if (!nodes) {
     return (
       <div className="px-3 py-1.5 text-[11.5px] text-ink-faint">
-        <Loader2 size={12} className="inline animate-spin" />
+        <Loader2 size={12} className="inline animate-spin-slow" />
       </div>
     );
   }
@@ -13797,7 +14043,7 @@ export function FileTree({ path, depth }: FileTreeProps): React.JSX.Element {
                   <Folder size={13} className="shrink-0 text-ink-muted" />
                 )}
                 <span className="truncate">{node.name}</span>
-                {loadingDirs[node.path] ? <Loader2 size={11} className="ml-auto animate-spin text-ink-faint" /> : null}
+                {loadingDirs[node.path] ? <Loader2 size={11} className="ml-auto animate-spin-slow text-ink-faint" /> : null}
               </button>
               {isOpen ? <FileTree path={node.path} depth={depth + 1} /> : null}
             </div>
@@ -14875,7 +15121,7 @@ export function PlatformLoginPanel({
           className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#111111] px-4 text-[12.5px] font-medium text-white transition-colors hover:bg-[#262626] disabled:opacity-50"
         >
           {submitting ? (
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border border-white/30 border-t-white" />
+            <span className="h-3.5 w-3.5 animate-spin-slow rounded-full border border-white/30 border-t-white" />
           ) : (
             <svg width="15" height="15" viewBox="0 0 18 18" aria-hidden="true">
               <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.91c1.7-1.57 2.69-3.88 2.69-6.62Z" />
@@ -14977,7 +15223,7 @@ export function PlatformSkillCard({
         <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line pt-3">
           {busy ? (
             <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-surface-muted px-3 text-[11.5px] text-ink-muted">
-              <span className="h-3 w-3 animate-spin rounded-full border border-line-strong border-t-ink" />
+              <span className="h-3 w-3 animate-spin-slow rounded-full border border-line-strong border-t-ink" />
               Working
             </span>
           ) : skill.access.active ? (
@@ -15156,7 +15402,7 @@ export function SkillsScreen(): React.JSX.Element {
             disabled={!signedIn || syncing}
             className="flex h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-[11px] text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink disabled:opacity-40"
           >
-            <RefreshCw size={12} className={syncing ? 'animate-spin' : undefined} />
+            <RefreshCw size={12} className={syncing ? 'animate-spin-slow' : undefined} />
             Sync
           </button>
           {signedIn ? (
@@ -17116,7 +17362,10 @@ export function createChatActions(
       if (state.activeSessionId !== sessionId) {
         return {};
       }
-      const parts = [...state.streaming.parts];
+      const replaceText = state.streaming.reconnect?.connecting === true && text.length > 0;
+      const parts = replaceText
+        ? state.streaming.parts.filter((part) => part.kind !== 'text')
+        : [...state.streaming.parts];
       if (text.length > 0) {
         const last = parts[parts.length - 1];
         if (last?.kind === 'text') {
@@ -17128,8 +17377,17 @@ export function createChatActions(
       return {
         streaming: {
           ...state.streaming,
-          ...(text.length > 0 ? { text: state.streaming.text + text, parts, turnHasText: true } : {}),
-          ...(reasoning.length > 0 ? { reasoning: state.streaming.reasoning + reasoning } : {}),
+          ...(text.length > 0
+            ? {
+                text: replaceText ? text : state.streaming.text + text,
+                parts,
+                turnHasText: true,
+                reconnect: undefined,
+              }
+            : {}),
+          ...(reasoning.length > 0
+            ? { reasoning: state.streaming.reasoning + reasoning, reconnect: undefined }
+            : {}),
         },
       };
     });
@@ -17233,11 +17491,36 @@ export function createChatActions(
         set((current) => ({
           plan: event.plan,
           messages: upsertMessage(current.messages, event.message),
+          streaming: { ...current.streaming, reconnect: undefined },
         }));
         return;
       }
       if (event.type === 'run_started') {
         set({ streaming: emptyStreaming(event.runId) });
+        return;
+      }
+      if (event.type === 'connection_retrying') {
+        set((current) => ({
+          streaming: {
+            ...current.streaming,
+            reconnect: {
+              attempt: event.attempt,
+              delayMs: event.delayMs,
+              nextRetryAt: event.nextRetryAt,
+            },
+          },
+        }));
+        return;
+      }
+      if (event.type === 'connection_restored') {
+        set((current) => ({
+          streaming: {
+            ...current.streaming,
+            reconnect: current.streaming.reconnect
+              ? { ...current.streaming.reconnect, connecting: true }
+              : { attempt: 1, delayMs: 0, nextRetryAt: new Date().toISOString(), connecting: true },
+          },
+        }));
         return;
       }
       if (event.type === 'tool_started' || event.type === 'tool_finished') {
@@ -17261,6 +17544,7 @@ export function createChatActions(
               ...current.streaming,
               tools: [...others, tool],
               parts,
+              reconnect: undefined,
               ...(event.type === 'tool_started' ? { pendingUsage: undefined } : {}),
             },
           };
@@ -18166,6 +18450,13 @@ export type StreamingToolPart = {
 
 export type StreamingPart = StreamingTextPart | StreamingToolPart;
 
+export type ReconnectState = {
+  attempt: number;
+  delayMs: number;
+  nextRetryAt: string;
+  connecting?: boolean;
+};
+
 export type StreamingState = {
   runId: string | null;
   text: string;
@@ -18176,6 +18467,7 @@ export type StreamingState = {
   pendingUsage?: import('@shared/contracts/chat.contract').TokenUsage;
   turnHasText?: boolean;
   compacting: boolean;
+  reconnect?: ReconnectState;
 };
 
 export type WorkspaceState = {
@@ -18438,6 +18730,30 @@ FILE: src/renderer/src/styles/globals.css
   }
 }
 
+@keyframes slow-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes soft-caret {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@utility animate-spin-slow {
+  animation: slow-spin 2.2s linear infinite;
+}
+
+@utility animate-caret {
+  animation: soft-caret 3.2s ease-in-out infinite;
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -18464,6 +18780,79 @@ FILE: src/renderer/src/styles/globals.css
 .markdown-body input[type='checkbox'] {
   accent-color: #111111;
 }
+
+================================================================================
+FILE: tests/unit/reconnect-policy.test.ts
+--------------------------------------------------------------------------------
+import { describe, expect, it } from 'vitest';
+import {
+  RECONNECT_WINDOW_MS,
+  isRetryableProviderError,
+  reconnectDelayMs,
+  reconnectWindowExceeded,
+  sleepWithAbort,
+} from '@main/agent/reconnect-policy';
+import { ServiceError } from '@main/errors';
+
+function statusError(status: number): Error {
+  const error = new Error(`HTTP ${status}`);
+  (error as { status?: number }).status = status;
+  return error;
+}
+
+describe('provider reconnect policy', () => {
+  it('retries transient network, timeout, rate limit, and server failures', () => {
+    expect(isRetryableProviderError(statusError(408))).toBe(true);
+    expect(isRetryableProviderError(statusError(429))).toBe(true);
+    expect(isRetryableProviderError(statusError(500))).toBe(true);
+    expect(isRetryableProviderError(statusError(502))).toBe(true);
+    expect(isRetryableProviderError(statusError(503))).toBe(true);
+    expect(isRetryableProviderError(statusError(504))).toBe(true);
+    expect(isRetryableProviderError(statusError(529))).toBe(true);
+    expect(
+      isRetryableProviderError(Object.assign(new Error('Connection error.'), { name: 'APIConnectionError' })),
+    ).toBe(true);
+    expect(isRetryableProviderError(new Error('fetch failed'))).toBe(true);
+    expect(isRetryableProviderError(new Error('socket hang up'))).toBe(true);
+    expect(isRetryableProviderError(new Error('read ECONNRESET'))).toBe(true);
+    expect(isRetryableProviderError(new Error('connect ECONNREFUSED'))).toBe(true);
+    expect(isRetryableProviderError(new Error('provider connection interrupted'))).toBe(true);
+  });
+
+  it('fails fast for auth, validation, aborts, and application errors', () => {
+    expect(isRetryableProviderError(statusError(400))).toBe(false);
+    expect(isRetryableProviderError(statusError(401))).toBe(false);
+    expect(isRetryableProviderError(statusError(403))).toBe(false);
+    expect(isRetryableProviderError(statusError(404))).toBe(false);
+    expect(isRetryableProviderError(statusError(422))).toBe(false);
+    expect(isRetryableProviderError(Object.assign(new Error('aborted'), { name: 'AbortError' }))).toBe(false);
+    expect(isRetryableProviderError(new ServiceError('PREMIUM_REQUIRED', 'Locked skill'))).toBe(false);
+    expect(isRetryableProviderError('not an error')).toBe(false);
+  });
+
+  it('backs off exponentially and caps at thirty seconds', () => {
+    expect(reconnectDelayMs(1)).toBe(2_000);
+    expect(reconnectDelayMs(2)).toBe(4_000);
+    expect(reconnectDelayMs(3)).toBe(8_000);
+    expect(reconnectDelayMs(4)).toBe(16_000);
+    expect(reconnectDelayMs(5)).toBe(30_000);
+    expect(reconnectDelayMs(100)).toBe(30_000);
+  });
+
+  it('caps the reconnect window at sixty minutes', () => {
+    const startedAt = 1_000_000;
+    expect(RECONNECT_WINDOW_MS).toBe(60 * 60 * 1000);
+    expect(reconnectWindowExceeded(startedAt, startedAt + 59 * 60 * 1000, 1_000)).toBe(false);
+    expect(reconnectWindowExceeded(startedAt, startedAt + 60 * 60 * 1000, 1_000)).toBe(true);
+  });
+
+  it('wakes a pending retry immediately when the run is stopped', async () => {
+    const controller = new AbortController();
+    const pending = sleepWithAbort(60_000, controller.signal);
+    controller.abort();
+    await expect(pending).resolves.toBe(false);
+  });
+});
 
 ================================================================================
 FILE: tests/e2e/env.d.ts
@@ -18890,7 +19279,12 @@ function finish(response: ServerResponse): void {
 
 export class MockProvider {
   private server: Server | null = null;
+  private readonly requests = new Map<string, number>();
   port = 0;
+
+  requestsFor(text: string): number {
+    return this.requests.get(text) ?? 0;
+  }
 
   get baseUrl(): string {
     return `http://127.0.0.1:${this.port}/v1`;
@@ -18942,6 +19336,8 @@ export class MockProvider {
       const messages = body.messages ?? [];
       const hasToolResult = messages.some((message) => message.role === 'tool');
       const userText = lastUserText(messages);
+      const requestCount = (this.requests.get(userText) ?? 0) + 1;
+      this.requests.set(userText, requestCount);
       const largeContext = /large context/i.test(userText);
       const promptTokens = largeContext ? 120_000 : 12;
       const isCompaction = messages.some(
@@ -18982,7 +19378,7 @@ export class MockProvider {
         return;
       }
 
-      if (/drop the connection/i.test(userText)) {
+      if ((/drop the connection/i.test(userText) && requestCount === 1) || /drop forever/i.test(userText)) {
         startStream(response);
         writeEvent(response, {
           id: 'mock-drop',
@@ -19039,7 +19435,11 @@ export class MockProvider {
               ? 'Compaction complete.'
               : hasImageContent(messages)
                 ? 'The image is red.'
-                : 'Hello from the mock provider.';
+                : /drop the connection/i.test(userText)
+                  ? 'Connection recovered.'
+                  : /drop forever/i.test(userText)
+                    ? 'Connection recovered.'
+                    : 'Hello from the mock provider.';
 
       startStream(response);
       writeEvent(response, {
@@ -19667,12 +20067,25 @@ test.describe.serial('mayacode workspace', () => {
     await composer.fill('drop the connection mid stream');
     await window.getByRole('button', { name: 'Send message' }).click();
     await expect(window.getByText('Partial answer kept.')).toBeVisible();
-    await expect(window.getByText('Interrupted', { exact: true })).toBeVisible();
-    await expect(
-      window.getByRole('status').filter({ hasText: 'The provider connection was interrupted' }),
-    ).toBeVisible();
+    await expect(window.getByText('Connection lost')).toBeVisible({ timeout: 10_000 });
+    await expect(window.getByText(/Reconnecting (in \d+s|now)/)).toBeVisible();
+    await expect(window.getByText(/up to 60 minutes/)).toBeVisible();
     await screenshot(window, '14-interrupted-partial.png');
-    await window.getByRole('button', { name: 'Dismiss notification' }).click();
+    await expect(window.getByText('Connection recovered.')).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    await expect(window.getByText('Connection lost')).toHaveCount(0);
+    await expect(window.getByText(/This part must survive/)).toHaveCount(0);
+    expect(mock.requestsFor('drop the connection mid stream')).toBeGreaterThanOrEqual(2);
+
+    await composer.fill('drop forever while I stop');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('Partial answer kept.')).toBeVisible();
+    await expect(window.getByText('Connection lost')).toBeVisible({ timeout: 10_000 });
+    await window.getByRole('button', { name: 'Stop', exact: true }).click();
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByText('Partial answer kept.')).toBeVisible();
+    await expect(window.getByText(/Interrupted at /)).toBeVisible();
+    await screenshot(window, '39-reconnect-stop.png');
 
     await window.evaluate(() => {
       const row = [...document.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'README.md');
@@ -19831,7 +20244,7 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByText(/Slow answer started\./)).toBeVisible({ timeout: 10_000 });
     await window.getByRole('button', { name: 'Stop run' }).click();
     await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible({ timeout: 20_000 });
-    await expect(window.getByText(/Interrupted at /)).toBeVisible();
+    await expect(window.getByText(/Interrupted at /).last()).toBeVisible();
     await expect(window.getByText(/Slow answer started\./)).toBeVisible();
     await screenshot(window, '37-interrupted-stop.png');
 
@@ -19870,6 +20283,7 @@ test.describe.serial('mayacode workspace', () => {
     await expect(launched.window.getByText('The image is red.')).toBeVisible();
     await expect(launched.window.getByRole('img', { name: 'pasted.png' })).toBeVisible();
     await expect(launched.window.getByText('Inspect files').last()).toBeVisible();
+    await expect(launched.window.getByText('Connection recovered.')).toBeVisible();
     await expect(
       launched.window.getByTestId('chat-timeline').locator('[data-chat-entry="plan"]'),
     ).toHaveCount(2);
