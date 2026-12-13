@@ -12,6 +12,7 @@ export const IPC = {
   sessionsRename: 'sessions:rename',
   sessionsDelete: 'sessions:delete',
   sessionsMessages: 'sessions:messages',
+  sessionsPlan: 'sessions:plan',
   sessionsSelection: 'sessions:selection',
   providersList: 'providers:list',
   providersCreate: 'providers:create',

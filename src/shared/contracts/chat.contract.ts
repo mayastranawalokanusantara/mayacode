@@ -2,6 +2,20 @@ import type { AttachmentKind } from '../lib/file-kind';
 
 export type MessageRole = 'user' | 'assistant' | 'tool' | 'system';
 
+export type PlanStepStatus = 'pending' | 'in_progress' | 'completed';
+
+export type PlanStep = {
+  id: string;
+  title: string;
+  status: PlanStepStatus;
+};
+
+export type AgentPlan = {
+  steps: PlanStep[];
+  explanation?: string;
+  updatedAt: string;
+};
+
 export type ImageAttachment = {
   id: string;
   dataUrl: string;
@@ -51,6 +65,7 @@ export type ChatMessage = {
   attachments?: FileAttachment[];
   compaction?: CompactionInfo;
   interrupted?: boolean;
+  interruptedAt?: string;
 };
 
 export type Session = {
@@ -93,6 +108,7 @@ export type ApprovalRequest = {
 
 export type ChatStreamEvent =
   | { runId: string; sessionId: string; type: 'run_started' }
+  | { runId: string; sessionId: string; type: 'plan_updated'; plan: AgentPlan }
   | { runId: string; sessionId: string; type: 'text_delta'; delta: string }
   | { runId: string; sessionId: string; type: 'reasoning_delta'; delta: string }
   | { runId: string; sessionId: string; type: 'tool_started'; tool: ToolActivity }

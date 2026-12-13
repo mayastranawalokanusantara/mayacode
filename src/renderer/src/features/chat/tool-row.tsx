@@ -1,12 +1,57 @@
 import { memo, useRef, useState } from 'react';
-import { BookOpen, Check, ChevronDown, Loader2, Monitor, Terminal, Wrench, X } from 'lucide-react';
+import {
+  BookOpen,
+  Check,
+  ChevronDown,
+  FileText,
+  Folder,
+  GitBranch,
+  Hash,
+  Loader2,
+  Monitor,
+  Paperclip,
+  Pencil,
+  Search,
+  Terminal,
+  Wrench,
+  X,
+} from 'lucide-react';
 import type { ToolActivity } from '@shared/contracts/chat.contract';
 import { extractDiff } from '@shared/constants/diff';
 import { formatTokens } from '../../lib/format';
 import { useWorkspaceStore } from '../../stores/store';
 import { DiffView } from './diff-view';
 
-export const ToolRow = memo(function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
+type ToolMeta = {
+  label: string;
+  icon: typeof Wrench;
+};
+
+const TOOL_META: Record<string, ToolMeta> = {
+  read_file: { label: 'Read', icon: FileText },
+  write_file: { label: 'Write', icon: FileText },
+  apply_patch: { label: 'Patch', icon: Pencil },
+  run_command: { label: 'Run', icon: Terminal },
+  search_text: { label: 'Search', icon: Search },
+  search_symbols: { label: 'Symbols', icon: Hash },
+  list_directory: { label: 'List', icon: Folder },
+  preview_page: { label: 'Preview', icon: Monitor },
+  save_attachment: { label: 'Save file', icon: Paperclip },
+  list_attachments: { label: 'Attachments', icon: Paperclip },
+  load_skill: { label: 'reading skill', icon: BookOpen },
+  git_status: { label: 'Git status', icon: GitBranch },
+  git_diff: { label: 'Git diff', icon: GitBranch },
+  git_log: { label: 'Git log', icon: GitBranch },
+  git_commit: { label: 'Git commit', icon: GitBranch },
+};
+
+export const ToolRow = memo(function ToolRow({
+  tool,
+  grouped = false,
+}: {
+  tool: ToolActivity;
+  grouped?: boolean;
+}): React.JSX.Element {
   const [open, setOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const cachedPreview = useWorkspaceStore(
@@ -17,20 +62,15 @@ export const ToolRow = memo(function ToolRow({ tool }: { tool: ToolActivity }): 
   const isSkillRead = tool.name === 'load_skill' || tool.name === 'reading skill';
   const skillError = isSkillRead && (output.startsWith('Error:') || output.startsWith('Mayaagenticway is not installed'));
   const expandable = (!isSkillRead || skillError) && !diff && output.length > 0;
-  const ToolIcon = isSkillRead
-    ? BookOpen
-    : tool.name === 'run_command'
-      ? Terminal
-      : tool.name === 'preview_page'
-        ? Monitor
-        : Wrench;
+  const meta = TOOL_META[tool.name] ?? { label: tool.name, icon: Wrench };
+  const ToolIcon = isSkillRead ? BookOpen : meta.icon;
 
   const header = (
     <>
       <ToolIcon size={11} className="shrink-0 text-ink-faint" />
-      <span className="font-mono text-[11.5px] text-ink">{isSkillRead ? 'reading skill' : tool.name}</span>
+      <span className="shrink-0 text-[11.5px] font-medium text-ink">{isSkillRead ? 'reading skill' : meta.label}</span>
       {tool.target ? (
-        <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink-faint">{tool.target}</span>
+        <span className="min-w-0 flex-1 truncate font-mono text-[10.5px] text-ink-faint">{tool.target}</span>
       ) : (
         <span className="flex-1" />
       )}
@@ -45,23 +85,23 @@ export const ToolRow = memo(function ToolRow({ tool }: { tool: ToolActivity }): 
         </span>
       ) : null}
       {tool.status === 'running' ? (
-        <Loader2 size={12} className="shrink-0 animate-spin text-ink-faint" />
+        <Loader2 size={11} className="shrink-0 animate-spin text-ink-faint" />
       ) : tool.status === 'failed' ? (
-        <X size={12} className="shrink-0 text-danger" />
+        <X size={11} className="shrink-0 text-danger" />
       ) : (
-        <Check size={12} className="shrink-0 text-[var(--success)]" />
+        <Check size={11} className="shrink-0 text-[var(--success)]" />
       )}
       {expandable ? (
         <ChevronDown
-          size={11}
+          size={10}
           className={`shrink-0 text-ink-faint transition-transform ${open ? 'rotate-180' : ''}`}
         />
       ) : null}
     </>
   );
 
-  return (
-    <div className="my-1.5 overflow-hidden rounded-md border border-line bg-surface-muted/60">
+  const body = (
+    <>
       {expandable ? (
         <button
           type="button"
@@ -72,12 +112,12 @@ export const ToolRow = memo(function ToolRow({ tool }: { tool: ToolActivity }): 
               requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ block: 'nearest' }));
             }
           }}
-          className="flex h-8 w-full items-center gap-2 px-2.5 text-left"
+          className="flex h-7 w-full items-center gap-2 px-2.5 text-left"
         >
           {header}
         </button>
       ) : (
-        <div className="flex h-8 w-full items-center gap-2 px-2.5">{header}</div>
+        <div className="flex h-7 w-full items-center gap-2 px-2.5">{header}</div>
       )}
 
       {previewDataUrl ? (
@@ -102,6 +142,11 @@ export const ToolRow = memo(function ToolRow({ tool }: { tool: ToolActivity }): 
         </pre>
       ) : null}
       <div ref={bottomRef} />
-    </div>
+    </>
   );
+
+  if (grouped) {
+    return <div>{body}</div>;
+  }
+  return <div className="my-1.5 overflow-hidden rounded-md border border-line bg-surface-muted/60">{body}</div>;
 });

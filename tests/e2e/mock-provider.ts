@@ -197,12 +197,19 @@ export class MockProvider {
       const wantsPreview = isPreviewPrompt && !hasToolAfterUser;
       const wantsCommand = isCommandPrompt && !hasToolAfterUser;
       const wantsSkill = /read the mock skill/i.test(userText) && !hasToolAfterUser;
+      const wantsPlan = /make a plan/i.test(userText) && !hasToolAfterUser;
+      const wantsSequence = /show the order/i.test(userText) && !hasToolAfterUser;
+      const wantsSlow = /stream slowly/i.test(userText) && !hasToolAfterUser;
       const content = /render markdown/i.test(userText)
         ? '# Tree diagram\n\n```\nproject\n├── src\n│   └── main.ts\n└── README.md\n```\n\n- first item\n- second item'
         : hasToolResult
           ? /read the mock skill/i.test(userText)
             ? 'Skill applied.'
-            : isPreviewPrompt
+            : /make a plan/i.test(userText)
+              ? 'Plan created.'
+              : /show the order/i.test(userText)
+                ? 'After the tool.'
+                : isPreviewPrompt
               ? 'Preview ready.'
               : isCommandPrompt
                 ? 'Command finished.'
@@ -223,6 +230,86 @@ export class MockProvider {
         model: 'mock-chat',
         choices: [{ index: 0, delta: { role: 'assistant', content: '' }, finish_reason: null }],
       });
+
+      if (wantsSlow) {
+        let count = 0;
+        const timer = setInterval(() => {
+          if (response.destroyed || response.writableEnded) {
+            clearInterval(timer);
+            return;
+          }
+          count += 1;
+          writeEvent(response, {
+            id: 'mock-slow',
+            object: 'chat.completion.chunk',
+            created: Math.floor(Date.now() / 1000),
+            model: 'mock-chat',
+            choices: [
+              {
+                index: 0,
+                delta: { content: count === 1 ? 'Slow answer started. ' : `Chunk ${count}. ` },
+                finish_reason: null,
+              },
+            ],
+          });
+          if (count >= 20) {
+            clearInterval(timer);
+            writeEvent(response, {
+              id: 'mock-slow',
+              object: 'chat.completion.chunk',
+              created: Math.floor(Date.now() / 1000),
+              model: 'mock-chat',
+              choices: [{ index: 0, delta: {}, finish_reason: 'stop' }],
+              usage: { prompt_tokens: promptTokens, completion_tokens: 40, total_tokens: promptTokens + 40 },
+            });
+            finish(response);
+          }
+        }, 250);
+        response.on('close', () => clearInterval(timer));
+        return;
+      }
+
+      if (wantsSequence) {
+        writeEvent(response, {
+          id: 'mock-seq',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: { content: 'Before the tool.' }, finish_reason: null }],
+        });
+        writeEvent(response, {
+          id: 'mock-seq',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_sequence',
+                    type: 'function',
+                    function: { name: 'read_file', arguments: '{"path":"README.md"}' },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-seq',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 8, total_tokens: promptTokens + 8 },
+        });
+        finish(response);
+        return;
+      }
 
       if (wantsPreview) {
         writeEvent(response, {
@@ -277,6 +364,51 @@ export class MockProvider {
                     function: {
                       name: 'run_command',
                       arguments: '{"command":"printf terminal-ok","cwd":".","timeoutSeconds":30}',
+                    },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
+
+      if (wantsPlan) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_plan',
+                    type: 'function',
+                    function: {
+                      name: 'update_plan',
+                      arguments: JSON.stringify({
+                        explanation: 'A small plan for this task.',
+                        steps: [
+                          { title: 'Inspect files', status: 'completed' },
+                          { title: 'Patch code', status: 'in_progress' },
+                          { title: 'Verify', status: 'pending' },
+                        ],
+                      }),
                     },
                   },
                 ],

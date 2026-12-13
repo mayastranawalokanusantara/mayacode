@@ -20,7 +20,7 @@ import { wrapDiff } from '@shared/constants/diff';
 import { readSkill, type AgenticwayBundle } from './agenticway-loader';
 import { buildGitTools } from './git-tools';
 import { attachmentFilePath, copyAttachmentToProject } from '../attachments/service';
-import type { FileAttachment } from '@shared/contracts/chat.contract';
+import type { AgentPlan, FileAttachment } from '@shared/contracts/chat.contract';
 import type { ApprovalBridge } from './approval-bridge';
 
 const MAX_TOOL_CHARS = 100_000;
@@ -44,6 +44,7 @@ export type ToolContext = {
   attachmentRoot: string;
   trustedCommands: string[];
   approvalPreferences: () => { fileChanges: boolean; commands: boolean };
+  setPlan: (plan: AgentPlan) => void;
   emitTerminalOutput?: (toolId: string, stream: TerminalStream, chunk: string) => void;
   emitPreviewImage?: (toolId: string, dataUrl: string) => void;
 };
@@ -204,6 +205,38 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
       } catch (error) {
         return `Error: ${errorText(error)}`;
       }
+    },
+  });
+
+  const updatePlan = tool({
+    name: 'update_plan',
+    description:
+      'Create or update the visible task plan. Use before multi-step work and after each step. Keep 3 to 7 short user-facing steps, with exactly one in_progress. Mark completed only after the step is verified. Skip for simple one-step replies.',
+    parameters: z.object({
+      explanation: z.string().max(400).optional().describe('Optional one-line reason for the current plan.'),
+      steps: z
+        .array(
+          z.object({
+            title: z.string().min(1).max(160),
+            status: z.enum(['pending', 'in_progress', 'completed']),
+          }),
+        )
+        .min(1)
+        .max(12),
+    }),
+    execute: async ({ explanation, steps }) => {
+      const inProgress = steps.filter((step) => step.status === 'in_progress').length;
+      if (inProgress > 1) {
+        return 'Error: at most one plan step can be in_progress.';
+      }
+      const plan: AgentPlan = {
+        steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: step.title, status: step.status })),
+        ...(explanation ? { explanation } : {}),
+        updatedAt: new Date().toISOString(),
+      };
+      context.setPlan(plan);
+      const done = steps.filter((step) => step.status === 'completed').length;
+      return `Plan updated: ${done}/${steps.length} complete.`;
     },
   });
 
@@ -415,6 +448,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
     runCommand,
     previewPage,
     ...buildGitTools({ projectRoot: context.projectRoot, runId: context.runId, approvals: context.approvals }),
+    updatePlan,
     listAttachments,
     saveAttachment,
     listSkills,

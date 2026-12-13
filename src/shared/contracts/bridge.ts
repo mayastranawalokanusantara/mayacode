@@ -6,7 +6,7 @@ import type {
   Preferences,
   ThemeMode,
 } from './common.contract';
-import type { ChatMessage, ChatStreamEvent, ApprovalRequest, FileAttachment, Session, ToolActivity } from './chat.contract';
+import type { AgentPlan, ChatMessage, ChatStreamEvent, ApprovalRequest, FileAttachment, Session, ToolActivity } from './chat.contract';
 import type { FileAsset, FileContent, FileNode, Project } from './project.contract';
 import type { ModelInfo, ProviderInput, ProviderTestResult, ProviderUpdate, ProviderView } from './provider.contract';
 import type { PlatformCatalog, PlatformCheckout, PlatformInstallResult, PlatformStatus, PlatformSyncResult } from './platform.contract';
@@ -34,6 +34,7 @@ export type MayacodeBridge = {
     rename(sessionId: string, title: string): Promise<IpcResult<Session>>;
     remove(sessionId: string): Promise<IpcResult<null>>;
     messages(sessionId: string): Promise<IpcResult<ChatMessage[]>>;
+    plan(sessionId: string): Promise<IpcResult<AgentPlan | null>>;
     updateSelection(sessionId: string, providerId: string, model: string): Promise<IpcResult<Session>>;
   };
   providers: {

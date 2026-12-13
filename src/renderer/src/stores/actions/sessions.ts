@@ -40,10 +40,19 @@ export function createSessionActions(
       set({
         activeSessionId: session.id,
         messages: [],
+        plan: null,
         contextTokens: session.contextTokens,
-        streaming: { runId: null, text: '', reasoning: '', tools: [], compacting: false },
+        streaming: { runId: null, text: '', parts: [], reasoning: '', tools: [], compacting: false },
       });
       await get().loadMessages(session.id);
+      try {
+        const plan = await call(window.mayacode.sessions.plan(session.id));
+        if (get().activeSessionId === session.id) {
+          set({ plan });
+        }
+      } catch {
+        /* plan loading is best effort */
+      }
 
       let providerId =
         session.providerId ??

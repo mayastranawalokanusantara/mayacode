@@ -8,7 +8,7 @@ import {
   type RunStreamEvent,
 } from '@openai/agents';
 import type { AppError } from '@shared/contracts/common.contract';
-import type { ChatStreamEvent, FileAttachment, ImageAttachment, TokenUsage, ToolActivity } from '@shared/contracts/chat.contract';
+import type { AgentPlan, ChatStreamEvent, FileAttachment, ImageAttachment, TokenUsage, ToolActivity } from '@shared/contracts/chat.contract';
 import type { Database } from '../db/database';
 import { findProject } from '../db/repositories/projects.repository';
 import { appendMessage, listMessages } from '../db/repositories/messages.repository';
@@ -25,6 +25,7 @@ import { createProviderClient } from '../providers/client.factory';
 import { ServiceError } from '../errors';
 import { buildInstructions } from './instructions';
 import { paths } from '../paths';
+import { savePlan } from '../db/repositories/plans.repository';
 import { compactSession } from './compaction.service';
 import { recordContextUsage } from '../projects/session.service';
 import { buildAgentTools } from './agent-tools';
@@ -249,6 +250,10 @@ export class AgentRuntime {
           commands: current.autoApproveCommands,
         };
       },
+      setPlan: (plan: AgentPlan) => {
+        savePlan(this.db, session.id, plan);
+        this.emit({ runId, sessionId: session.id, type: 'plan_updated', plan });
+      },
       emitTerminalOutput: (toolId, stream, chunk) => {
         this.emit({ runId, sessionId: session.id, type: 'terminal_output', toolId, stream, chunk });
       },
@@ -351,6 +356,39 @@ export class AgentRuntime {
     return [...this.active.values()].some((run) => run.sessionId === sessionId);
   }
 
+  private persistStoppedRun(sessionId: string, text: string, usage?: TokenUsage): void {
+    const partial = text.trim();
+    if (partial.length > 0) {
+      const recent = listMessages(this.db, sessionId);
+      const lastUserIndex = recent.map((item) => item.role).lastIndexOf('user');
+      const alreadyPersisted = recent
+        .slice(lastUserIndex + 1)
+        .some((item) => item.role === 'assistant' && item.text.trim() === partial);
+      if (!alreadyPersisted) {
+        appendMessage(this.db, {
+          sessionId,
+          role: 'assistant',
+          payload: {
+            type: 'message',
+            role: 'assistant',
+            content: [{ type: 'output_text', text: partial }],
+          },
+          text: partial,
+          ...(usage ? { usage } : {}),
+          interrupted: true,
+        });
+      }
+    }
+    appendMessage(this.db, {
+      sessionId,
+      role: 'system',
+      payload: { type: 'message', role: 'system', content: [] },
+      text: '',
+      interruptedAt: new Date().toISOString(),
+      displayOnly: true,
+    });
+  }
+
   private async execute(input: {
     runId: string;
     sessionId: string;
@@ -386,34 +424,45 @@ export class AgentRuntime {
             collectedText += data.delta;
           }
         }
+        if (event.type === 'run_item_stream_event' && event.name === 'tool_called') {
+          collectedText = '';
+        }
         this.handleEvent(runId, sessionId, event, tools, onUsage);
       }
 
+      if (controller.signal.aborted) {
+        this.persistStoppedRun(sessionId, collectedText, usage);
+        this.emit({ runId, sessionId, type: 'run_cancelled' });
+        return;
+      }
       this.emit({ runId, sessionId, type: 'run_finished', ...(usage ? { usage } : {}) });
     } catch (error) {
-      const partial = collectedText.trim();
-      if (partial.length > 0) {
-        const recent = listMessages(this.db, sessionId);
-        const last = recent[recent.length - 1];
-        const alreadyPersisted = last?.role === 'assistant' && last.text.trim() === partial;
-        if (!alreadyPersisted) {
-          appendMessage(this.db, {
-            sessionId,
-            role: 'assistant',
-            payload: {
-              type: 'message',
-              role: 'assistant',
-              content: [{ type: 'output_text', text: partial }],
-            },
-            text: partial,
-            ...(usage ? { usage } : {}),
-            interrupted: true,
-          });
-        }
-      }
       if (controller.signal.aborted) {
+        this.persistStoppedRun(sessionId, collectedText, usage);
         this.emit({ runId, sessionId, type: 'run_cancelled' });
       } else {
+        const partial = collectedText.trim();
+        if (partial.length > 0) {
+          const recent = listMessages(this.db, sessionId);
+          const lastUserIndex = recent.map((item) => item.role).lastIndexOf('user');
+          const alreadyPersisted = recent
+            .slice(lastUserIndex + 1)
+            .some((item) => item.role === 'assistant' && item.text.trim() === partial);
+          if (!alreadyPersisted) {
+            appendMessage(this.db, {
+              sessionId,
+              role: 'assistant',
+              payload: {
+                type: 'message',
+                role: 'assistant',
+                content: [{ type: 'output_text', text: partial }],
+              },
+              text: partial,
+              ...(usage ? { usage } : {}),
+              interrupted: true,
+            });
+          }
+        }
         this.emit({ runId, sessionId, type: 'run_failed', error: mapError(error) });
       }
     } finally {
@@ -444,6 +493,9 @@ export class AgentRuntime {
 
     if (event.type === 'run_item_stream_event' && event.name === 'tool_called') {
       const raw = event.item.rawItem as unknown as { name?: string; arguments?: string; callId?: string };
+      if (raw.name === 'update_plan') {
+        return;
+      }
       const tool: ToolActivity = {
         id: raw.callId ?? randomUUID(),
         name: raw.name ?? 'tool',
@@ -458,6 +510,9 @@ export class AgentRuntime {
     if (event.type === 'run_item_stream_event' && event.name === 'tool_output') {
       const raw = event.item.rawItem as unknown as { callId?: string; output?: unknown };
       const existing = tools.get(raw.callId ?? '');
+      if (existing?.name === 'update_plan') {
+        return;
+      }
       const output =
         typeof raw.output === 'string'
           ? raw.output

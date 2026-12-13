@@ -179,7 +179,10 @@ Shown when no project is open or when the user chooses to switch.
 - Code blocks: `--surface-muted` background, 1 px border, 8 px radius, language label, copy action.
 - Inline code: `--surface-muted`, 4 px radius, monospace.
 - Tables in Markdown use hairline borders and no zebra striping.
-- Tool rows: 32 px high, icon, tool name in medium, target in muted, spinner while running, check or cross on completion. Other tool output expands on click and stays collapsed by default.
+- Plan block: sticky above the message list, with a plan icon, label, completed count, active step, collapsible chevron, 3 px progress bar, and steps with completed checks, an active spinner, or a pending circle. A stopped run shows a paused dot instead of a spinner.
+- Assistant text and tool rows render in chronological order. Consecutive tool calls group into one activity card. Assistant text between tool calls breaks the group.
+- A stopped run keeps its partial text and finished tool rows, then shows a centered `Interrupted at <time>` divider with hairlines.
+- Tool rows: 32 px high, icon, human label, target in muted, spinner while running, check or cross on completion. Other tool output expands on click and stays collapsed by default.
 - Write tools show a `diff` badge and an always expanded unified diff. Added lines use a translucent green background and green text. Removed lines use a translucent red background and red text. Hunk headers stay muted.
 - Terminal tool rows use a terminal icon, show the command as the target, and keep output collapsed until clicked. Output streams into the row while the command runs.
 - Command approvals show the exact command, working directory, timeout, and a warning that it runs with the user's permissions.

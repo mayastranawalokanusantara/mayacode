@@ -28,6 +28,9 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - Markdown fenced code blocks without a language now render as true blocks, preserve directory trees and line breaks, and expose a copy action. Chat spacing for headings, lists, tables, and quotes is improved.
 - Markdown files in the editor now have a View result button that renders headings, tables, lists, code blocks, and links, with View source to return to Monaco.
 - Token streaming is batched to animation frames, Markdown and tool rows are memoized, chat autoscroll is frame-scheduled, and scrollbar gutters stay stable in chat and preview.
+- The agent now plans multi-step work through `update_plan`, and the chat shows a persistent plan block with completed checks, an active step, pending circles, and a progress bar.
+- Assistant text and tool activity now render in chronological order. Consecutive tool calls group into one activity card, and assistant text between tools breaks the group.
+- Stopping a run keeps the partial answer and completed tool work in history, then adds an `Interrupted at` marker with the stop timestamp. Restored sessions keep the marker and the partial work.
 - The center pane now routes text to Monaco and non-code files to a dedicated viewer.
 - Code and text viewing stay free. Non-code viewers and document attachments require the workspace pack. Image paste for coding context stays free.
 - Content Security Policy allows local blob media while keeping scripts self-only.

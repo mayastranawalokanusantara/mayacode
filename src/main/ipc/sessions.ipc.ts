@@ -10,6 +10,7 @@ import {
   renameChatSession,
   setSessionSelection,
 } from '../projects/session.service';
+import { getPlan } from '../db/repositories/plans.repository';
 import { asIpc, parseInput } from './result';
 
 const createSchema = z.object({
@@ -56,6 +57,10 @@ export function registerSessionIpc(db: Database): void {
 
   ipcMain.handle(IPC.sessionsMessages, (_event, raw) =>
     asIpc(() => listSessionMessages(db, parseInput(idSchema, raw))),
+  );
+
+  ipcMain.handle(IPC.sessionsPlan, (_event, raw) =>
+    asIpc(() => getPlan(db, parseInput(idSchema, raw))),
   );
 
   ipcMain.handle(IPC.sessionsSelection, (_event, raw) =>

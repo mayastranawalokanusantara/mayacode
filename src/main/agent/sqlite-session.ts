@@ -126,6 +126,8 @@ function stripDisplayFields(item: AgentInputItem): AgentInputItem {
   delete record['displayToolCallId'];
   delete record['displayUsage'];
   delete record['displayImages'];
+  delete record['displayInterruptedAt'];
+  delete record['displayOnly'];
   return record as unknown as AgentInputItem;
 }
 
@@ -151,6 +153,7 @@ export class SqliteAgentSession implements Session {
     const payloads = listMessagePayloadsFrom(this.db, this.sessionId, compactionSequence, limit);
     return payloads
       .filter((item): item is AgentInputItem => Boolean(item) && typeof item === 'object')
+      .filter((item) => (item as { displayOnly?: boolean }).displayOnly !== true)
       .map(stripDisplayFields);
   }
 

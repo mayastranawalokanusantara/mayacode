@@ -134,4 +134,14 @@ export const MIGRATIONS: Migration[] = [
       ALTER TABLE premium_catalog ADD COLUMN trial_available INTEGER NOT NULL DEFAULT 1;
     `,
   },
+  {
+    version: 7,
+    sql: `
+      CREATE TABLE session_plans (
+        session_id TEXT PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE,
+        payload TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+    `,
+  },
 ];

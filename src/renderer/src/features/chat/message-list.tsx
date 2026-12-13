@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { ArrowUp, FileText } from 'lucide-react';
 import type { ChatMessage, ToolActivity } from '@shared/contracts/chat.contract';
 import { useWorkspaceStore } from '../../stores/store';
+import type { StreamingPart } from '../../stores/types';
 import { Markdown } from './markdown';
 import { ToolRow } from './tool-row';
 import { CompactionCard } from './compaction-card';
@@ -11,10 +12,98 @@ type Entry =
   | { kind: 'message'; message: ChatMessage }
   | { kind: 'tool'; tool: ToolActivity };
 
+type EntryGroup =
+  | { kind: 'single'; entry: Entry }
+  | { kind: 'tools'; tools: ToolActivity[] };
+
+function groupEntries(entries: Entry[]): EntryGroup[] {
+  const groups: EntryGroup[] = [];
+  for (const entry of entries) {
+    if (entry.kind === 'tool') {
+      const last = groups[groups.length - 1];
+      if (last?.kind === 'tools') {
+        last.tools.push(entry.tool);
+      } else {
+        groups.push({ kind: 'tools', tools: [entry.tool] });
+      }
+      continue;
+    }
+    groups.push({ kind: 'single', entry });
+  }
+  return groups;
+}
+
+function InterruptedMarker({ at }: { at: string }): React.JSX.Element {
+  const time = new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return (
+    <div data-chat-entry="interrupted" className="my-1 flex items-center gap-3 text-[10px] text-ink-faint">
+      <span className="h-px flex-1 bg-line" />
+      <span>Interrupted at {time}</span>
+      <span className="h-px flex-1 bg-line" />
+    </div>
+  );
+}
+
+type StreamingGroup =
+  | { kind: 'text'; part: Extract<StreamingPart, { kind: 'text' }> }
+  | { kind: 'tools'; tools: ToolActivity[] };
+
+function groupStreamingParts(parts: StreamingPart[]): StreamingGroup[] {
+  const groups: StreamingGroup[] = [];
+  for (const part of parts) {
+    if (part.kind === 'tool') {
+      const last = groups[groups.length - 1];
+      if (last?.kind === 'tools') {
+        last.tools.push(part.tool);
+      } else {
+        groups.push({ kind: 'tools', tools: [part.tool] });
+      }
+      continue;
+    }
+    if (part.text.length > 0) {
+      groups.push({ kind: 'text', part });
+    }
+  }
+  return groups;
+}
+
+function StreamingTimeline({ parts, running }: { parts: StreamingPart[]; running: boolean }): React.JSX.Element {
+  const groups = groupStreamingParts(parts);
+  const last = groups[groups.length - 1];
+  return (
+    <>
+      {groups.map((group) =>
+        group.kind === 'tools' ? (
+          <ToolGroup key={`stream-tools-${group.tools[0]?.id ?? 'group'}`} tools={group.tools} />
+        ) : (
+          <div key={group.part.id}>
+            <Markdown content={group.part.text} />
+            {running && last === group ? (
+              <span className="mt-1 inline-block h-3 w-[6px] animate-pulse bg-ink-muted" />
+            ) : null}
+          </div>
+        ),
+      )}
+    </>
+  );
+}
+
+function ToolGroup({ tools }: { tools: ToolActivity[] }): React.JSX.Element {
+  return (
+    <div data-chat-entry="tools" className="my-2 overflow-hidden rounded-lg border border-line bg-surface-muted/30">
+      {tools.map((tool, index) => (
+        <div key={tool.id} className={index > 0 ? 'border-t border-line' : undefined}>
+          <ToolRow tool={tool} grouped />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function toolTarget(argumentsText: string): string {
   try {
     const parsed = JSON.parse(argumentsText) as Record<string, unknown>;
-    const candidate = parsed['path'] ?? parsed['query'] ?? parsed['name'];
+    const candidate = parsed['path'] ?? parsed['query'] ?? parsed['command'] ?? parsed['name'];
     return typeof candidate === 'string' ? candidate : '';
   } catch {
     return '';
@@ -28,6 +117,9 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
     if (message.role === 'tool') {
       if (message.toolCalls && message.toolCalls.length > 0) {
         for (const call of message.toolCalls) {
+          if (call.name === 'update_plan') {
+            continue;
+          }
           indexByCall.set(call.id, entries.length);
           entries.push({
             kind: 'tool',
@@ -60,7 +152,7 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
       continue;
     }
     if (message.role === 'system') {
-      if (message.compaction) {
+      if (message.compaction || message.interruptedAt) {
         entries.push({ kind: 'message', message });
       }
       continue;
@@ -76,11 +168,20 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
   const project = useWorkspaceStore((state) => state.project);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const entries = useMemo(() => buildEntries(messages), [messages]);
+  const groups = useMemo(() => groupEntries(entries), [entries]);
+  const streamedChars = useMemo(
+    () =>
+      streaming.parts.reduce(
+        (total, part) => total + (part.kind === 'text' ? part.text.length : 1),
+        0,
+      ),
+    [streaming.parts],
+  );
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ block: 'end' }));
     return () => cancelAnimationFrame(frame);
-  }, [entries.length, streaming.text, streaming.tools.length]);
+  }, [entries.length, streamedChars]);
 
   if (entries.length === 0 && !streaming.runId) {
     return (
@@ -112,13 +213,19 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
 
   return (
     <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4 px-4 py-5">
-      {entries.map((entry) =>
-        entry.kind === 'tool' ? (
+      {groups.map((group) => {
+        if (group.kind === 'tools') {
+          return <ToolGroup key={`tools-${group.tools[0]?.id ?? 'group'}`} tools={group.tools} />;
+        }
+        const entry = group.entry;
+        return entry.kind === 'tool' ? (
           <ToolRow key={`tool-${entry.tool.id}`} tool={entry.tool} />
+        ) : entry.message.interruptedAt ? (
+          <InterruptedMarker key={entry.message.id} at={entry.message.interruptedAt} />
         ) : entry.message.compaction ? (
           <CompactionCard key={entry.message.id} compaction={entry.message.compaction} />
         ) : entry.message.role === 'user' ? (
-          <div key={entry.message.id} className="flex justify-end">
+          <div key={entry.message.id} data-chat-entry="user" className="flex justify-end">
             <div className="max-w-[85%] rounded-[10px] bg-surface-muted px-3 py-2 text-[13px] leading-relaxed">
               {(() => {
                 const attachments = entry.message.attachments ?? [];
@@ -171,7 +278,7 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
             </div>
           </div>
         ) : (
-          <div key={entry.message.id} className="group">
+          <div key={entry.message.id} data-chat-entry="assistant" className="group">
             <Markdown content={entry.message.text} />
             <div className="mt-1 flex h-3 items-center gap-2 text-[10px] text-ink-faint">
               {entry.message.interrupted ? <span className="font-medium text-danger">Interrupted</span> : null}
@@ -185,12 +292,12 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
               </span>
             </div>
           </div>
-        ),
-      )}
+        );
+      })}
 
-      {streaming.tools.map((tool) => (
-        <ToolRow key={`stream-${tool.id}`} tool={tool} />
-      ))}
+      {streaming.parts.length > 0 ? (
+        <StreamingTimeline parts={streaming.parts} running={Boolean(streaming.runId)} />
+      ) : null}
 
       {streaming.reasoning ? (
         <details className="rounded-md border border-line bg-surface-muted/50 px-2.5 py-1.5 text-[11.5px] text-ink-muted">
@@ -199,19 +306,13 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
         </details>
       ) : null}
 
-      {streaming.runId && streaming.text ? (
-        <div>
-          <Markdown content={streaming.text} />
-          <span className="mt-1 inline-block h-3 w-[6px] animate-pulse bg-ink-muted" />
-          {streaming.usage ? (
-            <div className="mt-1 text-[10px] tabular-nums text-ink-faint">
-              ↑ {formatTokens(streaming.usage.inputTokens)} ↓ {formatTokens(streaming.usage.outputTokens)}
-            </div>
-          ) : null}
+      {streaming.parts.length > 0 && streaming.usage ? (
+        <div className="text-[10px] tabular-nums text-ink-faint">
+          ↑ {formatTokens(streaming.usage.inputTokens)} ↓ {formatTokens(streaming.usage.outputTokens)}
         </div>
       ) : null}
 
-      {streaming.runId && !streaming.text && streaming.tools.length === 0 ? (
+      {streaming.runId && streaming.parts.length === 0 ? (
         <p className="text-[12px] text-ink-faint">Thinking</p>
       ) : null}
 

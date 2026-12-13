@@ -25,6 +25,9 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Read source with Monaco in a dedicated viewer without leaving the conversation.
 - Open Markdown files and switch between source and a rendered result view with one button.
 - Chat with streaming output, tool activity rows, Markdown rendering, clipboard image paste, file picker, and drag and drop attachments.
+- The agent keeps a visible plan for multi-step work, with completed checks, an active step, pending circles, and a live progress bar.
+- Assistant text and tool activity render in timestamp order, so work and explanation interleave instead of stacking into one activity block.
+- Stopping a run keeps the partial answer and finished tool work in place, then adds an `Interrupted at` marker with the stop time.
 - Streamed text is batched to animation frames, Markdown and tool rows are memoized, and chat plus preview keep stable scrollbar gutters.
 - Stage attachments in a private temp area and copy them into the project with explicit approval through `save_attachment`.
 - Preview PDF, DOCX, PPTX, XLSX, CSV, images, video, and audio in the center pane.

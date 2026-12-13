@@ -33,6 +33,8 @@ export type InsertMessageInput = {
   compaction?: CompactionInfo;
   isCompaction?: boolean;
   interrupted?: boolean;
+  interruptedAt?: string;
+  displayOnly?: boolean;
 };
 
 function toChatMessage(row: MessageRow): ChatMessage {
@@ -77,6 +79,11 @@ function toChatMessage(row: MessageRow): ChatMessage {
   if (payload['displayInterrupted'] === true) {
     message.interrupted = true;
   }
+  const interruptedAt = payload['displayInterruptedAt'] as string | undefined;
+  if (interruptedAt) {
+    message.interrupted = true;
+    message.interruptedAt = interruptedAt;
+  }
   return message;
 }
 
@@ -119,6 +126,8 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     displayAttachments: input.attachments,
     displayCompaction: input.compaction,
     displayInterrupted: input.interrupted,
+    displayInterruptedAt: input.interruptedAt,
+    displayOnly: input.displayOnly,
   };
   const id = randomUUID();
   db.prepare(
@@ -138,6 +147,7 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     ...(input.attachments && input.attachments.length > 0 ? { attachments: input.attachments } : {}),
     ...(input.compaction ? { compaction: input.compaction } : {}),
     ...(input.interrupted ? { interrupted: true } : {}),
+    ...(input.interruptedAt ? { interruptedAt: input.interruptedAt } : {}),
   };
 }
 

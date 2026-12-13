@@ -3,7 +3,7 @@ import { call, errorMessage } from '../../lib/bridge';
 import type { StoreGet, StoreSet, WorkspaceActions, StreamingState } from '../types';
 
 function emptyStreaming(runId: string | null = null): StreamingState {
-  return { runId, text: '', reasoning: '', tools: [], compacting: false };
+  return { runId, text: '', parts: [], reasoning: '', tools: [], compacting: false };
 }
 
 export function createChatActions(
@@ -33,10 +33,19 @@ export function createChatActions(
       if (state.activeSessionId !== sessionId) {
         return {};
       }
+      const parts = [...state.streaming.parts];
+      if (text.length > 0) {
+        const last = parts[parts.length - 1];
+        if (last?.kind === 'text') {
+          parts[parts.length - 1] = { ...last, text: last.text + text };
+        } else {
+          parts.push({ kind: 'text', id: crypto.randomUUID(), text, at: new Date().toISOString() });
+        }
+      }
       return {
         streaming: {
           ...state.streaming,
-          ...(text.length > 0 ? { text: state.streaming.text + text, turnHasText: true } : {}),
+          ...(text.length > 0 ? { text: state.streaming.text + text, parts, turnHasText: true } : {}),
           ...(reasoning.length > 0 ? { reasoning: state.streaming.reasoning + reasoning } : {}),
         },
       };
@@ -137,22 +146,38 @@ export function createChatActions(
       }
       flushPending();
       const state = get();
+      if (event.type === 'plan_updated') {
+        set({ plan: event.plan });
+        return;
+      }
       if (event.type === 'run_started') {
         set({ streaming: emptyStreaming(event.runId) });
         return;
       }
       if (event.type === 'tool_started' || event.type === 'tool_finished') {
-        const others = state.streaming.tools.filter((tool) => tool.id !== event.tool.id);
-        const tool =
-          event.type === 'tool_started' && state.streaming.pendingUsage
-            ? { ...event.tool, usage: state.streaming.pendingUsage }
-            : event.tool;
-        set({
-          streaming: {
-            ...state.streaming,
-            tools: [...others, tool],
-            ...(event.type === 'tool_started' ? { pendingUsage: undefined } : {}),
-          },
+        set((current) => {
+          const others = current.streaming.tools.filter((tool) => tool.id !== event.tool.id);
+          const tool =
+            event.type === 'tool_started' && current.streaming.pendingUsage
+              ? { ...event.tool, usage: current.streaming.pendingUsage }
+              : event.tool;
+          const parts = [...current.streaming.parts];
+          const at = new Date().toISOString();
+          const index = parts.findIndex((part) => part.kind === 'tool' && part.tool.id === tool.id);
+          if (index >= 0) {
+            const existing = parts[index];
+            parts[index] = { kind: 'tool', tool, at: existing?.kind === 'tool' ? existing.at : at };
+          } else {
+            parts.push({ kind: 'tool', tool, at });
+          }
+          return {
+            streaming: {
+              ...current.streaming,
+              tools: [...others, tool],
+              parts,
+              ...(event.type === 'tool_started' ? { pendingUsage: undefined } : {}),
+            },
+          };
         });
         return;
       }
@@ -166,15 +191,20 @@ export function createChatActions(
         if (!target) {
           return;
         }
-        set({
-          previewImages: { ...state.previewImages, [`${target.name}|${target.target}`]: event.dataUrl },
+        set((current) => ({
+          previewImages: { ...current.previewImages, [`${target.name}|${target.target}`]: event.dataUrl },
           streaming: {
-            ...state.streaming,
-            tools: state.streaming.tools.map((tool) =>
+            ...current.streaming,
+            tools: current.streaming.tools.map((tool) =>
               tool.id === target.id ? { ...tool, previewDataUrl: event.dataUrl } : tool,
             ),
+            parts: current.streaming.parts.map((part) =>
+              part.kind === 'tool' && part.tool.id === target.id
+                ? { ...part, tool: { ...part.tool, previewDataUrl: event.dataUrl } }
+                : part,
+            ),
           },
-        });
+        }));
         return;
       }
       if (event.type === 'terminal_output') {
@@ -183,14 +213,19 @@ export function createChatActions(
           return;
         }
         const detail = `${target.detail ?? ''}${event.chunk}`.slice(-100_000);
-        set({
+        set((current) => ({
           streaming: {
-            ...state.streaming,
-            tools: state.streaming.tools.map((tool) =>
+            ...current.streaming,
+            tools: current.streaming.tools.map((tool) =>
               tool.id === target.id ? { ...tool, detail } : tool,
             ),
+            parts: current.streaming.parts.map((part) =>
+              part.kind === 'tool' && part.tool.id === target.id
+                ? { ...part, tool: { ...part.tool, detail } }
+                : part,
+            ),
           },
-        });
+        }));
         return;
       }
       if (event.type === 'turn_usage') {
@@ -219,14 +254,18 @@ export function createChatActions(
         return;
       }
       if (event.type === 'run_failed') {
-        set({ streaming: emptyStreaming() });
-        get().pushNotice('error', event.error.message);
-        void get().loadMessages(event.sessionId);
+        void (async () => {
+          await get().loadMessages(event.sessionId);
+          set({ streaming: emptyStreaming() });
+          get().pushNotice('error', event.error.message);
+        })();
         return;
       }
       if (event.type === 'run_cancelled') {
-        set({ streaming: emptyStreaming() });
-        void get().loadMessages(event.sessionId);
+        void (async () => {
+          await get().loadMessages(event.sessionId);
+          set({ streaming: emptyStreaming() });
+        })();
         return;
       }
       if (event.type === 'run_finished') {

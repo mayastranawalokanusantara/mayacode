@@ -1,5 +1,6 @@
 import type { AgenticwayStatus, ResolvedTheme, ThemeMode } from '@shared/contracts/common.contract';
 import type {
+  AgentPlan,
   ApprovalRequest,
   ChatMessage,
   FileAttachment,
@@ -18,9 +19,25 @@ export type Notice = {
   message: string;
 };
 
+export type StreamingTextPart = {
+  kind: 'text';
+  id: string;
+  text: string;
+  at: string;
+};
+
+export type StreamingToolPart = {
+  kind: 'tool';
+  tool: ToolActivity;
+  at: string;
+};
+
+export type StreamingPart = StreamingTextPart | StreamingToolPart;
+
 export type StreamingState = {
   runId: string | null;
   text: string;
+  parts: StreamingPart[];
   reasoning: string;
   tools: ToolActivity[];
   usage?: import('@shared/contracts/chat.contract').TokenUsage;
@@ -37,6 +54,7 @@ export type WorkspaceState = {
   sessions: Session[];
   activeSessionId: string | null;
   messages: ChatMessage[];
+  plan: AgentPlan | null;
   providers: ProviderView[];
   models: Record<string, ModelInfo[]>;
   selectedProviderId: string | null;

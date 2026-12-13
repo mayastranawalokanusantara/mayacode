@@ -5,11 +5,14 @@ import { useWorkspaceStore } from '../../stores/store';
 import { MessageList } from './message-list';
 import { Composer } from './composer';
 import { ChatHeader } from './chat-header';
+import { PlanBlock } from './plan-block';
 
 export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Element {
   const activeSessionId = useWorkspaceStore((state) => state.activeSessionId);
   const session = useWorkspaceStore((state) => state.sessions.find((item) => item.id === state.activeSessionId));
   const createSession = useWorkspaceStore((state) => state.createSession);
+  const plan = useWorkspaceStore((state) => state.plan);
+  const running = useWorkspaceStore((state) => Boolean(state.streaming.runId));
   const send = useWorkspaceStore((state) => state.send);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [attachments, setAttachments] = useState<Record<string, FileAttachment[]>>({});
@@ -69,7 +72,11 @@ export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Elem
   return (
     <section className={containerClass}>
       <ChatHeader sessionId={session.id} title={session.title} compact={mode === 'rail'} />
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
+      {plan ? <PlanBlock plan={plan} running={running} /> : null}
+      <div
+        data-testid="chat-timeline"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]"
+      >
         <MessageList onSuggestion={setDraft} />
       </div>
       <Composer

@@ -1,13 +1,13 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-12-13T09:00:03Z
+Generated at: 2026-12-13T09:56:27Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: 1df84f7
+Commit: d3e0e37
 Version: 0.4.0
-Files: 188
-Total bytes: 706342
+Files: 190
+Total bytes: 732581
 Regenerate: bash scripts/sh/generate-listing.sh
 ================================================================================
 
@@ -44,168 +44,170 @@ TABLE OF CONTENTS
 024. scripts/sh/install.sh
 025. scripts/sh/sudo.sh
 026. scripts/sh/uninstall.sh
-027. src/main/agent/agent-runtime.ts
-028. src/main/agent/agent-tools.ts
-029. src/main/agent/agenticway-loader.ts
-030. src/main/agent/agenticway-service.ts
-031. src/main/agent/approval-bridge.ts
-032. src/main/agent/compaction.service.ts
-033. src/main/agent/git-tools.ts
-034. src/main/agent/instructions.ts
-035. src/main/agent/sqlite-session.ts
-036. src/main/app-version.ts
-037. src/main/attachments/service.ts
-038. src/main/db/database.ts
-039. src/main/db/migrations.ts
-040. src/main/db/repositories/messages.repository.ts
-041. src/main/db/repositories/projects.repository.ts
-042. src/main/db/repositories/provider-models.repository.ts
-043. src/main/db/repositories/providers.repository.ts
-044. src/main/db/repositories/sessions.repository.ts
-045. src/main/db/repositories/settings.repository.ts
-046. src/main/errors.ts
-047. src/main/index.ts
-048. src/main/ipc/attachments.ipc.ts
-049. src/main/ipc/chat.ipc.ts
-050. src/main/ipc/files.ipc.ts
-051. src/main/ipc/platform.ipc.ts
-052. src/main/ipc/projects.ipc.ts
-053. src/main/ipc/providers.ipc.ts
-054. src/main/ipc/result.ts
-055. src/main/ipc/sessions.ipc.ts
-056. src/main/ipc/settings.ipc.ts
-057. src/main/ipc/system.ipc.ts
-058. src/main/logging/logger.ts
-059. src/main/paths.ts
-060. src/main/platform/auth-flow.ts
-061. src/main/platform/auth-pkce.ts
-062. src/main/platform/platform-client.ts
-063. src/main/platform/platform-service.ts
-064. src/main/platform/platform-store.ts
-065. src/main/platform/platform-url.ts
-066. src/main/platform/premium-archive.ts
-067. src/main/platform/premium-store.ts
-068. src/main/preview/preview-policy.ts
-069. src/main/preview/preview.service.ts
-070. src/main/preview/static-server.ts
-071. src/main/projects/diff.service.ts
-072. src/main/projects/file.service.ts
-073. src/main/projects/git.service.ts
-074. src/main/projects/patch.service.ts
-075. src/main/projects/path-guard.ts
-076. src/main/projects/project.service.ts
-077. src/main/projects/session.service.ts
-078. src/main/projects/symbol.service.ts
-079. src/main/providers/client.factory.ts
-080. src/main/providers/key-mask.ts
-081. src/main/providers/key-vault.ts
-082. src/main/providers/model-catalog.service.ts
-083. src/main/providers/model-parser.ts
-084. src/main/providers/provider.service.ts
-085. src/main/settings/settings.service.ts
-086. src/main/terminal/command-policy.ts
-087. src/main/terminal/shell-adapter.ts
-088. src/main/terminal/terminal-runner.ts
-089. src/main/windows/main-window.ts
-090. src/preload/index.ts
-091. src/shared/constants/diff.ts
-092. src/shared/contracts/bridge.ts
-093. src/shared/contracts/chat.contract.ts
-094. src/shared/contracts/common.contract.ts
-095. src/shared/contracts/ipc-channels.ts
-096. src/shared/contracts/platform.contract.ts
-097. src/shared/contracts/project.contract.ts
-098. src/shared/contracts/provider.contract.ts
-099. src/shared/lib/file-kind.ts
-100. src/renderer/index.html
-101. src/renderer/src/app/App.tsx
-102. src/renderer/src/app/use-bootstrap.ts
-103. src/renderer/src/components/confirm-dialog.tsx
-104. src/renderer/src/components/logo.tsx
-105. src/renderer/src/components/title-bar.tsx
-106. src/renderer/src/components/toasts.tsx
-107. src/renderer/src/components/window-controls.tsx
-108. src/renderer/src/env.d.ts
-109. src/renderer/src/features/approvals/approval-dialog.tsx
-110. src/renderer/src/features/chat/chat-header.tsx
-111. src/renderer/src/features/chat/chat-panel.tsx
-112. src/renderer/src/features/chat/compaction-card.tsx
-113. src/renderer/src/features/chat/composer.tsx
-114. src/renderer/src/features/chat/context-bar.tsx
-115. src/renderer/src/features/chat/diff-view.tsx
-116. src/renderer/src/features/chat/markdown.tsx
-117. src/renderer/src/features/chat/message-list.tsx
-118. src/renderer/src/features/chat/model-picker.tsx
-119. src/renderer/src/features/chat/tool-row.tsx
-120. src/renderer/src/features/explorer/explorer-panel.tsx
-121. src/renderer/src/features/explorer/file-icon.tsx
-122. src/renderer/src/features/explorer/file-tree.tsx
-123. src/renderer/src/features/providers/provider-form.tsx
-124. src/renderer/src/features/providers/providers-panel.tsx
-125. src/renderer/src/features/sessions/session-list.tsx
-126. src/renderer/src/features/settings/about-panel.tsx
-127. src/renderer/src/features/settings/appearance-panel.tsx
-128. src/renderer/src/features/settings/rules-panel.tsx
-129. src/renderer/src/features/settings/safety-panel.tsx
-130. src/renderer/src/features/settings/settings-modal.tsx
-131. src/renderer/src/features/skills/free-bundle-card.tsx
-132. src/renderer/src/features/skills/platform-login-panel.tsx
-133. src/renderer/src/features/skills/platform-skill-card.tsx
-134. src/renderer/src/features/skills/pricing-mascot.tsx
-135. src/renderer/src/features/skills/skills-screen.tsx
-136. src/renderer/src/features/viewer/docx-viewer.tsx
-137. src/renderer/src/features/viewer/markdown-viewer.tsx
-138. src/renderer/src/features/viewer/media-viewer.tsx
-139. src/renderer/src/features/viewer/monaco-setup.ts
-140. src/renderer/src/features/viewer/pdf-viewer.tsx
-141. src/renderer/src/features/viewer/pptx-viewer.tsx
-142. src/renderer/src/features/viewer/pptx/parse.ts
-143. src/renderer/src/features/viewer/source-viewer.tsx
-144. src/renderer/src/features/viewer/spreadsheet-viewer.tsx
-145. src/renderer/src/features/viewer/viewer-pane.tsx
-146. src/renderer/src/features/viewer/viewer-paywall.tsx
-147. src/renderer/src/features/viewer/viewer-shell.tsx
-148. src/renderer/src/features/welcome/welcome-screen.tsx
-149. src/renderer/src/features/workspace/sidebar.tsx
-150. src/renderer/src/features/workspace/workspace-screen.tsx
-151. src/renderer/src/lib/attachments.ts
-152. src/renderer/src/lib/bridge.ts
-153. src/renderer/src/lib/format.ts
-154. src/renderer/src/lib/images.ts
-155. src/renderer/src/main.tsx
-156. src/renderer/src/stores/actions/bootstrap.ts
-157. src/renderer/src/stores/actions/chat.ts
-158. src/renderer/src/stores/actions/files.ts
-159. src/renderer/src/stores/actions/platform.ts
-160. src/renderer/src/stores/actions/projects.ts
-161. src/renderer/src/stores/actions/providers.ts
-162. src/renderer/src/stores/actions/sessions.ts
-163. src/renderer/src/stores/actions/ui.ts
-164. src/renderer/src/stores/initial.ts
-165. src/renderer/src/stores/store.ts
-166. src/renderer/src/stores/types.ts
-167. src/renderer/src/styles/globals.css
-168. tests/e2e/env.d.ts
-169. tests/e2e/fake-platform.ts
-170. tests/e2e/helpers.ts
-171. tests/e2e/mock-provider.ts
-172. tests/e2e/platform.spec.ts
-173. tests/e2e/workspace.spec.ts
-174. tests/unit/agent.test.ts
-175. tests/unit/attachments.test.ts
-176. tests/unit/command-policy.test.ts
-177. tests/unit/db.test.ts
-178. tests/unit/diff.test.ts
-179. tests/unit/files.test.ts
-180. tests/unit/git.test.ts
-181. tests/unit/patch.test.ts
-182. tests/unit/platform-client.test.ts
-183. tests/unit/platform.test.ts
-184. tests/unit/preview-policy.test.ts
-185. tests/unit/providers.test.ts
-186. tests/unit/settings.test.ts
-187. tests/unit/symbols.test.ts
-188. tests/unit/terminal.test.ts
+027. src/main/db/repositories/plans.repository.ts
+028. src/main/agent/agent-runtime.ts
+029. src/main/agent/agent-tools.ts
+030. src/main/agent/agenticway-loader.ts
+031. src/main/agent/agenticway-service.ts
+032. src/main/agent/approval-bridge.ts
+033. src/main/agent/compaction.service.ts
+034. src/main/agent/git-tools.ts
+035. src/main/agent/instructions.ts
+036. src/main/agent/sqlite-session.ts
+037. src/main/app-version.ts
+038. src/main/attachments/service.ts
+039. src/main/db/database.ts
+040. src/main/db/migrations.ts
+041. src/main/db/repositories/messages.repository.ts
+042. src/main/db/repositories/projects.repository.ts
+043. src/main/db/repositories/provider-models.repository.ts
+044. src/main/db/repositories/providers.repository.ts
+045. src/main/db/repositories/sessions.repository.ts
+046. src/main/db/repositories/settings.repository.ts
+047. src/main/errors.ts
+048. src/main/index.ts
+049. src/main/ipc/attachments.ipc.ts
+050. src/main/ipc/chat.ipc.ts
+051. src/main/ipc/files.ipc.ts
+052. src/main/ipc/platform.ipc.ts
+053. src/main/ipc/projects.ipc.ts
+054. src/main/ipc/providers.ipc.ts
+055. src/main/ipc/result.ts
+056. src/main/ipc/sessions.ipc.ts
+057. src/main/ipc/settings.ipc.ts
+058. src/main/ipc/system.ipc.ts
+059. src/main/logging/logger.ts
+060. src/main/paths.ts
+061. src/main/platform/auth-flow.ts
+062. src/main/platform/auth-pkce.ts
+063. src/main/platform/platform-client.ts
+064. src/main/platform/platform-service.ts
+065. src/main/platform/platform-store.ts
+066. src/main/platform/platform-url.ts
+067. src/main/platform/premium-archive.ts
+068. src/main/platform/premium-store.ts
+069. src/main/preview/preview-policy.ts
+070. src/main/preview/preview.service.ts
+071. src/main/preview/static-server.ts
+072. src/main/projects/diff.service.ts
+073. src/main/projects/file.service.ts
+074. src/main/projects/git.service.ts
+075. src/main/projects/patch.service.ts
+076. src/main/projects/path-guard.ts
+077. src/main/projects/project.service.ts
+078. src/main/projects/session.service.ts
+079. src/main/projects/symbol.service.ts
+080. src/main/providers/client.factory.ts
+081. src/main/providers/key-mask.ts
+082. src/main/providers/key-vault.ts
+083. src/main/providers/model-catalog.service.ts
+084. src/main/providers/model-parser.ts
+085. src/main/providers/provider.service.ts
+086. src/main/settings/settings.service.ts
+087. src/main/terminal/command-policy.ts
+088. src/main/terminal/shell-adapter.ts
+089. src/main/terminal/terminal-runner.ts
+090. src/main/windows/main-window.ts
+091. src/preload/index.ts
+092. src/shared/constants/diff.ts
+093. src/shared/contracts/bridge.ts
+094. src/shared/contracts/chat.contract.ts
+095. src/shared/contracts/common.contract.ts
+096. src/shared/contracts/ipc-channels.ts
+097. src/shared/contracts/platform.contract.ts
+098. src/shared/contracts/project.contract.ts
+099. src/shared/contracts/provider.contract.ts
+100. src/shared/lib/file-kind.ts
+101. src/renderer/src/features/chat/plan-block.tsx
+102. src/renderer/index.html
+103. src/renderer/src/app/App.tsx
+104. src/renderer/src/app/use-bootstrap.ts
+105. src/renderer/src/components/confirm-dialog.tsx
+106. src/renderer/src/components/logo.tsx
+107. src/renderer/src/components/title-bar.tsx
+108. src/renderer/src/components/toasts.tsx
+109. src/renderer/src/components/window-controls.tsx
+110. src/renderer/src/env.d.ts
+111. src/renderer/src/features/approvals/approval-dialog.tsx
+112. src/renderer/src/features/chat/chat-header.tsx
+113. src/renderer/src/features/chat/chat-panel.tsx
+114. src/renderer/src/features/chat/compaction-card.tsx
+115. src/renderer/src/features/chat/composer.tsx
+116. src/renderer/src/features/chat/context-bar.tsx
+117. src/renderer/src/features/chat/diff-view.tsx
+118. src/renderer/src/features/chat/markdown.tsx
+119. src/renderer/src/features/chat/message-list.tsx
+120. src/renderer/src/features/chat/model-picker.tsx
+121. src/renderer/src/features/chat/tool-row.tsx
+122. src/renderer/src/features/explorer/explorer-panel.tsx
+123. src/renderer/src/features/explorer/file-icon.tsx
+124. src/renderer/src/features/explorer/file-tree.tsx
+125. src/renderer/src/features/providers/provider-form.tsx
+126. src/renderer/src/features/providers/providers-panel.tsx
+127. src/renderer/src/features/sessions/session-list.tsx
+128. src/renderer/src/features/settings/about-panel.tsx
+129. src/renderer/src/features/settings/appearance-panel.tsx
+130. src/renderer/src/features/settings/rules-panel.tsx
+131. src/renderer/src/features/settings/safety-panel.tsx
+132. src/renderer/src/features/settings/settings-modal.tsx
+133. src/renderer/src/features/skills/free-bundle-card.tsx
+134. src/renderer/src/features/skills/platform-login-panel.tsx
+135. src/renderer/src/features/skills/platform-skill-card.tsx
+136. src/renderer/src/features/skills/pricing-mascot.tsx
+137. src/renderer/src/features/skills/skills-screen.tsx
+138. src/renderer/src/features/viewer/docx-viewer.tsx
+139. src/renderer/src/features/viewer/markdown-viewer.tsx
+140. src/renderer/src/features/viewer/media-viewer.tsx
+141. src/renderer/src/features/viewer/monaco-setup.ts
+142. src/renderer/src/features/viewer/pdf-viewer.tsx
+143. src/renderer/src/features/viewer/pptx-viewer.tsx
+144. src/renderer/src/features/viewer/pptx/parse.ts
+145. src/renderer/src/features/viewer/source-viewer.tsx
+146. src/renderer/src/features/viewer/spreadsheet-viewer.tsx
+147. src/renderer/src/features/viewer/viewer-pane.tsx
+148. src/renderer/src/features/viewer/viewer-paywall.tsx
+149. src/renderer/src/features/viewer/viewer-shell.tsx
+150. src/renderer/src/features/welcome/welcome-screen.tsx
+151. src/renderer/src/features/workspace/sidebar.tsx
+152. src/renderer/src/features/workspace/workspace-screen.tsx
+153. src/renderer/src/lib/attachments.ts
+154. src/renderer/src/lib/bridge.ts
+155. src/renderer/src/lib/format.ts
+156. src/renderer/src/lib/images.ts
+157. src/renderer/src/main.tsx
+158. src/renderer/src/stores/actions/bootstrap.ts
+159. src/renderer/src/stores/actions/chat.ts
+160. src/renderer/src/stores/actions/files.ts
+161. src/renderer/src/stores/actions/platform.ts
+162. src/renderer/src/stores/actions/projects.ts
+163. src/renderer/src/stores/actions/providers.ts
+164. src/renderer/src/stores/actions/sessions.ts
+165. src/renderer/src/stores/actions/ui.ts
+166. src/renderer/src/stores/initial.ts
+167. src/renderer/src/stores/store.ts
+168. src/renderer/src/stores/types.ts
+169. src/renderer/src/styles/globals.css
+170. tests/e2e/env.d.ts
+171. tests/e2e/fake-platform.ts
+172. tests/e2e/helpers.ts
+173. tests/e2e/mock-provider.ts
+174. tests/e2e/platform.spec.ts
+175. tests/e2e/workspace.spec.ts
+176. tests/unit/agent.test.ts
+177. tests/unit/attachments.test.ts
+178. tests/unit/command-policy.test.ts
+179. tests/unit/db.test.ts
+180. tests/unit/diff.test.ts
+181. tests/unit/files.test.ts
+182. tests/unit/git.test.ts
+183. tests/unit/patch.test.ts
+184. tests/unit/platform-client.test.ts
+185. tests/unit/platform.test.ts
+186. tests/unit/preview-policy.test.ts
+187. tests/unit/providers.test.ts
+188. tests/unit/settings.test.ts
+189. tests/unit/symbols.test.ts
+190. tests/unit/terminal.test.ts
 ================================================================================
 
 ================================================================================
@@ -238,6 +240,9 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Read source with Monaco in a dedicated viewer without leaving the conversation.
 - Open Markdown files and switch between source and a rendered result view with one button.
 - Chat with streaming output, tool activity rows, Markdown rendering, clipboard image paste, file picker, and drag and drop attachments.
+- The agent keeps a visible plan for multi-step work, with completed checks, an active step, pending circles, and a live progress bar.
+- Assistant text and tool activity render in timestamp order, so work and explanation interleave instead of stacking into one activity block.
+- Stopping a run keeps the partial answer and finished tool work in place, then adds an `Interrupted at` marker with the stop time.
 - Streamed text is batched to animation frames, Markdown and tool rows are memoized, and chat plus preview keep stable scrollbar gutters.
 - Stage attachments in a private temp area and copy them into the project with explicit approval through `save_attachment`.
 - Preview PDF, DOCX, PPTX, XLSX, CSV, images, video, and audio in the center pane.
@@ -828,6 +833,9 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - Markdown fenced code blocks without a language now render as true blocks, preserve directory trees and line breaks, and expose a copy action. Chat spacing for headings, lists, tables, and quotes is improved.
 - Markdown files in the editor now have a View result button that renders headings, tables, lists, code blocks, and links, with View source to return to Monaco.
 - Token streaming is batched to animation frames, Markdown and tool rows are memoized, chat autoscroll is frame-scheduled, and scrollbar gutters stay stable in chat and preview.
+- The agent now plans multi-step work through `update_plan`, and the chat shows a persistent plan block with completed checks, an active step, pending circles, and a progress bar.
+- Assistant text and tool activity now render in chronological order. Consecutive tool calls group into one activity card, and assistant text between tools breaks the group.
+- Stopping a run keeps the partial answer and completed tool work in history, then adds an `Interrupted at` marker with the stop timestamp. Restored sessions keep the marker and the partial work.
 - The center pane now routes text to Monaco and non-code files to a dedicated viewer.
 - Code and text viewing stay free. Non-code viewers and document attachments require the workspace pack. Image paste for coding context stays free.
 - Content Security Policy allows local blob media while keeping scripts self-only.
@@ -1674,6 +1682,7 @@ The UI reads messages from the same table. Persistence and rendering therefore c
 | raw reasoning delta when present | `reasoning_delta` |
 | `run_item_stream_event` with tool call started | `tool_started` |
 | tool result | `tool_finished` |
+| `update_plan` tool call | `plan_updated` with the persisted plan |
 | model response completion | `turn_usage` with per turn input and output tokens |
 | run completion | `run_finished` with usage |
 | abort | `run_cancelled` |
@@ -1681,12 +1690,21 @@ The UI reads messages from the same table. Persistence and rendering therefore c
 
 Only one active run per session is allowed. A second send while streaming is rejected with `RUN_IN_PROGRESS`.
 
+Plan state:
+
+- The system prompt asks the agent to call `update_plan` before multi-step work and after each verified step.
+- `update_plan` accepts 1 to 12 short steps and at most one `in_progress` step.
+- The runtime persists the plan per session and emits `plan_updated` so the interface updates immediately.
+- `update_plan` calls never render as tool rows. The plan block is the only visible surface.
+
 ### 3.5 Cancellation
 
 - Each run owns an `AbortController`.
 - `chat:stop` aborts the controller and resolves the run as cancelled.
 - Partial assistant text already persisted by the SDK remains in history.
-- The UI keeps partial text and marks the run as stopped.
+- The runtime persists text collected during the active model turn when the SDK has not stored it yet.
+- The runtime appends a display only system marker with the stop timestamp. The marker is excluded from model input.
+- The UI keeps partial text and finished tool rows, then shows an `Interrupted at <time>` divider.
 
 ## 3.6 Token accounting and context compaction
 
@@ -1787,6 +1805,7 @@ All tools run in the main process inside the project root.
 | `git_commit` | `{ message, files? }` | Stages files or the project and commits after approval. Never pushes |
 | `preview_page` | `{ path? , url? , width?, height?, waitMs? }` | Captures a hidden Electron preview of a project HTML file or a loopback URL |
 | `load_skill` | `{ name: string }` | Reads a Mayaagenticway skill by name |
+| `update_plan` | `{ explanation?, steps }` | Persists the visible plan and emits `plan_updated`; hidden from tool rows |
 
 Tool output policy:
 
@@ -2024,7 +2043,10 @@ Shown when no project is open or when the user chooses to switch.
 - Code blocks: `--surface-muted` background, 1 px border, 8 px radius, language label, copy action.
 - Inline code: `--surface-muted`, 4 px radius, monospace.
 - Tables in Markdown use hairline borders and no zebra striping.
-- Tool rows: 32 px high, icon, tool name in medium, target in muted, spinner while running, check or cross on completion. Other tool output expands on click and stays collapsed by default.
+- Plan block: sticky above the message list, with a plan icon, label, completed count, active step, collapsible chevron, 3 px progress bar, and steps with completed checks, an active spinner, or a pending circle. A stopped run shows a paused dot instead of a spinner.
+- Assistant text and tool rows render in chronological order. Consecutive tool calls group into one activity card. Assistant text between tool calls breaks the group.
+- A stopped run keeps its partial text and finished tool rows, then shows a centered `Interrupted at <time>` divider with hairlines.
+- Tool rows: 32 px high, icon, human label, target in muted, spinner while running, check or cross on completion. Other tool output expands on click and stays collapsed by default.
 - Write tools show a `diff` badge and an always expanded unified diff. Added lines use a translucent green background and green text. Removed lines use a translucent red background and red text. Hunk headers stay muted.
 - Terminal tool rows use a terminal icon, show the command as the target, and keep output collapsed until clicked. Output streams into the row while the command runs.
 - Command approvals show the exact command, working directory, timeout, and a warning that it runs with the user's permissions.
@@ -3451,6 +3473,41 @@ else
 fi
 
 ================================================================================
+FILE: src/main/db/repositories/plans.repository.ts
+--------------------------------------------------------------------------------
+import type { AgentPlan } from '@shared/contracts/chat.contract';
+import type { Database } from '../database';
+
+export function savePlan(db: Database, sessionId: string, plan: AgentPlan): void {
+  db.prepare(
+    `INSERT INTO session_plans (session_id, payload, updated_at) VALUES (?, ?, ?)
+     ON CONFLICT(session_id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`,
+  ).run(sessionId, JSON.stringify(plan), plan.updatedAt);
+}
+
+export function getPlan(db: Database, sessionId: string): AgentPlan | null {
+  const row = db.prepare('SELECT payload FROM session_plans WHERE session_id = ?').get(sessionId) as
+    | { payload: string }
+    | undefined;
+  if (!row) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(row.payload) as AgentPlan;
+    if (!Array.isArray(parsed.steps)) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function clearPlan(db: Database, sessionId: string): void {
+  db.prepare('DELETE FROM session_plans WHERE session_id = ?').run(sessionId);
+}
+
+================================================================================
 FILE: src/main/agent/agent-runtime.ts
 --------------------------------------------------------------------------------
 import { randomUUID } from 'node:crypto';
@@ -3463,7 +3520,7 @@ import {
   type RunStreamEvent,
 } from '@openai/agents';
 import type { AppError } from '@shared/contracts/common.contract';
-import type { ChatStreamEvent, FileAttachment, ImageAttachment, TokenUsage, ToolActivity } from '@shared/contracts/chat.contract';
+import type { AgentPlan, ChatStreamEvent, FileAttachment, ImageAttachment, TokenUsage, ToolActivity } from '@shared/contracts/chat.contract';
 import type { Database } from '../db/database';
 import { findProject } from '../db/repositories/projects.repository';
 import { appendMessage, listMessages } from '../db/repositories/messages.repository';
@@ -3480,6 +3537,7 @@ import { createProviderClient } from '../providers/client.factory';
 import { ServiceError } from '../errors';
 import { buildInstructions } from './instructions';
 import { paths } from '../paths';
+import { savePlan } from '../db/repositories/plans.repository';
 import { compactSession } from './compaction.service';
 import { recordContextUsage } from '../projects/session.service';
 import { buildAgentTools } from './agent-tools';
@@ -3704,6 +3762,10 @@ export class AgentRuntime {
           commands: current.autoApproveCommands,
         };
       },
+      setPlan: (plan: AgentPlan) => {
+        savePlan(this.db, session.id, plan);
+        this.emit({ runId, sessionId: session.id, type: 'plan_updated', plan });
+      },
       emitTerminalOutput: (toolId, stream, chunk) => {
         this.emit({ runId, sessionId: session.id, type: 'terminal_output', toolId, stream, chunk });
       },
@@ -3806,6 +3868,39 @@ export class AgentRuntime {
     return [...this.active.values()].some((run) => run.sessionId === sessionId);
   }
 
+  private persistStoppedRun(sessionId: string, text: string, usage?: TokenUsage): void {
+    const partial = text.trim();
+    if (partial.length > 0) {
+      const recent = listMessages(this.db, sessionId);
+      const lastUserIndex = recent.map((item) => item.role).lastIndexOf('user');
+      const alreadyPersisted = recent
+        .slice(lastUserIndex + 1)
+        .some((item) => item.role === 'assistant' && item.text.trim() === partial);
+      if (!alreadyPersisted) {
+        appendMessage(this.db, {
+          sessionId,
+          role: 'assistant',
+          payload: {
+            type: 'message',
+            role: 'assistant',
+            content: [{ type: 'output_text', text: partial }],
+          },
+          text: partial,
+          ...(usage ? { usage } : {}),
+          interrupted: true,
+        });
+      }
+    }
+    appendMessage(this.db, {
+      sessionId,
+      role: 'system',
+      payload: { type: 'message', role: 'system', content: [] },
+      text: '',
+      interruptedAt: new Date().toISOString(),
+      displayOnly: true,
+    });
+  }
+
   private async execute(input: {
     runId: string;
     sessionId: string;
@@ -3841,34 +3936,45 @@ export class AgentRuntime {
             collectedText += data.delta;
           }
         }
+        if (event.type === 'run_item_stream_event' && event.name === 'tool_called') {
+          collectedText = '';
+        }
         this.handleEvent(runId, sessionId, event, tools, onUsage);
       }
 
+      if (controller.signal.aborted) {
+        this.persistStoppedRun(sessionId, collectedText, usage);
+        this.emit({ runId, sessionId, type: 'run_cancelled' });
+        return;
+      }
       this.emit({ runId, sessionId, type: 'run_finished', ...(usage ? { usage } : {}) });
     } catch (error) {
-      const partial = collectedText.trim();
-      if (partial.length > 0) {
-        const recent = listMessages(this.db, sessionId);
-        const last = recent[recent.length - 1];
-        const alreadyPersisted = last?.role === 'assistant' && last.text.trim() === partial;
-        if (!alreadyPersisted) {
-          appendMessage(this.db, {
-            sessionId,
-            role: 'assistant',
-            payload: {
-              type: 'message',
-              role: 'assistant',
-              content: [{ type: 'output_text', text: partial }],
-            },
-            text: partial,
-            ...(usage ? { usage } : {}),
-            interrupted: true,
-          });
-        }
-      }
       if (controller.signal.aborted) {
+        this.persistStoppedRun(sessionId, collectedText, usage);
         this.emit({ runId, sessionId, type: 'run_cancelled' });
       } else {
+        const partial = collectedText.trim();
+        if (partial.length > 0) {
+          const recent = listMessages(this.db, sessionId);
+          const lastUserIndex = recent.map((item) => item.role).lastIndexOf('user');
+          const alreadyPersisted = recent
+            .slice(lastUserIndex + 1)
+            .some((item) => item.role === 'assistant' && item.text.trim() === partial);
+          if (!alreadyPersisted) {
+            appendMessage(this.db, {
+              sessionId,
+              role: 'assistant',
+              payload: {
+                type: 'message',
+                role: 'assistant',
+                content: [{ type: 'output_text', text: partial }],
+              },
+              text: partial,
+              ...(usage ? { usage } : {}),
+              interrupted: true,
+            });
+          }
+        }
         this.emit({ runId, sessionId, type: 'run_failed', error: mapError(error) });
       }
     } finally {
@@ -3899,6 +4005,9 @@ export class AgentRuntime {
 
     if (event.type === 'run_item_stream_event' && event.name === 'tool_called') {
       const raw = event.item.rawItem as unknown as { name?: string; arguments?: string; callId?: string };
+      if (raw.name === 'update_plan') {
+        return;
+      }
       const tool: ToolActivity = {
         id: raw.callId ?? randomUUID(),
         name: raw.name ?? 'tool',
@@ -3913,6 +4022,9 @@ export class AgentRuntime {
     if (event.type === 'run_item_stream_event' && event.name === 'tool_output') {
       const raw = event.item.rawItem as unknown as { callId?: string; output?: unknown };
       const existing = tools.get(raw.callId ?? '');
+      if (existing?.name === 'update_plan') {
+        return;
+      }
       const output =
         typeof raw.output === 'string'
           ? raw.output
@@ -3963,7 +4075,7 @@ import { wrapDiff } from '@shared/constants/diff';
 import { readSkill, type AgenticwayBundle } from './agenticway-loader';
 import { buildGitTools } from './git-tools';
 import { attachmentFilePath, copyAttachmentToProject } from '../attachments/service';
-import type { FileAttachment } from '@shared/contracts/chat.contract';
+import type { AgentPlan, FileAttachment } from '@shared/contracts/chat.contract';
 import type { ApprovalBridge } from './approval-bridge';
 
 const MAX_TOOL_CHARS = 100_000;
@@ -3987,6 +4099,7 @@ export type ToolContext = {
   attachmentRoot: string;
   trustedCommands: string[];
   approvalPreferences: () => { fileChanges: boolean; commands: boolean };
+  setPlan: (plan: AgentPlan) => void;
   emitTerminalOutput?: (toolId: string, stream: TerminalStream, chunk: string) => void;
   emitPreviewImage?: (toolId: string, dataUrl: string) => void;
 };
@@ -4147,6 +4260,38 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
       } catch (error) {
         return `Error: ${errorText(error)}`;
       }
+    },
+  });
+
+  const updatePlan = tool({
+    name: 'update_plan',
+    description:
+      'Create or update the visible task plan. Use before multi-step work and after each step. Keep 3 to 7 short user-facing steps, with exactly one in_progress. Mark completed only after the step is verified. Skip for simple one-step replies.',
+    parameters: z.object({
+      explanation: z.string().max(400).optional().describe('Optional one-line reason for the current plan.'),
+      steps: z
+        .array(
+          z.object({
+            title: z.string().min(1).max(160),
+            status: z.enum(['pending', 'in_progress', 'completed']),
+          }),
+        )
+        .min(1)
+        .max(12),
+    }),
+    execute: async ({ explanation, steps }) => {
+      const inProgress = steps.filter((step) => step.status === 'in_progress').length;
+      if (inProgress > 1) {
+        return 'Error: at most one plan step can be in_progress.';
+      }
+      const plan: AgentPlan = {
+        steps: steps.map((step, index) => ({ id: `step-${index + 1}`, title: step.title, status: step.status })),
+        ...(explanation ? { explanation } : {}),
+        updatedAt: new Date().toISOString(),
+      };
+      context.setPlan(plan);
+      const done = steps.filter((step) => step.status === 'completed').length;
+      return `Plan updated: ${done}/${steps.length} complete.`;
     },
   });
 
@@ -4358,6 +4503,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
     runCommand,
     previewPage,
     ...buildGitTools({ projectRoot: context.projectRoot, runId: context.runId, approvals: context.approvals }),
+    updatePlan,
     listAttachments,
     saveAttachment,
     listSkills,
@@ -5109,6 +5255,16 @@ export async function buildInstructions(
     );
   }
 
+  sections.push(
+    [
+      '## Plan first',
+      'For any task that needs more than one or two tool calls, call `update_plan` before doing the work.',
+      'Use 3 to 7 short, user-facing steps. Exactly one step can be `in_progress` at a time.',
+      'Call `update_plan` again when you start a step and when you finish it. Mark a step `completed` only after the result is verified.',
+      'Keep the plan current while you work. Skip the plan for a simple one-step answer or a trivial lookup.',
+    ].join('\n'),
+  );
+
   const index = skillIndex(bundle);
   if (index.length > 0) {
     sections.push(
@@ -5156,6 +5312,7 @@ export async function buildInstructions(
       '- `list_directory`, `read_file`, and `search_text` are read only.',
       '- `write_file` requires explicit user approval and is limited to the project root.',
       '- `load_skill` loads free or owned skills only. Locked skills return a purchase gate.',
+      '- `update_plan` maintains the visible plan. Use it before multi-step work.',
       '- `list_attachments` and `save_attachment` handle staged user files.',
       '- Never attempt to read or write outside the project root, the .git directory, or binary files.',
       '- Cite paths relative to the project root.',
@@ -5296,6 +5453,8 @@ function stripDisplayFields(item: AgentInputItem): AgentInputItem {
   delete record['displayToolCallId'];
   delete record['displayUsage'];
   delete record['displayImages'];
+  delete record['displayInterruptedAt'];
+  delete record['displayOnly'];
   return record as unknown as AgentInputItem;
 }
 
@@ -5321,6 +5480,7 @@ export class SqliteAgentSession implements Session {
     const payloads = listMessagePayloadsFrom(this.db, this.sessionId, compactionSequence, limit);
     return payloads
       .filter((item): item is AgentInputItem => Boolean(item) && typeof item === 'object')
+      .filter((item) => (item as { displayOnly?: boolean }).displayOnly !== true)
       .map(stripDisplayFields);
   }
 
@@ -5729,6 +5889,16 @@ export const MIGRATIONS: Migration[] = [
       ALTER TABLE premium_catalog ADD COLUMN trial_available INTEGER NOT NULL DEFAULT 1;
     `,
   },
+  {
+    version: 7,
+    sql: `
+      CREATE TABLE session_plans (
+        session_id TEXT PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE,
+        payload TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+    `,
+  },
 ];
 
 ================================================================================
@@ -5769,6 +5939,8 @@ export type InsertMessageInput = {
   compaction?: CompactionInfo;
   isCompaction?: boolean;
   interrupted?: boolean;
+  interruptedAt?: string;
+  displayOnly?: boolean;
 };
 
 function toChatMessage(row: MessageRow): ChatMessage {
@@ -5813,6 +5985,11 @@ function toChatMessage(row: MessageRow): ChatMessage {
   if (payload['displayInterrupted'] === true) {
     message.interrupted = true;
   }
+  const interruptedAt = payload['displayInterruptedAt'] as string | undefined;
+  if (interruptedAt) {
+    message.interrupted = true;
+    message.interruptedAt = interruptedAt;
+  }
   return message;
 }
 
@@ -5855,6 +6032,8 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     displayAttachments: input.attachments,
     displayCompaction: input.compaction,
     displayInterrupted: input.interrupted,
+    displayInterruptedAt: input.interruptedAt,
+    displayOnly: input.displayOnly,
   };
   const id = randomUUID();
   db.prepare(
@@ -5874,6 +6053,7 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     ...(input.attachments && input.attachments.length > 0 ? { attachments: input.attachments } : {}),
     ...(input.compaction ? { compaction: input.compaction } : {}),
     ...(input.interrupted ? { interrupted: true } : {}),
+    ...(input.interruptedAt ? { interruptedAt: input.interruptedAt } : {}),
   };
 }
 
@@ -7043,6 +7223,7 @@ import {
   renameChatSession,
   setSessionSelection,
 } from '../projects/session.service';
+import { getPlan } from '../db/repositories/plans.repository';
 import { asIpc, parseInput } from './result';
 
 const createSchema = z.object({
@@ -7089,6 +7270,10 @@ export function registerSessionIpc(db: Database): void {
 
   ipcMain.handle(IPC.sessionsMessages, (_event, raw) =>
     asIpc(() => listSessionMessages(db, parseInput(idSchema, raw))),
+  );
+
+  ipcMain.handle(IPC.sessionsPlan, (_event, raw) =>
+    asIpc(() => getPlan(db, parseInput(idSchema, raw))),
   );
 
   ipcMain.handle(IPC.sessionsSelection, (_event, raw) =>
@@ -10646,7 +10831,7 @@ import type { IpcRendererEvent } from 'electron';
 import { IPC } from '@shared/contracts/ipc-channels';
 import type { MayacodeBridge, Unsubscribe } from '@shared/contracts/bridge';
 import type { AppInfo, AgenticwayStatus, IpcResult, Preferences, ThemeMode } from '@shared/contracts/common.contract';
-import type { ApprovalRequest, ChatMessage, ChatStreamEvent, FileAttachment, RunHandle, Session, ToolActivity } from '@shared/contracts/chat.contract';
+import type { AgentPlan, ApprovalRequest, ChatMessage, ChatStreamEvent, FileAttachment, RunHandle, Session, ToolActivity } from '@shared/contracts/chat.contract';
 import type { FileAsset, FileContent, FileNode, Project } from '@shared/contracts/project.contract';
 import type { ModelInfo, ProviderInput, ProviderTestResult, ProviderUpdate, ProviderView } from '@shared/contracts/provider.contract';
 import type { PlatformCatalog, PlatformCheckout, PlatformInstallResult, PlatformStatus, PlatformSyncResult } from '@shared/contracts/platform.contract';
@@ -10687,6 +10872,8 @@ const bridge: MayacodeBridge = {
     remove: (sessionId: string): Promise<IpcResult<null>> => ipcRenderer.invoke(IPC.sessionsDelete, sessionId),
     messages: (sessionId: string): Promise<IpcResult<ChatMessage[]>> =>
       ipcRenderer.invoke(IPC.sessionsMessages, sessionId),
+    plan: (sessionId: string): Promise<IpcResult<AgentPlan | null>> =>
+      ipcRenderer.invoke(IPC.sessionsPlan, sessionId),
     updateSelection: (sessionId: string, providerId: string, model: string): Promise<IpcResult<Session>> =>
       ipcRenderer.invoke(IPC.sessionsSelection, { sessionId, providerId, model }),
   },
@@ -10795,7 +10982,7 @@ import type {
   Preferences,
   ThemeMode,
 } from './common.contract';
-import type { ChatMessage, ChatStreamEvent, ApprovalRequest, FileAttachment, Session, ToolActivity } from './chat.contract';
+import type { AgentPlan, ChatMessage, ChatStreamEvent, ApprovalRequest, FileAttachment, Session, ToolActivity } from './chat.contract';
 import type { FileAsset, FileContent, FileNode, Project } from './project.contract';
 import type { ModelInfo, ProviderInput, ProviderTestResult, ProviderUpdate, ProviderView } from './provider.contract';
 import type { PlatformCatalog, PlatformCheckout, PlatformInstallResult, PlatformStatus, PlatformSyncResult } from './platform.contract';
@@ -10823,6 +11010,7 @@ export type MayacodeBridge = {
     rename(sessionId: string, title: string): Promise<IpcResult<Session>>;
     remove(sessionId: string): Promise<IpcResult<null>>;
     messages(sessionId: string): Promise<IpcResult<ChatMessage[]>>;
+    plan(sessionId: string): Promise<IpcResult<AgentPlan | null>>;
     updateSelection(sessionId: string, providerId: string, model: string): Promise<IpcResult<Session>>;
   };
   providers: {
@@ -10883,6 +11071,20 @@ import type { AttachmentKind } from '../lib/file-kind';
 
 export type MessageRole = 'user' | 'assistant' | 'tool' | 'system';
 
+export type PlanStepStatus = 'pending' | 'in_progress' | 'completed';
+
+export type PlanStep = {
+  id: string;
+  title: string;
+  status: PlanStepStatus;
+};
+
+export type AgentPlan = {
+  steps: PlanStep[];
+  explanation?: string;
+  updatedAt: string;
+};
+
 export type ImageAttachment = {
   id: string;
   dataUrl: string;
@@ -10932,6 +11134,7 @@ export type ChatMessage = {
   attachments?: FileAttachment[];
   compaction?: CompactionInfo;
   interrupted?: boolean;
+  interruptedAt?: string;
 };
 
 export type Session = {
@@ -10974,6 +11177,7 @@ export type ApprovalRequest = {
 
 export type ChatStreamEvent =
   | { runId: string; sessionId: string; type: 'run_started' }
+  | { runId: string; sessionId: string; type: 'plan_updated'; plan: AgentPlan }
   | { runId: string; sessionId: string; type: 'text_delta'; delta: string }
   | { runId: string; sessionId: string; type: 'reasoning_delta'; delta: string }
   | { runId: string; sessionId: string; type: 'tool_started'; tool: ToolActivity }
@@ -11097,6 +11301,7 @@ export const IPC = {
   sessionsRename: 'sessions:rename',
   sessionsDelete: 'sessions:delete',
   sessionsMessages: 'sessions:messages',
+  sessionsPlan: 'sessions:plan',
   sessionsSelection: 'sessions:selection',
   providersList: 'providers:list',
   providersCreate: 'providers:create',
@@ -11387,6 +11592,93 @@ export function attachmentKindFor(name: string, mimeType: string): AttachmentKin
 
 export function isImageAttachment(name: string, mimeType: string): boolean {
   return mimeType.startsWith('image/') || viewerKindForPath(name) === 'image';
+}
+
+================================================================================
+FILE: src/renderer/src/features/chat/plan-block.tsx
+--------------------------------------------------------------------------------
+import { useState } from 'react';
+import { CheckCircle2, ChevronDown, Circle, CircleDot, ListChecks, Loader2 } from 'lucide-react';
+import type { AgentPlan, PlanStep } from '@shared/contracts/chat.contract';
+
+function StepIcon({ status, running }: { status: PlanStep['status']; running: boolean }): React.JSX.Element {
+  if (status === 'completed') {
+    return <CheckCircle2 size={13} className="shrink-0 text-[var(--success)]" />;
+  }
+  if (status === 'in_progress') {
+    return running ? (
+      <Loader2 size={13} className="shrink-0 animate-spin text-ink" />
+    ) : (
+      <CircleDot size={13} className="shrink-0 text-ink-muted" />
+    );
+  }
+  return <Circle size={13} className="shrink-0 text-ink-faint" />;
+}
+
+export function PlanBlock({ plan, running }: { plan: AgentPlan; running: boolean }): React.JSX.Element {
+  const [expanded, setExpanded] = useState(true);
+  const done = plan.steps.filter((step) => step.status === 'completed').length;
+  const active = plan.steps.find((step) => step.status === 'in_progress');
+  const complete = done === plan.steps.length;
+  const percent = plan.steps.length === 0 ? 0 : Math.round((done / plan.steps.length) * 100);
+
+  return (
+    <div className="border-b border-line bg-surface px-4 py-2.5">
+      <button
+        type="button"
+        onClick={() => setExpanded((value) => !value)}
+        aria-expanded={expanded}
+        className="flex w-full min-w-0 items-center gap-2 text-left"
+      >
+        <ListChecks size={13} className="shrink-0 text-ink-faint" />
+        <span className="text-[11.5px] font-medium">Plan</span>
+        <span className="rounded-full border border-line bg-canvas px-1.5 py-[1px] text-[9.5px] tabular-nums text-ink-faint">
+          {done}/{plan.steps.length}
+        </span>
+        {active ? (
+          <span className="min-w-0 flex-1 truncate text-[10.5px] text-ink-muted">· {active.title}</span>
+        ) : complete ? (
+          <span className="min-w-0 flex-1 text-[10.5px] text-ink-faint">All steps complete</span>
+        ) : (
+          <span className="flex-1" />
+        )}
+        <ChevronDown
+          size={12}
+          className={`shrink-0 text-ink-faint transition-transform ${expanded ? 'rotate-180' : ''}`}
+        />
+      </button>
+      <div
+        role="progressbar"
+        aria-label="Plan progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        className="mt-2 h-[3px] overflow-hidden rounded-full bg-surface-muted"
+      >
+        <div
+          className="h-full rounded-full bg-ink transition-[width] duration-500 ease-out"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+      {plan.explanation ? <p className="mt-1.5 pl-5 text-[10.5px] leading-relaxed text-ink-faint">{plan.explanation}</p> : null}
+      {expanded ? (
+        <ol className="mt-2 max-h-[190px] space-y-1 overflow-y-auto pl-0">
+          {plan.steps.map((step) => (
+            <li
+              key={step.id}
+              aria-current={step.status === 'in_progress' ? 'step' : undefined}
+              className={`flex items-start gap-2 rounded-md px-1.5 py-1 text-[11.5px] leading-[1.55] ${
+                step.status === 'in_progress' ? 'bg-surface-muted/70 text-ink' : 'text-ink-muted'
+              }`}
+            >
+              <StepIcon status={step.status} running={running} />
+              <span className={step.status === 'completed' ? 'text-ink-faint' : undefined}>{step.title}</span>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+    </div>
+  );
 }
 
 ================================================================================
@@ -12010,11 +12302,14 @@ import { useWorkspaceStore } from '../../stores/store';
 import { MessageList } from './message-list';
 import { Composer } from './composer';
 import { ChatHeader } from './chat-header';
+import { PlanBlock } from './plan-block';
 
 export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Element {
   const activeSessionId = useWorkspaceStore((state) => state.activeSessionId);
   const session = useWorkspaceStore((state) => state.sessions.find((item) => item.id === state.activeSessionId));
   const createSession = useWorkspaceStore((state) => state.createSession);
+  const plan = useWorkspaceStore((state) => state.plan);
+  const running = useWorkspaceStore((state) => Boolean(state.streaming.runId));
   const send = useWorkspaceStore((state) => state.send);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [attachments, setAttachments] = useState<Record<string, FileAttachment[]>>({});
@@ -12074,7 +12369,11 @@ export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Elem
   return (
     <section className={containerClass}>
       <ChatHeader sessionId={session.id} title={session.title} compact={mode === 'rail'} />
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
+      {plan ? <PlanBlock plan={plan} running={running} /> : null}
+      <div
+        data-testid="chat-timeline"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]"
+      >
         <MessageList onSuggestion={setDraft} />
       </div>
       <Composer
@@ -12649,6 +12948,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { ArrowUp, FileText } from 'lucide-react';
 import type { ChatMessage, ToolActivity } from '@shared/contracts/chat.contract';
 import { useWorkspaceStore } from '../../stores/store';
+import type { StreamingPart } from '../../stores/types';
 import { Markdown } from './markdown';
 import { ToolRow } from './tool-row';
 import { CompactionCard } from './compaction-card';
@@ -12658,10 +12958,98 @@ type Entry =
   | { kind: 'message'; message: ChatMessage }
   | { kind: 'tool'; tool: ToolActivity };
 
+type EntryGroup =
+  | { kind: 'single'; entry: Entry }
+  | { kind: 'tools'; tools: ToolActivity[] };
+
+function groupEntries(entries: Entry[]): EntryGroup[] {
+  const groups: EntryGroup[] = [];
+  for (const entry of entries) {
+    if (entry.kind === 'tool') {
+      const last = groups[groups.length - 1];
+      if (last?.kind === 'tools') {
+        last.tools.push(entry.tool);
+      } else {
+        groups.push({ kind: 'tools', tools: [entry.tool] });
+      }
+      continue;
+    }
+    groups.push({ kind: 'single', entry });
+  }
+  return groups;
+}
+
+function InterruptedMarker({ at }: { at: string }): React.JSX.Element {
+  const time = new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return (
+    <div data-chat-entry="interrupted" className="my-1 flex items-center gap-3 text-[10px] text-ink-faint">
+      <span className="h-px flex-1 bg-line" />
+      <span>Interrupted at {time}</span>
+      <span className="h-px flex-1 bg-line" />
+    </div>
+  );
+}
+
+type StreamingGroup =
+  | { kind: 'text'; part: Extract<StreamingPart, { kind: 'text' }> }
+  | { kind: 'tools'; tools: ToolActivity[] };
+
+function groupStreamingParts(parts: StreamingPart[]): StreamingGroup[] {
+  const groups: StreamingGroup[] = [];
+  for (const part of parts) {
+    if (part.kind === 'tool') {
+      const last = groups[groups.length - 1];
+      if (last?.kind === 'tools') {
+        last.tools.push(part.tool);
+      } else {
+        groups.push({ kind: 'tools', tools: [part.tool] });
+      }
+      continue;
+    }
+    if (part.text.length > 0) {
+      groups.push({ kind: 'text', part });
+    }
+  }
+  return groups;
+}
+
+function StreamingTimeline({ parts, running }: { parts: StreamingPart[]; running: boolean }): React.JSX.Element {
+  const groups = groupStreamingParts(parts);
+  const last = groups[groups.length - 1];
+  return (
+    <>
+      {groups.map((group) =>
+        group.kind === 'tools' ? (
+          <ToolGroup key={`stream-tools-${group.tools[0]?.id ?? 'group'}`} tools={group.tools} />
+        ) : (
+          <div key={group.part.id}>
+            <Markdown content={group.part.text} />
+            {running && last === group ? (
+              <span className="mt-1 inline-block h-3 w-[6px] animate-pulse bg-ink-muted" />
+            ) : null}
+          </div>
+        ),
+      )}
+    </>
+  );
+}
+
+function ToolGroup({ tools }: { tools: ToolActivity[] }): React.JSX.Element {
+  return (
+    <div data-chat-entry="tools" className="my-2 overflow-hidden rounded-lg border border-line bg-surface-muted/30">
+      {tools.map((tool, index) => (
+        <div key={tool.id} className={index > 0 ? 'border-t border-line' : undefined}>
+          <ToolRow tool={tool} grouped />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function toolTarget(argumentsText: string): string {
   try {
     const parsed = JSON.parse(argumentsText) as Record<string, unknown>;
-    const candidate = parsed['path'] ?? parsed['query'] ?? parsed['name'];
+    const candidate = parsed['path'] ?? parsed['query'] ?? parsed['command'] ?? parsed['name'];
     return typeof candidate === 'string' ? candidate : '';
   } catch {
     return '';
@@ -12675,6 +13063,9 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
     if (message.role === 'tool') {
       if (message.toolCalls && message.toolCalls.length > 0) {
         for (const call of message.toolCalls) {
+          if (call.name === 'update_plan') {
+            continue;
+          }
           indexByCall.set(call.id, entries.length);
           entries.push({
             kind: 'tool',
@@ -12707,7 +13098,7 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
       continue;
     }
     if (message.role === 'system') {
-      if (message.compaction) {
+      if (message.compaction || message.interruptedAt) {
         entries.push({ kind: 'message', message });
       }
       continue;
@@ -12723,11 +13114,20 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
   const project = useWorkspaceStore((state) => state.project);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const entries = useMemo(() => buildEntries(messages), [messages]);
+  const groups = useMemo(() => groupEntries(entries), [entries]);
+  const streamedChars = useMemo(
+    () =>
+      streaming.parts.reduce(
+        (total, part) => total + (part.kind === 'text' ? part.text.length : 1),
+        0,
+      ),
+    [streaming.parts],
+  );
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ block: 'end' }));
     return () => cancelAnimationFrame(frame);
-  }, [entries.length, streaming.text, streaming.tools.length]);
+  }, [entries.length, streamedChars]);
 
   if (entries.length === 0 && !streaming.runId) {
     return (
@@ -12759,13 +13159,19 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
 
   return (
     <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4 px-4 py-5">
-      {entries.map((entry) =>
-        entry.kind === 'tool' ? (
+      {groups.map((group) => {
+        if (group.kind === 'tools') {
+          return <ToolGroup key={`tools-${group.tools[0]?.id ?? 'group'}`} tools={group.tools} />;
+        }
+        const entry = group.entry;
+        return entry.kind === 'tool' ? (
           <ToolRow key={`tool-${entry.tool.id}`} tool={entry.tool} />
+        ) : entry.message.interruptedAt ? (
+          <InterruptedMarker key={entry.message.id} at={entry.message.interruptedAt} />
         ) : entry.message.compaction ? (
           <CompactionCard key={entry.message.id} compaction={entry.message.compaction} />
         ) : entry.message.role === 'user' ? (
-          <div key={entry.message.id} className="flex justify-end">
+          <div key={entry.message.id} data-chat-entry="user" className="flex justify-end">
             <div className="max-w-[85%] rounded-[10px] bg-surface-muted px-3 py-2 text-[13px] leading-relaxed">
               {(() => {
                 const attachments = entry.message.attachments ?? [];
@@ -12818,7 +13224,7 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
             </div>
           </div>
         ) : (
-          <div key={entry.message.id} className="group">
+          <div key={entry.message.id} data-chat-entry="assistant" className="group">
             <Markdown content={entry.message.text} />
             <div className="mt-1 flex h-3 items-center gap-2 text-[10px] text-ink-faint">
               {entry.message.interrupted ? <span className="font-medium text-danger">Interrupted</span> : null}
@@ -12832,12 +13238,12 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
               </span>
             </div>
           </div>
-        ),
-      )}
+        );
+      })}
 
-      {streaming.tools.map((tool) => (
-        <ToolRow key={`stream-${tool.id}`} tool={tool} />
-      ))}
+      {streaming.parts.length > 0 ? (
+        <StreamingTimeline parts={streaming.parts} running={Boolean(streaming.runId)} />
+      ) : null}
 
       {streaming.reasoning ? (
         <details className="rounded-md border border-line bg-surface-muted/50 px-2.5 py-1.5 text-[11.5px] text-ink-muted">
@@ -12846,19 +13252,13 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
         </details>
       ) : null}
 
-      {streaming.runId && streaming.text ? (
-        <div>
-          <Markdown content={streaming.text} />
-          <span className="mt-1 inline-block h-3 w-[6px] animate-pulse bg-ink-muted" />
-          {streaming.usage ? (
-            <div className="mt-1 text-[10px] tabular-nums text-ink-faint">
-              ↑ {formatTokens(streaming.usage.inputTokens)} ↓ {formatTokens(streaming.usage.outputTokens)}
-            </div>
-          ) : null}
+      {streaming.parts.length > 0 && streaming.usage ? (
+        <div className="text-[10px] tabular-nums text-ink-faint">
+          ↑ {formatTokens(streaming.usage.inputTokens)} ↓ {formatTokens(streaming.usage.outputTokens)}
         </div>
       ) : null}
 
-      {streaming.runId && !streaming.text && streaming.tools.length === 0 ? (
+      {streaming.runId && streaming.parts.length === 0 ? (
         <p className="text-[12px] text-ink-faint">Thinking</p>
       ) : null}
 
@@ -13036,14 +13436,59 @@ export function ModelPicker(): React.JSX.Element {
 FILE: src/renderer/src/features/chat/tool-row.tsx
 --------------------------------------------------------------------------------
 import { memo, useRef, useState } from 'react';
-import { BookOpen, Check, ChevronDown, Loader2, Monitor, Terminal, Wrench, X } from 'lucide-react';
+import {
+  BookOpen,
+  Check,
+  ChevronDown,
+  FileText,
+  Folder,
+  GitBranch,
+  Hash,
+  Loader2,
+  Monitor,
+  Paperclip,
+  Pencil,
+  Search,
+  Terminal,
+  Wrench,
+  X,
+} from 'lucide-react';
 import type { ToolActivity } from '@shared/contracts/chat.contract';
 import { extractDiff } from '@shared/constants/diff';
 import { formatTokens } from '../../lib/format';
 import { useWorkspaceStore } from '../../stores/store';
 import { DiffView } from './diff-view';
 
-export const ToolRow = memo(function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
+type ToolMeta = {
+  label: string;
+  icon: typeof Wrench;
+};
+
+const TOOL_META: Record<string, ToolMeta> = {
+  read_file: { label: 'Read', icon: FileText },
+  write_file: { label: 'Write', icon: FileText },
+  apply_patch: { label: 'Patch', icon: Pencil },
+  run_command: { label: 'Run', icon: Terminal },
+  search_text: { label: 'Search', icon: Search },
+  search_symbols: { label: 'Symbols', icon: Hash },
+  list_directory: { label: 'List', icon: Folder },
+  preview_page: { label: 'Preview', icon: Monitor },
+  save_attachment: { label: 'Save file', icon: Paperclip },
+  list_attachments: { label: 'Attachments', icon: Paperclip },
+  load_skill: { label: 'reading skill', icon: BookOpen },
+  git_status: { label: 'Git status', icon: GitBranch },
+  git_diff: { label: 'Git diff', icon: GitBranch },
+  git_log: { label: 'Git log', icon: GitBranch },
+  git_commit: { label: 'Git commit', icon: GitBranch },
+};
+
+export const ToolRow = memo(function ToolRow({
+  tool,
+  grouped = false,
+}: {
+  tool: ToolActivity;
+  grouped?: boolean;
+}): React.JSX.Element {
   const [open, setOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const cachedPreview = useWorkspaceStore(
@@ -13054,20 +13499,15 @@ export const ToolRow = memo(function ToolRow({ tool }: { tool: ToolActivity }): 
   const isSkillRead = tool.name === 'load_skill' || tool.name === 'reading skill';
   const skillError = isSkillRead && (output.startsWith('Error:') || output.startsWith('Mayaagenticway is not installed'));
   const expandable = (!isSkillRead || skillError) && !diff && output.length > 0;
-  const ToolIcon = isSkillRead
-    ? BookOpen
-    : tool.name === 'run_command'
-      ? Terminal
-      : tool.name === 'preview_page'
-        ? Monitor
-        : Wrench;
+  const meta = TOOL_META[tool.name] ?? { label: tool.name, icon: Wrench };
+  const ToolIcon = isSkillRead ? BookOpen : meta.icon;
 
   const header = (
     <>
       <ToolIcon size={11} className="shrink-0 text-ink-faint" />
-      <span className="font-mono text-[11.5px] text-ink">{isSkillRead ? 'reading skill' : tool.name}</span>
+      <span className="shrink-0 text-[11.5px] font-medium text-ink">{isSkillRead ? 'reading skill' : meta.label}</span>
       {tool.target ? (
-        <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink-faint">{tool.target}</span>
+        <span className="min-w-0 flex-1 truncate font-mono text-[10.5px] text-ink-faint">{tool.target}</span>
       ) : (
         <span className="flex-1" />
       )}
@@ -13082,23 +13522,23 @@ export const ToolRow = memo(function ToolRow({ tool }: { tool: ToolActivity }): 
         </span>
       ) : null}
       {tool.status === 'running' ? (
-        <Loader2 size={12} className="shrink-0 animate-spin text-ink-faint" />
+        <Loader2 size={11} className="shrink-0 animate-spin text-ink-faint" />
       ) : tool.status === 'failed' ? (
-        <X size={12} className="shrink-0 text-danger" />
+        <X size={11} className="shrink-0 text-danger" />
       ) : (
-        <Check size={12} className="shrink-0 text-[var(--success)]" />
+        <Check size={11} className="shrink-0 text-[var(--success)]" />
       )}
       {expandable ? (
         <ChevronDown
-          size={11}
+          size={10}
           className={`shrink-0 text-ink-faint transition-transform ${open ? 'rotate-180' : ''}`}
         />
       ) : null}
     </>
   );
 
-  return (
-    <div className="my-1.5 overflow-hidden rounded-md border border-line bg-surface-muted/60">
+  const body = (
+    <>
       {expandable ? (
         <button
           type="button"
@@ -13109,12 +13549,12 @@ export const ToolRow = memo(function ToolRow({ tool }: { tool: ToolActivity }): 
               requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ block: 'nearest' }));
             }
           }}
-          className="flex h-8 w-full items-center gap-2 px-2.5 text-left"
+          className="flex h-7 w-full items-center gap-2 px-2.5 text-left"
         >
           {header}
         </button>
       ) : (
-        <div className="flex h-8 w-full items-center gap-2 px-2.5">{header}</div>
+        <div className="flex h-7 w-full items-center gap-2 px-2.5">{header}</div>
       )}
 
       {previewDataUrl ? (
@@ -13139,8 +13579,13 @@ export const ToolRow = memo(function ToolRow({ tool }: { tool: ToolActivity }): 
         </pre>
       ) : null}
       <div ref={bottomRef} />
-    </div>
+    </>
   );
+
+  if (grouped) {
+    return <div>{body}</div>;
+  }
+  return <div className="my-1.5 overflow-hidden rounded-md border border-line bg-surface-muted/60">{body}</div>;
 });
 
 ================================================================================
@@ -16569,7 +17014,7 @@ import { call, errorMessage } from '../../lib/bridge';
 import type { StoreGet, StoreSet, WorkspaceActions, StreamingState } from '../types';
 
 function emptyStreaming(runId: string | null = null): StreamingState {
-  return { runId, text: '', reasoning: '', tools: [], compacting: false };
+  return { runId, text: '', parts: [], reasoning: '', tools: [], compacting: false };
 }
 
 export function createChatActions(
@@ -16599,10 +17044,19 @@ export function createChatActions(
       if (state.activeSessionId !== sessionId) {
         return {};
       }
+      const parts = [...state.streaming.parts];
+      if (text.length > 0) {
+        const last = parts[parts.length - 1];
+        if (last?.kind === 'text') {
+          parts[parts.length - 1] = { ...last, text: last.text + text };
+        } else {
+          parts.push({ kind: 'text', id: crypto.randomUUID(), text, at: new Date().toISOString() });
+        }
+      }
       return {
         streaming: {
           ...state.streaming,
-          ...(text.length > 0 ? { text: state.streaming.text + text, turnHasText: true } : {}),
+          ...(text.length > 0 ? { text: state.streaming.text + text, parts, turnHasText: true } : {}),
           ...(reasoning.length > 0 ? { reasoning: state.streaming.reasoning + reasoning } : {}),
         },
       };
@@ -16703,22 +17157,38 @@ export function createChatActions(
       }
       flushPending();
       const state = get();
+      if (event.type === 'plan_updated') {
+        set({ plan: event.plan });
+        return;
+      }
       if (event.type === 'run_started') {
         set({ streaming: emptyStreaming(event.runId) });
         return;
       }
       if (event.type === 'tool_started' || event.type === 'tool_finished') {
-        const others = state.streaming.tools.filter((tool) => tool.id !== event.tool.id);
-        const tool =
-          event.type === 'tool_started' && state.streaming.pendingUsage
-            ? { ...event.tool, usage: state.streaming.pendingUsage }
-            : event.tool;
-        set({
-          streaming: {
-            ...state.streaming,
-            tools: [...others, tool],
-            ...(event.type === 'tool_started' ? { pendingUsage: undefined } : {}),
-          },
+        set((current) => {
+          const others = current.streaming.tools.filter((tool) => tool.id !== event.tool.id);
+          const tool =
+            event.type === 'tool_started' && current.streaming.pendingUsage
+              ? { ...event.tool, usage: current.streaming.pendingUsage }
+              : event.tool;
+          const parts = [...current.streaming.parts];
+          const at = new Date().toISOString();
+          const index = parts.findIndex((part) => part.kind === 'tool' && part.tool.id === tool.id);
+          if (index >= 0) {
+            const existing = parts[index];
+            parts[index] = { kind: 'tool', tool, at: existing?.kind === 'tool' ? existing.at : at };
+          } else {
+            parts.push({ kind: 'tool', tool, at });
+          }
+          return {
+            streaming: {
+              ...current.streaming,
+              tools: [...others, tool],
+              parts,
+              ...(event.type === 'tool_started' ? { pendingUsage: undefined } : {}),
+            },
+          };
         });
         return;
       }
@@ -16732,15 +17202,20 @@ export function createChatActions(
         if (!target) {
           return;
         }
-        set({
-          previewImages: { ...state.previewImages, [`${target.name}|${target.target}`]: event.dataUrl },
+        set((current) => ({
+          previewImages: { ...current.previewImages, [`${target.name}|${target.target}`]: event.dataUrl },
           streaming: {
-            ...state.streaming,
-            tools: state.streaming.tools.map((tool) =>
+            ...current.streaming,
+            tools: current.streaming.tools.map((tool) =>
               tool.id === target.id ? { ...tool, previewDataUrl: event.dataUrl } : tool,
             ),
+            parts: current.streaming.parts.map((part) =>
+              part.kind === 'tool' && part.tool.id === target.id
+                ? { ...part, tool: { ...part.tool, previewDataUrl: event.dataUrl } }
+                : part,
+            ),
           },
-        });
+        }));
         return;
       }
       if (event.type === 'terminal_output') {
@@ -16749,14 +17224,19 @@ export function createChatActions(
           return;
         }
         const detail = `${target.detail ?? ''}${event.chunk}`.slice(-100_000);
-        set({
+        set((current) => ({
           streaming: {
-            ...state.streaming,
-            tools: state.streaming.tools.map((tool) =>
+            ...current.streaming,
+            tools: current.streaming.tools.map((tool) =>
               tool.id === target.id ? { ...tool, detail } : tool,
             ),
+            parts: current.streaming.parts.map((part) =>
+              part.kind === 'tool' && part.tool.id === target.id
+                ? { ...part, tool: { ...part.tool, detail } }
+                : part,
+            ),
           },
-        });
+        }));
         return;
       }
       if (event.type === 'turn_usage') {
@@ -16785,14 +17265,18 @@ export function createChatActions(
         return;
       }
       if (event.type === 'run_failed') {
-        set({ streaming: emptyStreaming() });
-        get().pushNotice('error', event.error.message);
-        void get().loadMessages(event.sessionId);
+        void (async () => {
+          await get().loadMessages(event.sessionId);
+          set({ streaming: emptyStreaming() });
+          get().pushNotice('error', event.error.message);
+        })();
         return;
       }
       if (event.type === 'run_cancelled') {
-        set({ streaming: emptyStreaming() });
-        void get().loadMessages(event.sessionId);
+        void (async () => {
+          await get().loadMessages(event.sessionId);
+          set({ streaming: emptyStreaming() });
+        })();
         return;
       }
       if (event.type === 'run_finished') {
@@ -17294,10 +17778,19 @@ export function createSessionActions(
       set({
         activeSessionId: session.id,
         messages: [],
+        plan: null,
         contextTokens: session.contextTokens,
-        streaming: { runId: null, text: '', reasoning: '', tools: [], compacting: false },
+        streaming: { runId: null, text: '', parts: [], reasoning: '', tools: [], compacting: false },
       });
       await get().loadMessages(session.id);
+      try {
+        const plan = await call(window.mayacode.sessions.plan(session.id));
+        if (get().activeSessionId === session.id) {
+          set({ plan });
+        }
+      } catch {
+        /* plan loading is best effort */
+      }
 
       let providerId =
         session.providerId ??
@@ -17499,6 +17992,7 @@ export const initialState: WorkspaceState = {
   sessions: [],
   activeSessionId: null,
   messages: [],
+  plan: null,
   providers: [],
   models: {},
   selectedProviderId: null,
@@ -17509,7 +18003,7 @@ export const initialState: WorkspaceState = {
   viewerTarget: null,
   openFilePath: null,
   loadingFile: false,
-  streaming: { runId: null, text: '', reasoning: '', tools: [], compacting: false },
+  streaming: { runId: null, text: '', parts: [], reasoning: '', tools: [], compacting: false },
   contextTokens: 0,
   previewImages: {},
   themeMode: 'system',
@@ -17563,6 +18057,7 @@ FILE: src/renderer/src/stores/types.ts
 --------------------------------------------------------------------------------
 import type { AgenticwayStatus, ResolvedTheme, ThemeMode } from '@shared/contracts/common.contract';
 import type {
+  AgentPlan,
   ApprovalRequest,
   ChatMessage,
   FileAttachment,
@@ -17581,9 +18076,25 @@ export type Notice = {
   message: string;
 };
 
+export type StreamingTextPart = {
+  kind: 'text';
+  id: string;
+  text: string;
+  at: string;
+};
+
+export type StreamingToolPart = {
+  kind: 'tool';
+  tool: ToolActivity;
+  at: string;
+};
+
+export type StreamingPart = StreamingTextPart | StreamingToolPart;
+
 export type StreamingState = {
   runId: string | null;
   text: string;
+  parts: StreamingPart[];
   reasoning: string;
   tools: ToolActivity[];
   usage?: import('@shared/contracts/chat.contract').TokenUsage;
@@ -17600,6 +18111,7 @@ export type WorkspaceState = {
   sessions: Session[];
   activeSessionId: string | null;
   messages: ChatMessage[];
+  plan: AgentPlan | null;
   providers: ProviderView[];
   models: Record<string, ModelInfo[]>;
   selectedProviderId: string | null;
@@ -18427,12 +18939,19 @@ export class MockProvider {
       const wantsPreview = isPreviewPrompt && !hasToolAfterUser;
       const wantsCommand = isCommandPrompt && !hasToolAfterUser;
       const wantsSkill = /read the mock skill/i.test(userText) && !hasToolAfterUser;
+      const wantsPlan = /make a plan/i.test(userText) && !hasToolAfterUser;
+      const wantsSequence = /show the order/i.test(userText) && !hasToolAfterUser;
+      const wantsSlow = /stream slowly/i.test(userText) && !hasToolAfterUser;
       const content = /render markdown/i.test(userText)
         ? '# Tree diagram\n\n```\nproject\n├── src\n│   └── main.ts\n└── README.md\n```\n\n- first item\n- second item'
         : hasToolResult
           ? /read the mock skill/i.test(userText)
             ? 'Skill applied.'
-            : isPreviewPrompt
+            : /make a plan/i.test(userText)
+              ? 'Plan created.'
+              : /show the order/i.test(userText)
+                ? 'After the tool.'
+                : isPreviewPrompt
               ? 'Preview ready.'
               : isCommandPrompt
                 ? 'Command finished.'
@@ -18453,6 +18972,86 @@ export class MockProvider {
         model: 'mock-chat',
         choices: [{ index: 0, delta: { role: 'assistant', content: '' }, finish_reason: null }],
       });
+
+      if (wantsSlow) {
+        let count = 0;
+        const timer = setInterval(() => {
+          if (response.destroyed || response.writableEnded) {
+            clearInterval(timer);
+            return;
+          }
+          count += 1;
+          writeEvent(response, {
+            id: 'mock-slow',
+            object: 'chat.completion.chunk',
+            created: Math.floor(Date.now() / 1000),
+            model: 'mock-chat',
+            choices: [
+              {
+                index: 0,
+                delta: { content: count === 1 ? 'Slow answer started. ' : `Chunk ${count}. ` },
+                finish_reason: null,
+              },
+            ],
+          });
+          if (count >= 20) {
+            clearInterval(timer);
+            writeEvent(response, {
+              id: 'mock-slow',
+              object: 'chat.completion.chunk',
+              created: Math.floor(Date.now() / 1000),
+              model: 'mock-chat',
+              choices: [{ index: 0, delta: {}, finish_reason: 'stop' }],
+              usage: { prompt_tokens: promptTokens, completion_tokens: 40, total_tokens: promptTokens + 40 },
+            });
+            finish(response);
+          }
+        }, 250);
+        response.on('close', () => clearInterval(timer));
+        return;
+      }
+
+      if (wantsSequence) {
+        writeEvent(response, {
+          id: 'mock-seq',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: { content: 'Before the tool.' }, finish_reason: null }],
+        });
+        writeEvent(response, {
+          id: 'mock-seq',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_sequence',
+                    type: 'function',
+                    function: { name: 'read_file', arguments: '{"path":"README.md"}' },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-seq',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 8, total_tokens: promptTokens + 8 },
+        });
+        finish(response);
+        return;
+      }
 
       if (wantsPreview) {
         writeEvent(response, {
@@ -18507,6 +19106,51 @@ export class MockProvider {
                     function: {
                       name: 'run_command',
                       arguments: '{"command":"printf terminal-ok","cwd":".","timeoutSeconds":30}',
+                    },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
+
+      if (wantsPlan) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_plan',
+                    type: 'function',
+                    function: {
+                      name: 'update_plan',
+                      arguments: JSON.stringify({
+                        explanation: 'A small plan for this task.',
+                        steps: [
+                          { title: 'Inspect files', status: 'completed' },
+                          { title: 'Patch code', status: 'in_progress' },
+                          { title: 'Verify', status: 'pending' },
+                        ],
+                      }),
                     },
                   },
                 ],
@@ -18977,9 +19621,9 @@ test.describe.serial('mayacode workspace', () => {
     await commandApproval.getByRole('button', { name: 'Run command' }).click();
     await expect(window.getByText('Command finished.')).toBeVisible();
     await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
-    const commandRow = window.getByRole('button', { name: /run_command/ });
+    const commandRow = window.getByRole('button', { name: /^Run / }).last();
     await commandRow.click();
-    await expect(window.getByText('terminal-ok')).toBeVisible();
+    await expect(window.getByText('stdout: terminal-ok')).toBeVisible();
     await screenshot(window, '16-terminal-output.png');
 
     await window.getByRole('button', { name: 'Open settings' }).click();
@@ -19022,6 +19666,38 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByRole('button', { name: 'Copy code' }).last()).toBeVisible();
     await screenshot(window, '34-markdown-code-block.png');
 
+    await composer.fill('make a plan');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByText('Plan created.').last()).toBeVisible();
+    await expect(window.getByText('Plan', { exact: true })).toBeVisible();
+    await expect(window.getByText('Inspect files', { exact: true })).toBeVisible();
+    await expect(window.getByText('Patch code', { exact: true })).toBeVisible();
+    await expect(window.getByText('Verify', { exact: true })).toBeVisible();
+    await expect(window.getByText('1/3', { exact: true })).toBeVisible();
+    await expect(window.getByText('update_plan')).toHaveCount(0);
+    await screenshot(window, '36-plan-block.png');
+
+    await composer.fill('show the order');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('After the tool.').last()).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    const timelineKinds = await window
+      .getByTestId('chat-timeline')
+      .locator('[data-chat-entry]')
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-chat-entry')));
+    expect(timelineKinds.slice(-3)).toEqual(['assistant', 'tools', 'assistant']);
+    await screenshot(window, '38-ordered-timeline.png');
+
+    await composer.fill('stream slowly so I can stop');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText(/Slow answer started\./)).toBeVisible({ timeout: 10_000 });
+    await window.getByRole('button', { name: 'Stop run' }).click();
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByText(/Interrupted at /)).toBeVisible();
+    await expect(window.getByText(/Slow answer started\./)).toBeVisible();
+    await screenshot(window, '37-interrupted-stop.png');
+
     await composer.fill('read the mock skill');
     await window.getByRole('button', { name: 'Send message' }).click();
     await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible({ timeout: 20_000 });
@@ -19056,6 +19732,7 @@ test.describe.serial('mayacode workspace', () => {
     await expect(launched.window.getByText('Hello from the mock provider.')).toBeVisible();
     await expect(launched.window.getByText('The image is red.')).toBeVisible();
     await expect(launched.window.getByRole('img', { name: 'pasted.png' })).toBeVisible();
+    await expect(launched.window.getByText('Inspect files')).toBeVisible();
     await screenshot(launched.window, '09-restored-session.png');
 
     expect(pageErrors).toEqual([]);

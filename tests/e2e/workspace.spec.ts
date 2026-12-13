@@ -203,9 +203,9 @@ test.describe.serial('mayacode workspace', () => {
     await commandApproval.getByRole('button', { name: 'Run command' }).click();
     await expect(window.getByText('Command finished.')).toBeVisible();
     await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
-    const commandRow = window.getByRole('button', { name: /run_command/ });
+    const commandRow = window.getByRole('button', { name: /^Run / }).last();
     await commandRow.click();
-    await expect(window.getByText('terminal-ok')).toBeVisible();
+    await expect(window.getByText('stdout: terminal-ok')).toBeVisible();
     await screenshot(window, '16-terminal-output.png');
 
     await window.getByRole('button', { name: 'Open settings' }).click();
@@ -248,6 +248,38 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByRole('button', { name: 'Copy code' }).last()).toBeVisible();
     await screenshot(window, '34-markdown-code-block.png');
 
+    await composer.fill('make a plan');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByText('Plan created.').last()).toBeVisible();
+    await expect(window.getByText('Plan', { exact: true })).toBeVisible();
+    await expect(window.getByText('Inspect files', { exact: true })).toBeVisible();
+    await expect(window.getByText('Patch code', { exact: true })).toBeVisible();
+    await expect(window.getByText('Verify', { exact: true })).toBeVisible();
+    await expect(window.getByText('1/3', { exact: true })).toBeVisible();
+    await expect(window.getByText('update_plan')).toHaveCount(0);
+    await screenshot(window, '36-plan-block.png');
+
+    await composer.fill('show the order');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('After the tool.').last()).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    const timelineKinds = await window
+      .getByTestId('chat-timeline')
+      .locator('[data-chat-entry]')
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-chat-entry')));
+    expect(timelineKinds.slice(-3)).toEqual(['assistant', 'tools', 'assistant']);
+    await screenshot(window, '38-ordered-timeline.png');
+
+    await composer.fill('stream slowly so I can stop');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText(/Slow answer started\./)).toBeVisible({ timeout: 10_000 });
+    await window.getByRole('button', { name: 'Stop run' }).click();
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByText(/Interrupted at /)).toBeVisible();
+    await expect(window.getByText(/Slow answer started\./)).toBeVisible();
+    await screenshot(window, '37-interrupted-stop.png');
+
     await composer.fill('read the mock skill');
     await window.getByRole('button', { name: 'Send message' }).click();
     await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible({ timeout: 20_000 });
@@ -282,6 +314,7 @@ test.describe.serial('mayacode workspace', () => {
     await expect(launched.window.getByText('Hello from the mock provider.')).toBeVisible();
     await expect(launched.window.getByText('The image is red.')).toBeVisible();
     await expect(launched.window.getByRole('img', { name: 'pasted.png' })).toBeVisible();
+    await expect(launched.window.getByText('Inspect files')).toBeVisible();
     await screenshot(launched.window, '09-restored-session.png');
 
     expect(pageErrors).toEqual([]);

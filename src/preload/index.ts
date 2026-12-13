@@ -3,7 +3,7 @@ import type { IpcRendererEvent } from 'electron';
 import { IPC } from '@shared/contracts/ipc-channels';
 import type { MayacodeBridge, Unsubscribe } from '@shared/contracts/bridge';
 import type { AppInfo, AgenticwayStatus, IpcResult, Preferences, ThemeMode } from '@shared/contracts/common.contract';
-import type { ApprovalRequest, ChatMessage, ChatStreamEvent, FileAttachment, RunHandle, Session, ToolActivity } from '@shared/contracts/chat.contract';
+import type { AgentPlan, ApprovalRequest, ChatMessage, ChatStreamEvent, FileAttachment, RunHandle, Session, ToolActivity } from '@shared/contracts/chat.contract';
 import type { FileAsset, FileContent, FileNode, Project } from '@shared/contracts/project.contract';
 import type { ModelInfo, ProviderInput, ProviderTestResult, ProviderUpdate, ProviderView } from '@shared/contracts/provider.contract';
 import type { PlatformCatalog, PlatformCheckout, PlatformInstallResult, PlatformStatus, PlatformSyncResult } from '@shared/contracts/platform.contract';
@@ -44,6 +44,8 @@ const bridge: MayacodeBridge = {
     remove: (sessionId: string): Promise<IpcResult<null>> => ipcRenderer.invoke(IPC.sessionsDelete, sessionId),
     messages: (sessionId: string): Promise<IpcResult<ChatMessage[]>> =>
       ipcRenderer.invoke(IPC.sessionsMessages, sessionId),
+    plan: (sessionId: string): Promise<IpcResult<AgentPlan | null>> =>
+      ipcRenderer.invoke(IPC.sessionsPlan, sessionId),
     updateSelection: (sessionId: string, providerId: string, model: string): Promise<IpcResult<Session>> =>
       ipcRenderer.invoke(IPC.sessionsSelection, { sessionId, providerId, model }),
   },

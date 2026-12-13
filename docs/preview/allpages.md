@@ -216,3 +216,21 @@ Fenced blocks without a language render as real code blocks with preserved line 
 ![Markdown result view](./screenshots/35-markdown-viewer.png)
 
 Markdown files open in Monaco with a View result button. The rendered view uses the same Markdown renderer as chat and supports tables, code blocks, lists, links, and image fallbacks.
+
+## 36. Plan block
+
+![Plan block](./screenshots/36-plan-block.png)
+
+Multi-step work shows a persistent plan block above the conversation. Completed steps use checks, the active step spins, pending steps stay as empty circles, and the progress bar tracks completion.
+
+## 37. Interrupted stop
+
+![Interrupted stop](./screenshots/37-interrupted-stop.png)
+
+Stopping a run keeps the partial answer and finished tool work. A timestamped `Interrupted at` divider marks where the run stopped, and the marker survives a session reload.
+
+## 38. Ordered timeline
+
+![Ordered timeline](./screenshots/38-ordered-timeline.png)
+
+Assistant text and tool activity render in timestamp order. Text before a tool call stays above the row, and text after the result appears below it.

@@ -178,6 +178,7 @@ The UI reads messages from the same table. Persistence and rendering therefore c
 | raw reasoning delta when present | `reasoning_delta` |
 | `run_item_stream_event` with tool call started | `tool_started` |
 | tool result | `tool_finished` |
+| `update_plan` tool call | `plan_updated` with the persisted plan |
 | model response completion | `turn_usage` with per turn input and output tokens |
 | run completion | `run_finished` with usage |
 | abort | `run_cancelled` |
@@ -185,12 +186,21 @@ The UI reads messages from the same table. Persistence and rendering therefore c
 
 Only one active run per session is allowed. A second send while streaming is rejected with `RUN_IN_PROGRESS`.
 
+Plan state:
+
+- The system prompt asks the agent to call `update_plan` before multi-step work and after each verified step.
+- `update_plan` accepts 1 to 12 short steps and at most one `in_progress` step.
+- The runtime persists the plan per session and emits `plan_updated` so the interface updates immediately.
+- `update_plan` calls never render as tool rows. The plan block is the only visible surface.
+
 ### 3.5 Cancellation
 
 - Each run owns an `AbortController`.
 - `chat:stop` aborts the controller and resolves the run as cancelled.
 - Partial assistant text already persisted by the SDK remains in history.
-- The UI keeps partial text and marks the run as stopped.
+- The runtime persists text collected during the active model turn when the SDK has not stored it yet.
+- The runtime appends a display only system marker with the stop timestamp. The marker is excluded from model input.
+- The UI keeps partial text and finished tool rows, then shows an `Interrupted at <time>` divider.
 
 ## 3.6 Token accounting and context compaction
 
@@ -291,6 +301,7 @@ All tools run in the main process inside the project root.
 | `git_commit` | `{ message, files? }` | Stages files or the project and commits after approval. Never pushes |
 | `preview_page` | `{ path? , url? , width?, height?, waitMs? }` | Captures a hidden Electron preview of a project HTML file or a loopback URL |
 | `load_skill` | `{ name: string }` | Reads a Mayaagenticway skill by name |
+| `update_plan` | `{ explanation?, steps }` | Persists the visible plan and emits `plan_updated`; hidden from tool rows |
 
 Tool output policy:
 

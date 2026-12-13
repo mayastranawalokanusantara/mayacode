@@ -84,6 +84,16 @@ export async function buildInstructions(
     );
   }
 
+  sections.push(
+    [
+      '## Plan first',
+      'For any task that needs more than one or two tool calls, call `update_plan` before doing the work.',
+      'Use 3 to 7 short, user-facing steps. Exactly one step can be `in_progress` at a time.',
+      'Call `update_plan` again when you start a step and when you finish it. Mark a step `completed` only after the result is verified.',
+      'Keep the plan current while you work. Skip the plan for a simple one-step answer or a trivial lookup.',
+    ].join('\n'),
+  );
+
   const index = skillIndex(bundle);
   if (index.length > 0) {
     sections.push(
@@ -131,6 +141,7 @@ export async function buildInstructions(
       '- `list_directory`, `read_file`, and `search_text` are read only.',
       '- `write_file` requires explicit user approval and is limited to the project root.',
       '- `load_skill` loads free or owned skills only. Locked skills return a purchase gate.',
+      '- `update_plan` maintains the visible plan. Use it before multi-step work.',
       '- `list_attachments` and `save_attachment` handle staged user files.',
       '- Never attempt to read or write outside the project root, the .git directory, or binary files.',
       '- Cite paths relative to the project root.',
