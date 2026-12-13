@@ -21,7 +21,9 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 
 ### Changed
 
-- The app icon and in-app mark now use the platform triangle inverted: black downward triangle on a white tile.
+- The app icon and in-app mark now use the platform triangle inverted: black downward triangle outline on a white tile.
+- Installer and build output now use a compact step list, live progress bars, one timestamped log file, and a concise final summary.
+- Skill loading now shows `reading skill <name>` and hides the skill body from the chat; the model still receives the full instructions.
 - The center pane now routes text to Monaco and non-code files to a dedicated viewer.
 - Code and text viewing stay free. Non-code viewers and document attachments require the workspace pack. Image paste for coding context stays free.
 - Content Security Policy allows local blob media while keeping scripts self-only.

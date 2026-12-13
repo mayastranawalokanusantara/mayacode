@@ -40,6 +40,7 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Start a seven day trial only when you press Try, then install the signed bundle while access is active.
 - Remove premium skills automatically when access expires, is revoked, or the account signs out.
 - List every known skill in the agent instructions and `list_skills`, with locked premium skills priced and unloadable.
+- Show a short `reading skill <name>` indicator when the agent loads a skill, while keeping the skill body out of the chat.
 - Paid Document and Media Workspace pack unlocks every non-code viewer and document attachment action. Code and text viewing, plus screenshot paste for coding context, stay free.
 
 ## Premium skills
@@ -87,6 +88,8 @@ bash scripts/sh/install.sh
 ```
 
 The installer removes a previous package, installs the new Debian package, and then installs Mayaagenticway through its own installer. Use `--no-agenticway` to skip the rules bootstrap or `--agenticway-dir <path>` to use a local rules checkout.
+
+Install and build steps show a compact progress bar instead of full tool output. The complete log is written to `/tmp/mayacode-install-<timestamp>.log` and is printed when a step fails. Set `MAYACODE_VERBOSE=1` to stream command output live.
 
 Installed paths:
 

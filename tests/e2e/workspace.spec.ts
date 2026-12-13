@@ -199,6 +199,15 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByRole('img', { name: 'Preview screenshot' })).toBeVisible();
     await screenshot(window, '17-preview-capture.png');
 
+    await composer.fill('read the mock skill');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('Skill applied.')).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByText('reading skill', { exact: true })).toBeVisible();
+    await expect(window.getByText('mock-skill', { exact: true })).toBeVisible();
+    await expect(window.getByText('Use this skill in tests.')).toHaveCount(0);
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    await screenshot(window, '31-skill-reading.png');
+
     const toolUsageCount = await window.evaluate(async () => {
       const projects = await globalThis.window.mayacode.project.list();
       const project = projects.ok ? projects.data[0] : undefined;

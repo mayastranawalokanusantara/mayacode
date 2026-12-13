@@ -75,6 +75,61 @@ describe('sqlite agent session', () => {
     db.close();
   });
 
+  it('shows a skill read indicator without exposing the skill body', async () => {
+    const db = createDatabase();
+    const project = upsertProject(db, 'demo', '/tmp/demo');
+    const session = createSession(db, { projectId: project.id, providerId: null, model: null });
+    const store = new SqliteAgentSession(db, session.id);
+
+    await store.addItems([
+      {
+        type: 'function_call',
+        callId: 'call-skill',
+        name: 'load_skill',
+        arguments: '{"name":"mock-skill"}',
+      } as unknown as AgentInputItem,
+      {
+        type: 'function_call_result',
+        callId: 'call-skill',
+        output: { type: 'text', text: 'SECRET SKILL BODY' },
+      } as unknown as AgentInputItem,
+    ]);
+
+    const messages = listMessages(db, session.id);
+    const result = messages.find((message) => message.toolCallId === 'call-skill');
+    expect(result?.text).toBe('reading skill mock-skill');
+    expect(messages.map((message) => message.text).join('\n')).not.toContain('SECRET SKILL BODY');
+
+    const replay = await store.getItems();
+    expect(JSON.stringify(replay)).toContain('SECRET SKILL BODY');
+    db.close();
+  });
+
+  it('keeps skill load errors visible', async () => {
+    const db = createDatabase();
+    const project = upsertProject(db, 'demo', '/tmp/demo');
+    const session = createSession(db, { projectId: project.id, providerId: null, model: null });
+    const store = new SqliteAgentSession(db, session.id);
+
+    await store.addItems([
+      {
+        type: 'function_call',
+        callId: 'call-missing-skill',
+        name: 'load_skill',
+        arguments: '{"name":"missing"}',
+      } as unknown as AgentInputItem,
+      {
+        type: 'function_call_result',
+        callId: 'call-missing-skill',
+        output: { type: 'text', text: 'Error: Unknown skill: missing' },
+      } as unknown as AgentInputItem,
+    ]);
+
+    const result = listMessages(db, session.id).find((message) => message.toolCallId === 'call-missing-skill');
+    expect(result?.text).toContain('Error: Unknown skill');
+    db.close();
+  });
+
   it('attaches turn usage and replays history after a compaction marker', async () => {
     const db = createDatabase();
     const project = upsertProject(db, 'demo', '/tmp/demo');

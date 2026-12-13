@@ -182,3 +182,10 @@ Local audio plays through the native controls with metadata preloading. Video us
 ![Paid viewer gate](./screenshots/30-viewer-paywall.png)
 
 A locked non-code file shows the workspace price, trial state, wallet kitten, and a direct path to the Skills page. Code and text stay free.
+
+
+## 31. Skill reading indicator
+
+![Skill reading indicator](./screenshots/31-skill-reading.png)
+
+When the agent loads a skill, the chat shows `reading skill mock-skill` with a book icon. The skill body is not rendered, stored as display text, or expandable. Failed loads still show their error.

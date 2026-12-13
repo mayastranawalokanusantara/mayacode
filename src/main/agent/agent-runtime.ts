@@ -449,18 +449,18 @@ export class AgentRuntime {
           : raw.output && typeof raw.output === 'object' && 'text' in raw.output
             ? String((raw.output as { text?: unknown }).text ?? '')
             : '';
+      const failed =
+        output.startsWith('Error:') ||
+        output.startsWith('The user denied') ||
+        /(^|\n)exit [1-9]\d*/.test(output) ||
+        /status: (timed out|aborted)/.test(output);
+      const skillRead = existing?.name === 'load_skill';
       const tool: ToolActivity = {
         id: raw.callId ?? randomUUID(),
         name: existing?.name ?? 'tool',
         target: existing?.target ?? '',
-        status:
-          output.startsWith('Error:') ||
-          output.startsWith('The user denied') ||
-          /(^|\n)exit [1-9]\d*/.test(output) ||
-          /status: (timed out|aborted)/.test(output)
-            ? 'failed'
-            : 'completed',
-        ...(output ? { detail: output.slice(0, 100_000) } : {}),
+        status: failed ? 'failed' : 'completed',
+        ...(output && (!skillRead || failed) ? { detail: output.slice(0, 100_000) } : {}),
       };
       tools.set(tool.id, tool);
       this.emit({ runId, sessionId, type: 'tool_finished', tool });

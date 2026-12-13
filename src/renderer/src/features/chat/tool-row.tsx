@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Check, ChevronDown, Loader2, Monitor, Terminal, Wrench, X } from 'lucide-react';
+import { BookOpen, Check, ChevronDown, Loader2, Monitor, Terminal, Wrench, X } from 'lucide-react';
 import type { ToolActivity } from '@shared/contracts/chat.contract';
 import { extractDiff } from '@shared/constants/diff';
 import { formatTokens } from '../../lib/format';
@@ -14,14 +14,21 @@ export function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
   );
   const previewDataUrl = tool.previewDataUrl ?? cachedPreview;
   const { text: output, diff } = extractDiff(tool.detail);
-  const expandable = !diff && output.length > 0;
-  const ToolIcon =
-    tool.name === 'run_command' ? Terminal : tool.name === 'preview_page' ? Monitor : Wrench;
+  const isSkillRead = tool.name === 'load_skill' || tool.name === 'reading skill';
+  const skillError = isSkillRead && (output.startsWith('Error:') || output.startsWith('Mayaagenticway is not installed'));
+  const expandable = (!isSkillRead || skillError) && !diff && output.length > 0;
+  const ToolIcon = isSkillRead
+    ? BookOpen
+    : tool.name === 'run_command'
+      ? Terminal
+      : tool.name === 'preview_page'
+        ? Monitor
+        : Wrench;
 
   const header = (
     <>
       <ToolIcon size={11} className="shrink-0 text-ink-faint" />
-      <span className="font-mono text-[11.5px] text-ink">{tool.name}</span>
+      <span className="font-mono text-[11.5px] text-ink">{isSkillRead ? 'reading skill' : tool.name}</span>
       {tool.target ? (
         <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink-faint">{tool.target}</span>
       ) : (

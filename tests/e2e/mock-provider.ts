@@ -196,12 +196,15 @@ export class MockProvider {
       const isPreviewPrompt = /preview/i.test(userText);
       const wantsPreview = isPreviewPrompt && !hasToolAfterUser;
       const wantsCommand = isCommandPrompt && !hasToolAfterUser;
+      const wantsSkill = /read the mock skill/i.test(userText) && !hasToolAfterUser;
       const content = hasToolResult
-        ? isPreviewPrompt
-          ? 'Preview ready.'
-          : isCommandPrompt
-            ? 'Command finished.'
-            : 'Write request handled.'
+        ? /read the mock skill/i.test(userText)
+          ? 'Skill applied.'
+          : isPreviewPrompt
+            ? 'Preview ready.'
+            : isCommandPrompt
+              ? 'Command finished.'
+              : 'Write request handled.'
         : largeContext
           ? 'Context marked.'
           : /continue after compaction/i.test(userText)
@@ -273,6 +276,41 @@ export class MockProvider {
                       name: 'run_command',
                       arguments: '{"command":"printf terminal-ok","cwd":".","timeoutSeconds":30}',
                     },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
+
+      if (wantsSkill) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_skill',
+                    type: 'function',
+                    function: { name: 'load_skill', arguments: '{"name":"mock-skill"}' },
                   },
                 ],
               },

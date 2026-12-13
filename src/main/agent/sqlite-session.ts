@@ -26,6 +26,15 @@ function contentText(content: unknown): string {
     .join('');
 }
 
+function skillNameFromArguments(raw: string): string {
+  try {
+    const parsed = JSON.parse(raw) as { name?: unknown };
+    return typeof parsed.name === 'string' ? parsed.name.trim() : '';
+  } catch {
+    return '';
+  }
+}
+
 function resultText(output: unknown): string {
   if (typeof output === 'string') {
     return output;
@@ -122,6 +131,7 @@ function stripDisplayFields(item: AgentInputItem): AgentInputItem {
 
 export class SqliteAgentSession implements Session {
   private turnUsages: TokenUsage[] = [];
+  private readonly toolCalls = new Map<string, { name: string; skillName: string }>();
 
   constructor(
     private readonly db: Database,
@@ -145,6 +155,15 @@ export class SqliteAgentSession implements Session {
   }
 
   async addItems(items: AgentInputItem[]): Promise<void> {
+    for (const item of items) {
+      const call = item as unknown as { type?: string; callId?: string; name?: string; arguments?: string };
+      if (call.type === 'function_call' && call.callId) {
+        this.toolCalls.set(call.callId, {
+          name: call.name ?? '',
+          skillName: skillNameFromArguments(call.arguments ?? ''),
+        });
+      }
+    }
     const turnStarts = turnStartIndices(items);
     const usageByIndex = new Map<number, TokenUsage>();
     for (const index of turnStarts) {
@@ -156,6 +175,19 @@ export class SqliteAgentSession implements Session {
     }
     items.forEach((item, index) => {
       const display = describeItem(item);
+      const toolCall = display.toolCallId ? this.toolCalls.get(display.toolCallId) : undefined;
+      if (
+        toolCall?.name === 'load_skill' &&
+        display.role === 'tool' &&
+        display.text.length > 0 &&
+        !display.text.startsWith('Error:') &&
+        !display.text.startsWith('Mayaagenticway is not installed')
+      ) {
+        display.text = toolCall.skillName.length > 0 ? `reading skill ${toolCall.skillName}` : 'reading skill';
+      }
+      if (display.toolCallId) {
+        this.toolCalls.delete(display.toolCallId);
+      }
       const usage = usageByIndex.get(index);
       appendMessage(this.db, {
         sessionId: this.sessionId,
