@@ -2,7 +2,7 @@
 id: "035"
 title: "Add plan based agent workflow and activity UI"
 type: "feature"
-status: "in-progress"
+status: "done"
 created_at: "2026-12-13"
 updated_at: "2026-12-13"
 ---
