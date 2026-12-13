@@ -46,6 +46,12 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByText('Explorer')).toBeVisible();
     await expect(window.getByText('Rules active')).toBeVisible();
 
+    await window.locator('input[type=file]').setInputFiles(join(fixture.projectDir, 'docs', 'sample.docx'));
+    await expect(window.getByText('Document attachments need the paid Document and Media Workspace skill')).toBeVisible();
+    await window.getByRole('button', { name: 'Dismiss notification' }).first().click();
+    await window.getByRole('button', { name: 'Back to workspace' }).click();
+    await expect(window.getByText('Explorer')).toBeVisible();
+
     await window.getByRole('button', { name: 'Open settings' }).click();
     const settings = window.getByRole('dialog', { name: 'Settings' });
     await expect(settings).toBeVisible();
@@ -110,6 +116,7 @@ test.describe.serial('mayacode workspace', () => {
     await composer.fill('continue after compaction');
     await window.getByRole('button', { name: 'Send message' }).click();
     await expect(window.getByText('Context compacted')).toBeVisible();
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible({ timeout: 20_000 });
     await expect(window.getByText('Compaction complete.')).toBeVisible();
     await screenshot(window, '13-context-compaction.png');
 
@@ -136,6 +143,16 @@ test.describe.serial('mayacode workspace', () => {
     await window.getByRole('button', { name: 'Switch to dark theme' }).click();
     await screenshot(window, '06-viewer-dark.png');
     await window.getByRole('button', { name: 'Switch to light theme' }).click();
+    await window.getByRole('button', { name: 'Close file viewer' }).click();
+
+    const assets = window.getByRole('treeitem', { name: 'assets' });
+    if ((await assets.getAttribute('aria-expanded')) !== 'true') {
+      await assets.click();
+    }
+    await window.getByRole('treeitem', { name: 'sample.png' }).click();
+    await expect(window.getByText('This file needs the workspace pack')).toBeVisible();
+    await expect(window.getByText('Unlock in Skills')).toBeVisible();
+    await screenshot(window, '30-viewer-paywall.png');
     await window.getByRole('button', { name: 'Close file viewer' }).click();
 
     await writeFile(join(fixture.projectDir, 'note.txt'), 'old note\n');

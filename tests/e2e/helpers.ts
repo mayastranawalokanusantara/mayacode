@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { _electron, type ElectronApplication, type Page } from '@playwright/test';
@@ -25,6 +25,18 @@ export async function createWorkspaceFixture(): Promise<{ projectDir: string; bu
     join(projectDir, 'preview.html'),
     '<!doctype html><html><head><title>Preview Fixture</title></head><body><h1>Preview works</h1><p>Local capture.</p><script>console.warn("fixture warning")</script></body></html>\n',
   );
+  const fixtures = join(repoRoot, 'tests', 'e2e', 'fixtures');
+  await mkdir(join(projectDir, 'docs'), { recursive: true });
+  await mkdir(join(projectDir, 'assets'), { recursive: true });
+  await mkdir(join(projectDir, 'data'), { recursive: true });
+  await mkdir(join(projectDir, 'media'), { recursive: true });
+  await copyFile(join(fixtures, 'sample.pdf'), join(projectDir, 'docs', 'sample.pdf'));
+  await copyFile(join(fixtures, 'sample.docx'), join(projectDir, 'docs', 'sample.docx'));
+  await copyFile(join(fixtures, 'sample.pptx'), join(projectDir, 'docs', 'sample.pptx'));
+  await copyFile(join(fixtures, 'sample.xlsx'), join(projectDir, 'data', 'sample.xlsx'));
+  await copyFile(join(fixtures, 'sample.csv'), join(projectDir, 'data', 'sample.csv'));
+  await copyFile(join(fixtures, 'sample.png'), join(projectDir, 'assets', 'sample.png'));
+  await copyFile(join(fixtures, 'sample.wav'), join(projectDir, 'media', 'sample.wav'));
 
   await mkdir(join(bundleDir, 'skills', 'mock-skill'), { recursive: true });
   await writeFile(join(bundleDir, 'AGENTS.md'), '# Test rules\n\nBe precise and verify before claiming success.\n');

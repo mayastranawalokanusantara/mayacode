@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { createWorkspaceFixture, launchMayacode, screenshot, type LaunchedApp } from './helpers';
+import { createWorkspaceFixture, launchMayacode, screenshot, stubProjectDialog, type LaunchedApp } from './helpers';
 import { startFakePlatform, type FakePlatform } from './fake-platform';
 
 let fake: FakePlatform;
@@ -48,8 +48,9 @@ test.describe.serial('platform skills', () => {
     await expect(window.getByText('E2E Premium')).toBeVisible();
     await screenshot(window, '20-platform-skills-signed-in.png');
 
-    await window.getByRole('button', { name: 'Install' }).click();
-    await expect(window.getByRole('button', { name: 'Uninstall' })).toBeVisible({ timeout: 20_000 });
+    const premiumCard = window.locator('article').filter({ hasText: 'E2E Premium' });
+    await premiumCard.getByRole('button', { name: 'Install' }).click();
+    await expect(premiumCard.getByRole('button', { name: 'Uninstall' })).toBeVisible({ timeout: 20_000 });
     await screenshot(window, '21-platform-skills-installed.png');
 
     const installedPath = join(fixture.dataDir, 'data', 'mayacode', 'premium-skills', 'skl_e2e_premium', 'SKILL.md');
@@ -59,9 +60,79 @@ test.describe.serial('platform skills', () => {
     fake.setAccess('none');
     await window.getByRole('button', { name: 'Sync' }).click();
     await expect(window.getByRole('button', { name: 'Try 7 days' })).toBeVisible({ timeout: 20_000 });
-    await expect(window.getByRole('button', { name: 'Uninstall' })).toHaveCount(0);
+    await expect(premiumCard.getByRole('button', { name: 'Uninstall' })).toHaveCount(0);
     await screenshot(window, '22-platform-skills-revoked.png');
     await expect(readFile(installedPath, 'utf8')).rejects.toThrow();
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('paid document and media viewers render locally', async () => {
+    const { window } = launched;
+    await stubProjectDialog(launched.app, fixture.projectDir);
+    await window.getByRole('button', { name: 'Back to workspace' }).click();
+    await window.getByRole('button', { name: 'Open project' }).click();
+    await expect(window.getByText('Explorer')).toBeVisible();
+
+    const open = async (directory: string, file: string): Promise<void> => {
+      const dir = window.getByRole('treeitem', { name: directory });
+      if ((await dir.getAttribute('aria-expanded')) !== 'true') {
+        await dir.click();
+      }
+      await window.getByRole('treeitem', { name: file }).click();
+    };
+
+    const noErrors = (step: string): void => {
+      if (pageErrors.length > 0) {
+        throw new Error(`${step}: ${pageErrors.join(' | ')}`);
+      }
+    };
+
+    while ((await window.getByRole('button', { name: 'Dismiss notification' }).count()) > 0) {
+      await window.getByRole('button', { name: 'Dismiss notification' }).first().click();
+    }
+    await window.locator('input[type=file]').setInputFiles(join(fixture.projectDir, 'docs', 'sample.docx'));
+    await expect(window.getByText('sample.docx')).toBeVisible();
+    await screenshot(window, '23-docx-attachment.png');
+    await window.getByRole('button', { name: 'Remove attachment 1' }).click();
+
+    await open('docs', 'sample.pdf');
+    await expect(window.getByText('Page 1 of 1')).toBeVisible({ timeout: 20_000 });
+    await expect(window.locator('canvas')).toBeVisible();
+    await screenshot(window, '24-pdf-viewer.png');
+    noErrors('pdf');
+    await window.getByRole('button', { name: 'Close file viewer' }).click();
+
+    await open('docs', 'sample.docx');
+    await expect(window.getByText('Mayacode Document Fixture', { exact: true })).toBeVisible({ timeout: 20_000 });
+    await screenshot(window, '25-docx-viewer.png');
+    noErrors('docx');
+    await window.getByRole('button', { name: 'Close file viewer' }).click();
+
+    await open('docs', 'sample.pptx');
+    await expect(window.getByText('Mayacode Slides', { exact: true })).toBeVisible({ timeout: 20_000 });
+    await screenshot(window, '26-pptx-viewer.png');
+    noErrors('pptx');
+    await window.getByRole('button', { name: 'Close file viewer' }).click();
+
+    await open('data', 'sample.xlsx');
+    await expect(window.getByText('Revenue', { exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByText('February', { exact: true })).toBeVisible();
+    await screenshot(window, '27-spreadsheet-viewer.png');
+    noErrors('spreadsheet');
+    await window.getByRole('button', { name: 'Close file viewer' }).click();
+
+    await open('assets', 'sample.png');
+    await expect(window.getByRole('img', { name: 'Project media' })).toBeVisible({ timeout: 20_000 });
+    await screenshot(window, '28-image-viewer.png');
+    noErrors('image');
+    await window.getByRole('button', { name: 'Close file viewer' }).click();
+
+    await open('media', 'sample.wav');
+    await expect(window.locator('audio')).toBeVisible({ timeout: 20_000 });
+    await screenshot(window, '29-audio-viewer.png');
+    noErrors('audio');
+    await window.getByRole('button', { name: 'Close file viewer' }).click();
 
     expect(pageErrors).toEqual([]);
   });

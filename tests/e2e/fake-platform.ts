@@ -13,6 +13,7 @@ export type FakePlatform = {
 
 const SKILL_ID = 'skl_e2e_premium';
 const FLAGSHIP_ID = 'skl_verification';
+const WORKSPACE_ID = 'skl_workspace';
 
 export async function startFakePlatform(): Promise<FakePlatform> {
   let mode: AccessMode = 'paid';
@@ -83,6 +84,24 @@ export async function startFakePlatform(): Promise<FakePlatform> {
             source: 'none',
             trialAvailable: false,
             trialDays: 0,
+          },
+        },
+        {
+          id: WORKSPACE_ID,
+          slug: 'document-media-workspace',
+          name: 'Document and Media Workspace',
+          summary: 'Paid viewers and attachment staging.',
+          description: 'Workspace fixture for viewer tests.',
+          priceIdr: 99000,
+          trialDays: 7,
+          version: '1.0.0',
+          access: {
+            skillId: WORKSPACE_ID,
+            active: true,
+            source: 'paid',
+            endsAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+            trialAvailable: false,
+            trialDays: 7,
           },
         },
       ],
