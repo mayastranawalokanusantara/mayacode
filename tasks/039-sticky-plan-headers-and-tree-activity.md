@@ -2,7 +2,7 @@
 id: "039"
 title: "Sticky plan headers and tree activity"
 type: "feature"
-status: "in-progress"
+status: "done"
 created_at: "2026-12-14"
 updated_at: "2026-12-14"
 ---
