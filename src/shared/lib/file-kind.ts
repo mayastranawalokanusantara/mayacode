@@ -49,6 +49,11 @@ export function isPaidViewerKind(kind: ViewerKind): boolean {
   return kind !== 'text' && kind !== 'unsupported';
 }
 
+export function isMarkdownPath(filePath: string): boolean {
+  const extension = extensionOf(filePath);
+  return extension === '.md' || extension === '.markdown' || extension === '.mdx';
+}
+
 export function attachmentKindFor(name: string, mimeType: string): AttachmentKind {
   if (mimeType.startsWith('image/')) return 'image';
   return viewerKindForPath(name) as AttachmentKind;

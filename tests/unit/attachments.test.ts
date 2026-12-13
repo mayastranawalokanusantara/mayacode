@@ -11,7 +11,7 @@ import {
 } from '@main/attachments/service';
 import { assetMimeType, readProjectAsset } from '@main/projects/file.service';
 import { buildInstructions } from '@main/agent/instructions';
-import { isPaidViewerKind, viewerKindForPath } from '@shared/lib/file-kind';
+import { isMarkdownPath, isPaidViewerKind, viewerKindForPath } from '@shared/lib/file-kind';
 import type { AgenticwayBundle } from '@main/agent/agenticway-loader';
 
 const roots: string[] = [];
@@ -42,6 +42,10 @@ describe('viewer routing', () => {
     expect(isPaidViewerKind('text')).toBe(false);
     expect(isPaidViewerKind('image')).toBe(true);
     expect(isPaidViewerKind('pdf')).toBe(true);
+    expect(isMarkdownPath('README.md')).toBe(true);
+    expect(isMarkdownPath('docs/guide.markdown')).toBe(true);
+    expect(isMarkdownPath('docs/guide.mdx')).toBe(true);
+    expect(isMarkdownPath('docs/guide.txt')).toBe(false);
   });
 });
 

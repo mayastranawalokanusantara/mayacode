@@ -2,6 +2,8 @@ import { Suspense, lazy } from 'react';
 import type { ViewerTarget } from '@shared/contracts/project.contract';
 import { useWorkspaceStore } from '../../stores/store';
 import { SourceViewer } from './source-viewer';
+import { MarkdownViewer } from './markdown-viewer';
+import { isMarkdownPath } from '@shared/lib/file-kind';
 import { ViewerShell } from './viewer-shell';
 import { ViewerPaywall } from './viewer-paywall';
 import { MediaViewer } from './media-viewer';
@@ -62,6 +64,9 @@ export function ViewerPane(): React.JSX.Element | null {
     );
   }
   if (target.kind === 'text') {
+    if (isMarkdownPath(target.file.path)) {
+      return <MarkdownViewer file={target.file} />;
+    }
     return (
       <ViewerShell
         path={target.file.path}

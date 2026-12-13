@@ -23,6 +23,7 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 
 - Open any local folder and browse it with a lazy, read only explorer.
 - Read source with Monaco in a dedicated viewer without leaving the conversation.
+- Open Markdown files and switch between source and a rendered result view with one button.
 - Chat with streaming output, tool activity rows, Markdown rendering, clipboard image paste, file picker, and drag and drop attachments.
 - Stage attachments in a private temp area and copy them into the project with explicit approval through `save_attachment`.
 - Preview PDF, DOCX, PPTX, XLSX, CSV, images, video, and audio in the center pane.

@@ -145,6 +145,21 @@ test.describe.serial('mayacode workspace', () => {
     await window.getByRole('button', { name: 'Switch to light theme' }).click();
     await window.getByRole('button', { name: 'Close file viewer' }).click();
 
+    const docs = window.getByRole('treeitem', { name: 'docs' });
+    if ((await docs.getAttribute('aria-expanded')) !== 'true') {
+      await docs.click();
+    }
+    await window.getByRole('treeitem', { name: 'guide.md' }).click();
+    await expect(window.locator('.monaco-editor')).toBeVisible();
+    await window.getByRole('button', { name: 'View result' }).click();
+    await expect(window.getByRole('heading', { name: 'Markdown Guide' })).toBeVisible();
+    await expect(window.getByRole('cell', { name: 'Parse' })).toBeVisible();
+    await expect(window.locator('.markdown-body pre')).toContainText('├── src');
+    await screenshot(window, '35-markdown-viewer.png');
+    await window.getByRole('button', { name: 'View source' }).click();
+    await expect(window.locator('.monaco-editor')).toBeVisible();
+    await window.getByRole('button', { name: 'Close file viewer' }).click();
+
     const assets = window.getByRole('treeitem', { name: 'assets' });
     if ((await assets.getAttribute('aria-expanded')) !== 'true') {
       await assets.click();

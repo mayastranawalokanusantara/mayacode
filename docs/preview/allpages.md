@@ -209,3 +209,10 @@ After enabling Always Allow, the agent writes and runs commands without an appro
 ![Markdown code block rendering](./screenshots/34-markdown-code-block.png)
 
 Fenced blocks without a language render as real code blocks with preserved line breaks, tree characters, a language label, and a copy action. Inline code stays compact.
+
+
+## 35. Markdown result view
+
+![Markdown result view](./screenshots/35-markdown-viewer.png)
+
+Markdown files open in Monaco with a View result button. The rendered view uses the same Markdown renderer as chat and supports tables, code blocks, lists, links, and image fallbacks.

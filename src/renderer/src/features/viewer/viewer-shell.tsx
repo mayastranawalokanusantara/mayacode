@@ -42,12 +42,14 @@ export function ViewerShell({
   kind,
   size,
   meta,
+  actions,
   children,
 }: {
   path: string;
   kind: ViewerKind;
   size?: number;
   meta?: string;
+  actions?: React.ReactNode;
   children: React.ReactNode;
 }): React.JSX.Element {
   const closeFile = useWorkspaceStore((state) => state.closeFile);
@@ -65,14 +67,17 @@ export function ViewerShell({
         {size !== undefined ? (
           <span className="shrink-0 text-[10.5px] text-ink-faint">{formatBytes(size)}</span>
         ) : null}
-        <button
-          type="button"
-          onClick={closeFile}
-          aria-label="Close file viewer"
-          className="ml-auto grid h-7 w-7 shrink-0 place-items-center rounded text-ink-faint transition-colors hover:bg-surface-muted hover:text-ink"
-        >
-          <X size={15} />
-        </button>
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          {actions}
+          <button
+            type="button"
+            onClick={closeFile}
+            aria-label="Close file viewer"
+            className="grid h-7 w-7 shrink-0 place-items-center rounded text-ink-faint transition-colors hover:bg-surface-muted hover:text-ink"
+          >
+            <X size={15} />
+          </button>
+        </div>
       </header>
       <div className="min-h-0 flex-1">{children}</div>
     </section>

@@ -37,6 +37,29 @@ export async function createWorkspaceFixture(): Promise<{ projectDir: string; bu
   await copyFile(join(fixtures, 'sample.csv'), join(projectDir, 'data', 'sample.csv'));
   await copyFile(join(fixtures, 'sample.png'), join(projectDir, 'assets', 'sample.png'));
   await copyFile(join(fixtures, 'sample.wav'), join(projectDir, 'media', 'sample.wav'));
+  await writeFile(
+    join(projectDir, 'docs', 'guide.md'),
+    [
+      '# Markdown Guide',
+      '',
+      'This file proves the editor result view.',
+      '',
+      '| Step | State |',
+      '| --- | --- |',
+      '| Parse | done |',
+      '| Render | done |',
+      '',
+      '```text',
+      'project',
+      '├── src',
+      '└── README.md',
+      '```',
+      '',
+      '- first item',
+      '- second item',
+      '',
+    ].join('\n'),
+  );
 
   await mkdir(join(bundleDir, 'skills', 'mock-skill'), { recursive: true });
   await writeFile(join(bundleDir, 'AGENTS.md'), '# Test rules\n\nBe precise and verify before claiming success.\n');

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { memo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Check, Copy } from 'lucide-react';
@@ -10,6 +10,25 @@ function languageOf(children: React.ReactNode): string {
   }
   const className = (child.props as { className?: string }).className ?? '';
   return /language-([\w-]+)/.exec(className)?.[1] ?? 'text';
+}
+
+function MarkdownImage({ src, alt }: { src?: string; alt?: string }): React.JSX.Element {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) {
+    return (
+      <span className="my-3 inline-flex items-center rounded-md border border-line bg-surface px-2.5 py-1.5 text-[11px] text-ink-faint">
+        {alt || 'Image unavailable'}
+      </span>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt={alt ?? ''}
+      onError={() => setFailed(true)}
+      className="my-3 max-h-[360px] max-w-full rounded-lg border border-line"
+    />
+  );
 }
 
 function CodeBlock({ children }: { children?: React.ReactNode }): React.JSX.Element {
@@ -49,9 +68,15 @@ function CodeBlock({ children }: { children?: React.ReactNode }): React.JSX.Elem
   );
 }
 
-export function Markdown({ content }: { content: string }): React.JSX.Element {
+export const Markdown = memo(function Markdown({
+  content,
+  className,
+}: {
+  content: string;
+  className?: string;
+}): React.JSX.Element {
   return (
-    <div className="markdown-body text-[13.5px] leading-[1.7] text-ink">
+    <div className={`markdown-body text-ink ${className ?? 'text-[13.5px] leading-[1.7]'}`}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
@@ -76,9 +101,7 @@ export function Markdown({ content }: { content: string }): React.JSX.Element {
             <blockquote className="my-3 border-l-2 border-line-strong py-0.5 pl-3 text-ink-muted">{children}</blockquote>
           ),
           hr: () => <hr className="my-5 border-line" />,
-          img: ({ src, alt }) => (
-            <img src={src} alt={alt ?? ''} className="my-3 max-h-[360px] max-w-full rounded-lg border border-line" />
-          ),
+          img: ({ src, alt }) => <MarkdownImage src={src} alt={alt} />,
           table: ({ children }) => (
             <div className="my-4 overflow-x-auto rounded-lg border border-line">
               <table className="w-full border-collapse text-[12.5px]">{children}</table>
@@ -102,4 +125,4 @@ export function Markdown({ content }: { content: string }): React.JSX.Element {
       </ReactMarkdown>
     </div>
   );
-}
+});
