@@ -2,7 +2,7 @@
 id: "037"
 title: "Auto reconnect provider streams and calm animations"
 type: "feature"
-status: "in-progress"
+status: "done"
 created_at: "2026-12-13"
 updated_at: "2026-12-13"
 ---
