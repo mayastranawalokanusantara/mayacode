@@ -2,7 +2,7 @@
 id: "036"
 title: "Move plan block into the response timeline"
 type: "feature"
-status: "in-progress"
+status: "done"
 created_at: "2026-12-13"
 updated_at: "2026-12-13"
 ---
