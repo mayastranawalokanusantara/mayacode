@@ -78,7 +78,8 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
   const entries = useMemo(() => buildEntries(messages), [messages]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: 'end' });
+    const frame = requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ block: 'end' }));
+    return () => cancelAnimationFrame(frame);
   }, [entries.length, streaming.text, streaming.tools.length]);
 
   if (entries.length === 0 && !streaming.runId) {

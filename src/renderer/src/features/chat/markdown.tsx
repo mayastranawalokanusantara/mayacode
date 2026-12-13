@@ -26,6 +26,8 @@ function MarkdownImage({ src, alt }: { src?: string; alt?: string }): React.JSX.
       src={src}
       alt={alt ?? ''}
       onError={() => setFailed(true)}
+      loading="lazy"
+      decoding="async"
       className="my-3 max-h-[360px] max-w-full rounded-lg border border-line"
     />
   );

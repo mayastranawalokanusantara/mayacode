@@ -31,7 +31,7 @@ export function MarkdownViewer({ file }: { file: FileContent }): React.JSX.Eleme
       }
     >
       {preview ? (
-        <div className="h-full overflow-y-auto bg-canvas">
+        <div className="h-full overflow-y-auto overscroll-contain bg-canvas [scrollbar-gutter:stable]">
           <article className="mx-auto max-w-[860px] px-8 py-8">
             <Markdown content={file.content} className="text-[14px] leading-[1.8]" />
           </article>

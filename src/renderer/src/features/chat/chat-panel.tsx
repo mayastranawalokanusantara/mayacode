@@ -69,7 +69,7 @@ export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Elem
   return (
     <section className={containerClass}>
       <ChatHeader sessionId={session.id} title={session.title} compact={mode === 'rail'} />
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
         <MessageList onSuggestion={setDraft} />
       </div>
       <Composer

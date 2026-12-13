@@ -10,6 +10,53 @@ export function createChatActions(
   set: StoreSet,
   get: StoreGet,
 ): Pick<WorkspaceActions, 'send' | 'stop' | 'compactContext' | 'handleChatEvent'> {
+  let pendingText = '';
+  let pendingReasoning = '';
+  let pendingSessionId: string | null = null;
+  let flushFrame: number | null = null;
+
+  function flushPending(): void {
+    if (flushFrame !== null) {
+      cancelAnimationFrame(flushFrame);
+      flushFrame = null;
+    }
+    const sessionId = pendingSessionId;
+    const text = pendingText;
+    const reasoning = pendingReasoning;
+    pendingSessionId = null;
+    pendingText = '';
+    pendingReasoning = '';
+    if (!sessionId || (text.length === 0 && reasoning.length === 0)) {
+      return;
+    }
+    set((state) => {
+      if (state.activeSessionId !== sessionId) {
+        return {};
+      }
+      return {
+        streaming: {
+          ...state.streaming,
+          ...(text.length > 0 ? { text: state.streaming.text + text, turnHasText: true } : {}),
+          ...(reasoning.length > 0 ? { reasoning: state.streaming.reasoning + reasoning } : {}),
+        },
+      };
+    });
+  }
+
+  function scheduleFlush(sessionId: string): void {
+    if (pendingSessionId !== null && pendingSessionId !== sessionId) {
+      flushPending();
+    }
+    pendingSessionId = sessionId;
+    if (flushFrame !== null) {
+      return;
+    }
+    flushFrame = requestAnimationFrame(() => {
+      flushFrame = null;
+      flushPending();
+    });
+  }
+
   return {
     send: async (text, attachments = []) => {
       const sessionId = get().activeSessionId;
@@ -75,22 +122,23 @@ export function createChatActions(
     },
 
     handleChatEvent: (event: ChatStreamEvent) => {
-      const state = get();
-      if (event.sessionId !== state.activeSessionId) {
-        return;
-      }
-      if (event.type === 'run_started') {
-        set({ streaming: emptyStreaming(event.runId) });
+      if (event.sessionId !== get().activeSessionId) {
         return;
       }
       if (event.type === 'text_delta') {
-        set({
-          streaming: { ...state.streaming, text: state.streaming.text + event.delta, turnHasText: true },
-        });
+        pendingText += event.delta;
+        scheduleFlush(event.sessionId);
         return;
       }
       if (event.type === 'reasoning_delta') {
-        set({ streaming: { ...state.streaming, reasoning: state.streaming.reasoning + event.delta } });
+        pendingReasoning += event.delta;
+        scheduleFlush(event.sessionId);
+        return;
+      }
+      flushPending();
+      const state = get();
+      if (event.type === 'run_started') {
+        set({ streaming: emptyStreaming(event.runId) });
         return;
       }
       if (event.type === 'tool_started' || event.type === 'tool_finished') {

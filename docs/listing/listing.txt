@@ -1,13 +1,13 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-12-13T08:36:08Z
+Generated at: 2026-12-13T08:58:41Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: e72eab1
+Commit: 6b26bb4
 Version: 0.4.0
-Files: 187
-Total bytes: 700120
+Files: 188
+Total bytes: 706342
 Regenerate: bash scripts/sh/generate-listing.sh
 ================================================================================
 
@@ -154,57 +154,58 @@ TABLE OF CONTENTS
 134. src/renderer/src/features/skills/pricing-mascot.tsx
 135. src/renderer/src/features/skills/skills-screen.tsx
 136. src/renderer/src/features/viewer/docx-viewer.tsx
-137. src/renderer/src/features/viewer/media-viewer.tsx
-138. src/renderer/src/features/viewer/monaco-setup.ts
-139. src/renderer/src/features/viewer/pdf-viewer.tsx
-140. src/renderer/src/features/viewer/pptx-viewer.tsx
-141. src/renderer/src/features/viewer/pptx/parse.ts
-142. src/renderer/src/features/viewer/source-viewer.tsx
-143. src/renderer/src/features/viewer/spreadsheet-viewer.tsx
-144. src/renderer/src/features/viewer/viewer-pane.tsx
-145. src/renderer/src/features/viewer/viewer-paywall.tsx
-146. src/renderer/src/features/viewer/viewer-shell.tsx
-147. src/renderer/src/features/welcome/welcome-screen.tsx
-148. src/renderer/src/features/workspace/sidebar.tsx
-149. src/renderer/src/features/workspace/workspace-screen.tsx
-150. src/renderer/src/lib/attachments.ts
-151. src/renderer/src/lib/bridge.ts
-152. src/renderer/src/lib/format.ts
-153. src/renderer/src/lib/images.ts
-154. src/renderer/src/main.tsx
-155. src/renderer/src/stores/actions/bootstrap.ts
-156. src/renderer/src/stores/actions/chat.ts
-157. src/renderer/src/stores/actions/files.ts
-158. src/renderer/src/stores/actions/platform.ts
-159. src/renderer/src/stores/actions/projects.ts
-160. src/renderer/src/stores/actions/providers.ts
-161. src/renderer/src/stores/actions/sessions.ts
-162. src/renderer/src/stores/actions/ui.ts
-163. src/renderer/src/stores/initial.ts
-164. src/renderer/src/stores/store.ts
-165. src/renderer/src/stores/types.ts
-166. src/renderer/src/styles/globals.css
-167. tests/e2e/env.d.ts
-168. tests/e2e/fake-platform.ts
-169. tests/e2e/helpers.ts
-170. tests/e2e/mock-provider.ts
-171. tests/e2e/platform.spec.ts
-172. tests/e2e/workspace.spec.ts
-173. tests/unit/agent.test.ts
-174. tests/unit/attachments.test.ts
-175. tests/unit/command-policy.test.ts
-176. tests/unit/db.test.ts
-177. tests/unit/diff.test.ts
-178. tests/unit/files.test.ts
-179. tests/unit/git.test.ts
-180. tests/unit/patch.test.ts
-181. tests/unit/platform-client.test.ts
-182. tests/unit/platform.test.ts
-183. tests/unit/preview-policy.test.ts
-184. tests/unit/providers.test.ts
-185. tests/unit/settings.test.ts
-186. tests/unit/symbols.test.ts
-187. tests/unit/terminal.test.ts
+137. src/renderer/src/features/viewer/markdown-viewer.tsx
+138. src/renderer/src/features/viewer/media-viewer.tsx
+139. src/renderer/src/features/viewer/monaco-setup.ts
+140. src/renderer/src/features/viewer/pdf-viewer.tsx
+141. src/renderer/src/features/viewer/pptx-viewer.tsx
+142. src/renderer/src/features/viewer/pptx/parse.ts
+143. src/renderer/src/features/viewer/source-viewer.tsx
+144. src/renderer/src/features/viewer/spreadsheet-viewer.tsx
+145. src/renderer/src/features/viewer/viewer-pane.tsx
+146. src/renderer/src/features/viewer/viewer-paywall.tsx
+147. src/renderer/src/features/viewer/viewer-shell.tsx
+148. src/renderer/src/features/welcome/welcome-screen.tsx
+149. src/renderer/src/features/workspace/sidebar.tsx
+150. src/renderer/src/features/workspace/workspace-screen.tsx
+151. src/renderer/src/lib/attachments.ts
+152. src/renderer/src/lib/bridge.ts
+153. src/renderer/src/lib/format.ts
+154. src/renderer/src/lib/images.ts
+155. src/renderer/src/main.tsx
+156. src/renderer/src/stores/actions/bootstrap.ts
+157. src/renderer/src/stores/actions/chat.ts
+158. src/renderer/src/stores/actions/files.ts
+159. src/renderer/src/stores/actions/platform.ts
+160. src/renderer/src/stores/actions/projects.ts
+161. src/renderer/src/stores/actions/providers.ts
+162. src/renderer/src/stores/actions/sessions.ts
+163. src/renderer/src/stores/actions/ui.ts
+164. src/renderer/src/stores/initial.ts
+165. src/renderer/src/stores/store.ts
+166. src/renderer/src/stores/types.ts
+167. src/renderer/src/styles/globals.css
+168. tests/e2e/env.d.ts
+169. tests/e2e/fake-platform.ts
+170. tests/e2e/helpers.ts
+171. tests/e2e/mock-provider.ts
+172. tests/e2e/platform.spec.ts
+173. tests/e2e/workspace.spec.ts
+174. tests/unit/agent.test.ts
+175. tests/unit/attachments.test.ts
+176. tests/unit/command-policy.test.ts
+177. tests/unit/db.test.ts
+178. tests/unit/diff.test.ts
+179. tests/unit/files.test.ts
+180. tests/unit/git.test.ts
+181. tests/unit/patch.test.ts
+182. tests/unit/platform-client.test.ts
+183. tests/unit/platform.test.ts
+184. tests/unit/preview-policy.test.ts
+185. tests/unit/providers.test.ts
+186. tests/unit/settings.test.ts
+187. tests/unit/symbols.test.ts
+188. tests/unit/terminal.test.ts
 ================================================================================
 
 ================================================================================
@@ -235,7 +236,9 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 
 - Open any local folder and browse it with a lazy, read only explorer.
 - Read source with Monaco in a dedicated viewer without leaving the conversation.
+- Open Markdown files and switch between source and a rendered result view with one button.
 - Chat with streaming output, tool activity rows, Markdown rendering, clipboard image paste, file picker, and drag and drop attachments.
+- Streamed text is batched to animation frames, Markdown and tool rows are memoized, and chat plus preview keep stable scrollbar gutters.
 - Stage attachments in a private temp area and copy them into the project with explicit approval through `save_attachment`.
 - Preview PDF, DOCX, PPTX, XLSX, CSV, images, video, and audio in the center pane.
 - Per turn token counts, a live context usage bar, and a manual Compact action.
@@ -823,6 +826,8 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - Skill loading now shows `reading skill <name>` and hides the skill body from the chat; the model still receives the full instructions.
 - Approval dialogs now offer Always Allow for file changes and terminal commands. Settings > Safety saves each toggle immediately, includes a master switch for every action, and applies changes to the current run through live preference reads.
 - Markdown fenced code blocks without a language now render as true blocks, preserve directory trees and line breaks, and expose a copy action. Chat spacing for headings, lists, tables, and quotes is improved.
+- Markdown files in the editor now have a View result button that renders headings, tables, lists, code blocks, and links, with View source to return to Monaco.
+- Token streaming is batched to animation frames, Markdown and tool rows are memoized, chat autoscroll is frame-scheduled, and scrollbar gutters stay stable in chat and preview.
 - The center pane now routes text to Monaco and non-code files to a dedicated viewer.
 - Code and text viewing stay free. Non-code viewers and document attachments require the workspace pack. Image paste for coding context stays free.
 - Content Security Policy allows local blob media while keeping scripts self-only.
@@ -11370,6 +11375,11 @@ export function isPaidViewerKind(kind: ViewerKind): boolean {
   return kind !== 'text' && kind !== 'unsupported';
 }
 
+export function isMarkdownPath(filePath: string): boolean {
+  const extension = extensionOf(filePath);
+  return extension === '.md' || extension === '.markdown' || extension === '.mdx';
+}
+
 export function attachmentKindFor(name: string, mimeType: string): AttachmentKind {
   if (mimeType.startsWith('image/')) return 'image';
   return viewerKindForPath(name) as AttachmentKind;
@@ -12064,7 +12074,7 @@ export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Elem
   return (
     <section className={containerClass}>
       <ChatHeader sessionId={session.id} title={session.title} compact={mode === 'rail'} />
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
         <MessageList onSuggestion={setDraft} />
       </div>
       <Composer
@@ -12501,7 +12511,7 @@ export function DiffView({ diff, className = '' }: { diff: string; className?: s
 ================================================================================
 FILE: src/renderer/src/features/chat/markdown.tsx
 --------------------------------------------------------------------------------
-import React, { useRef, useState } from 'react';
+import React, { memo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Check, Copy } from 'lucide-react';
@@ -12513,6 +12523,27 @@ function languageOf(children: React.ReactNode): string {
   }
   const className = (child.props as { className?: string }).className ?? '';
   return /language-([\w-]+)/.exec(className)?.[1] ?? 'text';
+}
+
+function MarkdownImage({ src, alt }: { src?: string; alt?: string }): React.JSX.Element {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) {
+    return (
+      <span className="my-3 inline-flex items-center rounded-md border border-line bg-surface px-2.5 py-1.5 text-[11px] text-ink-faint">
+        {alt || 'Image unavailable'}
+      </span>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt={alt ?? ''}
+      onError={() => setFailed(true)}
+      loading="lazy"
+      decoding="async"
+      className="my-3 max-h-[360px] max-w-full rounded-lg border border-line"
+    />
+  );
 }
 
 function CodeBlock({ children }: { children?: React.ReactNode }): React.JSX.Element {
@@ -12552,9 +12583,15 @@ function CodeBlock({ children }: { children?: React.ReactNode }): React.JSX.Elem
   );
 }
 
-export function Markdown({ content }: { content: string }): React.JSX.Element {
+export const Markdown = memo(function Markdown({
+  content,
+  className,
+}: {
+  content: string;
+  className?: string;
+}): React.JSX.Element {
   return (
-    <div className="markdown-body text-[13.5px] leading-[1.7] text-ink">
+    <div className={`markdown-body text-ink ${className ?? 'text-[13.5px] leading-[1.7]'}`}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
@@ -12579,9 +12616,7 @@ export function Markdown({ content }: { content: string }): React.JSX.Element {
             <blockquote className="my-3 border-l-2 border-line-strong py-0.5 pl-3 text-ink-muted">{children}</blockquote>
           ),
           hr: () => <hr className="my-5 border-line" />,
-          img: ({ src, alt }) => (
-            <img src={src} alt={alt ?? ''} className="my-3 max-h-[360px] max-w-full rounded-lg border border-line" />
-          ),
+          img: ({ src, alt }) => <MarkdownImage src={src} alt={alt} />,
           table: ({ children }) => (
             <div className="my-4 overflow-x-auto rounded-lg border border-line">
               <table className="w-full border-collapse text-[12.5px]">{children}</table>
@@ -12605,7 +12640,7 @@ export function Markdown({ content }: { content: string }): React.JSX.Element {
       </ReactMarkdown>
     </div>
   );
-}
+});
 
 ================================================================================
 FILE: src/renderer/src/features/chat/message-list.tsx
@@ -12690,7 +12725,8 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
   const entries = useMemo(() => buildEntries(messages), [messages]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: 'end' });
+    const frame = requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ block: 'end' }));
+    return () => cancelAnimationFrame(frame);
   }, [entries.length, streaming.text, streaming.tools.length]);
 
   if (entries.length === 0 && !streaming.runId) {
@@ -12999,7 +13035,7 @@ export function ModelPicker(): React.JSX.Element {
 ================================================================================
 FILE: src/renderer/src/features/chat/tool-row.tsx
 --------------------------------------------------------------------------------
-import { useRef, useState } from 'react';
+import { memo, useRef, useState } from 'react';
 import { BookOpen, Check, ChevronDown, Loader2, Monitor, Terminal, Wrench, X } from 'lucide-react';
 import type { ToolActivity } from '@shared/contracts/chat.contract';
 import { extractDiff } from '@shared/constants/diff';
@@ -13007,7 +13043,7 @@ import { formatTokens } from '../../lib/format';
 import { useWorkspaceStore } from '../../stores/store';
 import { DiffView } from './diff-view';
 
-export function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
+export const ToolRow = memo(function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
   const [open, setOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const cachedPreview = useWorkspaceStore(
@@ -13105,7 +13141,7 @@ export function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
       <div ref={bottomRef} />
     </div>
   );
-}
+});
 
 ================================================================================
 FILE: src/renderer/src/features/explorer/explorer-panel.tsx
@@ -14779,6 +14815,54 @@ export function DocxViewer({ data }: { data: ArrayBuffer }): React.JSX.Element {
 }
 
 ================================================================================
+FILE: src/renderer/src/features/viewer/markdown-viewer.tsx
+--------------------------------------------------------------------------------
+import { startTransition, useState } from 'react';
+import { Code2, Eye } from 'lucide-react';
+import type { FileContent } from '@shared/contracts/project.contract';
+import { Markdown } from '../chat/markdown';
+import { SourceViewer } from './source-viewer';
+import { ViewerShell } from './viewer-shell';
+
+export function MarkdownViewer({ file }: { file: FileContent }): React.JSX.Element {
+  const [preview, setPreview] = useState(false);
+
+  function toggle(): void {
+    startTransition(() => setPreview((value) => !value));
+  }
+
+  return (
+    <ViewerShell
+      path={file.path}
+      kind="text"
+      size={file.size}
+      meta={`${file.lineCount} lines`}
+      actions={
+        <button
+          type="button"
+          onClick={toggle}
+          aria-pressed={preview}
+          className="inline-flex h-7 items-center gap-1.5 rounded-md border border-line px-2.5 text-[10.5px] text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+        >
+          {preview ? <Code2 size={12} /> : <Eye size={12} />}
+          {preview ? 'View source' : 'View result'}
+        </button>
+      }
+    >
+      {preview ? (
+        <div className="h-full overflow-y-auto overscroll-contain bg-canvas [scrollbar-gutter:stable]">
+          <article className="mx-auto max-w-[860px] px-8 py-8">
+            <Markdown content={file.content} className="text-[14px] leading-[1.8]" />
+          </article>
+        </div>
+      ) : (
+        <SourceViewer file={file} />
+      )}
+    </ViewerShell>
+  );
+}
+
+================================================================================
 FILE: src/renderer/src/features/viewer/media-viewer.tsx
 --------------------------------------------------------------------------------
 import { useEffect, useState } from 'react';
@@ -15723,6 +15807,8 @@ import { Suspense, lazy } from 'react';
 import type { ViewerTarget } from '@shared/contracts/project.contract';
 import { useWorkspaceStore } from '../../stores/store';
 import { SourceViewer } from './source-viewer';
+import { MarkdownViewer } from './markdown-viewer';
+import { isMarkdownPath } from '@shared/lib/file-kind';
 import { ViewerShell } from './viewer-shell';
 import { ViewerPaywall } from './viewer-paywall';
 import { MediaViewer } from './media-viewer';
@@ -15783,6 +15869,9 @@ export function ViewerPane(): React.JSX.Element | null {
     );
   }
   if (target.kind === 'text') {
+    if (isMarkdownPath(target.file.path)) {
+      return <MarkdownViewer file={target.file} />;
+    }
     return (
       <ViewerShell
         path={target.file.path}
@@ -15922,12 +16011,14 @@ export function ViewerShell({
   kind,
   size,
   meta,
+  actions,
   children,
 }: {
   path: string;
   kind: ViewerKind;
   size?: number;
   meta?: string;
+  actions?: React.ReactNode;
   children: React.ReactNode;
 }): React.JSX.Element {
   const closeFile = useWorkspaceStore((state) => state.closeFile);
@@ -15945,14 +16036,17 @@ export function ViewerShell({
         {size !== undefined ? (
           <span className="shrink-0 text-[10.5px] text-ink-faint">{formatBytes(size)}</span>
         ) : null}
-        <button
-          type="button"
-          onClick={closeFile}
-          aria-label="Close file viewer"
-          className="ml-auto grid h-7 w-7 shrink-0 place-items-center rounded text-ink-faint transition-colors hover:bg-surface-muted hover:text-ink"
-        >
-          <X size={15} />
-        </button>
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          {actions}
+          <button
+            type="button"
+            onClick={closeFile}
+            aria-label="Close file viewer"
+            className="grid h-7 w-7 shrink-0 place-items-center rounded text-ink-faint transition-colors hover:bg-surface-muted hover:text-ink"
+          >
+            <X size={15} />
+          </button>
+        </div>
       </header>
       <div className="min-h-0 flex-1">{children}</div>
     </section>
@@ -16482,6 +16576,53 @@ export function createChatActions(
   set: StoreSet,
   get: StoreGet,
 ): Pick<WorkspaceActions, 'send' | 'stop' | 'compactContext' | 'handleChatEvent'> {
+  let pendingText = '';
+  let pendingReasoning = '';
+  let pendingSessionId: string | null = null;
+  let flushFrame: number | null = null;
+
+  function flushPending(): void {
+    if (flushFrame !== null) {
+      cancelAnimationFrame(flushFrame);
+      flushFrame = null;
+    }
+    const sessionId = pendingSessionId;
+    const text = pendingText;
+    const reasoning = pendingReasoning;
+    pendingSessionId = null;
+    pendingText = '';
+    pendingReasoning = '';
+    if (!sessionId || (text.length === 0 && reasoning.length === 0)) {
+      return;
+    }
+    set((state) => {
+      if (state.activeSessionId !== sessionId) {
+        return {};
+      }
+      return {
+        streaming: {
+          ...state.streaming,
+          ...(text.length > 0 ? { text: state.streaming.text + text, turnHasText: true } : {}),
+          ...(reasoning.length > 0 ? { reasoning: state.streaming.reasoning + reasoning } : {}),
+        },
+      };
+    });
+  }
+
+  function scheduleFlush(sessionId: string): void {
+    if (pendingSessionId !== null && pendingSessionId !== sessionId) {
+      flushPending();
+    }
+    pendingSessionId = sessionId;
+    if (flushFrame !== null) {
+      return;
+    }
+    flushFrame = requestAnimationFrame(() => {
+      flushFrame = null;
+      flushPending();
+    });
+  }
+
   return {
     send: async (text, attachments = []) => {
       const sessionId = get().activeSessionId;
@@ -16547,22 +16688,23 @@ export function createChatActions(
     },
 
     handleChatEvent: (event: ChatStreamEvent) => {
-      const state = get();
-      if (event.sessionId !== state.activeSessionId) {
-        return;
-      }
-      if (event.type === 'run_started') {
-        set({ streaming: emptyStreaming(event.runId) });
+      if (event.sessionId !== get().activeSessionId) {
         return;
       }
       if (event.type === 'text_delta') {
-        set({
-          streaming: { ...state.streaming, text: state.streaming.text + event.delta, turnHasText: true },
-        });
+        pendingText += event.delta;
+        scheduleFlush(event.sessionId);
         return;
       }
       if (event.type === 'reasoning_delta') {
-        set({ streaming: { ...state.streaming, reasoning: state.streaming.reasoning + event.delta } });
+        pendingReasoning += event.delta;
+        scheduleFlush(event.sessionId);
+        return;
+      }
+      flushPending();
+      const state = get();
+      if (event.type === 'run_started') {
+        set({ streaming: emptyStreaming(event.runId) });
         return;
       }
       if (event.type === 'tool_started' || event.type === 'tool_finished') {
@@ -18013,6 +18155,29 @@ export async function createWorkspaceFixture(): Promise<{ projectDir: string; bu
   await copyFile(join(fixtures, 'sample.csv'), join(projectDir, 'data', 'sample.csv'));
   await copyFile(join(fixtures, 'sample.png'), join(projectDir, 'assets', 'sample.png'));
   await copyFile(join(fixtures, 'sample.wav'), join(projectDir, 'media', 'sample.wav'));
+  await writeFile(
+    join(projectDir, 'docs', 'guide.md'),
+    [
+      '# Markdown Guide',
+      '',
+      'This file proves the editor result view.',
+      '',
+      '| Step | State |',
+      '| --- | --- |',
+      '| Parse | done |',
+      '| Render | done |',
+      '',
+      '```text',
+      'project',
+      '├── src',
+      '└── README.md',
+      '```',
+      '',
+      '- first item',
+      '- second item',
+      '',
+    ].join('\n'),
+  );
 
   await mkdir(join(bundleDir, 'skills', 'mock-skill'), { recursive: true });
   await writeFile(join(bundleDir, 'AGENTS.md'), '# Test rules\n\nBe precise and verify before claiming success.\n');
@@ -18754,6 +18919,21 @@ test.describe.serial('mayacode workspace', () => {
     await window.getByRole('button', { name: 'Switch to light theme' }).click();
     await window.getByRole('button', { name: 'Close file viewer' }).click();
 
+    const docs = window.getByRole('treeitem', { name: 'docs' });
+    if ((await docs.getAttribute('aria-expanded')) !== 'true') {
+      await docs.click();
+    }
+    await window.getByRole('treeitem', { name: 'guide.md' }).click();
+    await expect(window.locator('.monaco-editor')).toBeVisible();
+    await window.getByRole('button', { name: 'View result' }).click();
+    await expect(window.getByRole('heading', { name: 'Markdown Guide' })).toBeVisible();
+    await expect(window.getByRole('cell', { name: 'Parse' })).toBeVisible();
+    await expect(window.locator('.markdown-body pre')).toContainText('├── src');
+    await screenshot(window, '35-markdown-viewer.png');
+    await window.getByRole('button', { name: 'View source' }).click();
+    await expect(window.locator('.monaco-editor')).toBeVisible();
+    await window.getByRole('button', { name: 'Close file viewer' }).click();
+
     const assets = window.getByRole('treeitem', { name: 'assets' });
     if ((await assets.getAttribute('aria-expanded')) !== 'true') {
       await assets.click();
@@ -19168,7 +19348,7 @@ import {
 } from '@main/attachments/service';
 import { assetMimeType, readProjectAsset } from '@main/projects/file.service';
 import { buildInstructions } from '@main/agent/instructions';
-import { isPaidViewerKind, viewerKindForPath } from '@shared/lib/file-kind';
+import { isMarkdownPath, isPaidViewerKind, viewerKindForPath } from '@shared/lib/file-kind';
 import type { AgenticwayBundle } from '@main/agent/agenticway-loader';
 
 const roots: string[] = [];
@@ -19199,6 +19379,10 @@ describe('viewer routing', () => {
     expect(isPaidViewerKind('text')).toBe(false);
     expect(isPaidViewerKind('image')).toBe(true);
     expect(isPaidViewerKind('pdf')).toBe(true);
+    expect(isMarkdownPath('README.md')).toBe(true);
+    expect(isMarkdownPath('docs/guide.markdown')).toBe(true);
+    expect(isMarkdownPath('docs/guide.mdx')).toBe(true);
+    expect(isMarkdownPath('docs/guide.txt')).toBe(false);
   });
 });
 

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { memo, useRef, useState } from 'react';
 import { BookOpen, Check, ChevronDown, Loader2, Monitor, Terminal, Wrench, X } from 'lucide-react';
 import type { ToolActivity } from '@shared/contracts/chat.contract';
 import { extractDiff } from '@shared/constants/diff';
@@ -6,7 +6,7 @@ import { formatTokens } from '../../lib/format';
 import { useWorkspaceStore } from '../../stores/store';
 import { DiffView } from './diff-view';
 
-export function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
+export const ToolRow = memo(function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
   const [open, setOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const cachedPreview = useWorkspaceStore(
@@ -104,4 +104,4 @@ export function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
       <div ref={bottomRef} />
     </div>
   );
-}
+});
