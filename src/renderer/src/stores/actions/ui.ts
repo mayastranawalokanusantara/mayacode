@@ -2,8 +2,26 @@ import type { ResolvedTheme, ThemeMode } from '@shared/contracts/common.contract
 import { call, errorMessage } from '../../lib/bridge';
 import type { SettingsTab, StoreGet, StoreSet, WorkspaceActions, WorkspaceState } from '../types';
 
-export function applyTheme(theme: ResolvedTheme): void {
-  document.documentElement.dataset['theme'] = theme;
+let themeTransitionTimer: number | undefined;
+
+export function applyTheme(theme: ResolvedTheme, animate = true): void {
+  const root = document.documentElement;
+  if (root.dataset['theme'] === theme) {
+    return;
+  }
+  if (!animate) {
+    window.clearTimeout(themeTransitionTimer);
+    root.classList.remove('theme-transition');
+    root.dataset['theme'] = theme;
+    return;
+  }
+  root.classList.add('theme-transition');
+  void root.offsetWidth;
+  root.dataset['theme'] = theme;
+  window.clearTimeout(themeTransitionTimer);
+  themeTransitionTimer = window.setTimeout(() => {
+    root.classList.remove('theme-transition');
+  }, 340);
 }
 
 export function resolveThemeMode(mode: ThemeMode): ResolvedTheme {

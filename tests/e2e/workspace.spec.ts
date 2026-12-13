@@ -1,6 +1,6 @@
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { MockProvider } from './mock-provider';
 import {
   createWorkspaceFixture,
@@ -16,6 +16,14 @@ let launched: LaunchedApp;
 const pageErrors: string[] = [];
 const PASTED_PNG =
   'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFUlEQVR42mO8o6HBgA0wMeAAg1MCAO/EATxlNiNaAAAAAElFTkSuQmCC';
+
+async function settleTheme(window: Page): Promise<void> {
+  await expect
+    .poll(() => window.evaluate(() => document.documentElement.classList.contains('theme-transition')), {
+      timeout: 2_000,
+    })
+    .toBe(false);
+}
 
 test.describe.serial('mayacode workspace', () => {
   test.beforeAll(async () => {
@@ -38,9 +46,22 @@ test.describe.serial('mayacode workspace', () => {
 
     await expect(window.getByText('Open a project to begin')).toBeVisible();
     await screenshot(window, '01-welcome-light.png');
-    await window.getByRole('button', { name: 'Switch to dark theme' }).click();
+    const themeDuringTransition = await window.evaluate(() => {
+      const button = document.querySelector<HTMLButtonElement>('button[aria-label="Switch to dark theme"]');
+      button?.click();
+      return {
+        active: document.documentElement.classList.contains('theme-transition'),
+        duration: getComputedStyle(document.body).transitionDuration,
+        theme: document.documentElement.dataset.theme,
+      };
+    });
+    expect(themeDuringTransition.active).toBe(true);
+    expect(themeDuringTransition.duration).toContain('0.3s');
+    expect(themeDuringTransition.theme).toBe('dark');
+    await settleTheme(window);
     await screenshot(window, '02-welcome-dark.png');
     await window.getByRole('button', { name: 'Switch to light theme' }).click();
+    await settleTheme(window);
 
     await window.getByRole('button', { name: 'Open project' }).click();
     await expect(window.getByText('Explorer')).toBeVisible();
@@ -84,8 +105,10 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
     await screenshot(window, '03-chat-light.png');
     await window.getByRole('button', { name: 'Switch to dark theme' }).click();
+    await settleTheme(window);
     await screenshot(window, '04-chat-dark.png');
     await window.getByRole('button', { name: 'Switch to light theme' }).click();
+    await settleTheme(window);
 
     await composer.evaluate((element, base64) => {
       const binary = atob(base64);
@@ -154,8 +177,10 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.locator('.monaco-editor')).toBeVisible();
     await screenshot(window, '05-viewer-light.png');
     await window.getByRole('button', { name: 'Switch to dark theme' }).click();
+    await settleTheme(window);
     await screenshot(window, '06-viewer-dark.png');
     await window.getByRole('button', { name: 'Switch to light theme' }).click();
+    await settleTheme(window);
     await window.getByRole('button', { name: 'Close file viewer' }).click();
 
     const docs = window.getByRole('treeitem', { name: 'docs' });

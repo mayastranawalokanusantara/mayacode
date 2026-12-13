@@ -256,6 +256,7 @@ Shown when no project is open or when the user chooses to switch.
 - The composer supports screen reader announcements for streaming completion.
 - Reduced motion preference disables layout transitions and animations.
 - Spinners rotate over 2.2 seconds. The streaming caret pulses over 3.2 seconds.
+- Theme changes add a temporary `theme-transition` class for one 300 ms color transition across background, border, text, fill, stroke, shadow, outline, and caret colors. Startup applies the saved theme without animating, rapid toggles restart the timer, and reduced motion disables the whole transition.
 - Dialogs use `role="dialog"`, `aria-modal="true"`, and a labelled title.
 
 ## 12. Visual evidence matrix

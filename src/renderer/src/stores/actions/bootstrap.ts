@@ -16,7 +16,7 @@ export function createBootstrapAction(
           call(window.mayacode.system.agenticway()),
         ]);
         const theme = resolveThemeMode(preferences.theme);
-        applyTheme(theme);
+        applyTheme(theme, false);
         const preferredProvider =
           providers.find((provider) => provider.id === preferences.defaultProviderId) ??
           providers.find((provider) => provider.hasKey) ??

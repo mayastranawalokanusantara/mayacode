@@ -159,6 +159,23 @@
   -webkit-app-region: no-drag;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .theme-transition,
+  .theme-transition *,
+  .theme-transition *::before,
+  .theme-transition *::after {
+    transition-property: background-color, border-color, color, fill, stroke, box-shadow, outline-color, caret-color !important;
+    transition-duration: 300ms !important;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
+    transition-delay: 0ms !important;
+  }
+
+  .theme-transition::-webkit-scrollbar-thumb,
+  .theme-transition ::-webkit-scrollbar-thumb {
+    transition: background-color 300ms ease !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
