@@ -274,6 +274,9 @@ test.describe.serial('mayacode workspace', () => {
     await expect(planEntries.getByText('Verify', { exact: true })).toBeVisible();
     await expect(planEntries.locator('li[aria-current="step"]')).toContainText('Verify');
     await expect(window.getByText('update_plan')).toHaveCount(0);
+    await expect(planEntries.getByText('Activity', { exact: true })).toBeVisible();
+    await expect(planEntries.getByText('1', { exact: true })).toBeVisible();
+    await expect(window.getByRole('button', { name: /Read README\.md/ })).toHaveCount(0);
     const planKinds = await window
       .getByTestId('chat-timeline')
       .locator('[data-chat-entry]')
@@ -282,6 +285,11 @@ test.describe.serial('mayacode workspace', () => {
     expect(planKinds[planIndex - 1]).toBe('user');
     expect(planKinds[planIndex + 1]).toBe('assistant');
     await screenshot(window, '36-plan-block.png');
+    await planEntries.getByRole('button', { name: /Show activity/ }).click();
+    await expect(planEntries.getByRole('button', { name: /Read README\.md/ })).toBeVisible();
+    await screenshot(window, '40-plan-activity-expanded.png');
+    await planEntries.getByRole('button', { name: /Hide activity/ }).click();
+    await expect(window.getByRole('button', { name: /Read README\.md/ })).toHaveCount(0);
 
     await composer.fill('show the order');
     await window.getByRole('button', { name: 'Send message' }).click();

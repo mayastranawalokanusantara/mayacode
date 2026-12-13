@@ -12,7 +12,7 @@ import { formatBytes, formatTokens, relativeTime } from '../../lib/format';
 
 type Entry =
   | { kind: 'message'; message: ChatMessage }
-  | { kind: 'tool'; tool: ToolActivity }
+  | { kind: 'tool'; tool: ToolActivity; planId?: string }
   | { kind: 'plan'; message: ChatMessage; plan: AgentPlan };
 
 type EntryGroup =
@@ -51,10 +51,13 @@ type StreamingGroup =
   | { kind: 'text'; part: Extract<StreamingPart, { kind: 'text' }> }
   | { kind: 'tools'; tools: ToolActivity[] };
 
-function groupStreamingParts(parts: StreamingPart[]): StreamingGroup[] {
+function groupStreamingParts(parts: StreamingPart[], hideTools: boolean): StreamingGroup[] {
   const groups: StreamingGroup[] = [];
   for (const part of parts) {
     if (part.kind === 'tool') {
+      if (hideTools) {
+        continue;
+      }
       const last = groups[groups.length - 1];
       if (last?.kind === 'tools') {
         last.tools.push(part.tool);
@@ -70,8 +73,16 @@ function groupStreamingParts(parts: StreamingPart[]): StreamingGroup[] {
   return groups;
 }
 
-function StreamingTimeline({ parts, running }: { parts: StreamingPart[]; running: boolean }): React.JSX.Element {
-  const groups = groupStreamingParts(parts);
+function StreamingTimeline({
+  parts,
+  running,
+  hideTools,
+}: {
+  parts: StreamingPart[];
+  running: boolean;
+  hideTools: boolean;
+}): React.JSX.Element {
+  const groups = groupStreamingParts(parts, hideTools);
   const last = groups[groups.length - 1];
   return (
     <>
@@ -116,7 +127,11 @@ function toolTarget(argumentsText: string): string {
 function buildEntries(messages: ChatMessage[]): Entry[] {
   const entries: Entry[] = [];
   const indexByCall = new Map<string, number>();
+  let currentPlanId: string | null = null;
   for (const message of messages) {
+    if (message.role === 'user') {
+      currentPlanId = null;
+    }
     if (message.role === 'tool') {
       if (message.toolCalls && message.toolCalls.length > 0) {
         for (const call of message.toolCalls) {
@@ -133,6 +148,7 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
               status: 'completed',
               ...(message.usage ? { usage: message.usage } : {}),
             },
+            ...(currentPlanId ? { planId: currentPlanId } : {}),
           });
         }
         continue;
@@ -144,6 +160,7 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
         if (entry?.kind === 'tool') {
           entries[index] = {
             kind: 'tool',
+            ...(entry.planId ? { planId: entry.planId } : {}),
             tool: {
               ...entry.tool,
               status: detail.startsWith('Error:') || detail.startsWith('The user denied') ? 'failed' : 'completed',
@@ -156,6 +173,7 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
     }
     if (message.role === 'system') {
       if (message.plan) {
+        currentPlanId = message.id;
         entries.push({ kind: 'plan', message, plan: message.plan });
       } else if (message.compaction || message.interruptedAt) {
         entries.push({ kind: 'message', message });
@@ -172,8 +190,27 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
   const streaming = useWorkspaceStore((state) => state.streaming);
   const project = useWorkspaceStore((state) => state.project);
   const bottomRef = useRef<HTMLDivElement | null>(null);
-  const entries = useMemo(() => buildEntries(messages), [messages]);
-  const groups = useMemo(() => groupEntries(entries), [entries]);
+  const rawEntries = useMemo(() => buildEntries(messages), [messages]);
+  const activityByPlan = useMemo(() => {
+    const activity = new Map<string, ToolActivity[]>();
+    for (const entry of rawEntries) {
+      if (entry.kind === 'tool' && entry.planId) {
+        const tools = activity.get(entry.planId) ?? [];
+        tools.push(entry.tool);
+        activity.set(entry.planId, tools);
+      }
+    }
+    return activity;
+  }, [rawEntries]);
+  const storedToolIds = useMemo(
+    () => new Set(rawEntries.filter((entry) => entry.kind === 'tool').map((entry) => entry.tool.id)),
+    [rawEntries],
+  );
+  const visibleEntries = useMemo(
+    () => rawEntries.filter((entry) => entry.kind !== 'tool' || !entry.planId),
+    [rawEntries],
+  );
+  const groups = useMemo(() => groupEntries(visibleEntries), [visibleEntries]);
   const streamedChars = useMemo(
     () =>
       streaming.parts.reduce(
@@ -183,13 +220,20 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
     [streaming.parts],
   );
   const reconnecting = Boolean(streaming.reconnect);
+  const currentPlan = useMemo(() => {
+    const plan = [...rawEntries]
+      .reverse()
+      .find((entry) => entry.kind === 'plan' && entry.message.planRunId === streaming.runId);
+    return plan?.kind === 'plan' ? plan : null;
+  }, [rawEntries, streaming.runId]);
+  const hideStreamingTools = currentPlan !== null;
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ block: 'end' }));
     return () => cancelAnimationFrame(frame);
-  }, [entries.length, streamedChars, reconnecting]);
+  }, [rawEntries.length, streamedChars, reconnecting]);
 
-  if (entries.length === 0 && !streaming.runId) {
+  if (rawEntries.length === 0 && !streaming.runId) {
     return (
       <div className="flex h-full items-center justify-center px-6">
         <div className="w-full max-w-[560px] text-center">
@@ -224,13 +268,20 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
           return <ToolGroup key={`tools-${group.tools[0]?.id ?? 'group'}`} tools={group.tools} />;
         }
         const entry = group.entry;
-        return entry.kind === 'plan' ? (
-          <PlanBlock
-            key={`plan-${entry.message.id}`}
-            plan={entry.plan}
-            running={Boolean(streaming.runId) && entry.message.planRunId === streaming.runId}
-          />
-        ) : entry.kind === 'tool' ? (
+        if (entry.kind === 'plan') {
+          const current = Boolean(streaming.runId) && entry.message.planRunId === streaming.runId;
+          const stored = activityByPlan.get(entry.message.id) ?? [];
+          const live = current ? streaming.tools.filter((tool) => !storedToolIds.has(tool.id)) : [];
+          return (
+            <PlanBlock
+              key={`plan-${entry.message.id}`}
+              plan={entry.plan}
+              running={current}
+              activity={live.length > 0 ? [...stored, ...live] : stored}
+            />
+          );
+        }
+        return entry.kind === 'tool' ? (
           <ToolRow key={`tool-${entry.tool.id}`} tool={entry.tool} />
         ) : entry.message.interruptedAt ? (
           <InterruptedMarker key={entry.message.id} at={entry.message.interruptedAt} />
@@ -308,7 +359,11 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
       })}
 
       {streaming.parts.length > 0 ? (
-        <StreamingTimeline parts={streaming.parts} running={Boolean(streaming.runId)} />
+        <StreamingTimeline
+          parts={streaming.parts}
+          running={Boolean(streaming.runId)}
+          hideTools={hideStreamingTools}
+        />
       ) : null}
 
       {streaming.reconnect ? <ReconnectNotice reconnect={streaming.reconnect} /> : null}

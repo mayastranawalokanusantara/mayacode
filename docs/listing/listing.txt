@@ -1,13 +1,13 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-12-13T11:21:12Z
+Generated at: 2026-12-13T23:20:20Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: c169607
+Commit: 4b2cc16
 Version: 0.4.0
 Files: 193
-Total bytes: 754396
+Total bytes: 760413
 Regenerate: bash scripts/sh/generate-listing.sh
 ================================================================================
 
@@ -44,15 +44,15 @@ TABLE OF CONTENTS
 024. scripts/sh/install.sh
 025. scripts/sh/sudo.sh
 026. scripts/sh/uninstall.sh
-027. src/main/agent/reconnect-policy.ts
-028. src/main/agent/agent-runtime.ts
-029. src/main/agent/agent-tools.ts
-030. src/main/agent/agenticway-loader.ts
-031. src/main/agent/agenticway-service.ts
-032. src/main/agent/approval-bridge.ts
-033. src/main/agent/compaction.service.ts
-034. src/main/agent/git-tools.ts
-035. src/main/agent/instructions.ts
+027. src/main/agent/agent-runtime.ts
+028. src/main/agent/agent-tools.ts
+029. src/main/agent/agenticway-loader.ts
+030. src/main/agent/agenticway-service.ts
+031. src/main/agent/approval-bridge.ts
+032. src/main/agent/compaction.service.ts
+033. src/main/agent/git-tools.ts
+034. src/main/agent/instructions.ts
+035. src/main/agent/reconnect-policy.ts
 036. src/main/agent/sqlite-session.ts
 037. src/main/app-version.ts
 038. src/main/attachments/service.ts
@@ -119,27 +119,27 @@ TABLE OF CONTENTS
 099. src/shared/contracts/project.contract.ts
 100. src/shared/contracts/provider.contract.ts
 101. src/shared/lib/file-kind.ts
-102. src/renderer/src/features/chat/reconnect-notice.tsx
-103. src/renderer/index.html
-104. src/renderer/src/app/App.tsx
-105. src/renderer/src/app/use-bootstrap.ts
-106. src/renderer/src/components/confirm-dialog.tsx
-107. src/renderer/src/components/logo.tsx
-108. src/renderer/src/components/title-bar.tsx
-109. src/renderer/src/components/toasts.tsx
-110. src/renderer/src/components/window-controls.tsx
-111. src/renderer/src/env.d.ts
-112. src/renderer/src/features/approvals/approval-dialog.tsx
-113. src/renderer/src/features/chat/chat-header.tsx
-114. src/renderer/src/features/chat/chat-panel.tsx
-115. src/renderer/src/features/chat/compaction-card.tsx
-116. src/renderer/src/features/chat/composer.tsx
-117. src/renderer/src/features/chat/context-bar.tsx
-118. src/renderer/src/features/chat/diff-view.tsx
-119. src/renderer/src/features/chat/markdown.tsx
-120. src/renderer/src/features/chat/message-list.tsx
-121. src/renderer/src/features/chat/model-picker.tsx
-122. src/renderer/src/features/chat/plan-block.tsx
+102. src/renderer/index.html
+103. src/renderer/src/app/App.tsx
+104. src/renderer/src/app/use-bootstrap.ts
+105. src/renderer/src/components/confirm-dialog.tsx
+106. src/renderer/src/components/logo.tsx
+107. src/renderer/src/components/title-bar.tsx
+108. src/renderer/src/components/toasts.tsx
+109. src/renderer/src/components/window-controls.tsx
+110. src/renderer/src/env.d.ts
+111. src/renderer/src/features/approvals/approval-dialog.tsx
+112. src/renderer/src/features/chat/chat-header.tsx
+113. src/renderer/src/features/chat/chat-panel.tsx
+114. src/renderer/src/features/chat/compaction-card.tsx
+115. src/renderer/src/features/chat/composer.tsx
+116. src/renderer/src/features/chat/context-bar.tsx
+117. src/renderer/src/features/chat/diff-view.tsx
+118. src/renderer/src/features/chat/markdown.tsx
+119. src/renderer/src/features/chat/message-list.tsx
+120. src/renderer/src/features/chat/model-picker.tsx
+121. src/renderer/src/features/chat/plan-block.tsx
+122. src/renderer/src/features/chat/reconnect-notice.tsx
 123. src/renderer/src/features/chat/tool-row.tsx
 124. src/renderer/src/features/explorer/explorer-panel.tsx
 125. src/renderer/src/features/explorer/file-icon.tsx
@@ -189,25 +189,25 @@ TABLE OF CONTENTS
 169. src/renderer/src/stores/store.ts
 170. src/renderer/src/stores/types.ts
 171. src/renderer/src/styles/globals.css
-172. tests/unit/reconnect-policy.test.ts
-173. tests/e2e/env.d.ts
-174. tests/e2e/fake-platform.ts
-175. tests/e2e/helpers.ts
-176. tests/e2e/mock-provider.ts
-177. tests/e2e/platform.spec.ts
-178. tests/e2e/workspace.spec.ts
-179. tests/unit/agent.test.ts
-180. tests/unit/attachments.test.ts
-181. tests/unit/command-policy.test.ts
-182. tests/unit/db.test.ts
-183. tests/unit/diff.test.ts
-184. tests/unit/files.test.ts
-185. tests/unit/git.test.ts
-186. tests/unit/patch.test.ts
-187. tests/unit/platform-client.test.ts
-188. tests/unit/platform.test.ts
-189. tests/unit/preview-policy.test.ts
-190. tests/unit/providers.test.ts
+172. tests/e2e/env.d.ts
+173. tests/e2e/fake-platform.ts
+174. tests/e2e/helpers.ts
+175. tests/e2e/mock-provider.ts
+176. tests/e2e/platform.spec.ts
+177. tests/e2e/workspace.spec.ts
+178. tests/unit/agent.test.ts
+179. tests/unit/attachments.test.ts
+180. tests/unit/command-policy.test.ts
+181. tests/unit/db.test.ts
+182. tests/unit/diff.test.ts
+183. tests/unit/files.test.ts
+184. tests/unit/git.test.ts
+185. tests/unit/patch.test.ts
+186. tests/unit/platform-client.test.ts
+187. tests/unit/platform.test.ts
+188. tests/unit/preview-policy.test.ts
+189. tests/unit/providers.test.ts
+190. tests/unit/reconnect-policy.test.ts
 191. tests/unit/settings.test.ts
 192. tests/unit/symbols.test.ts
 193. tests/unit/terminal.test.ts
@@ -243,7 +243,7 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Read source with Monaco in a dedicated viewer without leaving the conversation.
 - Open Markdown files and switch between source and a rendered result view with one button.
 - Chat with streaming output, tool activity rows, Markdown rendering, clipboard image paste, file picker, and drag and drop attachments.
-- The agent keeps a plan card inside the response for multi-step work, with completed checks, an active step, pending circles, and a live progress bar.
+- The agent keeps a plan card inside the response for multi-step work, with completed checks, an active step, pending circles, and a live progress bar. Tool actions nest under the card behind a collapsed Activity control.
 - Assistant text and tool activity render in timestamp order, so work and explanation interleave instead of stacking into one activity block.
 - Stopping a run keeps the partial answer and finished tool work in place, then adds an `Interrupted at` marker with the stop time.
 - Streamed text is batched to animation frames, Markdown and tool rows are memoized, and chat plus preview keep stable scrollbar gutters.
@@ -837,7 +837,7 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - Markdown fenced code blocks without a language now render as true blocks, preserve directory trees and line breaks, and expose a copy action. Chat spacing for headings, lists, tables, and quotes is improved.
 - Markdown files in the editor now have a View result button that renders headings, tables, lists, code blocks, and links, with View source to return to Monaco.
 - Token streaming is batched to animation frames, Markdown and tool rows are memoized, chat autoscroll is frame-scheduled, and scrollbar gutters stay stable in chat and preview.
-- The agent now plans multi-step work through `update_plan`, and each response gets an inline plan card with completed checks, an active step, pending circles, and a progress bar. Plan updates rewrite the same card instead of adding duplicates.
+- The agent now plans multi-step work through `update_plan`, and each response gets an inline plan card with completed checks, an active step, pending circles, and a progress bar. Plan updates rewrite the same card instead of adding duplicates. Tool actions are nested under the plan behind a collapsed Activity control, so the surface stays clean while every micro action is one click away.
 - Assistant text and tool activity now render in chronological order. Consecutive tool calls group into one activity card, and assistant text between tools breaks the group.
 - Stopping a run keeps the partial answer and completed tool work in history, then adds an `Interrupted at` marker with the stop timestamp. Restored sessions keep the marker and the partial work.
 - Transient provider connection errors, timeouts, rate limits, and 5xx responses now reconnect automatically with exponential backoff for up to 60 minutes. Partial output stays visible during the wait, and the run only fails when the window expires.
@@ -2062,6 +2062,7 @@ Shown when no project is open or when the user chooses to switch.
 - Inline code: `--surface-muted`, 4 px radius, monospace.
 - Tables in Markdown use hairline borders and no zebra striping.
 - Plan card: rendered inside the message timeline at the start of the AI response, directly after the user message that started the run. It has a plan icon, label, completed count, active step, collapsible chevron, 3 px progress bar, and steps with completed checks, an active spinner, or a pending circle. A stopped run shows a paused dot instead of a spinner. Plan updates rewrite the same card, and older runs keep their own historical cards.
+- Plan activity: tool actions for a planned run are nested inside the plan card, not left in the main conversation. A footer row shows `Activity`, the action count, and Show or Hide. The nested list is collapsed by default, scrolls within the card when long, and keeps the original tool rows, targets, diffs, and output. Runs without a plan keep tool rows visible in the conversation.
 - Assistant text and tool rows render in chronological order. Consecutive tool calls group into one activity card. Assistant text between tool calls breaks the group.
 - A stopped run keeps its partial text and finished tool rows, then shows a centered `Interrupted at <time>` divider with hairlines.
 - A retryable connection drop shows a compact reconnect card under the partial text: slow spinner, `Connection lost`, countdown, attempt number, the 60 minute window, and a Stop action. The card disappears when the next attempt produces text or tool activity.
@@ -3491,85 +3492,6 @@ if [[ "${PURGE_AGENTICWAY}" -eq 1 ]]; then
 else
   printf '[!] Mayaagenticway kept. Pass --purge-agenticway to remove it.\n'
 fi
-
-================================================================================
-FILE: src/main/agent/reconnect-policy.ts
---------------------------------------------------------------------------------
-import { ServiceError } from '../errors';
-
-export const RECONNECT_WINDOW_MS = 60 * 60 * 1000;
-export const RECONNECT_BASE_MS = 2_000;
-export const RECONNECT_MAX_MS = 30_000;
-
-const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504, 529]);
-const RETRYABLE_MESSAGE =
-  /connection|fetch failed|socket hang up|econnreset|econnrefused|enotfound|eai_again|etimedout|terminated|premature close|other side closed|und_err|interrupted|network|stream error/i;
-
-function errorStatus(error: unknown): number | undefined {
-  const status = (error as { status?: unknown }).status;
-  if (typeof status === 'number') {
-    return status;
-  }
-  const cause = (error as { cause?: unknown }).cause;
-  const causeStatus = (cause as { status?: unknown } | undefined)?.status;
-  return typeof causeStatus === 'number' ? causeStatus : undefined;
-}
-
-function errorMessage(error: unknown): string {
-  if (error instanceof Error) {
-    const cause = (error as { cause?: unknown }).cause;
-    return [error.message, cause instanceof Error ? cause.message : ''].filter(Boolean).join(' ');
-  }
-  return String(error);
-}
-
-export function isRetryableProviderError(error: unknown): boolean {
-  if (!error || typeof error !== 'object') {
-    return false;
-  }
-  if (error instanceof ServiceError) {
-    return false;
-  }
-  const name = (error as { name?: unknown }).name;
-  if (name === 'AbortError') {
-    return false;
-  }
-  const status = errorStatus(error);
-  if (status !== undefined) {
-    return RETRYABLE_STATUS.has(status);
-  }
-  if (typeof name === 'string' && name.includes('APIConnection')) {
-    return true;
-  }
-  return RETRYABLE_MESSAGE.test(errorMessage(error));
-}
-
-export function reconnectDelayMs(attempt: number): number {
-  const exponent = Math.max(1, attempt) - 1;
-  return Math.min(RECONNECT_MAX_MS, RECONNECT_BASE_MS * 2 ** exponent);
-}
-
-export function reconnectWindowExceeded(startedAt: number, now: number, nextDelayMs: number): boolean {
-  return now - startedAt + nextDelayMs > RECONNECT_WINDOW_MS;
-}
-
-export function sleepWithAbort(ms: number, signal: AbortSignal): Promise<boolean> {
-  return new Promise((resolve) => {
-    if (signal.aborted) {
-      resolve(false);
-      return;
-    }
-    const onAbort = (): void => {
-      clearTimeout(timer);
-      resolve(false);
-    };
-    const timer = setTimeout(() => {
-      signal.removeEventListener('abort', onAbort);
-      resolve(true);
-    }, ms);
-    signal.addEventListener('abort', onAbort, { once: true });
-  });
-}
 
 ================================================================================
 FILE: src/main/agent/agent-runtime.ts
@@ -5466,6 +5388,85 @@ export async function buildInstructions(
   );
 
   return truncate(sections.join('\n\n'), MAX_INSTRUCTIONS, 'Instructions');
+}
+
+================================================================================
+FILE: src/main/agent/reconnect-policy.ts
+--------------------------------------------------------------------------------
+import { ServiceError } from '../errors';
+
+export const RECONNECT_WINDOW_MS = 60 * 60 * 1000;
+export const RECONNECT_BASE_MS = 2_000;
+export const RECONNECT_MAX_MS = 30_000;
+
+const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504, 529]);
+const RETRYABLE_MESSAGE =
+  /connection|fetch failed|socket hang up|econnreset|econnrefused|enotfound|eai_again|etimedout|terminated|premature close|other side closed|und_err|interrupted|network|stream error/i;
+
+function errorStatus(error: unknown): number | undefined {
+  const status = (error as { status?: unknown }).status;
+  if (typeof status === 'number') {
+    return status;
+  }
+  const cause = (error as { cause?: unknown }).cause;
+  const causeStatus = (cause as { status?: unknown } | undefined)?.status;
+  return typeof causeStatus === 'number' ? causeStatus : undefined;
+}
+
+function errorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    const cause = (error as { cause?: unknown }).cause;
+    return [error.message, cause instanceof Error ? cause.message : ''].filter(Boolean).join(' ');
+  }
+  return String(error);
+}
+
+export function isRetryableProviderError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') {
+    return false;
+  }
+  if (error instanceof ServiceError) {
+    return false;
+  }
+  const name = (error as { name?: unknown }).name;
+  if (name === 'AbortError') {
+    return false;
+  }
+  const status = errorStatus(error);
+  if (status !== undefined) {
+    return RETRYABLE_STATUS.has(status);
+  }
+  if (typeof name === 'string' && name.includes('APIConnection')) {
+    return true;
+  }
+  return RETRYABLE_MESSAGE.test(errorMessage(error));
+}
+
+export function reconnectDelayMs(attempt: number): number {
+  const exponent = Math.max(1, attempt) - 1;
+  return Math.min(RECONNECT_MAX_MS, RECONNECT_BASE_MS * 2 ** exponent);
+}
+
+export function reconnectWindowExceeded(startedAt: number, now: number, nextDelayMs: number): boolean {
+  return now - startedAt + nextDelayMs > RECONNECT_WINDOW_MS;
+}
+
+export function sleepWithAbort(ms: number, signal: AbortSignal): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (signal.aborted) {
+      resolve(false);
+      return;
+    }
+    const onAbort = (): void => {
+      clearTimeout(timer);
+      resolve(false);
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort);
+      resolve(true);
+    }, ms);
+    signal.addEventListener('abort', onAbort, { once: true });
+  });
 }
 
 ================================================================================
@@ -11838,55 +11839,6 @@ export function isImageAttachment(name: string, mimeType: string): boolean {
 }
 
 ================================================================================
-FILE: src/renderer/src/features/chat/reconnect-notice.tsx
---------------------------------------------------------------------------------
-import { useEffect, useState } from 'react';
-import { Loader2 } from 'lucide-react';
-import { useWorkspaceStore } from '../../stores/store';
-import type { ReconnectState } from '../../stores/types';
-
-export function ReconnectNotice({ reconnect }: { reconnect: ReconnectState }): React.JSX.Element {
-  const stop = useWorkspaceStore((state) => state.stop);
-  const [now, setNow] = useState(() => Date.now());
-
-  useEffect(() => {
-    if (reconnect.connecting) {
-      return undefined;
-    }
-    const timer = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(timer);
-  }, [reconnect.connecting, reconnect.nextRetryAt]);
-
-  const seconds = Math.max(0, Math.ceil((new Date(reconnect.nextRetryAt).getTime() - now) / 1000));
-
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="flex items-start gap-2.5 rounded-xl border border-line bg-surface px-3.5 py-2.5"
-    >
-      <Loader2 size={14} className="mt-[1px] shrink-0 animate-spin-slow text-ink-muted" />
-      <div className="min-w-0 flex-1">
-        <p className="text-[11.5px] font-medium text-ink">Connection lost</p>
-        <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-muted">
-          {reconnect.connecting
-            ? 'Reconnecting now.'
-            : `Reconnecting in ${seconds}s (attempt ${reconnect.attempt}).`}{' '}
-          Mayacode keeps retrying for up to 60 minutes.
-        </p>
-      </div>
-      <button
-        type="button"
-        onClick={() => void stop()}
-        className="shrink-0 rounded-md border border-line px-2 py-1 text-[10px] font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
-      >
-        Stop
-      </button>
-    </div>
-  );
-}
-
-================================================================================
 FILE: src/renderer/index.html
 --------------------------------------------------------------------------------
 <!doctype html>
@@ -13159,7 +13111,7 @@ import { formatBytes, formatTokens, relativeTime } from '../../lib/format';
 
 type Entry =
   | { kind: 'message'; message: ChatMessage }
-  | { kind: 'tool'; tool: ToolActivity }
+  | { kind: 'tool'; tool: ToolActivity; planId?: string }
   | { kind: 'plan'; message: ChatMessage; plan: AgentPlan };
 
 type EntryGroup =
@@ -13198,10 +13150,13 @@ type StreamingGroup =
   | { kind: 'text'; part: Extract<StreamingPart, { kind: 'text' }> }
   | { kind: 'tools'; tools: ToolActivity[] };
 
-function groupStreamingParts(parts: StreamingPart[]): StreamingGroup[] {
+function groupStreamingParts(parts: StreamingPart[], hideTools: boolean): StreamingGroup[] {
   const groups: StreamingGroup[] = [];
   for (const part of parts) {
     if (part.kind === 'tool') {
+      if (hideTools) {
+        continue;
+      }
       const last = groups[groups.length - 1];
       if (last?.kind === 'tools') {
         last.tools.push(part.tool);
@@ -13217,8 +13172,16 @@ function groupStreamingParts(parts: StreamingPart[]): StreamingGroup[] {
   return groups;
 }
 
-function StreamingTimeline({ parts, running }: { parts: StreamingPart[]; running: boolean }): React.JSX.Element {
-  const groups = groupStreamingParts(parts);
+function StreamingTimeline({
+  parts,
+  running,
+  hideTools,
+}: {
+  parts: StreamingPart[];
+  running: boolean;
+  hideTools: boolean;
+}): React.JSX.Element {
+  const groups = groupStreamingParts(parts, hideTools);
   const last = groups[groups.length - 1];
   return (
     <>
@@ -13263,7 +13226,11 @@ function toolTarget(argumentsText: string): string {
 function buildEntries(messages: ChatMessage[]): Entry[] {
   const entries: Entry[] = [];
   const indexByCall = new Map<string, number>();
+  let currentPlanId: string | null = null;
   for (const message of messages) {
+    if (message.role === 'user') {
+      currentPlanId = null;
+    }
     if (message.role === 'tool') {
       if (message.toolCalls && message.toolCalls.length > 0) {
         for (const call of message.toolCalls) {
@@ -13280,6 +13247,7 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
               status: 'completed',
               ...(message.usage ? { usage: message.usage } : {}),
             },
+            ...(currentPlanId ? { planId: currentPlanId } : {}),
           });
         }
         continue;
@@ -13291,6 +13259,7 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
         if (entry?.kind === 'tool') {
           entries[index] = {
             kind: 'tool',
+            ...(entry.planId ? { planId: entry.planId } : {}),
             tool: {
               ...entry.tool,
               status: detail.startsWith('Error:') || detail.startsWith('The user denied') ? 'failed' : 'completed',
@@ -13303,6 +13272,7 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
     }
     if (message.role === 'system') {
       if (message.plan) {
+        currentPlanId = message.id;
         entries.push({ kind: 'plan', message, plan: message.plan });
       } else if (message.compaction || message.interruptedAt) {
         entries.push({ kind: 'message', message });
@@ -13319,8 +13289,27 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
   const streaming = useWorkspaceStore((state) => state.streaming);
   const project = useWorkspaceStore((state) => state.project);
   const bottomRef = useRef<HTMLDivElement | null>(null);
-  const entries = useMemo(() => buildEntries(messages), [messages]);
-  const groups = useMemo(() => groupEntries(entries), [entries]);
+  const rawEntries = useMemo(() => buildEntries(messages), [messages]);
+  const activityByPlan = useMemo(() => {
+    const activity = new Map<string, ToolActivity[]>();
+    for (const entry of rawEntries) {
+      if (entry.kind === 'tool' && entry.planId) {
+        const tools = activity.get(entry.planId) ?? [];
+        tools.push(entry.tool);
+        activity.set(entry.planId, tools);
+      }
+    }
+    return activity;
+  }, [rawEntries]);
+  const storedToolIds = useMemo(
+    () => new Set(rawEntries.filter((entry) => entry.kind === 'tool').map((entry) => entry.tool.id)),
+    [rawEntries],
+  );
+  const visibleEntries = useMemo(
+    () => rawEntries.filter((entry) => entry.kind !== 'tool' || !entry.planId),
+    [rawEntries],
+  );
+  const groups = useMemo(() => groupEntries(visibleEntries), [visibleEntries]);
   const streamedChars = useMemo(
     () =>
       streaming.parts.reduce(
@@ -13330,13 +13319,20 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
     [streaming.parts],
   );
   const reconnecting = Boolean(streaming.reconnect);
+  const currentPlan = useMemo(() => {
+    const plan = [...rawEntries]
+      .reverse()
+      .find((entry) => entry.kind === 'plan' && entry.message.planRunId === streaming.runId);
+    return plan?.kind === 'plan' ? plan : null;
+  }, [rawEntries, streaming.runId]);
+  const hideStreamingTools = currentPlan !== null;
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ block: 'end' }));
     return () => cancelAnimationFrame(frame);
-  }, [entries.length, streamedChars, reconnecting]);
+  }, [rawEntries.length, streamedChars, reconnecting]);
 
-  if (entries.length === 0 && !streaming.runId) {
+  if (rawEntries.length === 0 && !streaming.runId) {
     return (
       <div className="flex h-full items-center justify-center px-6">
         <div className="w-full max-w-[560px] text-center">
@@ -13371,13 +13367,20 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
           return <ToolGroup key={`tools-${group.tools[0]?.id ?? 'group'}`} tools={group.tools} />;
         }
         const entry = group.entry;
-        return entry.kind === 'plan' ? (
-          <PlanBlock
-            key={`plan-${entry.message.id}`}
-            plan={entry.plan}
-            running={Boolean(streaming.runId) && entry.message.planRunId === streaming.runId}
-          />
-        ) : entry.kind === 'tool' ? (
+        if (entry.kind === 'plan') {
+          const current = Boolean(streaming.runId) && entry.message.planRunId === streaming.runId;
+          const stored = activityByPlan.get(entry.message.id) ?? [];
+          const live = current ? streaming.tools.filter((tool) => !storedToolIds.has(tool.id)) : [];
+          return (
+            <PlanBlock
+              key={`plan-${entry.message.id}`}
+              plan={entry.plan}
+              running={current}
+              activity={live.length > 0 ? [...stored, ...live] : stored}
+            />
+          );
+        }
+        return entry.kind === 'tool' ? (
           <ToolRow key={`tool-${entry.tool.id}`} tool={entry.tool} />
         ) : entry.message.interruptedAt ? (
           <InterruptedMarker key={entry.message.id} at={entry.message.interruptedAt} />
@@ -13455,7 +13458,11 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
       })}
 
       {streaming.parts.length > 0 ? (
-        <StreamingTimeline parts={streaming.parts} running={Boolean(streaming.runId)} />
+        <StreamingTimeline
+          parts={streaming.parts}
+          running={Boolean(streaming.runId)}
+          hideTools={hideStreamingTools}
+        />
       ) : null}
 
       {streaming.reconnect ? <ReconnectNotice reconnect={streaming.reconnect} /> : null}
@@ -13651,8 +13658,9 @@ export function ModelPicker(): React.JSX.Element {
 FILE: src/renderer/src/features/chat/plan-block.tsx
 --------------------------------------------------------------------------------
 import { useState } from 'react';
-import { CheckCircle2, ChevronDown, Circle, CircleDot, ListChecks, Loader2 } from 'lucide-react';
-import type { AgentPlan, PlanStep } from '@shared/contracts/chat.contract';
+import { CheckCircle2, ChevronDown, Circle, CircleDot, ListChecks, Loader2, Wrench } from 'lucide-react';
+import type { AgentPlan, PlanStep, ToolActivity } from '@shared/contracts/chat.contract';
+import { ToolRow } from './tool-row';
 
 function StepIcon({ status, running }: { status: PlanStep['status']; running: boolean }): React.JSX.Element {
   if (status === 'completed') {
@@ -13668,8 +13676,17 @@ function StepIcon({ status, running }: { status: PlanStep['status']; running: bo
   return <Circle size={13} className="shrink-0 text-ink-faint" />;
 }
 
-export function PlanBlock({ plan, running }: { plan: AgentPlan; running: boolean }): React.JSX.Element {
+export function PlanBlock({
+  plan,
+  running,
+  activity,
+}: {
+  plan: AgentPlan;
+  running: boolean;
+  activity: ToolActivity[];
+}): React.JSX.Element {
   const [expanded, setExpanded] = useState(true);
+  const [activityOpen, setActivityOpen] = useState(false);
   const done = plan.steps.filter((step) => step.status === 'completed').length;
   const active = plan.steps.find((step) => step.status === 'in_progress');
   const complete = done === plan.steps.length;
@@ -13736,6 +13753,88 @@ export function PlanBlock({ plan, running }: { plan: AgentPlan; running: boolean
           </ol>
         ) : null}
       </div>
+      {activity.length > 0 ? (
+        <>
+          <button
+            type="button"
+            onClick={() => setActivityOpen((value) => !value)}
+            aria-expanded={activityOpen}
+            aria-label={`${activityOpen ? 'Hide' : 'Show'} activity (${activity.length} ${activity.length === 1 ? 'action' : 'actions'})`}
+            className="flex w-full items-center gap-2 border-t border-line px-3.5 py-2 text-left text-[10.5px] text-ink-muted transition-colors hover:bg-surface-muted/50 hover:text-ink"
+          >
+            <Wrench size={11} className="shrink-0 text-ink-faint" />
+            <span>Activity</span>
+            <span className="rounded-full border border-line bg-canvas px-1.5 py-[1px] text-[9.5px] tabular-nums text-ink-faint">
+              {activity.length}
+            </span>
+            <span className="ml-auto">{activityOpen ? 'Hide' : 'Show'}</span>
+            <ChevronDown
+              size={11}
+              className={`shrink-0 text-ink-faint transition-transform ${activityOpen ? 'rotate-180' : ''}`}
+            />
+          </button>
+          {activityOpen ? (
+            <div className="border-t border-line bg-surface-muted/20 px-2 py-1.5">
+              <div className="max-h-[320px] overflow-y-auto">
+                {activity.map((tool, index) => (
+                  <div key={tool.id} className={index > 0 ? 'border-t border-line' : undefined}>
+                    <ToolRow tool={tool} grouped />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+================================================================================
+FILE: src/renderer/src/features/chat/reconnect-notice.tsx
+--------------------------------------------------------------------------------
+import { useEffect, useState } from 'react';
+import { Loader2 } from 'lucide-react';
+import { useWorkspaceStore } from '../../stores/store';
+import type { ReconnectState } from '../../stores/types';
+
+export function ReconnectNotice({ reconnect }: { reconnect: ReconnectState }): React.JSX.Element {
+  const stop = useWorkspaceStore((state) => state.stop);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (reconnect.connecting) {
+      return undefined;
+    }
+    const timer = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(timer);
+  }, [reconnect.connecting, reconnect.nextRetryAt]);
+
+  const seconds = Math.max(0, Math.ceil((new Date(reconnect.nextRetryAt).getTime() - now) / 1000));
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex items-start gap-2.5 rounded-xl border border-line bg-surface px-3.5 py-2.5"
+    >
+      <Loader2 size={14} className="mt-[1px] shrink-0 animate-spin-slow text-ink-muted" />
+      <div className="min-w-0 flex-1">
+        <p className="text-[11.5px] font-medium text-ink">Connection lost</p>
+        <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-muted">
+          {reconnect.connecting
+            ? 'Reconnecting now.'
+            : `Reconnecting in ${seconds}s (attempt ${reconnect.attempt}).`}{' '}
+          Mayacode keeps retrying for up to 60 minutes.
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={() => void stop()}
+        className="shrink-0 rounded-md border border-line px-2 py-1 text-[10px] font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+      >
+        Stop
+      </button>
     </div>
   );
 }
@@ -18782,79 +18881,6 @@ FILE: src/renderer/src/styles/globals.css
 }
 
 ================================================================================
-FILE: tests/unit/reconnect-policy.test.ts
---------------------------------------------------------------------------------
-import { describe, expect, it } from 'vitest';
-import {
-  RECONNECT_WINDOW_MS,
-  isRetryableProviderError,
-  reconnectDelayMs,
-  reconnectWindowExceeded,
-  sleepWithAbort,
-} from '@main/agent/reconnect-policy';
-import { ServiceError } from '@main/errors';
-
-function statusError(status: number): Error {
-  const error = new Error(`HTTP ${status}`);
-  (error as { status?: number }).status = status;
-  return error;
-}
-
-describe('provider reconnect policy', () => {
-  it('retries transient network, timeout, rate limit, and server failures', () => {
-    expect(isRetryableProviderError(statusError(408))).toBe(true);
-    expect(isRetryableProviderError(statusError(429))).toBe(true);
-    expect(isRetryableProviderError(statusError(500))).toBe(true);
-    expect(isRetryableProviderError(statusError(502))).toBe(true);
-    expect(isRetryableProviderError(statusError(503))).toBe(true);
-    expect(isRetryableProviderError(statusError(504))).toBe(true);
-    expect(isRetryableProviderError(statusError(529))).toBe(true);
-    expect(
-      isRetryableProviderError(Object.assign(new Error('Connection error.'), { name: 'APIConnectionError' })),
-    ).toBe(true);
-    expect(isRetryableProviderError(new Error('fetch failed'))).toBe(true);
-    expect(isRetryableProviderError(new Error('socket hang up'))).toBe(true);
-    expect(isRetryableProviderError(new Error('read ECONNRESET'))).toBe(true);
-    expect(isRetryableProviderError(new Error('connect ECONNREFUSED'))).toBe(true);
-    expect(isRetryableProviderError(new Error('provider connection interrupted'))).toBe(true);
-  });
-
-  it('fails fast for auth, validation, aborts, and application errors', () => {
-    expect(isRetryableProviderError(statusError(400))).toBe(false);
-    expect(isRetryableProviderError(statusError(401))).toBe(false);
-    expect(isRetryableProviderError(statusError(403))).toBe(false);
-    expect(isRetryableProviderError(statusError(404))).toBe(false);
-    expect(isRetryableProviderError(statusError(422))).toBe(false);
-    expect(isRetryableProviderError(Object.assign(new Error('aborted'), { name: 'AbortError' }))).toBe(false);
-    expect(isRetryableProviderError(new ServiceError('PREMIUM_REQUIRED', 'Locked skill'))).toBe(false);
-    expect(isRetryableProviderError('not an error')).toBe(false);
-  });
-
-  it('backs off exponentially and caps at thirty seconds', () => {
-    expect(reconnectDelayMs(1)).toBe(2_000);
-    expect(reconnectDelayMs(2)).toBe(4_000);
-    expect(reconnectDelayMs(3)).toBe(8_000);
-    expect(reconnectDelayMs(4)).toBe(16_000);
-    expect(reconnectDelayMs(5)).toBe(30_000);
-    expect(reconnectDelayMs(100)).toBe(30_000);
-  });
-
-  it('caps the reconnect window at sixty minutes', () => {
-    const startedAt = 1_000_000;
-    expect(RECONNECT_WINDOW_MS).toBe(60 * 60 * 1000);
-    expect(reconnectWindowExceeded(startedAt, startedAt + 59 * 60 * 1000, 1_000)).toBe(false);
-    expect(reconnectWindowExceeded(startedAt, startedAt + 60 * 60 * 1000, 1_000)).toBe(true);
-  });
-
-  it('wakes a pending retry immediately when the run is stopped', async () => {
-    const controller = new AbortController();
-    const pending = sleepWithAbort(60_000, controller.signal);
-    controller.abort();
-    await expect(pending).resolves.toBe(false);
-  });
-});
-
-================================================================================
 FILE: tests/e2e/env.d.ts
 --------------------------------------------------------------------------------
 import type { MayacodeBridge } from '@shared/contracts/bridge';
@@ -19413,6 +19439,7 @@ export class MockProvider {
       const wantsPlan = /make a plan/i.test(userText) && !hasToolAfterUser;
       const toolResultsAfterUser = messages.slice(lastUserIndex + 1).filter((message) => message.role === 'tool').length;
       const wantsPlanUpdate = /make a plan/i.test(userText) && toolResultsAfterUser === 1;
+      const wantsPlanRead = /make a plan/i.test(userText) && toolResultsAfterUser === 2;
       const wantsSequence = /show the order/i.test(userText) && !hasToolAfterUser;
       const wantsSlow = /stream slowly/i.test(userText) && !hasToolAfterUser;
       const content = /render markdown/i.test(userText)
@@ -19674,6 +19701,41 @@ export class MockProvider {
                         ],
                       }),
                     },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
+
+      if (wantsPlanRead) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_plan_read',
+                    type: 'function',
+                    function: { name: 'read_file', arguments: '{"path":"README.md"}' },
                   },
                 ],
               },
@@ -20214,6 +20276,9 @@ test.describe.serial('mayacode workspace', () => {
     await expect(planEntries.getByText('Verify', { exact: true })).toBeVisible();
     await expect(planEntries.locator('li[aria-current="step"]')).toContainText('Verify');
     await expect(window.getByText('update_plan')).toHaveCount(0);
+    await expect(planEntries.getByText('Activity', { exact: true })).toBeVisible();
+    await expect(planEntries.getByText('1', { exact: true })).toBeVisible();
+    await expect(window.getByRole('button', { name: /Read README\.md/ })).toHaveCount(0);
     const planKinds = await window
       .getByTestId('chat-timeline')
       .locator('[data-chat-entry]')
@@ -20222,6 +20287,11 @@ test.describe.serial('mayacode workspace', () => {
     expect(planKinds[planIndex - 1]).toBe('user');
     expect(planKinds[planIndex + 1]).toBe('assistant');
     await screenshot(window, '36-plan-block.png');
+    await planEntries.getByRole('button', { name: /Show activity/ }).click();
+    await expect(planEntries.getByRole('button', { name: /Read README\.md/ })).toBeVisible();
+    await screenshot(window, '40-plan-activity-expanded.png');
+    await planEntries.getByRole('button', { name: /Hide activity/ }).click();
+    await expect(window.getByRole('button', { name: /Read README\.md/ })).toHaveCount(0);
 
     await composer.fill('show the order');
     await window.getByRole('button', { name: 'Send message' }).click();
@@ -21558,6 +21628,79 @@ describe('provider repository', () => {
 
     clearCachedModels(db, provider.id);
     expect(listCachedModels(db, provider.id)).toHaveLength(0);
+  });
+});
+
+================================================================================
+FILE: tests/unit/reconnect-policy.test.ts
+--------------------------------------------------------------------------------
+import { describe, expect, it } from 'vitest';
+import {
+  RECONNECT_WINDOW_MS,
+  isRetryableProviderError,
+  reconnectDelayMs,
+  reconnectWindowExceeded,
+  sleepWithAbort,
+} from '@main/agent/reconnect-policy';
+import { ServiceError } from '@main/errors';
+
+function statusError(status: number): Error {
+  const error = new Error(`HTTP ${status}`);
+  (error as { status?: number }).status = status;
+  return error;
+}
+
+describe('provider reconnect policy', () => {
+  it('retries transient network, timeout, rate limit, and server failures', () => {
+    expect(isRetryableProviderError(statusError(408))).toBe(true);
+    expect(isRetryableProviderError(statusError(429))).toBe(true);
+    expect(isRetryableProviderError(statusError(500))).toBe(true);
+    expect(isRetryableProviderError(statusError(502))).toBe(true);
+    expect(isRetryableProviderError(statusError(503))).toBe(true);
+    expect(isRetryableProviderError(statusError(504))).toBe(true);
+    expect(isRetryableProviderError(statusError(529))).toBe(true);
+    expect(
+      isRetryableProviderError(Object.assign(new Error('Connection error.'), { name: 'APIConnectionError' })),
+    ).toBe(true);
+    expect(isRetryableProviderError(new Error('fetch failed'))).toBe(true);
+    expect(isRetryableProviderError(new Error('socket hang up'))).toBe(true);
+    expect(isRetryableProviderError(new Error('read ECONNRESET'))).toBe(true);
+    expect(isRetryableProviderError(new Error('connect ECONNREFUSED'))).toBe(true);
+    expect(isRetryableProviderError(new Error('provider connection interrupted'))).toBe(true);
+  });
+
+  it('fails fast for auth, validation, aborts, and application errors', () => {
+    expect(isRetryableProviderError(statusError(400))).toBe(false);
+    expect(isRetryableProviderError(statusError(401))).toBe(false);
+    expect(isRetryableProviderError(statusError(403))).toBe(false);
+    expect(isRetryableProviderError(statusError(404))).toBe(false);
+    expect(isRetryableProviderError(statusError(422))).toBe(false);
+    expect(isRetryableProviderError(Object.assign(new Error('aborted'), { name: 'AbortError' }))).toBe(false);
+    expect(isRetryableProviderError(new ServiceError('PREMIUM_REQUIRED', 'Locked skill'))).toBe(false);
+    expect(isRetryableProviderError('not an error')).toBe(false);
+  });
+
+  it('backs off exponentially and caps at thirty seconds', () => {
+    expect(reconnectDelayMs(1)).toBe(2_000);
+    expect(reconnectDelayMs(2)).toBe(4_000);
+    expect(reconnectDelayMs(3)).toBe(8_000);
+    expect(reconnectDelayMs(4)).toBe(16_000);
+    expect(reconnectDelayMs(5)).toBe(30_000);
+    expect(reconnectDelayMs(100)).toBe(30_000);
+  });
+
+  it('caps the reconnect window at sixty minutes', () => {
+    const startedAt = 1_000_000;
+    expect(RECONNECT_WINDOW_MS).toBe(60 * 60 * 1000);
+    expect(reconnectWindowExceeded(startedAt, startedAt + 59 * 60 * 1000, 1_000)).toBe(false);
+    expect(reconnectWindowExceeded(startedAt, startedAt + 60 * 60 * 1000, 1_000)).toBe(true);
+  });
+
+  it('wakes a pending retry immediately when the run is stopped', async () => {
+    const controller = new AbortController();
+    const pending = sleepWithAbort(60_000, controller.signal);
+    controller.abort();
+    await expect(pending).resolves.toBe(false);
   });
 });
 

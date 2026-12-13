@@ -221,7 +221,7 @@ Markdown files open in Monaco with a View result button. The rendered view uses 
 
 ![Plan block](./screenshots/36-plan-block.png)
 
-Multi-step work shows an inline plan card inside the AI response, directly after the user message that started the run. Completed steps use checks, the active step spins, pending steps stay as empty circles, and the progress bar tracks completion. Plan updates rewrite the same card.
+Multi-step work shows an inline plan card inside the AI response, directly after the user message that started the run. Completed steps use checks, the active step spins, pending steps stay as empty circles, and the progress bar tracks completion. Tool actions are nested behind the collapsed Activity control, so the response surface stays clean. Plan updates rewrite the same card.
 
 ## 37. Interrupted stop
 
@@ -240,3 +240,9 @@ Assistant text and tool activity render in timestamp order. Text before a tool c
 ![Stop during reconnect](./screenshots/39-reconnect-stop.png)
 
 Stopping during the reconnect wait keeps the latest partial answer and adds a timestamped interruption marker. The failed attempt is not discarded silently.
+
+## 40. Plan activity expanded
+
+![Plan activity expanded](./screenshots/40-plan-activity-expanded.png)
+
+The Activity control on a plan card expands the nested tool actions without leaving the response. Each micro action keeps its tool row, target, usage, expandable output, and diff.

@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { CheckCircle2, ChevronDown, Circle, CircleDot, ListChecks, Loader2 } from 'lucide-react';
-import type { AgentPlan, PlanStep } from '@shared/contracts/chat.contract';
+import { CheckCircle2, ChevronDown, Circle, CircleDot, ListChecks, Loader2, Wrench } from 'lucide-react';
+import type { AgentPlan, PlanStep, ToolActivity } from '@shared/contracts/chat.contract';
+import { ToolRow } from './tool-row';
 
 function StepIcon({ status, running }: { status: PlanStep['status']; running: boolean }): React.JSX.Element {
   if (status === 'completed') {
@@ -16,8 +17,17 @@ function StepIcon({ status, running }: { status: PlanStep['status']; running: bo
   return <Circle size={13} className="shrink-0 text-ink-faint" />;
 }
 
-export function PlanBlock({ plan, running }: { plan: AgentPlan; running: boolean }): React.JSX.Element {
+export function PlanBlock({
+  plan,
+  running,
+  activity,
+}: {
+  plan: AgentPlan;
+  running: boolean;
+  activity: ToolActivity[];
+}): React.JSX.Element {
   const [expanded, setExpanded] = useState(true);
+  const [activityOpen, setActivityOpen] = useState(false);
   const done = plan.steps.filter((step) => step.status === 'completed').length;
   const active = plan.steps.find((step) => step.status === 'in_progress');
   const complete = done === plan.steps.length;
@@ -84,6 +94,39 @@ export function PlanBlock({ plan, running }: { plan: AgentPlan; running: boolean
           </ol>
         ) : null}
       </div>
+      {activity.length > 0 ? (
+        <>
+          <button
+            type="button"
+            onClick={() => setActivityOpen((value) => !value)}
+            aria-expanded={activityOpen}
+            aria-label={`${activityOpen ? 'Hide' : 'Show'} activity (${activity.length} ${activity.length === 1 ? 'action' : 'actions'})`}
+            className="flex w-full items-center gap-2 border-t border-line px-3.5 py-2 text-left text-[10.5px] text-ink-muted transition-colors hover:bg-surface-muted/50 hover:text-ink"
+          >
+            <Wrench size={11} className="shrink-0 text-ink-faint" />
+            <span>Activity</span>
+            <span className="rounded-full border border-line bg-canvas px-1.5 py-[1px] text-[9.5px] tabular-nums text-ink-faint">
+              {activity.length}
+            </span>
+            <span className="ml-auto">{activityOpen ? 'Hide' : 'Show'}</span>
+            <ChevronDown
+              size={11}
+              className={`shrink-0 text-ink-faint transition-transform ${activityOpen ? 'rotate-180' : ''}`}
+            />
+          </button>
+          {activityOpen ? (
+            <div className="border-t border-line bg-surface-muted/20 px-2 py-1.5">
+              <div className="max-h-[320px] overflow-y-auto">
+                {activity.map((tool, index) => (
+                  <div key={tool.id} className={index > 0 ? 'border-t border-line' : undefined}>
+                    <ToolRow tool={tool} grouped />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </>
+      ) : null}
     </div>
   );
 }
