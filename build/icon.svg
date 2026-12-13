@@ -1,8 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Mayacode">
   <rect x="0" y="0" width="1024" height="1024" rx="224" fill="#ffffff"/>
   <path
-    fill="#111111"
-    fill-rule="evenodd"
-    d="M512 864L128 160H896L512 864ZM512 768L320 416H704L512 768Z"
+    d="M512 800L210 240H814L512 800Z"
+    fill="none"
+    stroke="#111111"
+    stroke-width="72"
+    stroke-linejoin="round"
+    stroke-linecap="round"
   />
 </svg>
