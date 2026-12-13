@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MessageSquarePlus } from 'lucide-react';
-import type { ImageAttachment } from '@shared/contracts/chat.contract';
+import type { FileAttachment } from '@shared/contracts/chat.contract';
 import { useWorkspaceStore } from '../../stores/store';
 import { MessageList } from './message-list';
 import { Composer } from './composer';
@@ -12,9 +12,9 @@ export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Elem
   const createSession = useWorkspaceStore((state) => state.createSession);
   const send = useWorkspaceStore((state) => state.send);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const [attachments, setAttachments] = useState<Record<string, ImageAttachment[]>>({});
+  const [attachments, setAttachments] = useState<Record<string, FileAttachment[]>>({});
   const draft = activeSessionId ? drafts[activeSessionId] ?? '' : '';
-  const images: ImageAttachment[] = activeSessionId ? attachments[activeSessionId] ?? [] : [];
+  const pendingAttachments: FileAttachment[] = activeSessionId ? attachments[activeSessionId] ?? [] : [];
 
   const containerClass =
     mode === 'rail'
@@ -28,7 +28,7 @@ export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Elem
     setDrafts((current) => ({ ...current, [activeSessionId]: value }));
   }
 
-  function setImages(next: ImageAttachment[]): void {
+  function setPendingAttachments(next: FileAttachment[]): void {
     if (!activeSessionId) {
       return;
     }
@@ -37,13 +37,13 @@ export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Elem
 
   function submit(): void {
     const text = draft.trim();
-    const pendingImages = images;
-    if ((!text && pendingImages.length === 0) || !activeSessionId) {
+    const pending = pendingAttachments;
+    if ((!text && pending.length === 0) || !activeSessionId) {
       return;
     }
     setDraft('');
-    setImages([]);
-    void send(text, pendingImages);
+    setPendingAttachments([]);
+    void send(text, pending);
   }
 
   if (!activeSessionId || !session) {
@@ -75,8 +75,8 @@ export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Elem
       <Composer
         value={draft}
         onChange={setDraft}
-        images={images}
-        onImagesChange={setImages}
+        attachments={pendingAttachments}
+        onAttachmentsChange={setPendingAttachments}
         onSend={submit}
       />
     </section>

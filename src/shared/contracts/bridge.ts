@@ -6,8 +6,8 @@ import type {
   Preferences,
   ThemeMode,
 } from './common.contract';
-import type { ChatMessage, ChatStreamEvent, ApprovalRequest, Session, ToolActivity } from './chat.contract';
-import type { FileContent, FileNode, Project } from './project.contract';
+import type { ChatMessage, ChatStreamEvent, ApprovalRequest, FileAttachment, Session, ToolActivity } from './chat.contract';
+import type { FileAsset, FileContent, FileNode, Project } from './project.contract';
 import type { ModelInfo, ProviderInput, ProviderTestResult, ProviderUpdate, ProviderView } from './provider.contract';
 import type { PlatformCatalog, PlatformCheckout, PlatformInstallResult, PlatformStatus, PlatformSyncResult } from './platform.contract';
 
@@ -23,6 +23,10 @@ export type MayacodeBridge = {
   files: {
     list(projectId: string, relativePath: string): Promise<IpcResult<FileNode[]>>;
     read(projectId: string, relativePath: string): Promise<IpcResult<FileContent>>;
+    asset(projectId: string, relativePath: string): Promise<IpcResult<FileAsset>>;
+  };
+  attachments: {
+    stage(name: string, mimeType: string, bytes: ArrayBuffer): Promise<IpcResult<FileAttachment>>;
   };
   sessions: {
     list(projectId: string): Promise<IpcResult<Session[]>>;
@@ -45,7 +49,7 @@ export type MayacodeBridge = {
       sessionId: string,
       text: string,
       activeFilePath?: string | null,
-      images?: import('./chat.contract').ImageAttachment[],
+      attachments?: import('./chat.contract').FileAttachment[],
     ): Promise<IpcResult<{ runId: string }>>;
     stop(runId: string): Promise<IpcResult<null>>;
     compact(sessionId: string): Promise<IpcResult<{ summary: string; estimatedTokens: number }>>;

@@ -16,6 +16,7 @@ import {
 } from './ipc/settings.ipc';
 import { registerProviderIpc } from './ipc/providers.ipc';
 import { registerFileIpc } from './ipc/files.ipc';
+import { registerAttachmentIpc } from './ipc/attachments.ipc';
 import { registerPlatformIpc } from './ipc/platform.ipc';
 import { broadcastApprovalRequest, broadcastChatEvent, registerChatIpc } from './ipc/chat.ipc';
 import { AgenticwayService } from './agent/agenticway-service';
@@ -24,6 +25,7 @@ import { ApprovalBridge } from './agent/approval-bridge';
 import { AgentRuntime } from './agent/agent-runtime';
 import { seedPresetProviders } from './providers/provider.service';
 import { setAppVersion } from './app-version';
+import { cleanupStagedAttachments } from './attachments/service';
 
 let mainWindow: BrowserWindow | null = null;
 let db: Database | null = null;
@@ -76,14 +78,15 @@ function bootstrap(): void {
     registerSessionIpc(db);
     registerSettingsIpc(db);
     registerProviderIpc(db);
-    registerFileIpc(db);
 
     const agenticway = new AgenticwayService(paths.agenticway, paths.premiumSkills, db);
     const platform = new PlatformService(db, agenticway);
+    registerFileIpc(db, platform);
+    registerAttachmentIpc(platform);
     registerPlatformIpc(platform);
     const approvals = new ApprovalBridge(broadcastApprovalRequest);
     const runtime = new AgentRuntime(db, agenticway, approvals, broadcastChatEvent);
-    registerChatIpc(runtime, agenticway);
+    registerChatIpc(runtime, agenticway, platform);
 
     nativeTheme.on('updated', () => {
       if (db) {
@@ -94,6 +97,9 @@ function bootstrap(): void {
     mainWindow = createMainWindow();
     logger.info('main window created', { database: paths.databaseFile });
 
+    void cleanupStagedAttachments(paths.attachmentsTemp).catch((error) => {
+      logger.warn('attachment cleanup failed', error instanceof Error ? error.message : String(error));
+    });
     void platform.expireLocal().catch((error) => {
       logger.warn('premium expiry check failed', error instanceof Error ? error.message : String(error));
     });

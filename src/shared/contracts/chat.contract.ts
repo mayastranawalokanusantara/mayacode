@@ -1,3 +1,5 @@
+import type { AttachmentKind } from '../lib/file-kind';
+
 export type MessageRole = 'user' | 'assistant' | 'tool' | 'system';
 
 export type ImageAttachment = {
@@ -5,6 +7,15 @@ export type ImageAttachment = {
   dataUrl: string;
   mimeType: string;
   name: string;
+};
+
+export type FileAttachment = {
+  id: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  kind: AttachmentKind;
+  dataUrl?: string;
 };
 
 export type ToolCallSummary = {
@@ -37,6 +48,7 @@ export type ChatMessage = {
   toolCallId?: string;
   usage?: TokenUsage;
   images?: ImageAttachment[];
+  attachments?: FileAttachment[];
   compaction?: CompactionInfo;
   interrupted?: boolean;
 };
@@ -63,7 +75,7 @@ export type ToolActivity = {
   previewDataUrl?: string;
 };
 
-export type ApprovalKind = 'file_write' | 'command';
+export type ApprovalKind = 'file_write' | 'file_copy' | 'command';
 
 export type ApprovalRequest = {
   approvalId: string;
@@ -71,6 +83,7 @@ export type ApprovalRequest = {
   kind: ApprovalKind;
   path?: string;
   bytes?: number;
+  sourceName?: string;
   preview?: string;
   diff?: string;
   command?: string;
@@ -107,6 +120,7 @@ export type SendMessageInput = {
   text: string;
   activeFilePath?: string | null;
   images?: ImageAttachment[];
+  attachments?: FileAttachment[];
 };
 
 export type RunHandle = {

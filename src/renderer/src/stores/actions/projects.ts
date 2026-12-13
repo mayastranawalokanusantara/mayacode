@@ -35,7 +35,7 @@ export function createProjectActions(
           project,
           tree: {},
           expanded: {},
-          viewerFile: null,
+          viewerTarget: null,
           openFilePath: null,
           messages: [],
           activeSessionId: null,

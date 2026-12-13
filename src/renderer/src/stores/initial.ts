@@ -19,7 +19,7 @@ export const initialState: WorkspaceState = {
   tree: {},
   expanded: {},
   loadingDirs: {},
-  viewerFile: null,
+  viewerTarget: null,
   openFilePath: null,
   loadingFile: false,
   streaming: { runId: null, text: '', reasoning: '', tools: [], compacting: false },

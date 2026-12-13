@@ -5,6 +5,8 @@ export const IPC = {
   projectRemove: 'project:remove',
   filesList: 'files:list',
   filesRead: 'files:read',
+  filesAsset: 'files:asset',
+  attachmentsStage: 'attachments:stage',
   sessionsList: 'sessions:list',
   sessionsCreate: 'sessions:create',
   sessionsRename: 'sessions:rename',

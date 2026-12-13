@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { AgenticwayBundle, SkillMeta } from './agenticway-loader';
+import type { FileAttachment } from '@shared/contracts/chat.contract';
 
 const MAX_INSTRUCTIONS = 90_000;
 const MAX_RULES = 55_000;
@@ -10,6 +11,7 @@ export type InstructionContext = {
   projectName: string;
   projectPath: string;
   activeFilePath: string | null;
+  attachments?: FileAttachment[];
 };
 
 function truncate(text: string, limit: number, label: string): string {
@@ -95,6 +97,20 @@ export async function buildInstructions(
     );
   }
 
+  if (context.attachments && context.attachments.length > 0) {
+    sections.push(
+      [
+        '## Staged attachments',
+        'These files were attached to the current user message and live in a private temp area, not in the project yet.',
+        ...context.attachments.map(
+          (attachment) => `- ${attachment.id}: ${attachment.name} (${attachment.kind}, ${attachment.size} bytes)`,
+        ),
+        'Call `list_attachments` to list them again. Call `save_attachment` with an id and project path to copy one into the project tree; the user must approve the copy.',
+        'Never claim an attachment is inside the project until save_attachment succeeds.',
+      ].join('\n'),
+    );
+  }
+
   sections.push(
     [
       '## Workspace',
@@ -114,6 +130,7 @@ export async function buildInstructions(
       '- `list_directory`, `read_file`, and `search_text` are read only.',
       '- `write_file` requires explicit user approval and is limited to the project root.',
       '- `load_skill` loads free or owned skills only. Locked skills return a purchase gate.',
+      '- `list_attachments` and `save_attachment` handle staged user files.',
       '- Never attempt to read or write outside the project root, the .git directory, or binary files.',
       '- Cite paths relative to the project root.',
     ].join('\n'),

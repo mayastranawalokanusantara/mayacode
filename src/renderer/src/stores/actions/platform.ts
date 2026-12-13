@@ -1,4 +1,9 @@
 import { call, errorMessage } from '../../lib/bridge';
+import {
+  WORKSPACE_DEFAULT_PRICE_IDR,
+  WORKSPACE_DEFAULT_TRIAL_DAYS,
+  WORKSPACE_SKILL_NAME,
+} from '@shared/lib/file-kind';
 import type { StoreGet, StoreSet, WorkspaceActions } from '../types';
 
 async function refreshAgenticwayStatus(set: StoreSet): Promise<void> {
@@ -81,6 +86,15 @@ export function createPlatformActions(
           platformCatalog: {
             status,
             skills: [],
+            workspace: {
+              active: false,
+              source: 'none',
+              skillId: null,
+              skillName: WORKSPACE_SKILL_NAME,
+              priceIdr: WORKSPACE_DEFAULT_PRICE_IDR,
+              trialAvailable: true,
+              trialDays: WORKSPACE_DEFAULT_TRIAL_DAYS,
+            },
             freeSkillCount: get().agenticway ? Math.max(0, get().agenticway!.skillCount - get().agenticway!.premiumSkillCount - get().agenticway!.lockedSkillCount) : 0,
             premiumSkillCount: 0,
             lastSyncAt: status.lastSyncAt,

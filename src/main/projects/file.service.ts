@@ -1,10 +1,40 @@
 import { open, readdir, readFile, stat, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, extname, relative as relativePath } from 'node:path';
-import type { FileContent, FileNode } from '@shared/contracts/project.contract';
+import type { FileAsset, FileContent, FileNode } from '@shared/contracts/project.contract';
+import { MAX_ASSET_BYTES, viewerKindForPath } from '@shared/lib/file-kind';
 import { ServiceError } from '../errors';
 import { resolveReadPath, resolveWritePath } from './path-guard';
 
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
+const MIME_BY_EXTENSION: Record<string, string> = {
+  '.pdf': 'application/pdf',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  '.xls': 'application/vnd.ms-excel',
+  '.csv': 'text/csv',
+  '.tsv': 'text/tab-separated-values',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.avif': 'image/avif',
+  '.bmp': 'image/bmp',
+  '.ico': 'image/x-icon',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mov': 'video/quicktime',
+  '.m4v': 'video/x-m4v',
+  '.ogv': 'video/ogg',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg',
+  '.m4a': 'audio/mp4',
+  '.aac': 'audio/aac',
+  '.flac': 'audio/flac',
+  '.opus': 'audio/opus',
+};
 const MAX_SEARCH_BYTES = 512 * 1024;
 const MAX_ENTRIES = 500;
 const MAX_SEARCH_RESULTS = 100;
@@ -268,4 +298,34 @@ export async function writeProjectFile(
   await writeFile(target, content, { encoding: 'utf8', mode: 0o644 });
   const info = await stat(target);
   return { bytes: info.size, path: relativePath(rootReal, target).split('\\').join('/') };
+}
+
+export function assetMimeType(filePath: string): string {
+  const dot = filePath.lastIndexOf('.');
+  const extension = dot >= 0 ? filePath.slice(dot).toLowerCase() : '';
+  return MIME_BY_EXTENSION[extension] ?? 'application/octet-stream';
+}
+
+export async function readProjectAsset(rootReal: string, relativePathValue: string): Promise<FileAsset> {
+  const target = await resolveReadPath(rootReal, relativePathValue);
+  const info = await stat(target);
+  if (!info.isFile()) {
+    throw new ServiceError('INVALID_INPUT', 'Path is not a regular file');
+  }
+  if (info.size > MAX_ASSET_BYTES) {
+    throw new ServiceError('FILE_TOO_LARGE', 'File exceeds the 100 MB viewer limit', String(info.size));
+  }
+  const kind = viewerKindForPath(target);
+  if (kind === 'text') {
+    throw new ServiceError('INVALID_INPUT', 'Text files are read through the text viewer');
+  }
+  const content = await readFile(target);
+  const data = content.buffer.slice(content.byteOffset, content.byteOffset + content.byteLength) as ArrayBuffer;
+  return {
+    path: relativePath(rootReal, target).split('\\').join('/'),
+    kind,
+    mimeType: assetMimeType(target),
+    size: info.size,
+    data,
+  };
 }

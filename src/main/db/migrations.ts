@@ -125,4 +125,13 @@ export const MIGRATIONS: Migration[] = [
       CREATE INDEX idx_premium_catalog_name ON premium_catalog(name);
     `,
   },
+  {
+    version: 6,
+    sql: `
+      ALTER TABLE premium_catalog ADD COLUMN access_active INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE premium_catalog ADD COLUMN access_source TEXT NOT NULL DEFAULT 'none';
+      ALTER TABLE premium_catalog ADD COLUMN access_ends_at TEXT;
+      ALTER TABLE premium_catalog ADD COLUMN trial_available INTEGER NOT NULL DEFAULT 1;
+    `,
+  },
 ];

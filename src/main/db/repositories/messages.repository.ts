@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type {
   ChatMessage,
   CompactionInfo,
+  FileAttachment,
   ImageAttachment,
   MessageRole,
   TokenUsage,
@@ -28,6 +29,7 @@ export type InsertMessageInput = {
   toolCallId?: string;
   usage?: TokenUsage;
   images?: ImageAttachment[];
+  attachments?: FileAttachment[];
   compaction?: CompactionInfo;
   isCompaction?: boolean;
   interrupted?: boolean;
@@ -63,6 +65,10 @@ function toChatMessage(row: MessageRow): ChatMessage {
   const images = payload['displayImages'] as ImageAttachment[] | undefined;
   if (images && images.length > 0) {
     message.images = images;
+  }
+  const attachments = payload['displayAttachments'] as FileAttachment[] | undefined;
+  if (attachments && attachments.length > 0) {
+    message.attachments = attachments;
   }
   const compaction = payload['displayCompaction'] as CompactionInfo | undefined;
   if (compaction) {
@@ -110,6 +116,7 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     displayToolCallId: input.toolCallId,
     displayUsage: input.usage,
     displayImages: input.images,
+    displayAttachments: input.attachments,
     displayCompaction: input.compaction,
     displayInterrupted: input.interrupted,
   };
@@ -128,6 +135,7 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     ...(input.toolCallId ? { toolCallId: input.toolCallId } : {}),
     ...(input.usage ? { usage: input.usage } : {}),
     ...(input.images && input.images.length > 0 ? { images: input.images } : {}),
+    ...(input.attachments && input.attachments.length > 0 ? { attachments: input.attachments } : {}),
     ...(input.compaction ? { compaction: input.compaction } : {}),
     ...(input.interrupted ? { interrupted: true } : {}),
   };

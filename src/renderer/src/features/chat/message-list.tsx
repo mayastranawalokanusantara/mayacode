@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, FileText } from 'lucide-react';
 import type { ChatMessage, ToolActivity } from '@shared/contracts/chat.contract';
 import { useWorkspaceStore } from '../../stores/store';
 import { Markdown } from './markdown';
 import { ToolRow } from './tool-row';
 import { CompactionCard } from './compaction-card';
-import { formatTokens, relativeTime } from '../../lib/format';
+import { formatBytes, formatTokens, relativeTime } from '../../lib/format';
 
 type Entry =
   | { kind: 'message'; message: ChatMessage }
@@ -119,22 +119,53 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
         ) : entry.message.role === 'user' ? (
           <div key={entry.message.id} className="flex justify-end">
             <div className="max-w-[85%] rounded-[10px] bg-surface-muted px-3 py-2 text-[13px] leading-relaxed">
-              {entry.message.images && entry.message.images.length > 0 ? (
-                <div
-                  className={`mb-2 grid gap-1.5 ${
-                    entry.message.images.length > 1 ? 'grid-cols-2' : 'grid-cols-1'
-                  }`}
-                >
-                  {entry.message.images.map((image) => (
-                    <img
-                      key={image.id}
-                      src={image.dataUrl}
-                      alt={image.name}
-                      className="max-h-[220px] w-full rounded-md border border-line object-cover"
-                    />
-                  ))}
-                </div>
-              ) : null}
+              {(() => {
+                const attachments = entry.message.attachments ?? [];
+                const images = attachments.filter((attachment) => attachment.kind === 'image' && attachment.dataUrl);
+                const files = attachments.filter((attachment) => attachment.kind !== 'image' || !attachment.dataUrl);
+                const legacyImages = entry.message.images ?? [];
+                if (images.length === 0 && files.length === 0 && legacyImages.length === 0) {
+                  return null;
+                }
+                return (
+                  <div className="mb-2 space-y-1.5">
+                    {images.length > 0 || legacyImages.length > 0 ? (
+                      <div
+                        className={`grid gap-1.5 ${
+                          images.length + legacyImages.length > 1 ? 'grid-cols-2' : 'grid-cols-1'
+                        }`}
+                      >
+                        {images.map((image) => (
+                          <img
+                            key={image.id}
+                            src={image.dataUrl}
+                            alt={image.name}
+                            className="max-h-[220px] w-full rounded-md border border-line object-cover"
+                          />
+                        ))}
+                        {legacyImages.map((image) => (
+                          <img
+                            key={image.id}
+                            src={image.dataUrl}
+                            alt={image.name}
+                            className="max-h-[220px] w-full rounded-md border border-line object-cover"
+                          />
+                        ))}
+                      </div>
+                    ) : null}
+                    {files.map((file) => (
+                      <div
+                        key={file.id}
+                        className="flex items-center gap-2 rounded-md border border-line bg-surface px-2 py-1.5"
+                      >
+                        <FileText size={12} className="shrink-0 text-ink-faint" />
+                        <span className="min-w-0 truncate text-[10.5px]">{file.name}</span>
+                        <span className="ml-auto shrink-0 text-[9.5px] text-ink-faint">{formatBytes(file.size)}</span>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
               {entry.message.text}
             </div>
           </div>

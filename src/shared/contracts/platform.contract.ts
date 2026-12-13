@@ -50,9 +50,21 @@ export type PlatformStatus = {
   lastSyncAt: string | null;
 };
 
+export type WorkspaceAccess = {
+  active: boolean;
+  source: 'none' | 'trial' | 'paid';
+  endsAt?: string;
+  skillId: string | null;
+  skillName: string;
+  priceIdr: number;
+  trialAvailable: boolean;
+  trialDays: number;
+};
+
 export type PlatformCatalog = {
   status: PlatformStatus;
   skills: PlatformSkill[];
+  workspace: WorkspaceAccess;
   freeSkillCount: number;
   premiumSkillCount: number;
   lastSyncAt: string | null;

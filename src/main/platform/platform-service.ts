@@ -7,7 +7,14 @@ import type {
   PlatformSkill,
   PlatformStatus,
   PlatformSyncResult,
+  WorkspaceAccess,
 } from '@shared/contracts/platform.contract';
+import {
+  WORKSPACE_DEFAULT_PRICE_IDR,
+  WORKSPACE_DEFAULT_TRIAL_DAYS,
+  WORKSPACE_SKILL_NAME,
+  WORKSPACE_SKILL_SLUG,
+} from '@shared/lib/file-kind';
 import type { Database } from '../db/database';
 import { ServiceError } from '../errors';
 import { logger } from '../logging/logger';
@@ -110,6 +117,7 @@ export class PlatformService {
     return {
       status: this.status(),
       skills: this.mergeInstalled(skills),
+      workspace: this.workspaceAccess(),
       freeSkillCount: counts.free,
       premiumSkillCount: counts.premium,
       lastSyncAt: getLastSyncAt(this.db),
@@ -120,20 +128,81 @@ export class PlatformService {
     return this.catalog();
   }
 
+  workspaceAccess(): WorkspaceAccess {
+    const token = this.tokenOrNull();
+    const row = this.db
+      .prepare('SELECT skill_id, slug, name, price_idr, trial_days, access_active, access_source, access_ends_at, trial_available FROM premium_catalog WHERE slug = ?')
+      .get(WORKSPACE_SKILL_SLUG) as unknown as
+      | {
+          skill_id: string;
+          slug: string;
+          name: string;
+          price_idr: number;
+          trial_days: number;
+          access_active: number;
+          access_source: string;
+          access_ends_at: string | null;
+          trial_available: number;
+        }
+      | undefined;
+    if (!row) {
+      return {
+        active: false,
+        source: 'none',
+        skillId: null,
+        skillName: WORKSPACE_SKILL_NAME,
+        priceIdr: WORKSPACE_DEFAULT_PRICE_IDR,
+        trialAvailable: true,
+        trialDays: WORKSPACE_DEFAULT_TRIAL_DAYS,
+      };
+    }
+    const endsAt = row.access_ends_at ?? undefined;
+    const notExpired = endsAt ? Date.parse(endsAt) > Date.now() : false;
+    const active = Boolean(token) && row.access_active === 1 && notExpired;
+    const source = active ? (row.access_source === 'trial' ? 'trial' : row.access_source === 'paid' ? 'paid' : 'none') : 'none';
+    return {
+      active,
+      source,
+      ...(endsAt ? { endsAt } : {}),
+      skillId: row.skill_id,
+      skillName: row.name || WORKSPACE_SKILL_NAME,
+      priceIdr: row.price_idr || WORKSPACE_DEFAULT_PRICE_IDR,
+      trialAvailable: row.trial_available === 1,
+      trialDays: row.trial_days,
+    };
+  }
+
   private cacheCatalog(skills: PlatformSkill[]): void {
     const now = new Date().toISOString();
     const insert = this.db.prepare(`INSERT INTO premium_catalog
-      (skill_id, slug, name, summary, description, price_idr, trial_days, version, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      (skill_id, slug, name, summary, description, price_idr, trial_days, version, updated_at,
+       access_active, access_source, access_ends_at, trial_available)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(skill_id) DO UPDATE SET
         slug = excluded.slug, name = excluded.name, summary = excluded.summary,
         description = excluded.description, price_idr = excluded.price_idr,
-        trial_days = excluded.trial_days, version = excluded.version, updated_at = excluded.updated_at`);
+        trial_days = excluded.trial_days, version = excluded.version, updated_at = excluded.updated_at,
+        access_active = excluded.access_active, access_source = excluded.access_source,
+        access_ends_at = excluded.access_ends_at, trial_available = excluded.trial_available`);
     this.db.exec('BEGIN');
     try {
       this.db.prepare('DELETE FROM premium_catalog').run();
       for (const skill of skills) {
-        insert.run(skill.id, skill.slug, skill.name, skill.summary, skill.description, skill.priceIdr, skill.trialDays, skill.version, now);
+        insert.run(
+          skill.id,
+          skill.slug,
+          skill.name,
+          skill.summary,
+          skill.description,
+          skill.priceIdr,
+          skill.trialDays,
+          skill.version,
+          now,
+          skill.access.active ? 1 : 0,
+          skill.access.source,
+          skill.access.endsAt ?? null,
+          skill.access.trialAvailable ? 1 : 0,
+        );
       }
       this.db.exec('COMMIT');
     } catch (error) {
@@ -143,7 +212,7 @@ export class PlatformService {
   }
 
   private loadCachedCatalog(): PlatformSkill[] {
-    const rows = this.db.prepare('SELECT skill_id, slug, name, summary, description, price_idr, trial_days, version FROM premium_catalog ORDER BY name').all() as unknown as Array<{
+    const rows = this.db.prepare('SELECT skill_id, slug, name, summary, description, price_idr, trial_days, version, access_active, access_source, access_ends_at, trial_available FROM premium_catalog ORDER BY name').all() as unknown as Array<{
       skill_id: string;
       slug: string;
       name: string;
@@ -152,18 +221,34 @@ export class PlatformService {
       price_idr: number;
       trial_days: number;
       version: string;
+      access_active: number;
+      access_source: string;
+      access_ends_at: string | null;
+      trial_available: number;
     }>;
-    return rows.map((row) => ({
-      id: row.skill_id,
-      slug: row.slug,
-      name: row.name,
-      summary: row.summary,
-      description: row.description,
-      priceIdr: row.price_idr,
-      trialDays: row.trial_days,
-      version: row.version,
-      access: { skillId: row.skill_id, active: false, source: 'none' as const, trialAvailable: false, trialDays: row.trial_days },
-    }));
+    const token = this.tokenOrNull();
+    return rows.map((row) => {
+      const endsAt = row.access_ends_at ?? undefined;
+      const active = Boolean(token) && row.access_active === 1 && Boolean(endsAt) && Date.parse(endsAt as string) > Date.now();
+      return {
+        id: row.skill_id,
+        slug: row.slug,
+        name: row.name,
+        summary: row.summary,
+        description: row.description,
+        priceIdr: row.price_idr,
+        trialDays: row.trial_days,
+        version: row.version,
+        access: {
+          skillId: row.skill_id,
+          active,
+          source: active ? (row.access_source === 'trial' ? 'trial' : row.access_source === 'paid' ? 'paid' : 'none') : 'none',
+          ...(active && endsAt ? { endsAt } : {}),
+          trialAvailable: row.trial_available === 1,
+          trialDays: row.trial_days,
+        },
+      };
+    });
   }
 
   async trial(skillId: string): Promise<PlatformCatalog> {

@@ -1,4 +1,4 @@
-import type { ChatStreamEvent } from '@shared/contracts/chat.contract';
+import type { ChatStreamEvent, FileAttachment } from '@shared/contracts/chat.contract';
 import { call, errorMessage } from '../../lib/bridge';
 import type { StoreGet, StoreSet, WorkspaceActions, StreamingState } from '../types';
 
@@ -11,12 +11,12 @@ export function createChatActions(
   get: StoreGet,
 ): Pick<WorkspaceActions, 'send' | 'stop' | 'compactContext' | 'handleChatEvent'> {
   return {
-    send: async (text, images = []) => {
+    send: async (text, attachments = []) => {
       const sessionId = get().activeSessionId;
       if (!sessionId) {
         return;
       }
-      if (text.trim().length === 0 && images.length === 0) {
+      if (text.trim().length === 0 && attachments.length === 0) {
         return;
       }
       if (!get().selectedProviderId) {
@@ -32,7 +32,7 @@ export function createChatActions(
         return;
       }
       try {
-        const handle = await call(window.mayacode.chat.send(sessionId, text, get().openFilePath, images));
+        const handle = await call(window.mayacode.chat.send(sessionId, text, get().openFilePath, attachments));
         set({ streaming: emptyStreaming(handle.runId) });
         await get().loadMessages(sessionId);
       } catch (error) {

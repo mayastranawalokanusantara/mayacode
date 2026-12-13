@@ -5,6 +5,7 @@ import { formatBytes } from '../../lib/format';
 import { FreeBundleCard } from './free-bundle-card';
 import { PlatformLoginPanel } from './platform-login-panel';
 import { PlatformSkillCard } from './platform-skill-card';
+import { PricingMascot } from './pricing-mascot';
 
 export function SkillsScreen(): React.JSX.Element {
   const status = useWorkspaceStore((state) => state.platformStatus);
@@ -124,6 +125,8 @@ export function SkillsScreen(): React.JSX.Element {
                   {status?.lastSyncAt ? `Last sync ${new Date(status.lastSyncAt).toLocaleTimeString()}` : 'Not synced yet'}
                 </p>
               </div>
+
+              <PricingMascot />
 
               {error ? (
                 <div className="rounded-xl border border-[#fecdca] bg-[var(--danger-soft)] px-3.5 py-3 text-[11.5px] text-[var(--danger)]">

@@ -1,5 +1,6 @@
 import type { PlatformSkill } from '@shared/contracts/platform.contract';
 import { formatIDR, formatDate } from '../../lib/format';
+import walletKittenAvatar from '../../assets/brand/wallet-kitten-avatar.webp';
 
 export function PlatformSkillCard({
   skill,
@@ -45,9 +46,17 @@ export function PlatformSkillCard({
           <h3 className="mt-2 truncate text-[13px] font-semibold tracking-[-0.01em]">{skill.name}</h3>
           <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-ink-muted">{skill.summary}</p>
         </div>
-        <div className="shrink-0 text-right">
-          <p className="text-[14px] font-semibold tracking-[-0.02em]">{formatIDR(skill.priceIdr)}</p>
-          <p className="text-[10px] text-ink-faint">per month</p>
+        <div className="flex shrink-0 items-center gap-2">
+          <img
+            src={walletKittenAvatar}
+            alt=""
+            title="The wallet has spoken. Premium access, please."
+            className="h-8 w-8 rounded-full border border-line object-cover"
+          />
+          <div className="text-right">
+            <p className="text-[14px] font-semibold tracking-[-0.02em]">{formatIDR(skill.priceIdr)}</p>
+            <p className="text-[10px] text-ink-faint">per month</p>
+          </div>
         </div>
       </div>
 

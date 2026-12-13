@@ -19,6 +19,8 @@ import { searchSymbols } from '../projects/symbol.service';
 import { wrapDiff } from '@shared/constants/diff';
 import { readSkill, type AgenticwayBundle } from './agenticway-loader';
 import { buildGitTools } from './git-tools';
+import { attachmentFilePath, copyAttachmentToProject } from '../attachments/service';
+import type { FileAttachment } from '@shared/contracts/chat.contract';
 import type { ApprovalBridge } from './approval-bridge';
 
 const MAX_TOOL_CHARS = 100_000;
@@ -38,6 +40,8 @@ export type ToolContext = {
   runId: string;
   approvals: ApprovalBridge;
   bundle: AgenticwayBundle;
+  attachments: FileAttachment[];
+  attachmentRoot: string;
   trustedCommands: string[];
   emitTerminalOutput?: (toolId: string, stream: TerminalStream, chunk: string) => void;
   emitPreviewImage?: (toolId: string, dataUrl: string) => void;
@@ -237,6 +241,57 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
     },
   });
 
+  const listAttachments = tool({
+    name: 'list_attachments',
+    description: 'List files the user attached to this message. Use save_attachment to copy one into the project.',
+    parameters: z.object({}),
+    execute: async () => {
+      if (context.attachments.length === 0) {
+        return 'No files are attached to this message.';
+      }
+      return context.attachments
+        .map((attachment) => `- ${attachment.id} ${attachment.name} (${attachment.kind}, ${attachment.size} bytes)`)
+        .join('\n');
+    },
+  });
+
+  const saveAttachment = tool({
+    name: 'save_attachment',
+    description: 'Copy a staged user attachment into the project at a relative path. Requires user approval. Use list_attachments to get the id.',
+    parameters: z.object({
+      id: z.string().min(1).max(100),
+      path: z.string().min(1).max(400),
+    }),
+    execute: async ({ id, path }) => {
+      const attachment = context.attachments.find((item) => item.id === id);
+      if (!attachment) {
+        return 'Error: attachment not found. Call list_attachments.';
+      }
+      try {
+        const source = attachmentFilePath(context.attachmentRoot, attachment);
+        const info = await stat(source);
+        const approved = await context.approvals.requestFileCopy(
+          context.runId,
+          path,
+          attachment.name,
+          info.size,
+        );
+        if (!approved) {
+          return 'The user denied this file copy.';
+        }
+        const copied = await copyAttachmentToProject(
+          context.attachmentRoot,
+          context.projectRoot,
+          attachment,
+          path,
+        );
+        return `Copied ${attachment.name} to ${copied.path} (${copied.bytes} bytes)`;
+      } catch (error) {
+        return `Error: ${errorText(error)}`;
+      }
+    },
+  });
+
   const applyPatch = tool({
     name: 'apply_patch',
     description:
@@ -355,6 +410,8 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
     runCommand,
     previewPage,
     ...buildGitTools({ projectRoot: context.projectRoot, runId: context.runId, approvals: context.approvals }),
+    listAttachments,
+    saveAttachment,
     listSkills,
     loadSkill,
   ];

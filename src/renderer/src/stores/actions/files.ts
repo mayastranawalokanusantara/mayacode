@@ -1,4 +1,5 @@
-import { call, errorMessage } from '../../lib/bridge';
+import { call, errorMessage, BridgeError } from '../../lib/bridge';
+import { viewerKindForPath } from '@shared/lib/file-kind';
 import type { StoreGet, StoreSet, WorkspaceActions } from '../types';
 
 export function createFileActions(
@@ -52,16 +53,46 @@ export function createFileActions(
       if (!project || get().loadingFile) {
         return;
       }
+      const viewerKind = viewerKindForPath(path);
       set({ loadingFile: true });
       try {
-        const file = await call(window.mayacode.files.read(project.id, path));
-        set({ viewerFile: file, openFilePath: file.path, loadingFile: false });
+        if (viewerKind === 'text') {
+          const file = await call(window.mayacode.files.read(project.id, path));
+          set({ viewerTarget: { kind: 'text', file }, openFilePath: file.path, loadingFile: false });
+          return;
+        }
+        if (!get().platformCatalog?.workspace?.active) {
+          set({ viewerTarget: { kind: 'locked', path, viewerKind }, openFilePath: path, loadingFile: false });
+          return;
+        }
+        const asset = await call(window.mayacode.files.asset(project.id, path));
+        if (asset.kind === 'text' || asset.kind === 'unsupported') {
+          const file = await call(window.mayacode.files.read(project.id, path));
+          set({ viewerTarget: { kind: 'text', file }, openFilePath: file.path, loadingFile: false });
+          return;
+        }
+        set({
+          viewerTarget: {
+            kind: asset.kind,
+            path: asset.path,
+            viewerKind: asset.kind,
+            mimeType: asset.mimeType,
+            size: asset.size,
+            data: asset.data,
+          },
+          openFilePath: asset.path,
+          loadingFile: false,
+        });
       } catch (error) {
+        if (error instanceof BridgeError && error.code === 'PREMIUM_REQUIRED') {
+          set({ viewerTarget: { kind: 'locked', path, viewerKind }, openFilePath: path, loadingFile: false });
+          return;
+        }
         set({ loadingFile: false });
         get().pushNotice('error', errorMessage(error));
       }
     },
 
-    closeFile: () => set({ viewerFile: null, openFilePath: null }),
+    closeFile: () => set({ viewerTarget: null, openFilePath: null }),
   };
 }

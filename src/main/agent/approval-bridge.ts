@@ -37,6 +37,22 @@ export class ApprovalBridge {
     });
   }
 
+  async requestFileCopy(
+    runId: string,
+    path: string,
+    sourceName: string,
+    bytes: number,
+  ): Promise<boolean> {
+    return this.ask({
+      approvalId: randomUUID(),
+      runId,
+      kind: 'file_copy',
+      path,
+      sourceName,
+      bytes,
+    });
+  }
+
   async requestCommand(
     runId: string,
     command: string,

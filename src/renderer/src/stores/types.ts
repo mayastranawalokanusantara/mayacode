@@ -2,11 +2,11 @@ import type { AgenticwayStatus, ResolvedTheme, ThemeMode } from '@shared/contrac
 import type {
   ApprovalRequest,
   ChatMessage,
-  ImageAttachment,
+  FileAttachment,
   Session,
   ToolActivity,
 } from '@shared/contracts/chat.contract';
-import type { FileContent, FileNode, Project } from '@shared/contracts/project.contract';
+import type { FileNode, Project, ViewerTarget } from '@shared/contracts/project.contract';
 import type { ModelInfo, ProviderView } from '@shared/contracts/provider.contract';
 import type { PlatformCatalog, PlatformStatus } from '@shared/contracts/platform.contract';
 
@@ -44,7 +44,7 @@ export type WorkspaceState = {
   tree: Record<string, FileNode[]>;
   expanded: Record<string, boolean>;
   loadingDirs: Record<string, boolean>;
-  viewerFile: FileContent | null;
+  viewerTarget: ViewerTarget | null;
   openFilePath: string | null;
   loadingFile: boolean;
   streaming: StreamingState;
@@ -81,7 +81,7 @@ export type WorkspaceActions = {
   refreshExplorer: () => Promise<void>;
   openFile: (path: string) => Promise<void>;
   closeFile: () => void;
-  send: (text: string, images?: ImageAttachment[]) => Promise<void>;
+  send: (text: string, attachments?: FileAttachment[]) => Promise<void>;
   stop: () => Promise<void>;
   compactContext: () => Promise<void>;
   refreshProviders: () => Promise<void>;

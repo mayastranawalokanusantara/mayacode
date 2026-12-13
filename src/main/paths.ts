@@ -1,4 +1,4 @@
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 function xdg(envName: string, fallback: string): string {
@@ -31,6 +31,9 @@ export const paths = {
   },
   get premiumSkills(): string {
     return join(this.appData, 'premium-skills');
+  },
+  get attachmentsTemp(): string {
+    return process.env['MAYACODE_ATTACHMENT_HOME'] ?? join(tmpdir(), 'mayacode-attachments');
   },
   get agenticway(): string {
     return (

@@ -3,8 +3,8 @@ import type { IpcRendererEvent } from 'electron';
 import { IPC } from '@shared/contracts/ipc-channels';
 import type { MayacodeBridge, Unsubscribe } from '@shared/contracts/bridge';
 import type { AppInfo, AgenticwayStatus, IpcResult, Preferences, ThemeMode } from '@shared/contracts/common.contract';
-import type { ApprovalRequest, ChatMessage, ChatStreamEvent, RunHandle, Session, ToolActivity } from '@shared/contracts/chat.contract';
-import type { FileContent, FileNode, Project } from '@shared/contracts/project.contract';
+import type { ApprovalRequest, ChatMessage, ChatStreamEvent, FileAttachment, RunHandle, Session, ToolActivity } from '@shared/contracts/chat.contract';
+import type { FileAsset, FileContent, FileNode, Project } from '@shared/contracts/project.contract';
 import type { ModelInfo, ProviderInput, ProviderTestResult, ProviderUpdate, ProviderView } from '@shared/contracts/provider.contract';
 import type { PlatformCatalog, PlatformCheckout, PlatformInstallResult, PlatformStatus, PlatformSyncResult } from '@shared/contracts/platform.contract';
 
@@ -28,6 +28,12 @@ const bridge: MayacodeBridge = {
       ipcRenderer.invoke(IPC.filesList, { projectId, relativePath }),
     read: (projectId: string, relativePath: string): Promise<IpcResult<FileContent>> =>
       ipcRenderer.invoke(IPC.filesRead, { projectId, relativePath }),
+    asset: (projectId: string, relativePath: string): Promise<IpcResult<FileAsset>> =>
+      ipcRenderer.invoke(IPC.filesAsset, { projectId, relativePath }),
+  },
+  attachments: {
+    stage: (name: string, mimeType: string, bytes: ArrayBuffer): Promise<IpcResult<FileAttachment>> =>
+      ipcRenderer.invoke(IPC.attachmentsStage, { name, mimeType, bytes }),
   },
   sessions: {
     list: (projectId: string): Promise<IpcResult<Session[]>> => ipcRenderer.invoke(IPC.sessionsList, projectId),
@@ -56,9 +62,9 @@ const bridge: MayacodeBridge = {
       sessionId: string,
       text: string,
       activeFilePath?: string | null,
-      images?: import('@shared/contracts/chat.contract').ImageAttachment[],
+      attachments?: FileAttachment[],
     ): Promise<IpcResult<RunHandle>> =>
-      ipcRenderer.invoke(IPC.chatSend, { sessionId, text, activeFilePath: activeFilePath ?? null, images }),
+      ipcRenderer.invoke(IPC.chatSend, { sessionId, text, activeFilePath: activeFilePath ?? null, attachments }),
     stop: (runId: string): Promise<IpcResult<null>> => ipcRenderer.invoke(IPC.chatStop, runId),
     compact: (sessionId: string): Promise<IpcResult<{ summary: string; estimatedTokens: number }>> =>
       ipcRenderer.invoke(IPC.chatCompact, { sessionId }),

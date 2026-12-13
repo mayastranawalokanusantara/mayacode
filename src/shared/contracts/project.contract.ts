@@ -23,3 +23,25 @@ export type FileContent = {
   lineCount: number;
   size: number;
 };
+
+export type FileAsset = {
+  path: string;
+  kind: import('../lib/file-kind').ViewerKind;
+  mimeType: string;
+  size: number;
+  data: ArrayBuffer;
+};
+
+export type MediaViewerKind = 'image' | 'pdf' | 'docx' | 'pptx' | 'spreadsheet' | 'video' | 'audio';
+
+export type ViewerTarget =
+  | { kind: 'text'; file: FileContent }
+  | { kind: 'locked'; path: string; viewerKind: import('../lib/file-kind').ViewerKind }
+  | {
+      kind: MediaViewerKind;
+      path: string;
+      viewerKind: MediaViewerKind;
+      mimeType: string;
+      size: number;
+      data: ArrayBuffer;
+    };

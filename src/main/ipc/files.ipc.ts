@@ -3,8 +3,9 @@ import { z } from 'zod';
 import { IPC } from '@shared/contracts/ipc-channels';
 import type { Database } from '../db/database';
 import { findProject } from '../db/repositories/projects.repository';
-import { listProjectDirectory, readProjectFile } from '../projects/file.service';
+import { listProjectDirectory, readProjectAsset, readProjectFile } from '../projects/file.service';
 import { ServiceError } from '../errors';
+import type { PlatformService } from '../platform/platform-service';
 import { asIpc, parseInput } from './result';
 
 const listSchema = z.object({
@@ -25,7 +26,7 @@ function projectRoot(db: Database, projectId: string): string {
   return project.path;
 }
 
-export function registerFileIpc(db: Database): void {
+export function registerFileIpc(db: Database, platform: PlatformService): void {
   ipcMain.handle(IPC.filesList, (_event, raw) =>
     asIpc(() => {
       const input = parseInput(listSchema, raw);
@@ -37,6 +38,19 @@ export function registerFileIpc(db: Database): void {
     asIpc(() => {
       const input = parseInput(readSchema, raw);
       return readProjectFile(projectRoot(db, input.projectId), input.relativePath);
+    }),
+  );
+
+  ipcMain.handle(IPC.filesAsset, (_event, raw) =>
+    asIpc(async () => {
+      const input = parseInput(readSchema, raw);
+      if (!platform.workspaceAccess().active) {
+        throw new ServiceError(
+          'PREMIUM_REQUIRED',
+          'Document and media viewers require the Document and Media Workspace skill',
+        );
+      }
+      return readProjectAsset(projectRoot(db, input.projectId), input.relativePath);
     }),
   );
 }

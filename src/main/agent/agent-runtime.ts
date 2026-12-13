@@ -8,7 +8,7 @@ import {
   type RunStreamEvent,
 } from '@openai/agents';
 import type { AppError } from '@shared/contracts/common.contract';
-import type { ChatStreamEvent, ImageAttachment, TokenUsage, ToolActivity } from '@shared/contracts/chat.contract';
+import type { ChatStreamEvent, FileAttachment, ImageAttachment, TokenUsage, ToolActivity } from '@shared/contracts/chat.contract';
 import type { Database } from '../db/database';
 import { findProject } from '../db/repositories/projects.repository';
 import { appendMessage, listMessages } from '../db/repositories/messages.repository';
@@ -24,6 +24,7 @@ import { decryptSecret } from '../providers/key-vault';
 import { createProviderClient } from '../providers/client.factory';
 import { ServiceError } from '../errors';
 import { buildInstructions } from './instructions';
+import { paths } from '../paths';
 import { compactSession } from './compaction.service';
 import { recordContextUsage } from '../projects/session.service';
 import { buildAgentTools } from './agent-tools';
@@ -95,10 +96,12 @@ export class AgentRuntime {
     text: string;
     activeFilePath?: string | null;
     images?: ImageAttachment[];
+    attachments?: FileAttachment[];
   }): Promise<{ runId: string }> {
     const text = input.text.trim();
     const images = input.images ?? [];
-    if (text.length === 0 && images.length === 0) {
+    const attachments = input.attachments ?? [];
+    if (text.length === 0 && images.length === 0 && attachments.length === 0) {
       throw new ServiceError('INVALID_INPUT', 'Prompt cannot be empty');
     }
     if (text.length > 60_000) {
@@ -173,25 +176,44 @@ export class AgentRuntime {
     }
 
     const instructions = await buildInstructions(
-      { projectName: project.name, projectPath: project.path, activeFilePath: input.activeFilePath ?? null },
+      {
+        projectName: project.name,
+        projectPath: project.path,
+        activeFilePath: input.activeFilePath ?? null,
+        attachments,
+      },
       bundle,
     );
     const apiKey = decryptSecret(provider.apiKeyCipher);
     const runId = randomUUID();
     const controller = new AbortController();
     const content: Array<{ type: 'input_text'; text: string } | { type: 'input_image'; image: string }> = [];
-    if (text.length > 0) {
-      content.push({ type: 'input_text', text });
+    const attachmentNote =
+      attachments.length > 0
+        ? `Staged attachments for this message:\n${attachments.map((item) => `- ${item.id} ${item.name} (${item.kind}, ${item.size} bytes)`).join('\n')}\nUse list_attachments or save_attachment when the user asks to put a file into the project.`
+        : '';
+    const promptText = [text, attachmentNote].filter((part) => part.length > 0).join('\n\n');
+    if (promptText.length > 0) {
+      content.push({ type: 'input_text', text: promptText });
     }
     for (const image of images) {
       content.push({ type: 'input_image', image: image.dataUrl });
+    }
+    for (const attachment of attachments) {
+      if (attachment.kind === 'image' && attachment.dataUrl) {
+        content.push({ type: 'input_image', image: attachment.dataUrl });
+      }
     }
     const userItem = {
       type: 'message',
       role: 'user',
       content,
     } as AgentInputItem;
-    const storedItem = images.length > 0 ? { ...userItem, displayImages: images } : userItem;
+    const storedItem = {
+      ...userItem,
+      ...(images.length > 0 ? { displayImages: images } : {}),
+      ...(attachments.length > 0 ? { displayAttachments: attachments } : {}),
+    };
 
     this.active.set(runId, { runId, sessionId: session.id, controller });
     this.db
@@ -205,7 +227,7 @@ export class AgentRuntime {
         new Date().toISOString(),
         session.id,
       );
-    maybeSetInitialTitle(this.db, session.id, text.length > 0 ? text : 'Image message');
+    maybeSetInitialTitle(this.db, session.id, text.length > 0 ? text : attachments.length > 0 || images.length > 0 ? 'Attachment message' : 'New chat');
     this.emit({ runId, sessionId: session.id, type: 'run_started' });
 
     const client = createProviderClient(provider, apiKey, session.id);
@@ -217,6 +239,8 @@ export class AgentRuntime {
       runId,
       approvals: this.approvals,
       bundle,
+      attachments,
+      attachmentRoot: paths.attachmentsTemp,
       trustedCommands: prefs.trustedCommands,
       emitTerminalOutput: (toolId, stream, chunk) => {
         this.emit({ runId, sessionId: session.id, type: 'terminal_output', toolId, stream, chunk });
