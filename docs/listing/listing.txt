@@ -1,13 +1,13 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-12-13T04:30:44Z
+Generated at: 2026-12-13T04:58:01Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: fa75e4e
+Commit: a5ee8b2
 Version: 0.4.0
 Files: 186
-Total bytes: 675812
+Total bytes: 685860
 Regenerate: bash scripts/sh/generate-listing.sh
 ================================================================================
 
@@ -251,6 +251,7 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Start a seven day trial only when you press Try, then install the signed bundle while access is active.
 - Remove premium skills automatically when access expires, is revoked, or the account signs out.
 - List every known skill in the agent instructions and `list_skills`, with locked premium skills priced and unloadable.
+- Show a short `reading skill <name>` indicator when the agent loads a skill, while keeping the skill body out of the chat.
 - Paid Document and Media Workspace pack unlocks every non-code viewer and document attachment action. Code and text viewing, plus screenshot paste for coding context, stay free.
 
 ## Premium skills
@@ -298,6 +299,8 @@ bash scripts/sh/install.sh
 ```
 
 The installer removes a previous package, installs the new Debian package, and then installs Mayaagenticway through its own installer. Use `--no-agenticway` to skip the rules bootstrap or `--agenticway-dir <path>` to use a local rules checkout.
+
+Install and build steps show a compact progress bar instead of full tool output. The complete log is written to `/tmp/mayacode-install-<timestamp>.log` and is printed when a step fails. Set `MAYACODE_VERBOSE=1` to stream command output live.
 
 Installed paths:
 
@@ -778,9 +781,12 @@ FILE: build/icon.svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Mayacode">
   <rect x="0" y="0" width="1024" height="1024" rx="224" fill="#ffffff"/>
   <path
-    fill="#111111"
-    fill-rule="evenodd"
-    d="M512 864L128 160H896L512 864ZM512 768L320 416H704L512 768Z"
+    d="M512 800L210 240H814L512 800Z"
+    fill="none"
+    stroke="#111111"
+    stroke-width="72"
+    stroke-linejoin="round"
+    stroke-linecap="round"
   />
 </svg>
 
@@ -810,6 +816,9 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 
 ### Changed
 
+- The app icon and in-app mark now use the platform triangle inverted: black downward triangle outline on a white tile.
+- Installer and build output now use a compact step list, live progress bars, one timestamped log file, and a concise final summary.
+- Skill loading now shows `reading skill <name>` and hides the skill body from the chat; the model still receives the full instructions.
 - The center pane now routes text to Monaco and non-code files to a dedicated viewer.
 - Code and text viewing stay free. Non-code viewers and document attachments require the workspace pack. Image paste for coding context stays free.
 - Content Security Policy allows local blob media while keeping scripts self-only.
@@ -2524,6 +2533,7 @@ source "${SCRIPT_DIR}/common.sh"
 REPO_SLUG="mayastranawalokanusantara/mayaagenticway"
 TARGET="${MAYAAGENTICWAY_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/mayaagenticway}"
 SOURCE_DIR=""
+MINIMAL=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -2531,8 +2541,12 @@ while [[ $# -gt 0 ]]; do
       SOURCE_DIR="${2:-}"
       shift 2
       ;;
+    --minimal)
+      MINIMAL=1
+      shift
+      ;;
     --help | -h)
-      printf 'Usage: agenticway.sh [--dir <mayaagenticway checkout>]\n'
+      printf 'Usage: agenticway.sh [--dir <mayaagenticway checkout>] [--minimal]\n'
       exit 0
       ;;
     *)
@@ -2541,6 +2555,12 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+ui_init
+if [[ "${MINIMAL}" -eq 0 ]]; then
+  ui_header
+  ui_section "rules"
+fi
+
 verify_bundle() {
   local path="$1"
   [[ -f "${path}/AGENTS.md" ]] || return 1
@@ -2548,8 +2568,6 @@ verify_bundle() {
   count="$(find "${path}/skills" -mindepth 2 -maxdepth 2 -name SKILL.md -type f 2>/dev/null | wc -l | tr -d ' ')"
   [[ "${count}" -gt 0 ]]
 }
-
-banner "Mayaagenticway bootstrap"
 
 if [[ -z "${SOURCE_DIR}" && -n "${MAYACODE_AGENTICWAY_SOURCE:-}" ]]; then
   SOURCE_DIR="${MAYACODE_AGENTICWAY_SOURCE}"
@@ -2562,45 +2580,39 @@ if [[ -z "${SOURCE_DIR}" ]]; then
   fi
 fi
 
-run_installer() {
-  local command="$1"
+install_bundle() {
   local failed=0
-  if [[ "${command}" == "remote" ]]; then
+  if [[ -n "${SOURCE_DIR}" ]]; then
     set +e
-    curl -fsSL "https://raw.githubusercontent.com/${REPO_SLUG}/main/install.sh" | bash
+    bash "${SOURCE_DIR}/install.sh"
     failed=$?
     set -e
   else
     set +e
-    bash "${SOURCE_DIR}/install.sh"
+    curl -fsSL "https://raw.githubusercontent.com/${REPO_SLUG}/main/install.sh" | bash
     failed=$?
     set -e
   fi
 
   if verify_bundle "${TARGET}"; then
     if [[ "${failed}" -ne 0 ]]; then
-      warn "The Mayaagenticway installer returned ${failed}, but the bundle verified successfully"
+      warn "Installer returned ${failed}, but the bundle verified"
     fi
     return 0
   fi
-  if [[ "${failed}" -ne 0 ]]; then
-    return "${failed}"
-  fi
-  die "Mayaagenticway installation could not be verified at ${TARGET}"
+  return 1
 }
 
 if [[ -n "${SOURCE_DIR}" ]]; then
   [[ -f "${SOURCE_DIR}/install.sh" ]] || die "No install.sh found in ${SOURCE_DIR}"
-  log "Installing Mayaagenticway from ${SOURCE_DIR}"
-  run_installer local || die "Mayaagenticway installation failed"
 else
-  log "Installing Mayaagenticway from ${REPO_SLUG}"
-  run_installer remote || die "Mayaagenticway installation failed"
+  require_cmd curl
 fi
 
-verify_bundle "${TARGET}" || die "Mayaagenticway bundle is incomplete at ${TARGET}"
+run_step "Install rules bundle" install_bundle
+
 SKILLS="$(find "${TARGET}/skills" -mindepth 2 -maxdepth 2 -name SKILL.md -type f | wc -l | tr -d ' ')"
-ok "Rules active at ${TARGET} with ${SKILLS} skills"
+ok "Rules active (${SKILLS} skills)"
 
 ================================================================================
 FILE: scripts/sh/build.sh
@@ -2616,14 +2628,16 @@ source "${SCRIPT_DIR}/common.sh"
 SKIP_TESTS=0
 FRESH_INSTALL=0
 RUN_INSTALL=0
+MINIMAL=0
 
 for arg in "$@"; do
   case "${arg}" in
     --skip-tests) SKIP_TESTS=1 ;;
     --fresh) FRESH_INSTALL=1 ;;
     --install) RUN_INSTALL=1 ;;
+    --minimal) MINIMAL=1 ;;
     --help | -h)
-      cat <<'EOF'
+      cat <<'HELP'
 Mayacode build pipeline
 
 Usage:
@@ -2633,8 +2647,9 @@ Options:
   --skip-tests   Skip the Vitest phase for fast local iteration
   --fresh        Remove node_modules and reinstall from the frozen lockfile
   --install      Chain into install.sh after a successful build
+  --minimal      Skip the header and final summary for nested installs
   --help         Show this message
-EOF
+HELP
       exit 0
       ;;
     *) die "Unknown argument: ${arg}" ;;
@@ -2642,9 +2657,13 @@ EOF
 done
 
 cd "${ROOT_DIR}"
-assert_not_root
-banner "Mayacode build"
+ui_init
+if [[ "${MINIMAL}" -eq 0 ]]; then
+  ui_header
+  ui_section "build"
+fi
 
+assert_not_root
 require_cmd node
 require_cmd npm
 require_cmd git
@@ -2655,92 +2674,92 @@ NODE_MAJOR="$(node_major)"
 if [[ "${NODE_MAJOR}" -lt 22 ]]; then
   die "Node 22 or newer is required, found $(node -v)"
 fi
-ok "Node $(node -v), npm $(npm -v)"
-
 if ! node -e "const p=require('./package.json'); if (p.name !== 'mayacode') process.exit(1)"; then
   die "This directory is not a Mayacode checkout"
 fi
 
-log "Cleaning previous build artefacts"
-rm -rf dist out node_modules/.vite
-ok "Removed dist, out, and Vite cache"
+clean_artifacts() {
+  rm -rf dist out node_modules/.vite
+}
 
-if [[ "${FRESH_INSTALL}" -eq 1 ]]; then
-  log "Removing node_modules for a fresh install"
-  rm -rf node_modules
-fi
-
-if [[ ! -d node_modules ]]; then
-  log "Installing dependencies from the frozen lockfile (lifecycle scripts disabled)"
-  npm ci --ignore-scripts --no-audit --no-fund
-fi
-
-if [[ ! -x node_modules/electron/dist/electron ]]; then
-  log "Downloading the Electron runtime"
-  node node_modules/electron/install.js
-fi
-ok "Electron runtime present at node_modules/electron/dist/electron"
-
-log "Scanning the working tree for committed secrets"
-if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  if git grep -nIE '(oc_sk_[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{32,}|ghp_[A-Za-z0-9]{30,}|BEGIN [A-Z ]*PRIVATE KEY)' -- . ':!package-lock.json' >/tmp/mayacode-secret-scan.$$.txt 2>/dev/null; then
-    cat /tmp/mayacode-secret-scan.$$.txt
-    rm -f /tmp/mayacode-secret-scan.$$.txt
-    die "Potential secret material found in the repository"
+install_dependencies() {
+  if [[ "${FRESH_INSTALL}" -eq 1 ]]; then
+    rm -rf node_modules
   fi
-  rm -f /tmp/mayacode-secret-scan.$$.txt
-  ok "Secret scan clean"
-else
-  warn "Not a git checkout, skipping the committed secret scan"
-fi
+  if [[ ! -d node_modules ]]; then
+    npm ci --ignore-scripts --no-audit --no-fund
+  fi
+}
 
-log "Running the dependency audit"
-if npm audit --audit-level=high --omit=dev >/tmp/mayacode-audit.$$.txt 2>&1; then
-  ok "No high or critical production advisories"
-else
-  cat /tmp/mayacode-audit.$$.txt
-  rm -f /tmp/mayacode-audit.$$.txt
-  die "Dependency audit failed"
-fi
-rm -f /tmp/mayacode-audit.$$.txt
+prepare_electron() {
+  if [[ ! -x node_modules/electron/dist/electron ]]; then
+    node node_modules/electron/install.js
+  fi
+}
 
-log "Type checking"
-npm run typecheck
-ok "TypeScript is clean"
+scan_secrets() {
+  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    if git grep -nIE '(oc_sk_[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{32,}|ghp_[A-Za-z0-9]{30,}|BEGIN [A-Z ]*PRIVATE KEY)' -- . ':!package-lock.json'; then
+      return 1
+    fi
+  fi
+}
+
+audit_dependencies() {
+  npm audit --audit-level=high --omit=dev
+}
+
+build_bundles() {
+  npm run build
+}
+
+package_deb() {
+  npx electron-builder --linux deb --x64
+}
+
+write_checksum() {
+  ( cd dist && sha256sum "$(basename "${DEB_FILE}")" > SHA256SUMS )
+}
+
+refresh_listing() {
+  bash "${SCRIPT_DIR}/generate-listing.sh"
+}
+
+run_step "Clean previous build" clean_artifacts
+run_step "Install dependencies" install_dependencies
+run_step "Prepare Electron runtime" prepare_electron
+run_step "Scan secrets" scan_secrets
+run_step "Audit dependencies" audit_dependencies
+run_step "Type check" npm run typecheck
 
 if [[ "${SKIP_TESTS}" -eq 0 ]]; then
-  log "Running unit tests"
-  npm test
-  ok "Unit tests passed"
+  run_step "Unit tests" npm test
 else
-  warn "Skipping tests because --skip-tests was passed"
+  warn "Unit tests skipped"
 fi
 
-log "Building the application bundles"
-npm run build
-ok "Main, preload, and renderer bundles are ready"
+run_step "Build bundles" build_bundles
+run_step "Package .deb" package_deb
 
-log "Packaging the Debian artefact"
-npx electron-builder --linux deb --x64
-ok "Debian package created"
-
-DEB_FILE="$(find dist -maxdepth 1 -name 'mayacode_*_amd64.deb' -type f | head -n 1)"
+DEB_FILE="$(find dist -maxdepth 1 -name 'mayacode_*_amd64.deb' -type f | head -n 1 || true)"
 [[ -n "${DEB_FILE}" ]] || die "The Debian package was not produced"
-SHA_FILE="dist/SHA256SUMS"
-( cd dist && sha256sum "$(basename "${DEB_FILE}")" > "$(basename "${SHA_FILE}")" )
-ok "Package: ${DEB_FILE} ($(du -h "${DEB_FILE}" | cut -f1))"
-ok "Checksum: ${SHA_FILE}"
 
-log "Generating the source listing"
-bash "${SCRIPT_DIR}/generate-listing.sh"
-ok "Source listing refreshed at docs/listing/listing.txt"
+run_step "Write checksum" write_checksum
+run_step "Refresh source listing" refresh_listing
 
-printf '\n'
-printf 'Next step: bash scripts/sh/install.sh\n'
-printf '\n'
+DEB_SIZE="$(du -h "${DEB_FILE}" | cut -f1)"
+if [[ "${MINIMAL}" -eq 0 ]]; then
+  ui_finish "Build complete"
+  ui_note "Package" "${DEB_FILE} (${DEB_SIZE})"
+  ui_note "Checksum" "dist/SHA256SUMS"
+  ui_note "Log" "${MAYACODE_UI_LOG}"
+  printf '\n  Next     bash scripts/sh/install.sh\n\n'
+else
+  ok "Package $(basename "${DEB_FILE}") (${DEB_SIZE})"
+fi
 
 if [[ "${RUN_INSTALL}" -eq 1 ]]; then
-  bash "${SCRIPT_DIR}/install.sh"
+  bash "${SCRIPT_DIR}/install.sh" --deb "${DEB_FILE}"
 fi
 
 ================================================================================
@@ -2750,18 +2769,133 @@ FILE: scripts/sh/common.sh
 
 set -euo pipefail
 
-BANNER_WIDTH=64
+UI_BAR_WIDTH=22
+UI_LABEL_WIDTH=34
+UI_HEADER_PRINTED=0
 
-log() { printf '[*] %s\n' "$1"; }
-ok() { printf '[OK] %s\n' "$1"; }
-warn() { printf '[!] %s\n' "$1"; }
-die() { printf '[x] %s\n' "$1" >&2; exit 1; }
+if [[ -z "${MAYACODE_UI_LOG:-}" ]]; then
+  MAYACODE_UI_LOG="${TMPDIR:-/tmp}/mayacode-install-$(date +%Y%m%d-%H%M%S).log"
+  export MAYACODE_UI_LOG
+fi
+
+if [[ -t 1 ]]; then
+  UI_TTY=1
+else
+  UI_TTY=0
+fi
+
+ui_init() {
+  mkdir -p "$(dirname "${MAYACODE_UI_LOG}")" 2>/dev/null || true
+  if [[ ! -f "${MAYACODE_UI_LOG}" ]]; then
+    : > "${MAYACODE_UI_LOG}" 2>/dev/null || MAYACODE_UI_LOG="${TMPDIR:-/tmp}/mayacode-install.log"
+  fi
+  export MAYACODE_UI_LOG
+}
+
+ui_header() {
+  if [[ "${UI_HEADER_PRINTED}" -eq 1 ]]; then
+    return 0
+  fi
+  printf 'Mayacode\n'
+  printf 'local-first AI coding harness\n\n'
+  UI_HEADER_PRINTED=1
+}
+
+ui_section() {
+  printf '  %s\n' "$1"
+}
+
+log() { printf '  %s\n' "$1"; }
+ok() { printf '  ok   %s\n' "$1"; }
+warn() { printf '  warn %s\n' "$1"; }
+die() {
+  printf '  fail %s\n' "$1" >&2
+  if [[ -n "${MAYACODE_UI_LOG:-}" ]]; then
+    printf '       log  %s\n' "${MAYACODE_UI_LOG}" >&2
+  fi
+  exit 1
+}
+
+ui_note() {
+  printf '         %-8s %s\n' "$1" "$2"
+}
+
+ui_finish() {
+  printf '\n  done   %s\n' "$1"
+}
+
+ui_bar() {
+  local pct="$1"
+  local filled=$((pct * UI_BAR_WIDTH / 100))
+  local empty=$((UI_BAR_WIDTH - filled))
+  local full blank
+  printf -v full '%*s' "${filled}" ''
+  printf -v blank '%*s' "${empty}" ''
+  full="${full// /#}"
+  blank="${blank// /-}"
+  printf '%s%s' "${full}" "${blank}"
+}
+
+ui_duration() {
+  local started="$1"
+  local ended="$2"
+  local ms=$((ended - started))
+  if [[ "${ms}" -lt 0 ]]; then
+    ms=0
+  fi
+  printf '%d.%ds' "$((ms / 1000))" "$(((ms % 1000) / 100))"
+}
+
+run_step() {
+  local label="$1"
+  shift
+  local started ended status pid pct=8
+  started="$(date +%s%3N)"
+
+  if [[ "${MAYACODE_VERBOSE:-0}" -eq 1 ]]; then
+    printf '  ..   %s\n' "${label}"
+    set +e
+    "$@"
+    status=$?
+    set -e
+  elif [[ "${UI_TTY}" -eq 1 ]]; then
+    "$@" >>"${MAYACODE_UI_LOG}" 2>&1 &
+    pid=$!
+    while kill -0 "${pid}" 2>/dev/null; do
+      printf '\r\033[K  ..   %-*.*s [%s] %3d%%' "${UI_LABEL_WIDTH}" "${UI_LABEL_WIDTH}" "${label}" "$(ui_bar "${pct}")" "${pct}"
+      sleep 0.12
+      pct=$((pct + 3))
+      if [[ "${pct}" -gt 92 ]]; then
+        pct=92
+      fi
+    done
+    set +e
+    wait "${pid}"
+    status=$?
+    set -e
+    printf '\r\033[K'
+  else
+    printf '  ..   %s\n' "${label}"
+    set +e
+    "$@" >>"${MAYACODE_UI_LOG}" 2>&1
+    status=$?
+    set -e
+  fi
+
+  ended="$(date +%s%3N)"
+  if [[ "${status}" -eq 0 ]]; then
+    printf '  ok   %-*.*s %s\n' "${UI_LABEL_WIDTH}" "${UI_LABEL_WIDTH}" "${label}" "$(ui_duration "${started}" "${ended}")"
+    return 0
+  fi
+
+  printf '  fail %-*.*s\n' "${UI_LABEL_WIDTH}" "${UI_LABEL_WIDTH}" "${label}" >&2
+  printf '       log  %s\n' "${MAYACODE_UI_LOG}" >&2
+  tail -n 24 "${MAYACODE_UI_LOG}" >&2 || true
+  exit 1
+}
 
 banner() {
-  local title="$1"
-  local line
-  line="$(printf '%*s' "${BANNER_WIDTH}" '' | tr ' ' '=')"
-  printf '\n%s\n%s\n%s\n\n' "${line}" "  ${title}" "${line}"
+  ui_header
 }
 
 require_cmd() {
@@ -2948,6 +3082,7 @@ fi
 
 SOURCE_TEMP=""
 CLEANUP_TEMP=0
+HEADER_PRINTED=0
 cleanup() {
   if [[ "${CLEANUP_TEMP}" -eq 1 && -n "${SOURCE_TEMP}" && -d "${SOURCE_TEMP}" ]]; then
     rm -rf "${SOURCE_TEMP}"
@@ -2967,7 +3102,7 @@ AGENTICWAY_DIR=""
 DEB_PATH=""
 
 usage() {
-  cat <<'EOF'
+  cat <<'HELP'
 Mayacode installer
 
 Usage:
@@ -2987,7 +3122,8 @@ Environment:
   MAYACODE_DEB_URL        Download a .deb directly instead of building
   MAYACODE_SUDO_PASSWORD  Non interactive sudo password, never stored on disk
   MAYACODE_AGENTICWAY_SOURCE  Local Mayaagenticway checkout
-EOF
+  MAYACODE_VERBOSE        Set to 1 to show command output live
+HELP
 }
 
 while [[ $# -gt 0 ]]; do
@@ -3009,28 +3145,87 @@ while [[ $# -gt 0 ]]; do
       exit 0
       ;;
     *)
-      printf '[x] Unknown argument: %s\n' "$1" >&2
+      printf '  fail Unknown argument: %s\n' "$1" >&2
       exit 1
       ;;
   esac
 done
 
-log() { printf '[*] %s\n' "$1"; }
-ok() { printf '[OK] %s\n' "$1"; }
-warn() { printf '[!] %s\n' "$1"; }
-die() { printf '[x] %s\n' "$1" >&2; exit 1; }
+if [[ -z "${MAYACODE_UI_LOG:-}" ]]; then
+  MAYACODE_UI_LOG="${TMPDIR:-/tmp}/mayacode-install-$(date +%Y%m%d-%H%M%S).log"
+  export MAYACODE_UI_LOG
+fi
 
-banner() {
-  local line
-  line="$(printf '%*s' 64 '' | tr ' ' '=')"
-  printf '\n%s\n%s\n%s\n\n' "${line}" "  $1" "${line}"
+bootstrap_header() {
+  if [[ "${HEADER_PRINTED}" -eq 1 ]]; then
+    return 0
+  fi
+  printf 'Mayacode\n'
+  printf 'local-first AI coding harness\n\n'
+  HEADER_PRINTED=1
+}
+
+bootstrap_bar() {
+  local pct="$1"
+  local width=22 filled empty full blank
+  filled=$((pct * width / 100))
+  empty=$((width - filled))
+  printf -v full '%*s' "${filled}" ''
+  printf -v blank '%*s' "${empty}" ''
+  full="${full// /#}"
+  blank="${blank// /-}"
+  printf '%s%s' "${full}" "${blank}"
+}
+
+bootstrap_step() {
+  local label="$1"
+  shift
+  local started ended status pid pct=8
+  started="$(date +%s%3N)"
+  if [[ -t 1 ]]; then
+    "$@" >"${MAYACODE_UI_LOG}" 2>&1 &
+    pid=$!
+    while kill -0 "${pid}" 2>/dev/null; do
+      printf '\r\033[K  ..   %-34.34s [%s] %3d%%' "${label}" "$(bootstrap_bar "${pct}")" "${pct}"
+      sleep 0.12
+      pct=$((pct + 3))
+      [[ "${pct}" -gt 92 ]] && pct=92
+    done
+    set +e
+    wait "${pid}"
+    status=$?
+    set -e
+    printf '\r\033[K'
+  else
+    printf '  ..   %s\n' "${label}"
+    set +e
+    "$@" >>"${MAYACODE_UI_LOG}" 2>&1
+    status=$?
+    set -e
+  fi
+  ended="$(date +%s%3N)"
+  local elapsed=$((ended - started))
+  if [[ "${elapsed}" -lt 0 ]]; then
+    elapsed=0
+  fi
+  if [[ "${status}" -eq 0 ]]; then
+    printf '  ok   %-34.34s %d.%ds\n' "${label}" "$((elapsed / 1000))" "$(((elapsed % 1000) / 100))"
+  else
+    printf '  fail %-34.34s\n' "${label}" >&2
+    printf '       log  %s\n' "${MAYACODE_UI_LOG}" >&2
+    tail -n 24 "${MAYACODE_UI_LOG}" >&2 || true
+    exit 1
+  fi
 }
 
 prepare_source() {
   if [[ -n "${ROOT_DIR}" && -f "${ROOT_DIR}/package.json" && -f "${ROOT_DIR}/scripts/sh/build.sh" ]]; then
     return 0
   fi
-  command -v git >/dev/null 2>&1 || die "git is required for a terminal install"
+  command -v git >/dev/null 2>&1 || {
+    printf '  fail git is required for a terminal install\n' >&2
+    exit 1
+  }
   if [[ -n "${MAYACODE_INSTALL_DIR:-}" ]]; then
     SOURCE_TEMP="${MAYACODE_INSTALL_DIR}"
     mkdir -p "${SOURCE_TEMP}"
@@ -3039,8 +3234,8 @@ prepare_source() {
     SOURCE_TEMP="$(mktemp -d "${TMPDIR:-/tmp}/mayacode-install.XXXXXX")"
     CLEANUP_TEMP=1
   fi
-  log "Cloning ${REPO_SLUG} at ${REF}"
-  git clone --depth 1 --branch "${REF}" "${REPO_URL}" "${SOURCE_TEMP}/mayacode"
+  bootstrap_header
+  bootstrap_step "Fetch source" git clone --quiet --depth 1 --branch "${REF}" "${REPO_URL}" "${SOURCE_TEMP}/mayacode"
   ROOT_DIR="${SOURCE_TEMP}/mayacode"
 }
 
@@ -3050,9 +3245,15 @@ source "${ROOT_DIR}/scripts/sh/common.sh"
 # shellcheck source=scripts/sh/sudo.sh
 source "${ROOT_DIR}/scripts/sh/sudo.sh"
 
-assert_not_root
-banner "Mayacode installer"
+ui_init
+if [[ "${HEADER_PRINTED}" -eq 1 ]]; then
+  UI_HEADER_PRINTED=1
+fi
+if [[ "${UI_HEADER_PRINTED}" -eq 0 ]]; then
+  ui_header
+fi
 
+assert_not_root
 command -v dpkg >/dev/null 2>&1 || die "This installer targets Debian based Linux"
 require_cmd apt-get
 init_sudo
@@ -3060,7 +3261,6 @@ init_sudo
 CURRENT_VERSION=""
 if dpkg -s mayacode >/dev/null 2>&1; then
   CURRENT_VERSION="$(dpkg-query -W -f='${Version}' mayacode 2>/dev/null || true)"
-  log "Existing Mayacode package detected: ${CURRENT_VERSION}"
 fi
 
 if [[ -z "${DEB_PATH}" ]]; then
@@ -3071,59 +3271,67 @@ if [[ -z "${DEB_PATH}" && -n "${MAYACODE_DEB_URL:-}" ]]; then
   require_cmd curl
   mkdir -p "${ROOT_DIR}/dist"
   DEB_PATH="${ROOT_DIR}/dist/mayacode-download.deb"
-  log "Downloading package from MAYACODE_DEB_URL"
-  curl -fsSL "${MAYACODE_DEB_URL}" -o "${DEB_PATH}"
+  download_package() {
+    curl -fsSL "${MAYACODE_DEB_URL}" -o "${DEB_PATH}"
+  }
+  run_step "Download package" download_package
 fi
 
 if [[ -z "${DEB_PATH}" ]]; then
   if [[ "${SKIP_BUILD}" -eq 1 ]]; then
     die "No .deb available and --skip-build was passed"
   fi
-  log "No package found, building from source"
-  bash "${ROOT_DIR}/scripts/sh/build.sh"
+  run_step "Build application" bash "${ROOT_DIR}/scripts/sh/build.sh" --minimal
   DEB_PATH="$(find "${ROOT_DIR}/dist" -maxdepth 1 -name 'mayacode_*_amd64.deb' -type f | head -n 1)"
 fi
 
 [[ -f "${DEB_PATH}" ]] || die "Package file not found: ${DEB_PATH}"
 DEB_ABS="$(cd "$(dirname "${DEB_PATH}")" && pwd)/$(basename "${DEB_PATH}")"
-ok "Package ready: ${DEB_ABS}"
 
-if pgrep -f '^/opt/Mayacode/mayacode( |$)' >/dev/null 2>&1; then
-  log "Stopping a running Mayacode instance"
-  pkill -f '^/opt/Mayacode/mayacode( |$)' || true
-  sleep 1
-fi
+stop_running_app() {
+  if pgrep -f '^/opt/Mayacode/mayacode( |$)' >/dev/null 2>&1; then
+    pkill -f '^/opt/Mayacode/mayacode( |$)' || true
+    sleep 1
+  fi
+}
 
-if dpkg -s mayacode >/dev/null 2>&1 && [[ "${FORCE}" -eq 0 ]]; then
-  log "Removing the previous Mayacode package"
-  run_sudo apt-get remove -y mayacode
-elif [[ "${FORCE}" -eq 1 ]]; then
-  log "Force reinstall requested"
+remove_previous_package() {
   if dpkg -s mayacode >/dev/null 2>&1; then
     run_sudo apt-get remove -y mayacode
   fi
-fi
+}
 
-log "Installing the package"
-run_sudo apt-get install -y "${DEB_ABS}"
+install_package() {
+  run_sudo apt-get install -y "${DEB_ABS}"
+}
+
+log "Requesting administrator access"
+run_sudo -v || die "Administrator authentication failed"
+
+run_step "Stop running app" stop_running_app
+if [[ "${FORCE}" -eq 1 ]]; then
+  run_step "Remove previous package" remove_previous_package
+elif [[ -n "${CURRENT_VERSION}" ]]; then
+  run_step "Remove previous package" remove_previous_package
+fi
+run_step "Install package" install_package
 
 [[ -x /opt/Mayacode/mayacode ]] || die "Installation verification failed: /opt/Mayacode/mayacode is missing"
-ok "Mayacode installed at /opt/Mayacode/mayacode"
 
 if [[ "${SKIP_AGENTICWAY}" -eq 0 ]]; then
-  BOOTSTRAP_ARGS=()
+  BOOTSTRAP_ARGS=(--minimal)
   if [[ -n "${AGENTICWAY_DIR}" ]]; then
-    BOOTSTRAP_ARGS=(--dir "${AGENTICWAY_DIR}")
+    BOOTSTRAP_ARGS+=(--dir "${AGENTICWAY_DIR}")
   fi
   bash "${ROOT_DIR}/scripts/sh/agenticway.sh" "${BOOTSTRAP_ARGS[@]}"
 else
   warn "Skipping Mayaagenticway bootstrap"
 fi
 
-printf '\n'
-ok "Installation complete"
-printf '    Launch: mayacode\n'
-printf '    Binary: /opt/Mayacode/mayacode\n'
+ui_finish "Installation complete"
+ui_note "Launch" "mayacode"
+ui_note "Binary" "/opt/Mayacode/mayacode"
+ui_note "Log" "${MAYACODE_UI_LOG}"
 printf '\n'
 
 if [[ "${LAUNCH}" -eq 1 ]]; then
@@ -3687,18 +3895,18 @@ export class AgentRuntime {
           : raw.output && typeof raw.output === 'object' && 'text' in raw.output
             ? String((raw.output as { text?: unknown }).text ?? '')
             : '';
+      const failed =
+        output.startsWith('Error:') ||
+        output.startsWith('The user denied') ||
+        /(^|\n)exit [1-9]\d*/.test(output) ||
+        /status: (timed out|aborted)/.test(output);
+      const skillRead = existing?.name === 'load_skill';
       const tool: ToolActivity = {
         id: raw.callId ?? randomUUID(),
         name: existing?.name ?? 'tool',
         target: existing?.target ?? '',
-        status:
-          output.startsWith('Error:') ||
-          output.startsWith('The user denied') ||
-          /(^|\n)exit [1-9]\d*/.test(output) ||
-          /status: (timed out|aborted)/.test(output)
-            ? 'failed'
-            : 'completed',
-        ...(output ? { detail: output.slice(0, 100_000) } : {}),
+        status: failed ? 'failed' : 'completed',
+        ...(output && (!skillRead || failed) ? { detail: output.slice(0, 100_000) } : {}),
       };
       tools.set(tool.id, tool);
       this.emit({ runId, sessionId, type: 'tool_finished', tool });
@@ -4877,6 +5085,7 @@ export async function buildInstructions(
         '## Available skills',
         'The catalog below is complete for this installation. Free skills and owned premium skills can be loaded. Locked skills cannot be loaded until purchased.',
         'Call `load_skill` only for free or owned skills. Call `list_skills` when you need the full status list again.',
+        'Never paste a loaded skill body into the chat. Treat it as private guidance; the app shows only a reading skill indicator.',
         'If a task clearly matches a locked skill, mention its name and price and suggest opening the Skills page. Never pretend to use a locked skill and never invent a skill that is not listed.',
         index,
       ].join('\n'),
@@ -4954,6 +5163,15 @@ function contentText(content: unknown): string {
       return '';
     })
     .join('');
+}
+
+function skillNameFromArguments(raw: string): string {
+  try {
+    const parsed = JSON.parse(raw) as { name?: unknown };
+    return typeof parsed.name === 'string' ? parsed.name.trim() : '';
+  } catch {
+    return '';
+  }
 }
 
 function resultText(output: unknown): string {
@@ -5052,6 +5270,7 @@ function stripDisplayFields(item: AgentInputItem): AgentInputItem {
 
 export class SqliteAgentSession implements Session {
   private turnUsages: TokenUsage[] = [];
+  private readonly toolCalls = new Map<string, { name: string; skillName: string }>();
 
   constructor(
     private readonly db: Database,
@@ -5075,6 +5294,15 @@ export class SqliteAgentSession implements Session {
   }
 
   async addItems(items: AgentInputItem[]): Promise<void> {
+    for (const item of items) {
+      const call = item as unknown as { type?: string; callId?: string; name?: string; arguments?: string };
+      if (call.type === 'function_call' && call.callId) {
+        this.toolCalls.set(call.callId, {
+          name: call.name ?? '',
+          skillName: skillNameFromArguments(call.arguments ?? ''),
+        });
+      }
+    }
     const turnStarts = turnStartIndices(items);
     const usageByIndex = new Map<number, TokenUsage>();
     for (const index of turnStarts) {
@@ -5086,6 +5314,19 @@ export class SqliteAgentSession implements Session {
     }
     items.forEach((item, index) => {
       const display = describeItem(item);
+      const toolCall = display.toolCallId ? this.toolCalls.get(display.toolCallId) : undefined;
+      if (
+        toolCall?.name === 'load_skill' &&
+        display.role === 'tool' &&
+        display.text.length > 0 &&
+        !display.text.startsWith('Error:') &&
+        !display.text.startsWith('Mayaagenticway is not installed')
+      ) {
+        display.text = toolCall.skillName.length > 0 ? `reading skill ${toolCall.skillName}` : 'reading skill';
+      }
+      if (display.toolCallId) {
+        this.toolCalls.delete(display.toolCallId);
+      }
       const usage = usageByIndex.get(index);
       appendMessage(this.db, {
         sessionId: this.sessionId,
@@ -11330,9 +11571,12 @@ export function Logo({ size = 20, className }: LogoProps): React.JSX.Element {
         strokeWidth="1"
       />
       <path
-        d="M32 54L8 10H56L32 54ZM32 48L20 26H44L32 48Z"
-        fill="var(--logo-ink)"
-        fillRule="evenodd"
+        d="M32 54L8 10H56L32 54Z"
+        fill="none"
+        stroke="var(--logo-ink)"
+        strokeWidth="4.8"
+        strokeLinejoin="round"
+        strokeLinecap="round"
       />
     </svg>
   );
@@ -12661,7 +12905,7 @@ export function ModelPicker(): React.JSX.Element {
 FILE: src/renderer/src/features/chat/tool-row.tsx
 --------------------------------------------------------------------------------
 import { useRef, useState } from 'react';
-import { Check, ChevronDown, Loader2, Monitor, Terminal, Wrench, X } from 'lucide-react';
+import { BookOpen, Check, ChevronDown, Loader2, Monitor, Terminal, Wrench, X } from 'lucide-react';
 import type { ToolActivity } from '@shared/contracts/chat.contract';
 import { extractDiff } from '@shared/constants/diff';
 import { formatTokens } from '../../lib/format';
@@ -12676,14 +12920,21 @@ export function ToolRow({ tool }: { tool: ToolActivity }): React.JSX.Element {
   );
   const previewDataUrl = tool.previewDataUrl ?? cachedPreview;
   const { text: output, diff } = extractDiff(tool.detail);
-  const expandable = !diff && output.length > 0;
-  const ToolIcon =
-    tool.name === 'run_command' ? Terminal : tool.name === 'preview_page' ? Monitor : Wrench;
+  const isSkillRead = tool.name === 'load_skill' || tool.name === 'reading skill';
+  const skillError = isSkillRead && (output.startsWith('Error:') || output.startsWith('Mayaagenticway is not installed'));
+  const expandable = (!isSkillRead || skillError) && !diff && output.length > 0;
+  const ToolIcon = isSkillRead
+    ? BookOpen
+    : tool.name === 'run_command'
+      ? Terminal
+      : tool.name === 'preview_page'
+        ? Monitor
+        : Wrench;
 
   const header = (
     <>
       <ToolIcon size={11} className="shrink-0 text-ink-faint" />
-      <span className="font-mono text-[11.5px] text-ink">{tool.name}</span>
+      <span className="font-mono text-[11.5px] text-ink">{isSkillRead ? 'reading skill' : tool.name}</span>
       {tool.target ? (
         <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink-faint">{tool.target}</span>
       ) : (
@@ -17744,12 +17995,15 @@ export class MockProvider {
       const isPreviewPrompt = /preview/i.test(userText);
       const wantsPreview = isPreviewPrompt && !hasToolAfterUser;
       const wantsCommand = isCommandPrompt && !hasToolAfterUser;
+      const wantsSkill = /read the mock skill/i.test(userText) && !hasToolAfterUser;
       const content = hasToolResult
-        ? isPreviewPrompt
-          ? 'Preview ready.'
-          : isCommandPrompt
-            ? 'Command finished.'
-            : 'Write request handled.'
+        ? /read the mock skill/i.test(userText)
+          ? 'Skill applied.'
+          : isPreviewPrompt
+            ? 'Preview ready.'
+            : isCommandPrompt
+              ? 'Command finished.'
+              : 'Write request handled.'
         : largeContext
           ? 'Context marked.'
           : /continue after compaction/i.test(userText)
@@ -17821,6 +18075,41 @@ export class MockProvider {
                       name: 'run_command',
                       arguments: '{"command":"printf terminal-ok","cwd":".","timeoutSeconds":30}',
                     },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
+
+      if (wantsSkill) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_skill',
+                    type: 'function',
+                    function: { name: 'load_skill', arguments: '{"name":"mock-skill"}' },
                   },
                 ],
               },
@@ -18251,6 +18540,15 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByRole('img', { name: 'Preview screenshot' })).toBeVisible();
     await screenshot(window, '17-preview-capture.png');
 
+    await composer.fill('read the mock skill');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('Skill applied.')).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByText('reading skill', { exact: true })).toBeVisible();
+    await expect(window.getByText('mock-skill', { exact: true })).toBeVisible();
+    await expect(window.getByText('Use this skill in tests.')).toHaveCount(0);
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    await screenshot(window, '31-skill-reading.png');
+
     const toolUsageCount = await window.evaluate(async () => {
       const projects = await globalThis.window.mayacode.project.list();
       const project = projects.ok ? projects.data[0] : undefined;
@@ -18358,6 +18656,61 @@ describe('sqlite agent session', () => {
 
     await store.clearSession();
     expect(await store.getItems()).toHaveLength(0);
+    db.close();
+  });
+
+  it('shows a skill read indicator without exposing the skill body', async () => {
+    const db = createDatabase();
+    const project = upsertProject(db, 'demo', '/tmp/demo');
+    const session = createSession(db, { projectId: project.id, providerId: null, model: null });
+    const store = new SqliteAgentSession(db, session.id);
+
+    await store.addItems([
+      {
+        type: 'function_call',
+        callId: 'call-skill',
+        name: 'load_skill',
+        arguments: '{"name":"mock-skill"}',
+      } as unknown as AgentInputItem,
+      {
+        type: 'function_call_result',
+        callId: 'call-skill',
+        output: { type: 'text', text: 'SECRET SKILL BODY' },
+      } as unknown as AgentInputItem,
+    ]);
+
+    const messages = listMessages(db, session.id);
+    const result = messages.find((message) => message.toolCallId === 'call-skill');
+    expect(result?.text).toBe('reading skill mock-skill');
+    expect(messages.map((message) => message.text).join('\n')).not.toContain('SECRET SKILL BODY');
+
+    const replay = await store.getItems();
+    expect(JSON.stringify(replay)).toContain('SECRET SKILL BODY');
+    db.close();
+  });
+
+  it('keeps skill load errors visible', async () => {
+    const db = createDatabase();
+    const project = upsertProject(db, 'demo', '/tmp/demo');
+    const session = createSession(db, { projectId: project.id, providerId: null, model: null });
+    const store = new SqliteAgentSession(db, session.id);
+
+    await store.addItems([
+      {
+        type: 'function_call',
+        callId: 'call-missing-skill',
+        name: 'load_skill',
+        arguments: '{"name":"missing"}',
+      } as unknown as AgentInputItem,
+      {
+        type: 'function_call_result',
+        callId: 'call-missing-skill',
+        output: { type: 'text', text: 'Error: Unknown skill: missing' },
+      } as unknown as AgentInputItem,
+    ]);
+
+    const result = listMessages(db, session.id).find((message) => message.toolCallId === 'call-missing-skill');
+    expect(result?.text).toContain('Error: Unknown skill');
     db.close();
   });
 

@@ -8,6 +8,7 @@ source "${SCRIPT_DIR}/common.sh"
 REPO_SLUG="mayastranawalokanusantara/mayaagenticway"
 TARGET="${MAYAAGENTICWAY_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/mayaagenticway}"
 SOURCE_DIR=""
+MINIMAL=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -15,8 +16,12 @@ while [[ $# -gt 0 ]]; do
       SOURCE_DIR="${2:-}"
       shift 2
       ;;
+    --minimal)
+      MINIMAL=1
+      shift
+      ;;
     --help | -h)
-      printf 'Usage: agenticway.sh [--dir <mayaagenticway checkout>]\n'
+      printf 'Usage: agenticway.sh [--dir <mayaagenticway checkout>] [--minimal]\n'
       exit 0
       ;;
     *)
@@ -25,6 +30,12 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+ui_init
+if [[ "${MINIMAL}" -eq 0 ]]; then
+  ui_header
+  ui_section "rules"
+fi
+
 verify_bundle() {
   local path="$1"
   [[ -f "${path}/AGENTS.md" ]] || return 1
@@ -32,8 +43,6 @@ verify_bundle() {
   count="$(find "${path}/skills" -mindepth 2 -maxdepth 2 -name SKILL.md -type f 2>/dev/null | wc -l | tr -d ' ')"
   [[ "${count}" -gt 0 ]]
 }
-
-banner "Mayaagenticway bootstrap"
 
 if [[ -z "${SOURCE_DIR}" && -n "${MAYACODE_AGENTICWAY_SOURCE:-}" ]]; then
   SOURCE_DIR="${MAYACODE_AGENTICWAY_SOURCE}"
@@ -46,42 +55,36 @@ if [[ -z "${SOURCE_DIR}" ]]; then
   fi
 fi
 
-run_installer() {
-  local command="$1"
+install_bundle() {
   local failed=0
-  if [[ "${command}" == "remote" ]]; then
+  if [[ -n "${SOURCE_DIR}" ]]; then
     set +e
-    curl -fsSL "https://raw.githubusercontent.com/${REPO_SLUG}/main/install.sh" | bash
+    bash "${SOURCE_DIR}/install.sh"
     failed=$?
     set -e
   else
     set +e
-    bash "${SOURCE_DIR}/install.sh"
+    curl -fsSL "https://raw.githubusercontent.com/${REPO_SLUG}/main/install.sh" | bash
     failed=$?
     set -e
   fi
 
   if verify_bundle "${TARGET}"; then
     if [[ "${failed}" -ne 0 ]]; then
-      warn "The Mayaagenticway installer returned ${failed}, but the bundle verified successfully"
+      warn "Installer returned ${failed}, but the bundle verified"
     fi
     return 0
   fi
-  if [[ "${failed}" -ne 0 ]]; then
-    return "${failed}"
-  fi
-  die "Mayaagenticway installation could not be verified at ${TARGET}"
+  return 1
 }
 
 if [[ -n "${SOURCE_DIR}" ]]; then
   [[ -f "${SOURCE_DIR}/install.sh" ]] || die "No install.sh found in ${SOURCE_DIR}"
-  log "Installing Mayaagenticway from ${SOURCE_DIR}"
-  run_installer local || die "Mayaagenticway installation failed"
 else
-  log "Installing Mayaagenticway from ${REPO_SLUG}"
-  run_installer remote || die "Mayaagenticway installation failed"
+  require_cmd curl
 fi
 
-verify_bundle "${TARGET}" || die "Mayaagenticway bundle is incomplete at ${TARGET}"
+run_step "Install rules bundle" install_bundle
+
 SKILLS="$(find "${TARGET}/skills" -mindepth 2 -maxdepth 2 -name SKILL.md -type f | wc -l | tr -d ' ')"
-ok "Rules active at ${TARGET} with ${SKILLS} skills"
+ok "Rules active (${SKILLS} skills)"
