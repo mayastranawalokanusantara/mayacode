@@ -1,13 +1,13 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-12-13T05:04:22Z
+Generated at: 2026-12-13T05:13:35Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: 0d048a7
+Commit: 04a430a
 Version: 0.4.0
 Files: 186
-Total bytes: 685860
+Total bytes: 685915
 Regenerate: bash scripts/sh/generate-listing.sh
 ================================================================================
 
@@ -784,9 +784,10 @@ FILE: build/icon.svg
     d="M512 800L210 240H814L512 800Z"
     fill="none"
     stroke="#111111"
-    stroke-width="72"
-    stroke-linejoin="round"
-    stroke-linecap="round"
+    stroke-width="96"
+    stroke-linejoin="miter"
+    stroke-linecap="butt"
+    stroke-miterlimit="10"
   />
 </svg>
 
@@ -11574,9 +11575,10 @@ export function Logo({ size = 20, className }: LogoProps): React.JSX.Element {
         d="M32 54L8 10H56L32 54Z"
         fill="none"
         stroke="var(--logo-ink)"
-        strokeWidth="4.8"
-        strokeLinejoin="round"
-        strokeLinecap="round"
+        strokeWidth="6.4"
+        strokeLinejoin="miter"
+        strokeLinecap="butt"
+        strokeMiterlimit="10"
       />
     </svg>
   );

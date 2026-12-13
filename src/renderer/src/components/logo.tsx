@@ -27,9 +27,10 @@ export function Logo({ size = 20, className }: LogoProps): React.JSX.Element {
         d="M32 54L8 10H56L32 54Z"
         fill="none"
         stroke="var(--logo-ink)"
-        strokeWidth="4.8"
-        strokeLinejoin="round"
-        strokeLinecap="round"
+        strokeWidth="6.4"
+        strokeLinejoin="miter"
+        strokeLinecap="butt"
+        strokeMiterlimit="10"
       />
     </svg>
   );

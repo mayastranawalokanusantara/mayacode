@@ -4,8 +4,9 @@
     d="M512 800L210 240H814L512 800Z"
     fill="none"
     stroke="#111111"
-    stroke-width="72"
-    stroke-linejoin="round"
-    stroke-linecap="round"
+    stroke-width="96"
+    stroke-linejoin="miter"
+    stroke-linecap="butt"
+    stroke-miterlimit="10"
   />
 </svg>
