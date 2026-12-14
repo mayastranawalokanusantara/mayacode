@@ -190,7 +190,8 @@ Only one active run per session is allowed. A second send while streaming is rej
 
 Plan state:
 
-- The system prompt asks the agent to call `update_plan` before multi-step work and after each verified step.
+- The system prompt asks the agent to classify the request as work or discussion. Every work request must call `update_plan` before any other tool, with no size exception. Pure discussion answers directly without a plan.
+- The runtime tracks a per-run plan flag. `write_file`, `apply_patch`, `run_command`, `git_commit`, and `save_attachment` return a plan-required error until `update_plan` runs. Read-only inspection tools remain available.
 - `update_plan` accepts 1 to 12 short steps and at most one `in_progress` step.
 - The runtime persists the plan per session and emits `plan_updated` so the interface updates immediately.
 - `update_plan` calls never render as tool rows. The plan block is the only visible surface.

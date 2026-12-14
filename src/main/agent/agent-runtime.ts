@@ -240,6 +240,7 @@ export class AgentRuntime {
     const client = createProviderClient(provider, apiKey, session.id);
     const modelProvider = new OpenAIProvider({ openAIClient: client, useResponses: false });
     const runner = new Runner({ modelProvider, modelSettings: { temperature: 0.2 } });
+    let planCreated = false;
     const tools = buildAgentTools({
       projectRoot: project.path,
       projectLabel: project.name,
@@ -257,10 +258,12 @@ export class AgentRuntime {
         };
       },
       setPlan: (plan: AgentPlan) => {
+        planCreated = true;
         savePlan(this.db, session.id, plan);
         const message = upsertPlanMessage(this.db, session.id, runId, plan);
         this.emit({ runId, sessionId: session.id, type: 'plan_updated', plan, message });
       },
+      hasPlan: () => planCreated,
       emitTerminalOutput: (toolId, stream, chunk) => {
         this.emit({ runId, sessionId: session.id, type: 'terminal_output', toolId, stream, chunk });
       },

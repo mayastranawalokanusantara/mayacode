@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { gitCommit, gitDiff, gitLog, gitStatus } from '../projects/git.service';
 import { resolveReadPath } from '../projects/path-guard';
 import type { ApprovalBridge } from './approval-bridge';
+import { planRequired } from './plan-guard';
 
 const MAX_TOOL_CHARS = 100_000;
 
@@ -15,6 +16,7 @@ export type GitToolContext = {
   projectRoot: string;
   runId: string;
   approvals: ApprovalBridge;
+  hasPlan: () => boolean;
 };
 
 export function buildGitTools(context: GitToolContext): ReturnType<typeof tool>[] {
@@ -62,6 +64,10 @@ export function buildGitTools(context: GitToolContext): ReturnType<typeof tool>[
       files: z.array(z.string().max(400)).max(50).optional(),
     }),
     execute: async ({ message, files }) => {
+      const guard = planRequired(context.hasPlan(), 'git_commit');
+      if (guard) {
+        return guard;
+      }
       const cleanMessage = message.trim();
       if (cleanMessage.length === 0) {
         return 'Error: commit message cannot be empty';

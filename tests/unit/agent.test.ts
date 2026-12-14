@@ -262,5 +262,8 @@ describe('agenticway loader', () => {
     expect(instructions).toContain('Project specific rule.');
     expect(instructions).toContain('alpha: Alpha skill for testing.');
     expect(instructions).toContain('File open in viewer: src/index.ts');
+    expect(instructions).toContain('Every work request must start by calling `update_plan`');
+    expect(instructions).toContain('Discussion: the user only wants an explanation');
+    expect(instructions).toContain('There is no size exception');
   });
 });

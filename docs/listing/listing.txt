@@ -1,13 +1,13 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-12-14T00:15:27Z
+Generated at: 2026-12-14T00:57:56Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: 226228d
+Commit: bdd5803
 Version: 0.4.0
-Files: 195
-Total bytes: 776382
+Files: 197
+Total bytes: 788565
 Regenerate: bash scripts/sh/generate-listing.sh
 ================================================================================
 
@@ -44,175 +44,177 @@ TABLE OF CONTENTS
 024. scripts/sh/install.sh
 025. scripts/sh/sudo.sh
 026. scripts/sh/uninstall.sh
-027. src/main/agent/agent-runtime.ts
-028. src/main/agent/agent-tools.ts
-029. src/main/agent/agenticway-loader.ts
-030. src/main/agent/agenticway-service.ts
-031. src/main/agent/approval-bridge.ts
-032. src/main/agent/compaction.service.ts
-033. src/main/agent/git-tools.ts
-034. src/main/agent/instructions.ts
-035. src/main/agent/reconnect-policy.ts
-036. src/main/agent/sqlite-session.ts
-037. src/main/app-version.ts
-038. src/main/attachments/service.ts
-039. src/main/db/database.ts
-040. src/main/db/migrations.ts
-041. src/main/db/repositories/messages.repository.ts
-042. src/main/db/repositories/plans.repository.ts
-043. src/main/db/repositories/projects.repository.ts
-044. src/main/db/repositories/provider-models.repository.ts
-045. src/main/db/repositories/providers.repository.ts
-046. src/main/db/repositories/sessions.repository.ts
-047. src/main/db/repositories/settings.repository.ts
-048. src/main/errors.ts
-049. src/main/index.ts
-050. src/main/ipc/attachments.ipc.ts
-051. src/main/ipc/chat.ipc.ts
-052. src/main/ipc/files.ipc.ts
-053. src/main/ipc/platform.ipc.ts
-054. src/main/ipc/projects.ipc.ts
-055. src/main/ipc/providers.ipc.ts
-056. src/main/ipc/result.ts
-057. src/main/ipc/sessions.ipc.ts
-058. src/main/ipc/settings.ipc.ts
-059. src/main/ipc/system.ipc.ts
-060. src/main/logging/logger.ts
-061. src/main/paths.ts
-062. src/main/platform/auth-flow.ts
-063. src/main/platform/auth-pkce.ts
-064. src/main/platform/platform-client.ts
-065. src/main/platform/platform-service.ts
-066. src/main/platform/platform-store.ts
-067. src/main/platform/platform-url.ts
-068. src/main/platform/premium-archive.ts
-069. src/main/platform/premium-store.ts
-070. src/main/preview/preview-policy.ts
-071. src/main/preview/preview.service.ts
-072. src/main/preview/static-server.ts
-073. src/main/projects/diff.service.ts
-074. src/main/projects/file.service.ts
-075. src/main/projects/git.service.ts
-076. src/main/projects/patch.service.ts
-077. src/main/projects/path-guard.ts
-078. src/main/projects/project.service.ts
-079. src/main/projects/session.service.ts
-080. src/main/projects/symbol.service.ts
-081. src/main/providers/client.factory.ts
-082. src/main/providers/key-mask.ts
-083. src/main/providers/key-vault.ts
-084. src/main/providers/model-catalog.service.ts
-085. src/main/providers/model-parser.ts
-086. src/main/providers/provider.service.ts
-087. src/main/settings/settings.service.ts
-088. src/main/terminal/command-policy.ts
-089. src/main/terminal/shell-adapter.ts
-090. src/main/terminal/terminal-runner.ts
-091. src/main/windows/main-window.ts
-092. src/preload/index.ts
-093. src/shared/constants/diff.ts
-094. src/shared/contracts/bridge.ts
-095. src/shared/contracts/chat.contract.ts
-096. src/shared/contracts/common.contract.ts
-097. src/shared/contracts/ipc-channels.ts
-098. src/shared/contracts/platform.contract.ts
-099. src/shared/contracts/project.contract.ts
-100. src/shared/contracts/provider.contract.ts
-101. src/shared/lib/file-kind.ts
-102. src/renderer/index.html
-103. src/renderer/src/app/App.tsx
-104. src/renderer/src/app/use-bootstrap.ts
-105. src/renderer/src/components/confirm-dialog.tsx
-106. src/renderer/src/components/logo.tsx
-107. src/renderer/src/components/title-bar.tsx
-108. src/renderer/src/components/toasts.tsx
-109. src/renderer/src/components/window-controls.tsx
-110. src/renderer/src/env.d.ts
-111. src/renderer/src/features/approvals/approval-dialog.tsx
-112. src/renderer/src/features/chat/chat-header.tsx
-113. src/renderer/src/features/chat/chat-panel.tsx
-114. src/renderer/src/features/chat/compaction-card.tsx
-115. src/renderer/src/features/chat/composer.tsx
-116. src/renderer/src/features/chat/context-bar.tsx
-117. src/renderer/src/features/chat/diff-view.tsx
-118. src/renderer/src/features/chat/markdown.tsx
-119. src/renderer/src/features/chat/message-list.tsx
-120. src/renderer/src/features/chat/model-picker.tsx
-121. src/renderer/src/features/chat/plan-block.tsx
-122. src/renderer/src/features/chat/reconnect-notice.tsx
-123. src/renderer/src/features/chat/tool-row.tsx
-124. src/renderer/src/features/explorer/explorer-panel.tsx
-125. src/renderer/src/features/explorer/file-icon.tsx
-126. src/renderer/src/features/explorer/file-tree.tsx
-127. src/renderer/src/features/providers/provider-form.tsx
-128. src/renderer/src/features/providers/providers-panel.tsx
-129. src/renderer/src/features/sessions/session-list.tsx
-130. src/renderer/src/features/settings/about-panel.tsx
-131. src/renderer/src/features/settings/appearance-panel.tsx
-132. src/renderer/src/features/settings/rules-panel.tsx
-133. src/renderer/src/features/settings/safety-panel.tsx
-134. src/renderer/src/features/settings/settings-modal.tsx
-135. src/renderer/src/features/skills/free-bundle-card.tsx
-136. src/renderer/src/features/skills/platform-login-panel.tsx
-137. src/renderer/src/features/skills/platform-skill-card.tsx
-138. src/renderer/src/features/skills/pricing-mascot.tsx
-139. src/renderer/src/features/skills/skills-screen.tsx
-140. src/renderer/src/features/viewer/docx-viewer.tsx
-141. src/renderer/src/features/viewer/markdown-viewer.tsx
-142. src/renderer/src/features/viewer/media-viewer.tsx
-143. src/renderer/src/features/viewer/monaco-setup.ts
-144. src/renderer/src/features/viewer/pdf-viewer.tsx
-145. src/renderer/src/features/viewer/pptx-viewer.tsx
-146. src/renderer/src/features/viewer/pptx/parse.ts
-147. src/renderer/src/features/viewer/source-viewer.tsx
-148. src/renderer/src/features/viewer/spreadsheet-viewer.tsx
-149. src/renderer/src/features/viewer/viewer-pane.tsx
-150. src/renderer/src/features/viewer/viewer-paywall.tsx
-151. src/renderer/src/features/viewer/viewer-shell.tsx
-152. src/renderer/src/features/welcome/welcome-screen.tsx
-153. src/renderer/src/features/workspace/rail-resizer.tsx
-154. src/renderer/src/features/workspace/sidebar.tsx
-155. src/renderer/src/features/workspace/use-chat-rail-width.ts
-156. src/renderer/src/features/workspace/workspace-screen.tsx
-157. src/renderer/src/lib/attachments.ts
-158. src/renderer/src/lib/bridge.ts
-159. src/renderer/src/lib/format.ts
-160. src/renderer/src/lib/images.ts
-161. src/renderer/src/main.tsx
-162. src/renderer/src/stores/actions/bootstrap.ts
-163. src/renderer/src/stores/actions/chat.ts
-164. src/renderer/src/stores/actions/files.ts
-165. src/renderer/src/stores/actions/platform.ts
-166. src/renderer/src/stores/actions/projects.ts
-167. src/renderer/src/stores/actions/providers.ts
-168. src/renderer/src/stores/actions/sessions.ts
-169. src/renderer/src/stores/actions/ui.ts
-170. src/renderer/src/stores/initial.ts
-171. src/renderer/src/stores/store.ts
-172. src/renderer/src/stores/types.ts
-173. src/renderer/src/styles/globals.css
-174. tests/e2e/env.d.ts
-175. tests/e2e/fake-platform.ts
-176. tests/e2e/helpers.ts
-177. tests/e2e/mock-provider.ts
-178. tests/e2e/platform.spec.ts
-179. tests/e2e/workspace.spec.ts
-180. tests/unit/agent.test.ts
-181. tests/unit/attachments.test.ts
-182. tests/unit/command-policy.test.ts
-183. tests/unit/db.test.ts
-184. tests/unit/diff.test.ts
-185. tests/unit/files.test.ts
-186. tests/unit/git.test.ts
-187. tests/unit/patch.test.ts
-188. tests/unit/platform-client.test.ts
-189. tests/unit/platform.test.ts
-190. tests/unit/preview-policy.test.ts
-191. tests/unit/providers.test.ts
-192. tests/unit/reconnect-policy.test.ts
-193. tests/unit/settings.test.ts
-194. tests/unit/symbols.test.ts
-195. tests/unit/terminal.test.ts
+027. src/main/agent/plan-guard.ts
+028. src/main/agent/agent-runtime.ts
+029. src/main/agent/agent-tools.ts
+030. src/main/agent/agenticway-loader.ts
+031. src/main/agent/agenticway-service.ts
+032. src/main/agent/approval-bridge.ts
+033. src/main/agent/compaction.service.ts
+034. src/main/agent/git-tools.ts
+035. src/main/agent/instructions.ts
+036. src/main/agent/reconnect-policy.ts
+037. src/main/agent/sqlite-session.ts
+038. src/main/app-version.ts
+039. src/main/attachments/service.ts
+040. src/main/db/database.ts
+041. src/main/db/migrations.ts
+042. src/main/db/repositories/messages.repository.ts
+043. src/main/db/repositories/plans.repository.ts
+044. src/main/db/repositories/projects.repository.ts
+045. src/main/db/repositories/provider-models.repository.ts
+046. src/main/db/repositories/providers.repository.ts
+047. src/main/db/repositories/sessions.repository.ts
+048. src/main/db/repositories/settings.repository.ts
+049. src/main/errors.ts
+050. src/main/index.ts
+051. src/main/ipc/attachments.ipc.ts
+052. src/main/ipc/chat.ipc.ts
+053. src/main/ipc/files.ipc.ts
+054. src/main/ipc/platform.ipc.ts
+055. src/main/ipc/projects.ipc.ts
+056. src/main/ipc/providers.ipc.ts
+057. src/main/ipc/result.ts
+058. src/main/ipc/sessions.ipc.ts
+059. src/main/ipc/settings.ipc.ts
+060. src/main/ipc/system.ipc.ts
+061. src/main/logging/logger.ts
+062. src/main/paths.ts
+063. src/main/platform/auth-flow.ts
+064. src/main/platform/auth-pkce.ts
+065. src/main/platform/platform-client.ts
+066. src/main/platform/platform-service.ts
+067. src/main/platform/platform-store.ts
+068. src/main/platform/platform-url.ts
+069. src/main/platform/premium-archive.ts
+070. src/main/platform/premium-store.ts
+071. src/main/preview/preview-policy.ts
+072. src/main/preview/preview.service.ts
+073. src/main/preview/static-server.ts
+074. src/main/projects/diff.service.ts
+075. src/main/projects/file.service.ts
+076. src/main/projects/git.service.ts
+077. src/main/projects/patch.service.ts
+078. src/main/projects/path-guard.ts
+079. src/main/projects/project.service.ts
+080. src/main/projects/session.service.ts
+081. src/main/projects/symbol.service.ts
+082. src/main/providers/client.factory.ts
+083. src/main/providers/key-mask.ts
+084. src/main/providers/key-vault.ts
+085. src/main/providers/model-catalog.service.ts
+086. src/main/providers/model-parser.ts
+087. src/main/providers/provider.service.ts
+088. src/main/settings/settings.service.ts
+089. src/main/terminal/command-policy.ts
+090. src/main/terminal/shell-adapter.ts
+091. src/main/terminal/terminal-runner.ts
+092. src/main/windows/main-window.ts
+093. src/preload/index.ts
+094. src/shared/constants/diff.ts
+095. src/shared/contracts/bridge.ts
+096. src/shared/contracts/chat.contract.ts
+097. src/shared/contracts/common.contract.ts
+098. src/shared/contracts/ipc-channels.ts
+099. src/shared/contracts/platform.contract.ts
+100. src/shared/contracts/project.contract.ts
+101. src/shared/contracts/provider.contract.ts
+102. src/shared/lib/file-kind.ts
+103. src/renderer/index.html
+104. src/renderer/src/app/App.tsx
+105. src/renderer/src/app/use-bootstrap.ts
+106. src/renderer/src/components/confirm-dialog.tsx
+107. src/renderer/src/components/logo.tsx
+108. src/renderer/src/components/title-bar.tsx
+109. src/renderer/src/components/toasts.tsx
+110. src/renderer/src/components/window-controls.tsx
+111. src/renderer/src/env.d.ts
+112. src/renderer/src/features/approvals/approval-dialog.tsx
+113. src/renderer/src/features/chat/chat-header.tsx
+114. src/renderer/src/features/chat/chat-panel.tsx
+115. src/renderer/src/features/chat/compaction-card.tsx
+116. src/renderer/src/features/chat/composer.tsx
+117. src/renderer/src/features/chat/context-bar.tsx
+118. src/renderer/src/features/chat/diff-view.tsx
+119. src/renderer/src/features/chat/markdown.tsx
+120. src/renderer/src/features/chat/message-list.tsx
+121. src/renderer/src/features/chat/model-picker.tsx
+122. src/renderer/src/features/chat/plan-block.tsx
+123. src/renderer/src/features/chat/reconnect-notice.tsx
+124. src/renderer/src/features/chat/tool-row.tsx
+125. src/renderer/src/features/explorer/explorer-panel.tsx
+126. src/renderer/src/features/explorer/file-icon.tsx
+127. src/renderer/src/features/explorer/file-tree.tsx
+128. src/renderer/src/features/providers/provider-form.tsx
+129. src/renderer/src/features/providers/providers-panel.tsx
+130. src/renderer/src/features/sessions/session-list.tsx
+131. src/renderer/src/features/settings/about-panel.tsx
+132. src/renderer/src/features/settings/appearance-panel.tsx
+133. src/renderer/src/features/settings/rules-panel.tsx
+134. src/renderer/src/features/settings/safety-panel.tsx
+135. src/renderer/src/features/settings/settings-modal.tsx
+136. src/renderer/src/features/skills/free-bundle-card.tsx
+137. src/renderer/src/features/skills/platform-login-panel.tsx
+138. src/renderer/src/features/skills/platform-skill-card.tsx
+139. src/renderer/src/features/skills/pricing-mascot.tsx
+140. src/renderer/src/features/skills/skills-screen.tsx
+141. src/renderer/src/features/viewer/docx-viewer.tsx
+142. src/renderer/src/features/viewer/markdown-viewer.tsx
+143. src/renderer/src/features/viewer/media-viewer.tsx
+144. src/renderer/src/features/viewer/monaco-setup.ts
+145. src/renderer/src/features/viewer/pdf-viewer.tsx
+146. src/renderer/src/features/viewer/pptx-viewer.tsx
+147. src/renderer/src/features/viewer/pptx/parse.ts
+148. src/renderer/src/features/viewer/source-viewer.tsx
+149. src/renderer/src/features/viewer/spreadsheet-viewer.tsx
+150. src/renderer/src/features/viewer/viewer-pane.tsx
+151. src/renderer/src/features/viewer/viewer-paywall.tsx
+152. src/renderer/src/features/viewer/viewer-shell.tsx
+153. src/renderer/src/features/welcome/welcome-screen.tsx
+154. src/renderer/src/features/workspace/rail-resizer.tsx
+155. src/renderer/src/features/workspace/sidebar.tsx
+156. src/renderer/src/features/workspace/use-chat-rail-width.ts
+157. src/renderer/src/features/workspace/workspace-screen.tsx
+158. src/renderer/src/lib/attachments.ts
+159. src/renderer/src/lib/bridge.ts
+160. src/renderer/src/lib/format.ts
+161. src/renderer/src/lib/images.ts
+162. src/renderer/src/main.tsx
+163. src/renderer/src/stores/actions/bootstrap.ts
+164. src/renderer/src/stores/actions/chat.ts
+165. src/renderer/src/stores/actions/files.ts
+166. src/renderer/src/stores/actions/platform.ts
+167. src/renderer/src/stores/actions/projects.ts
+168. src/renderer/src/stores/actions/providers.ts
+169. src/renderer/src/stores/actions/sessions.ts
+170. src/renderer/src/stores/actions/ui.ts
+171. src/renderer/src/stores/initial.ts
+172. src/renderer/src/stores/store.ts
+173. src/renderer/src/stores/types.ts
+174. src/renderer/src/styles/globals.css
+175. tests/unit/plan-guard.test.ts
+176. tests/e2e/env.d.ts
+177. tests/e2e/fake-platform.ts
+178. tests/e2e/helpers.ts
+179. tests/e2e/mock-provider.ts
+180. tests/e2e/platform.spec.ts
+181. tests/e2e/workspace.spec.ts
+182. tests/unit/agent.test.ts
+183. tests/unit/attachments.test.ts
+184. tests/unit/command-policy.test.ts
+185. tests/unit/db.test.ts
+186. tests/unit/diff.test.ts
+187. tests/unit/files.test.ts
+188. tests/unit/git.test.ts
+189. tests/unit/patch.test.ts
+190. tests/unit/platform-client.test.ts
+191. tests/unit/platform.test.ts
+192. tests/unit/preview-policy.test.ts
+193. tests/unit/providers.test.ts
+194. tests/unit/reconnect-policy.test.ts
+195. tests/unit/settings.test.ts
+196. tests/unit/symbols.test.ts
+197. tests/unit/terminal.test.ts
 ================================================================================
 
 ================================================================================
@@ -246,7 +248,8 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Read source with Monaco in a dedicated viewer without leaving the conversation.
 - Open Markdown files and switch between source and a rendered result view with one button.
 - Chat with streaming output, tool activity rows, Markdown rendering, clipboard image paste, file picker, and drag and drop attachments.
-- The agent keeps a plan card inside the response for multi-step work, with completed checks, an active step, pending circles, and a live progress bar. Tool actions nest under the card in a framed tree that is expanded by default, and the plan header stays pinned while that activity scrolls.
+- The agent treats every work request as plan-first, with a visible plan card, completed checks, an active step, pending circles, and a live progress bar. Pure discussion skips the plan. A runtime guard blocks work tools until the current run has a plan.
+- Tool actions nest under the plan in a framed tree that is expanded by default, and the plan header stays pinned while that activity scrolls.
 - Assistant text and tool activity render in timestamp order, so work and explanation interleave instead of stacking into one activity block.
 - Stopping a run keeps the partial answer and finished tool work in place, then adds an `Interrupted at` marker with the stop time.
 - Streamed text is batched to animation frames, Markdown and tool rows are memoized, and chat plus preview keep stable scrollbar gutters.
@@ -260,7 +263,7 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Bring your own key for OpenCode Go, DeepSeek, OpenAI, or any OpenAI compatible endpoint.
 - Discover models at runtime from the provider model list.
 - Keep projects, sessions, messages, providers, and preferences in SQLite.
-- Switch between monochrome light and dark themes with one coordinated color transition across surfaces, borders, text, and icons.
+- Switch between monochrome light and dark themes with one coordinated whole-page crossfade.
 - Approve agent file writes explicitly, or enable Always Allow for file changes and terminal commands. Settings > Safety applies the change immediately, with one master switch for every action or granular toggles.
 - Load Mayaagenticway rules and skills without vendoring them into this repository.
 - Sign in with Google through Mayacode Platform and browse premium skills with monthly prices.
@@ -845,9 +848,10 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - Stopping a run keeps the partial answer and completed tool work in history, then adds an `Interrupted at` marker with the stop timestamp. Restored sessions keep the marker and the partial work.
 - Transient provider connection errors, timeouts, rate limits, and 5xx responses now reconnect automatically with exponential backoff for up to 60 minutes. Partial output stays visible during the wait, and the run only fails when the window expires.
 - Spinners now rotate over 2.2 seconds and the streaming caret pulses over 3.2 seconds instead of using the default fast animations.
-- Dark and light theme changes now animate together with one 300 ms color transition for backgrounds, borders, text, icons, shadows, and outlines. Startup applies the saved theme without an animation, and reduced motion disables the transition.
+- Dark and light theme changes now use one whole-page view transition crossfade. The theme attribute and React theme state change together inside the transition, the preference is saved after the crossfade finishes, startup applies the saved theme without a transition, and reduced motion skips it.
 - The right rail chat is now resizable from 440 px up to half the app window. The divider supports pointer drag, arrow keys, Home, End, and double click reset, and the chosen width persists across reloads.
 - The plan explanation now starts at the progress bar edge and spans the full card width, so it no longer reads like a checklist row without a check.
+- Plan-first behavior is now consistent. The prompt classifies every request as work or discussion, requires a plan at the start of every work request with no size exception, and the runtime blocks write, patch, command, commit, and attachment-copy tools until update_plan runs for the current run.
 - The center pane now routes text to Monaco and non-code files to a dedicated viewer.
 - Code and text viewing stay free. Non-code viewers and document attachments require the workspace pack. Image paste for coding context stays free.
 - Content Security Policy allows local blob media while keeping scripts self-only.
@@ -1706,7 +1710,8 @@ Only one active run per session is allowed. A second send while streaming is rej
 
 Plan state:
 
-- The system prompt asks the agent to call `update_plan` before multi-step work and after each verified step.
+- The system prompt asks the agent to classify the request as work or discussion. Every work request must call `update_plan` before any other tool, with no size exception. Pure discussion answers directly without a plan.
+- The runtime tracks a per-run plan flag. `write_file`, `apply_patch`, `run_command`, `git_commit`, and `save_attachment` return a plan-required error until `update_plan` runs. Read-only inspection tools remain available.
 - `update_plan` accepts 1 to 12 short steps and at most one `in_progress` step.
 - The runtime persists the plan per session and emits `plan_updated` so the interface updates immediately.
 - `update_plan` calls never render as tool rows. The plan block is the only visible surface.
@@ -2145,7 +2150,7 @@ Shown when no project is open or when the user chooses to switch.
 - The composer supports screen reader announcements for streaming completion.
 - Reduced motion preference disables layout transitions and animations.
 - Spinners rotate over 2.2 seconds. The streaming caret pulses over 3.2 seconds.
-- Theme changes add a temporary `theme-transition` class for one 300 ms color transition across background, border, text, fill, stroke, shadow, outline, and caret colors. Startup applies the saved theme without animating, rapid toggles restart the timer, and reduced motion disables the whole transition.
+- Theme changes use `document.startViewTransition` for one 220 ms whole-page crossfade. The theme attribute and React theme state update inside the transition callback, the preference is persisted after the crossfade, and a `data-theme-transition` marker is present while it runs. Startup applies the saved theme without a transition, reduced motion skips the crossfade, and a newer theme change safely supersedes the active transition.
 - Dialogs use `role="dialog"`, `aria-modal="true"`, and a labelled title.
 
 ## 12. Visual evidence matrix
@@ -3502,6 +3507,16 @@ else
 fi
 
 ================================================================================
+FILE: src/main/agent/plan-guard.ts
+--------------------------------------------------------------------------------
+export function planRequired(hasPlan: boolean, tool: string): string | null {
+  if (hasPlan) {
+    return null;
+  }
+  return `Error: create a plan with update_plan before using ${tool}. This is a work request and the plan must exist before any work tool runs.`;
+}
+
+================================================================================
 FILE: src/main/agent/agent-runtime.ts
 --------------------------------------------------------------------------------
 import { randomUUID } from 'node:crypto';
@@ -3746,6 +3761,7 @@ export class AgentRuntime {
     const client = createProviderClient(provider, apiKey, session.id);
     const modelProvider = new OpenAIProvider({ openAIClient: client, useResponses: false });
     const runner = new Runner({ modelProvider, modelSettings: { temperature: 0.2 } });
+    let planCreated = false;
     const tools = buildAgentTools({
       projectRoot: project.path,
       projectLabel: project.name,
@@ -3763,10 +3779,12 @@ export class AgentRuntime {
         };
       },
       setPlan: (plan: AgentPlan) => {
+        planCreated = true;
         savePlan(this.db, session.id, plan);
         const message = upsertPlanMessage(this.db, session.id, runId, plan);
         this.emit({ runId, sessionId: session.id, type: 'plan_updated', plan, message });
       },
+      hasPlan: () => planCreated,
       emitTerminalOutput: (toolId, stream, chunk) => {
         this.emit({ runId, sessionId: session.id, type: 'terminal_output', toolId, stream, chunk });
       },
@@ -4153,6 +4171,7 @@ import { buildGitTools } from './git-tools';
 import { attachmentFilePath, copyAttachmentToProject } from '../attachments/service';
 import type { AgentPlan, FileAttachment } from '@shared/contracts/chat.contract';
 import type { ApprovalBridge } from './approval-bridge';
+import { planRequired } from './plan-guard';
 
 const MAX_TOOL_CHARS = 100_000;
 const MAX_READ_LINES = 400;
@@ -4176,6 +4195,7 @@ export type ToolContext = {
   trustedCommands: string[];
   approvalPreferences: () => { fileChanges: boolean; commands: boolean };
   setPlan: (plan: AgentPlan) => void;
+  hasPlan: () => boolean;
   emitTerminalOutput?: (toolId: string, stream: TerminalStream, chunk: string) => void;
   emitPreviewImage?: (toolId: string, dataUrl: string) => void;
 };
@@ -4280,6 +4300,10 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
       content: z.string().max(400_000),
     }),
     execute: async ({ path, content }) => {
+      const guard = planRequired(context.hasPlan(), 'write_file');
+      if (guard) {
+        return guard;
+      }
       try {
         const previous = await readExistingText(context.projectRoot, path);
         const diff = buildUnifiedDiff(previous ?? '', content, path);
@@ -4342,7 +4366,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
   const updatePlan = tool({
     name: 'update_plan',
     description:
-      'Create or update the visible task plan. Use before multi-step work and after each step. Keep 3 to 7 short user-facing steps, with exactly one in_progress. Mark completed only after the step is verified. Skip for simple one-step replies.',
+      'Create the visible plan at the very start of every work request, before any other tool call. Work includes code, files, config, commands, tests, builds, cleanup, deploys, and verification. Skip only for pure discussion or explanation. There is no size exception. Use 3 to 7 short user-facing steps with at most one in_progress. Mark steps completed only after verification.',
     parameters: z.object({
       explanation: z.string().max(400).optional().describe('Optional one-line reason for the current plan.'),
       steps: z
@@ -4428,6 +4452,10 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
       path: z.string().min(1).max(400),
     }),
     execute: async ({ id, path }) => {
+      const guard = planRequired(context.hasPlan(), 'save_attachment');
+      if (guard) {
+        return guard;
+      }
       const attachment = context.attachments.find((item) => item.id === id);
       if (!attachment) {
         return 'Error: attachment not found. Call list_attachments.';
@@ -4472,6 +4500,10 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
         .max(20),
     }),
     execute: async ({ path, edits }) => {
+      const guard = planRequired(context.hasPlan(), 'apply_patch');
+      if (guard) {
+        return guard;
+      }
       try {
         const previous = await readExistingText(context.projectRoot, path);
         if (previous === null) {
@@ -4504,6 +4536,10 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
       timeoutSeconds: z.number().int().min(1).max(300).optional().describe('Timeout in seconds, default 120.'),
     }),
     execute: async ({ command, cwd, timeoutSeconds }, _context, details) => {
+      const guard = planRequired(context.hasPlan(), 'run_command');
+      if (guard) {
+        return guard;
+      }
       const timeout = timeoutSeconds ?? 120;
       let directory = context.projectRoot;
       if (cwd && cwd.trim().length > 0) {
@@ -4578,7 +4614,12 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
     applyPatch,
     runCommand,
     previewPage,
-    ...buildGitTools({ projectRoot: context.projectRoot, runId: context.runId, approvals: context.approvals }),
+    ...buildGitTools({
+      projectRoot: context.projectRoot,
+      runId: context.runId,
+      approvals: context.approvals,
+      hasPlan: context.hasPlan,
+    }),
     updatePlan,
     listAttachments,
     saveAttachment,
@@ -5153,6 +5194,7 @@ import { z } from 'zod';
 import { gitCommit, gitDiff, gitLog, gitStatus } from '../projects/git.service';
 import { resolveReadPath } from '../projects/path-guard';
 import type { ApprovalBridge } from './approval-bridge';
+import { planRequired } from './plan-guard';
 
 const MAX_TOOL_CHARS = 100_000;
 
@@ -5164,6 +5206,7 @@ export type GitToolContext = {
   projectRoot: string;
   runId: string;
   approvals: ApprovalBridge;
+  hasPlan: () => boolean;
 };
 
 export function buildGitTools(context: GitToolContext): ReturnType<typeof tool>[] {
@@ -5211,6 +5254,10 @@ export function buildGitTools(context: GitToolContext): ReturnType<typeof tool>[
       files: z.array(z.string().max(400)).max(50).optional(),
     }),
     execute: async ({ message, files }) => {
+      const guard = planRequired(context.hasPlan(), 'git_commit');
+      if (guard) {
+        return guard;
+      }
       const cleanMessage = message.trim();
       if (cleanMessage.length === 0) {
         return 'Error: commit message cannot be empty';
@@ -5334,10 +5381,13 @@ export async function buildInstructions(
   sections.push(
     [
       '## Plan first',
-      'For any task that needs more than one or two tool calls, call `update_plan` before doing the work.',
+      'Before calling any tool, decide whether the user is asking for work or for discussion.',
+      'Work request: the user wants code, files, configuration, commands, tests, builds, cleanup, deploys, or verification changed or performed. Every work request must start by calling `update_plan` before any other tool. There is no size exception, including one-file fixes and small cleanups.',
+      'Discussion: the user only wants an explanation, opinion, review, or question answered, and you will not change anything. Answer directly without a plan.',
+      'When in doubt, treat the request as work and create the plan.',
       'Use 3 to 7 short, user-facing steps. Exactly one step can be `in_progress` at a time.',
       'Call `update_plan` again when you start a step and when you finish it. Mark a step `completed` only after the result is verified.',
-      'Keep the plan current while you work. Skip the plan for a simple one-step answer or a trivial lookup.',
+      'Before the final answer, update the plan so every finished step is completed and no step remains `in_progress`. If a step could not be finished, say so explicitly.',
     ].join('\n'),
   );
 
@@ -11983,8 +12033,7 @@ export function useBootstrap(): void {
     const mediaListener = (): void => {
       if (useWorkspaceStore.getState().themeMode === 'system') {
         const theme = resolveThemeMode('system');
-        applyTheme(theme);
-        useWorkspaceStore.setState({ theme });
+        void applyTheme(theme, true, () => useWorkspaceStore.setState({ theme }));
       }
     };
     media.addEventListener('change', mediaListener);
@@ -17652,7 +17701,7 @@ export function createBootstrapAction(
           call(window.mayacode.system.agenticway()),
         ]);
         const theme = resolveThemeMode(preferences.theme);
-        applyTheme(theme, false);
+        void applyTheme(theme, false);
         const preferredProvider =
           providers.find((provider) => provider.id === preferences.defaultProviderId) ??
           providers.find((provider) => provider.hasKey) ??
@@ -18594,30 +18643,57 @@ export function createSessionActions(
 ================================================================================
 FILE: src/renderer/src/stores/actions/ui.ts
 --------------------------------------------------------------------------------
+import { flushSync } from 'react-dom';
 import type { ResolvedTheme, ThemeMode } from '@shared/contracts/common.contract';
 import { call, errorMessage } from '../../lib/bridge';
 import type { SettingsTab, StoreGet, StoreSet, WorkspaceActions, WorkspaceState } from '../types';
 
-let themeTransitionTimer: number | undefined;
+let themeTransitionSeq = 0;
+let activeThemeTarget: ResolvedTheme | null = null;
 
-export function applyTheme(theme: ResolvedTheme, animate = true): void {
+function canAnimateTheme(): boolean {
+  return (
+    typeof document.startViewTransition === 'function' &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+export async function applyTheme(
+  theme: ResolvedTheme,
+  animate = true,
+  update?: () => void,
+): Promise<void> {
   const root = document.documentElement;
-  if (root.dataset['theme'] === theme) {
+  if (root.dataset['theme'] === theme || activeThemeTarget === theme) {
+    update?.();
     return;
   }
-  if (!animate) {
-    window.clearTimeout(themeTransitionTimer);
-    root.classList.remove('theme-transition');
+  const apply = (): void => {
+    if (update) {
+      flushSync(update);
+    }
     root.dataset['theme'] = theme;
+  };
+  if (!animate || !canAnimateTheme()) {
+    apply();
     return;
   }
-  root.classList.add('theme-transition');
-  void root.offsetWidth;
-  root.dataset['theme'] = theme;
-  window.clearTimeout(themeTransitionTimer);
-  themeTransitionTimer = window.setTimeout(() => {
-    root.classList.remove('theme-transition');
-  }, 340);
+  const token = ++themeTransitionSeq;
+  activeThemeTarget = theme;
+  root.dataset['themeTransition'] = 'true';
+  try {
+    const transition = document.startViewTransition(() => {
+      apply();
+    });
+    transition.ready.catch(() => undefined);
+    transition.updateCallbackDone.catch(() => undefined);
+    await transition.finished.catch(() => undefined);
+  } finally {
+    if (token === themeTransitionSeq) {
+      activeThemeTarget = null;
+      delete root.dataset['themeTransition'];
+    }
+  }
 }
 
 export function resolveThemeMode(mode: ThemeMode): ResolvedTheme {
@@ -18660,8 +18736,7 @@ export function createUiActions(
 
     setTheme: async (mode) => {
       const theme = resolveThemeMode(mode);
-      applyTheme(theme);
-      set({ themeMode: mode, theme });
+      await applyTheme(theme, true, () => set({ themeMode: mode, theme }));
       try {
         await call(window.mayacode.settings.setTheme(mode));
       } catch (error) {
@@ -18670,8 +18745,10 @@ export function createUiActions(
     },
 
     applyResolvedTheme: (theme) => {
-      applyTheme(theme);
-      set({ theme });
+      if (get().themeMode !== 'system') {
+        return;
+      }
+      void applyTheme(theme, true, () => set({ theme }));
     },
 
     openSettings: (tab?: SettingsTab) => {
@@ -19107,19 +19184,10 @@ FILE: src/renderer/src/styles/globals.css
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .theme-transition,
-  .theme-transition *,
-  .theme-transition *::before,
-  .theme-transition *::after {
-    transition-property: background-color, border-color, color, fill, stroke, box-shadow, outline-color, caret-color !important;
-    transition-duration: 300ms !important;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
-    transition-delay: 0ms !important;
-  }
-
-  .theme-transition::-webkit-scrollbar-thumb,
-  .theme-transition ::-webkit-scrollbar-thumb {
-    transition: background-color 300ms ease !important;
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 220ms;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
 
@@ -19129,6 +19197,11 @@ FILE: src/renderer/src/styles/globals.css
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
   }
 }
 
@@ -19182,6 +19255,26 @@ FILE: src/renderer/src/styles/globals.css
 .markdown-body input[type='checkbox'] {
   accent-color: #111111;
 }
+
+================================================================================
+FILE: tests/unit/plan-guard.test.ts
+--------------------------------------------------------------------------------
+import { describe, expect, it } from 'vitest';
+import { planRequired } from '@main/agent/plan-guard';
+
+describe('plan guard', () => {
+  it('blocks mutating work tools until the run has a plan', () => {
+    const error = planRequired(false, 'write_file');
+    expect(error).toContain('update_plan');
+    expect(error).toContain('write_file');
+    expect(error).toContain('Error:');
+  });
+
+  it('allows work tools after a plan exists', () => {
+    expect(planRequired(true, 'write_file')).toBeNull();
+    expect(planRequired(true, 'run_command')).toBeNull();
+  });
+});
 
 ================================================================================
 FILE: tests/e2e/env.d.ts
@@ -19733,17 +19826,29 @@ export class MockProvider {
         -1,
       );
       const hasToolAfterUser = messages.slice(lastUserIndex + 1).some((message) => message.role === 'tool');
-      const wantsWrite = /write/i.test(userText) && !hasToolAfterUser;
+      const toolResultsAfterUser = messages.slice(lastUserIndex + 1).filter((message) => message.role === 'tool').length;
+      const isWritePrompt = /write/i.test(userText);
       const isCommandPrompt = /command|terminal/i.test(userText);
       const isPreviewPrompt = /preview/i.test(userText);
-      const wantsPreview = isPreviewPrompt && !hasToolAfterUser;
-      const wantsCommand = isCommandPrompt && !hasToolAfterUser;
+      const workSteps = isCommandPrompt
+        ? ['Inspect the request', 'Run the command', 'Check the output']
+        : isPreviewPrompt
+          ? ['Inspect the page', 'Capture the preview', 'Report the result']
+          : ['Inspect the request', 'Write the change', 'Verify the result'];
+      const wantsWorkPlan = (isWritePrompt || isCommandPrompt || isPreviewPrompt) && toolResultsAfterUser === 0;
+      const wantsWorkPlanComplete = (isWritePrompt || isCommandPrompt || isPreviewPrompt) && toolResultsAfterUser === 2;
+      const lastTool = [...messages].reverse().find((message) => message.role === 'tool');
+      const workDenied = lastTool ? /denied/i.test(textOf(lastTool.content)) : false;
+      const wantsWrite = isWritePrompt && toolResultsAfterUser === 1;
+      const wantsPreview = isPreviewPrompt && toolResultsAfterUser === 1;
+      const wantsCommand = isCommandPrompt && toolResultsAfterUser === 1;
       const wantsSkill = /read the mock skill/i.test(userText) && !hasToolAfterUser;
       const wantsPlan = /make a plan/i.test(userText) && !hasToolAfterUser;
-      const toolResultsAfterUser = messages.slice(lastUserIndex + 1).filter((message) => message.role === 'tool').length;
       const wantsPlanUpdate = /make a plan/i.test(userText) && toolResultsAfterUser === 1;
       const wantsPlanRead = /make a plan/i.test(userText) && toolResultsAfterUser === 2;
       const wantsPlanPreview = /make a plan/i.test(userText) && toolResultsAfterUser === 3;
+      const wantsGuardWrite = /fix without a plan/i.test(userText) && toolResultsAfterUser === 0;
+      const wantsGuardPlan = /fix without a plan/i.test(userText) && toolResultsAfterUser === 1;
       const wantsSequence = /show the order/i.test(userText) && !hasToolAfterUser;
       const wantsSlow = /stream slowly/i.test(userText) && !hasToolAfterUser;
       const content = /render markdown/i.test(userText)
@@ -19751,9 +19856,11 @@ export class MockProvider {
         : hasToolResult
           ? /read the mock skill/i.test(userText)
             ? 'Skill applied.'
-            : /make a plan/i.test(userText)
-              ? 'Plan created.'
-              : /show the order/i.test(userText)
+            : /fix without a plan/i.test(userText)
+              ? 'Plan created after guard.'
+              : /make a plan/i.test(userText)
+                ? 'Plan created.'
+                : /show the order/i.test(userText)
                 ? 'After the tool.'
                 : isPreviewPrompt
               ? 'Preview ready.'
@@ -19780,6 +19887,182 @@ export class MockProvider {
         model: 'mock-chat',
         choices: [{ index: 0, delta: { role: 'assistant', content: '' }, finish_reason: null }],
       });
+
+      if (wantsWorkPlan) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_work_plan',
+                    type: 'function',
+                    function: {
+                      name: 'update_plan',
+                      arguments: JSON.stringify({
+                        explanation: 'Plan the work before touching the project.',
+                        steps: workSteps.map((title, index) => ({
+                          title,
+                          status: index === 0 ? 'completed' : index === 1 ? 'in_progress' : 'pending',
+                        })),
+                      }),
+                    },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
+
+      if (wantsWorkPlanComplete) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_work_done',
+                    type: 'function',
+                    function: {
+                      name: 'update_plan',
+                      arguments: JSON.stringify({
+                        explanation: workDenied
+                          ? 'The write was denied, so the remaining steps stay open.'
+                          : 'Work finished and verified.',
+                        steps: workSteps.map((title, index) => ({
+                          title,
+                          status: workDenied
+                            ? index === 0
+                              ? 'completed'
+                              : 'pending'
+                            : 'completed',
+                        })),
+                      }),
+                    },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
+
+      if (wantsGuardWrite) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_guard_write',
+                    type: 'function',
+                    function: {
+                      name: 'write_file',
+                      arguments: JSON.stringify({ path: 'guard.txt', content: 'should not exist' }),
+                    },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
+
+      if (wantsGuardPlan) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_guard_plan',
+                    type: 'function',
+                    function: {
+                      name: 'update_plan',
+                      arguments: JSON.stringify({
+                        explanation: 'The write was blocked until a plan existed.',
+                        steps: [
+                          { title: 'Create the plan', status: 'completed' },
+                          { title: 'Apply the guarded write', status: 'in_progress' },
+                        ],
+                      }),
+                    },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
 
       if (wantsSlow) {
         let count = 0;
@@ -20363,10 +20646,10 @@ const PASTED_PNG =
 
 async function settleTheme(window: Page): Promise<void> {
   await expect
-    .poll(() => window.evaluate(() => document.documentElement.classList.contains('theme-transition')), {
+    .poll(() => window.evaluate(() => document.documentElement.dataset.themeTransition ?? null), {
       timeout: 2_000,
     })
-    .toBe(false);
+    .toBe(null);
 }
 
 test.describe.serial('mayacode workspace', () => {
@@ -20391,17 +20674,20 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByText('Open a project to begin')).toBeVisible();
     await screenshot(window, '01-welcome-light.png');
     const themeDuringTransition = await window.evaluate(() => {
+      const supported =
+        typeof document.startViewTransition === 'function' &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches;
       const button = document.querySelector<HTMLButtonElement>('button[aria-label="Switch to dark theme"]');
       button?.click();
       return {
-        active: document.documentElement.classList.contains('theme-transition'),
-        duration: getComputedStyle(document.body).transitionDuration,
-        theme: document.documentElement.dataset.theme,
+        supported,
+        transition: document.documentElement.dataset.themeTransition ?? null,
       };
     });
-    expect(themeDuringTransition.active).toBe(true);
-    expect(themeDuringTransition.duration).toContain('0.3s');
-    expect(themeDuringTransition.theme).toBe('dark');
+    if (themeDuringTransition.supported) {
+      expect(themeDuringTransition.transition).toBe('true');
+    }
+    await expect.poll(() => window.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
     await settleTheme(window);
     await screenshot(window, '02-welcome-dark.png');
     await window.getByRole('button', { name: 'Switch to light theme' }).click();
@@ -20659,25 +20945,27 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByRole('button', { name: 'Copy code' }).last()).toBeVisible();
     await screenshot(window, '34-markdown-code-block.png');
 
+    const planEntries = window.getByTestId('chat-timeline').locator('[data-chat-entry="plan"]');
+    const planCountBefore = await planEntries.count();
     await composer.fill('make a plan');
     await window.getByRole('button', { name: 'Send message' }).click();
     await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible({ timeout: 20_000 });
     await expect(window.getByText('Plan created.').last()).toBeVisible();
-    const planEntries = window.getByTestId('chat-timeline').locator('[data-chat-entry="plan"]');
-    await expect(planEntries).toHaveCount(1);
-    await expect(planEntries.getByText('Plan', { exact: true })).toBeVisible();
-    await expect(planEntries.getByText('2/3', { exact: true })).toBeVisible();
-    await expect(planEntries.getByText('Inspect files', { exact: true })).toBeVisible();
-    await expect(planEntries.getByText('Patch code', { exact: true })).toBeVisible();
-    await expect(planEntries.getByText('Verify', { exact: true })).toBeVisible();
-    await expect(planEntries.locator('li[aria-current="step"]')).toContainText('Verify');
+    await expect(planEntries).toHaveCount(planCountBefore + 1);
+    const currentPlan = planEntries.last();
+    await expect(currentPlan.getByText('Plan', { exact: true })).toBeVisible();
+    await expect(currentPlan.getByText('2/3', { exact: true })).toBeVisible();
+    await expect(currentPlan.getByText('Inspect files', { exact: true })).toBeVisible();
+    await expect(currentPlan.getByText('Patch code', { exact: true })).toBeVisible();
+    await expect(currentPlan.getByText('Verify', { exact: true })).toBeVisible();
+    await expect(currentPlan.locator('li[aria-current="step"]')).toContainText('Verify');
     await expect(window.getByText('update_plan')).toHaveCount(0);
-    await expect(planEntries.getByText('Activity', { exact: true })).toBeVisible();
-    await expect(planEntries.getByText('2', { exact: true })).toBeVisible();
-    await expect(planEntries.getByRole('button', { name: /Hide activity/ })).toBeVisible();
-    await expect(planEntries.getByRole('button', { name: /Read README\.md/ })).toBeVisible();
-    await expect(planEntries.getByTestId('plan-tree').locator('li')).toHaveCount(2);
-    await expect(planEntries.getByTestId('plan-activity-panel')).toBeVisible();
+    await expect(currentPlan.getByText('Activity', { exact: true })).toBeVisible();
+    await expect(currentPlan.getByText('2', { exact: true })).toBeVisible();
+    await expect(currentPlan.getByRole('button', { name: /Hide activity/ })).toBeVisible();
+    await expect(currentPlan.getByRole('button', { name: /Read README\.md/ })).toBeVisible();
+    await expect(currentPlan.getByTestId('plan-tree').locator('li')).toHaveCount(2);
+    await expect(currentPlan.getByTestId('plan-activity-panel')).toBeVisible();
     const planKinds = await window
       .getByTestId('chat-timeline')
       .locator('[data-chat-entry]')
@@ -20686,11 +20974,11 @@ test.describe.serial('mayacode workspace', () => {
     expect(planKinds[planIndex - 1]).toBe('user');
     expect(planKinds[planIndex + 1]).toBe('assistant');
     await screenshot(window, '36-plan-block.png');
-    await planEntries.getByRole('button', { name: /Hide activity/ }).click();
+    await currentPlan.getByRole('button', { name: /Hide activity/ }).click();
     await expect(window.getByRole('button', { name: /Read README\.md/ })).toHaveCount(0);
     await screenshot(window, '40-plan-activity-collapsed.png');
-    await planEntries.getByRole('button', { name: /Show activity/ }).click();
-    await expect(planEntries.getByRole('button', { name: /Read README\.md/ })).toBeVisible();
+    await currentPlan.getByRole('button', { name: /Show activity/ }).click();
+    await expect(currentPlan.getByRole('button', { name: /Read README\.md/ })).toBeVisible();
 
     await composer.fill('show the order');
     await window.getByRole('button', { name: 'Send message' }).click();
@@ -20703,10 +20991,11 @@ test.describe.serial('mayacode workspace', () => {
     expect(timelineKinds.slice(-3)).toEqual(['assistant', 'tools', 'assistant']);
     await screenshot(window, '38-ordered-timeline.png');
 
+    const planCountBeforeSecond = await planEntries.count();
     await composer.fill('make a plan again');
     await window.getByRole('button', { name: 'Send message' }).click();
     await expect(window.getByText('Plan created.').last()).toBeVisible({ timeout: 20_000 });
-    await expect(planEntries).toHaveCount(2);
+    await expect(planEntries).toHaveCount(planCountBeforeSecond + 1);
 
     const firstPlan = planEntries.first();
     await firstPlan.evaluate((card) => {
@@ -20768,11 +21057,25 @@ test.describe.serial('mayacode workspace', () => {
     await expect(launched.window.getByRole('img', { name: 'pasted.png' })).toBeVisible();
     await expect(launched.window.getByText('Inspect files').last()).toBeVisible();
     await expect(launched.window.getByText('Connection recovered.')).toBeVisible();
-    await expect(
-      launched.window.getByTestId('chat-timeline').locator('[data-chat-entry="plan"]'),
-    ).toHaveCount(2);
+    const restoredPlans = launched.window.getByTestId('chat-timeline').locator('[data-chat-entry="plan"]');
+    expect(await restoredPlans.count()).toBeGreaterThan(2);
     await screenshot(launched.window, '09-restored-session.png');
 
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('blocks work tools until a plan exists', async () => {
+    const { window } = launched;
+    const composer = window.getByRole('textbox', { name: 'Prompt' });
+    const planCards = window.getByTestId('chat-timeline').locator('[data-chat-entry="plan"]');
+    const planCountBeforeGuard = await planCards.count();
+    await composer.fill('fix without a plan');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('Plan created after guard.')).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    await expect(planCards).toHaveCount(planCountBeforeGuard + 1);
+    await expect(planCards.last()).toContainText('Create the plan');
+    await expect(readFile(join(fixture.projectDir, 'guard.txt'), 'utf8')).rejects.toThrow();
     expect(pageErrors).toEqual([]);
   });
 });
@@ -21044,6 +21347,9 @@ describe('agenticway loader', () => {
     expect(instructions).toContain('Project specific rule.');
     expect(instructions).toContain('alpha: Alpha skill for testing.');
     expect(instructions).toContain('File open in viewer: src/index.ts');
+    expect(instructions).toContain('Every work request must start by calling `update_plan`');
+    expect(instructions).toContain('Discussion: the user only wants an explanation');
+    expect(instructions).toContain('There is no size exception');
   });
 });
 

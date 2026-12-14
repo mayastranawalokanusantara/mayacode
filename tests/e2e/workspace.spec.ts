@@ -318,25 +318,27 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByRole('button', { name: 'Copy code' }).last()).toBeVisible();
     await screenshot(window, '34-markdown-code-block.png');
 
+    const planEntries = window.getByTestId('chat-timeline').locator('[data-chat-entry="plan"]');
+    const planCountBefore = await planEntries.count();
     await composer.fill('make a plan');
     await window.getByRole('button', { name: 'Send message' }).click();
     await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible({ timeout: 20_000 });
     await expect(window.getByText('Plan created.').last()).toBeVisible();
-    const planEntries = window.getByTestId('chat-timeline').locator('[data-chat-entry="plan"]');
-    await expect(planEntries).toHaveCount(1);
-    await expect(planEntries.getByText('Plan', { exact: true })).toBeVisible();
-    await expect(planEntries.getByText('2/3', { exact: true })).toBeVisible();
-    await expect(planEntries.getByText('Inspect files', { exact: true })).toBeVisible();
-    await expect(planEntries.getByText('Patch code', { exact: true })).toBeVisible();
-    await expect(planEntries.getByText('Verify', { exact: true })).toBeVisible();
-    await expect(planEntries.locator('li[aria-current="step"]')).toContainText('Verify');
+    await expect(planEntries).toHaveCount(planCountBefore + 1);
+    const currentPlan = planEntries.last();
+    await expect(currentPlan.getByText('Plan', { exact: true })).toBeVisible();
+    await expect(currentPlan.getByText('2/3', { exact: true })).toBeVisible();
+    await expect(currentPlan.getByText('Inspect files', { exact: true })).toBeVisible();
+    await expect(currentPlan.getByText('Patch code', { exact: true })).toBeVisible();
+    await expect(currentPlan.getByText('Verify', { exact: true })).toBeVisible();
+    await expect(currentPlan.locator('li[aria-current="step"]')).toContainText('Verify');
     await expect(window.getByText('update_plan')).toHaveCount(0);
-    await expect(planEntries.getByText('Activity', { exact: true })).toBeVisible();
-    await expect(planEntries.getByText('2', { exact: true })).toBeVisible();
-    await expect(planEntries.getByRole('button', { name: /Hide activity/ })).toBeVisible();
-    await expect(planEntries.getByRole('button', { name: /Read README\.md/ })).toBeVisible();
-    await expect(planEntries.getByTestId('plan-tree').locator('li')).toHaveCount(2);
-    await expect(planEntries.getByTestId('plan-activity-panel')).toBeVisible();
+    await expect(currentPlan.getByText('Activity', { exact: true })).toBeVisible();
+    await expect(currentPlan.getByText('2', { exact: true })).toBeVisible();
+    await expect(currentPlan.getByRole('button', { name: /Hide activity/ })).toBeVisible();
+    await expect(currentPlan.getByRole('button', { name: /Read README\.md/ })).toBeVisible();
+    await expect(currentPlan.getByTestId('plan-tree').locator('li')).toHaveCount(2);
+    await expect(currentPlan.getByTestId('plan-activity-panel')).toBeVisible();
     const planKinds = await window
       .getByTestId('chat-timeline')
       .locator('[data-chat-entry]')
@@ -345,11 +347,11 @@ test.describe.serial('mayacode workspace', () => {
     expect(planKinds[planIndex - 1]).toBe('user');
     expect(planKinds[planIndex + 1]).toBe('assistant');
     await screenshot(window, '36-plan-block.png');
-    await planEntries.getByRole('button', { name: /Hide activity/ }).click();
+    await currentPlan.getByRole('button', { name: /Hide activity/ }).click();
     await expect(window.getByRole('button', { name: /Read README\.md/ })).toHaveCount(0);
     await screenshot(window, '40-plan-activity-collapsed.png');
-    await planEntries.getByRole('button', { name: /Show activity/ }).click();
-    await expect(planEntries.getByRole('button', { name: /Read README\.md/ })).toBeVisible();
+    await currentPlan.getByRole('button', { name: /Show activity/ }).click();
+    await expect(currentPlan.getByRole('button', { name: /Read README\.md/ })).toBeVisible();
 
     await composer.fill('show the order');
     await window.getByRole('button', { name: 'Send message' }).click();
@@ -362,10 +364,11 @@ test.describe.serial('mayacode workspace', () => {
     expect(timelineKinds.slice(-3)).toEqual(['assistant', 'tools', 'assistant']);
     await screenshot(window, '38-ordered-timeline.png');
 
+    const planCountBeforeSecond = await planEntries.count();
     await composer.fill('make a plan again');
     await window.getByRole('button', { name: 'Send message' }).click();
     await expect(window.getByText('Plan created.').last()).toBeVisible({ timeout: 20_000 });
-    await expect(planEntries).toHaveCount(2);
+    await expect(planEntries).toHaveCount(planCountBeforeSecond + 1);
 
     const firstPlan = planEntries.first();
     await firstPlan.evaluate((card) => {
@@ -427,11 +430,25 @@ test.describe.serial('mayacode workspace', () => {
     await expect(launched.window.getByRole('img', { name: 'pasted.png' })).toBeVisible();
     await expect(launched.window.getByText('Inspect files').last()).toBeVisible();
     await expect(launched.window.getByText('Connection recovered.')).toBeVisible();
-    await expect(
-      launched.window.getByTestId('chat-timeline').locator('[data-chat-entry="plan"]'),
-    ).toHaveCount(2);
+    const restoredPlans = launched.window.getByTestId('chat-timeline').locator('[data-chat-entry="plan"]');
+    expect(await restoredPlans.count()).toBeGreaterThan(2);
     await screenshot(launched.window, '09-restored-session.png');
 
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('blocks work tools until a plan exists', async () => {
+    const { window } = launched;
+    const composer = window.getByRole('textbox', { name: 'Prompt' });
+    const planCards = window.getByTestId('chat-timeline').locator('[data-chat-entry="plan"]');
+    const planCountBeforeGuard = await planCards.count();
+    await composer.fill('fix without a plan');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('Plan created after guard.')).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    await expect(planCards).toHaveCount(planCountBeforeGuard + 1);
+    await expect(planCards.last()).toContainText('Create the plan');
+    await expect(readFile(join(fixture.projectDir, 'guard.txt'), 'utf8')).rejects.toThrow();
     expect(pageErrors).toEqual([]);
   });
 });

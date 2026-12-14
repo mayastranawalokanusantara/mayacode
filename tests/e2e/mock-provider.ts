@@ -198,17 +198,29 @@ export class MockProvider {
         -1,
       );
       const hasToolAfterUser = messages.slice(lastUserIndex + 1).some((message) => message.role === 'tool');
-      const wantsWrite = /write/i.test(userText) && !hasToolAfterUser;
+      const toolResultsAfterUser = messages.slice(lastUserIndex + 1).filter((message) => message.role === 'tool').length;
+      const isWritePrompt = /write/i.test(userText);
       const isCommandPrompt = /command|terminal/i.test(userText);
       const isPreviewPrompt = /preview/i.test(userText);
-      const wantsPreview = isPreviewPrompt && !hasToolAfterUser;
-      const wantsCommand = isCommandPrompt && !hasToolAfterUser;
+      const workSteps = isCommandPrompt
+        ? ['Inspect the request', 'Run the command', 'Check the output']
+        : isPreviewPrompt
+          ? ['Inspect the page', 'Capture the preview', 'Report the result']
+          : ['Inspect the request', 'Write the change', 'Verify the result'];
+      const wantsWorkPlan = (isWritePrompt || isCommandPrompt || isPreviewPrompt) && toolResultsAfterUser === 0;
+      const wantsWorkPlanComplete = (isWritePrompt || isCommandPrompt || isPreviewPrompt) && toolResultsAfterUser === 2;
+      const lastTool = [...messages].reverse().find((message) => message.role === 'tool');
+      const workDenied = lastTool ? /denied/i.test(textOf(lastTool.content)) : false;
+      const wantsWrite = isWritePrompt && toolResultsAfterUser === 1;
+      const wantsPreview = isPreviewPrompt && toolResultsAfterUser === 1;
+      const wantsCommand = isCommandPrompt && toolResultsAfterUser === 1;
       const wantsSkill = /read the mock skill/i.test(userText) && !hasToolAfterUser;
       const wantsPlan = /make a plan/i.test(userText) && !hasToolAfterUser;
-      const toolResultsAfterUser = messages.slice(lastUserIndex + 1).filter((message) => message.role === 'tool').length;
       const wantsPlanUpdate = /make a plan/i.test(userText) && toolResultsAfterUser === 1;
       const wantsPlanRead = /make a plan/i.test(userText) && toolResultsAfterUser === 2;
       const wantsPlanPreview = /make a plan/i.test(userText) && toolResultsAfterUser === 3;
+      const wantsGuardWrite = /fix without a plan/i.test(userText) && toolResultsAfterUser === 0;
+      const wantsGuardPlan = /fix without a plan/i.test(userText) && toolResultsAfterUser === 1;
       const wantsSequence = /show the order/i.test(userText) && !hasToolAfterUser;
       const wantsSlow = /stream slowly/i.test(userText) && !hasToolAfterUser;
       const content = /render markdown/i.test(userText)
@@ -216,9 +228,11 @@ export class MockProvider {
         : hasToolResult
           ? /read the mock skill/i.test(userText)
             ? 'Skill applied.'
-            : /make a plan/i.test(userText)
-              ? 'Plan created.'
-              : /show the order/i.test(userText)
+            : /fix without a plan/i.test(userText)
+              ? 'Plan created after guard.'
+              : /make a plan/i.test(userText)
+                ? 'Plan created.'
+                : /show the order/i.test(userText)
                 ? 'After the tool.'
                 : isPreviewPrompt
               ? 'Preview ready.'
@@ -245,6 +259,182 @@ export class MockProvider {
         model: 'mock-chat',
         choices: [{ index: 0, delta: { role: 'assistant', content: '' }, finish_reason: null }],
       });
+
+      if (wantsWorkPlan) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_work_plan',
+                    type: 'function',
+                    function: {
+                      name: 'update_plan',
+                      arguments: JSON.stringify({
+                        explanation: 'Plan the work before touching the project.',
+                        steps: workSteps.map((title, index) => ({
+                          title,
+                          status: index === 0 ? 'completed' : index === 1 ? 'in_progress' : 'pending',
+                        })),
+                      }),
+                    },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
+
+      if (wantsWorkPlanComplete) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_work_done',
+                    type: 'function',
+                    function: {
+                      name: 'update_plan',
+                      arguments: JSON.stringify({
+                        explanation: workDenied
+                          ? 'The write was denied, so the remaining steps stay open.'
+                          : 'Work finished and verified.',
+                        steps: workSteps.map((title, index) => ({
+                          title,
+                          status: workDenied
+                            ? index === 0
+                              ? 'completed'
+                              : 'pending'
+                            : 'completed',
+                        })),
+                      }),
+                    },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
+
+      if (wantsGuardWrite) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_guard_write',
+                    type: 'function',
+                    function: {
+                      name: 'write_file',
+                      arguments: JSON.stringify({ path: 'guard.txt', content: 'should not exist' }),
+                    },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
+
+      if (wantsGuardPlan) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: 'call_mock_guard_plan',
+                    type: 'function',
+                    function: {
+                      name: 'update_plan',
+                      arguments: JSON.stringify({
+                        explanation: 'The write was blocked until a plan existed.',
+                        steps: [
+                          { title: 'Create the plan', status: 'completed' },
+                          { title: 'Apply the guarded write', status: 'in_progress' },
+                        ],
+                      }),
+                    },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
 
       if (wantsSlow) {
         let count = 0;

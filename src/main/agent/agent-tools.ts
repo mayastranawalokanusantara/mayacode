@@ -22,6 +22,7 @@ import { buildGitTools } from './git-tools';
 import { attachmentFilePath, copyAttachmentToProject } from '../attachments/service';
 import type { AgentPlan, FileAttachment } from '@shared/contracts/chat.contract';
 import type { ApprovalBridge } from './approval-bridge';
+import { planRequired } from './plan-guard';
 
 const MAX_TOOL_CHARS = 100_000;
 const MAX_READ_LINES = 400;
@@ -45,6 +46,7 @@ export type ToolContext = {
   trustedCommands: string[];
   approvalPreferences: () => { fileChanges: boolean; commands: boolean };
   setPlan: (plan: AgentPlan) => void;
+  hasPlan: () => boolean;
   emitTerminalOutput?: (toolId: string, stream: TerminalStream, chunk: string) => void;
   emitPreviewImage?: (toolId: string, dataUrl: string) => void;
 };
@@ -149,6 +151,10 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
       content: z.string().max(400_000),
     }),
     execute: async ({ path, content }) => {
+      const guard = planRequired(context.hasPlan(), 'write_file');
+      if (guard) {
+        return guard;
+      }
       try {
         const previous = await readExistingText(context.projectRoot, path);
         const diff = buildUnifiedDiff(previous ?? '', content, path);
@@ -211,7 +217,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
   const updatePlan = tool({
     name: 'update_plan',
     description:
-      'Create or update the visible task plan. Use before multi-step work and after each step. Keep 3 to 7 short user-facing steps, with exactly one in_progress. Mark completed only after the step is verified. Skip for simple one-step replies.',
+      'Create the visible plan at the very start of every work request, before any other tool call. Work includes code, files, config, commands, tests, builds, cleanup, deploys, and verification. Skip only for pure discussion or explanation. There is no size exception. Use 3 to 7 short user-facing steps with at most one in_progress. Mark steps completed only after verification.',
     parameters: z.object({
       explanation: z.string().max(400).optional().describe('Optional one-line reason for the current plan.'),
       steps: z
@@ -297,6 +303,10 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
       path: z.string().min(1).max(400),
     }),
     execute: async ({ id, path }) => {
+      const guard = planRequired(context.hasPlan(), 'save_attachment');
+      if (guard) {
+        return guard;
+      }
       const attachment = context.attachments.find((item) => item.id === id);
       if (!attachment) {
         return 'Error: attachment not found. Call list_attachments.';
@@ -341,6 +351,10 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
         .max(20),
     }),
     execute: async ({ path, edits }) => {
+      const guard = planRequired(context.hasPlan(), 'apply_patch');
+      if (guard) {
+        return guard;
+      }
       try {
         const previous = await readExistingText(context.projectRoot, path);
         if (previous === null) {
@@ -373,6 +387,10 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
       timeoutSeconds: z.number().int().min(1).max(300).optional().describe('Timeout in seconds, default 120.'),
     }),
     execute: async ({ command, cwd, timeoutSeconds }, _context, details) => {
+      const guard = planRequired(context.hasPlan(), 'run_command');
+      if (guard) {
+        return guard;
+      }
       const timeout = timeoutSeconds ?? 120;
       let directory = context.projectRoot;
       if (cwd && cwd.trim().length > 0) {
@@ -447,7 +465,12 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
     applyPatch,
     runCommand,
     previewPage,
-    ...buildGitTools({ projectRoot: context.projectRoot, runId: context.runId, approvals: context.approvals }),
+    ...buildGitTools({
+      projectRoot: context.projectRoot,
+      runId: context.runId,
+      approvals: context.approvals,
+      hasPlan: context.hasPlan,
+    }),
     updatePlan,
     listAttachments,
     saveAttachment,

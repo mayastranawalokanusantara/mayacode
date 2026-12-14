@@ -36,6 +36,7 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - Dark and light theme changes now use one whole-page view transition crossfade. The theme attribute and React theme state change together inside the transition, the preference is saved after the crossfade finishes, startup applies the saved theme without a transition, and reduced motion skips it.
 - The right rail chat is now resizable from 440 px up to half the app window. The divider supports pointer drag, arrow keys, Home, End, and double click reset, and the chosen width persists across reloads.
 - The plan explanation now starts at the progress bar edge and spans the full card width, so it no longer reads like a checklist row without a check.
+- Plan-first behavior is now consistent. The prompt classifies every request as work or discussion, requires a plan at the start of every work request with no size exception, and the runtime blocks write, patch, command, commit, and attachment-copy tools until update_plan runs for the current run.
 - The center pane now routes text to Monaco and non-code files to a dedicated viewer.
 - Code and text viewing stay free. Non-code viewers and document attachments require the workspace pack. Image paste for coding context stays free.
 - Content Security Policy allows local blob media while keeping scripts self-only.

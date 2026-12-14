@@ -87,10 +87,13 @@ export async function buildInstructions(
   sections.push(
     [
       '## Plan first',
-      'For any task that needs more than one or two tool calls, call `update_plan` before doing the work.',
+      'Before calling any tool, decide whether the user is asking for work or for discussion.',
+      'Work request: the user wants code, files, configuration, commands, tests, builds, cleanup, deploys, or verification changed or performed. Every work request must start by calling `update_plan` before any other tool. There is no size exception, including one-file fixes and small cleanups.',
+      'Discussion: the user only wants an explanation, opinion, review, or question answered, and you will not change anything. Answer directly without a plan.',
+      'When in doubt, treat the request as work and create the plan.',
       'Use 3 to 7 short, user-facing steps. Exactly one step can be `in_progress` at a time.',
       'Call `update_plan` again when you start a step and when you finish it. Mark a step `completed` only after the result is verified.',
-      'Keep the plan current while you work. Skip the plan for a simple one-step answer or a trivial lookup.',
+      'Before the final answer, update the plan so every finished step is completed and no step remains `in_progress`. If a step could not be finished, say so explicitly.',
     ].join('\n'),
   );
 
