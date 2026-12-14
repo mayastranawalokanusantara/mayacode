@@ -366,40 +366,79 @@ export class AgentRuntime {
     return [...this.active.values()].some((run) => run.sessionId === sessionId);
   }
 
-  private persistStoppedRun(sessionId: string, text: string, usage?: TokenUsage): void {
-    const partial = text.trim();
-    if (partial.length > 0) {
-      const recent = listMessages(this.db, sessionId);
-      const lastUserIndex = recent.map((item) => item.role).lastIndexOf('user');
-      const alreadyPersisted = recent
-        .slice(lastUserIndex + 1)
-        .some((item) => item.role === 'assistant' && item.text.trim() === partial);
-      if (!alreadyPersisted) {
-        appendMessage(this.db, {
-          sessionId,
-          role: 'assistant',
-          payload: {
-            type: 'message',
-            role: 'assistant',
-            content: [{ type: 'output_text', text: partial }],
-          },
-          text: partial,
-          ...(usage ? { usage } : {}),
-          interrupted: true,
-        });
+  private persistToolSnapshot(
+    sessionId: string,
+    tools: Map<string, ToolActivity>,
+    interruptedAt: string | null,
+  ): void {
+    const recent = listMessages(this.db, sessionId);
+    const persisted = new Set<string>();
+    for (const message of recent) {
+      for (const call of message.toolCalls ?? []) {
+        persisted.add(call.id);
+      }
+      if (message.toolCallId) {
+        persisted.add(message.toolCallId);
+      }
+      for (const tool of message.planActivity ?? []) {
+        persisted.add(tool.id);
       }
     }
+    const snapshot = [...tools.values()]
+      .filter(
+        (tool) =>
+          !persisted.has(tool.id) &&
+          tool.name !== 'update_plan' &&
+          !(tool.name === 'tool' && tool.target.length === 0),
+      )
+      .map((tool) => {
+        if (tool.status === 'running') {
+          return {
+            ...tool,
+            status: 'failed' as const,
+            detail: `${tool.detail ?? ''}\nInterrupted before this action finished.`.trim(),
+          };
+        }
+        return tool;
+      });
+    if (snapshot.length === 0 && !interruptedAt) {
+      return;
+    }
+    const timestamp = interruptedAt ?? new Date().toISOString();
+    const summary = [
+      interruptedAt
+        ? `The run was stopped by the user at ${timestamp}.`
+        : 'The run ended before all tool actions completed.',
+      ...(snapshot.length > 0
+        ? [
+            'Tool actions recorded before the stop:',
+            ...snapshot.map(
+              (tool) =>
+                `- ${tool.name} ${tool.target} (${tool.status})${tool.detail ? `: ${tool.detail.slice(0, 400)}` : ''}`,
+            ),
+          ]
+        : []),
+    ].join('\n');
     appendMessage(this.db, {
       sessionId,
       role: 'system',
-      payload: { type: 'message', role: 'system', content: [] },
-      text: '',
-      interruptedAt: new Date().toISOString(),
-      displayOnly: true,
+      payload: {
+        type: 'message',
+        role: 'system',
+        content: [{ type: 'input_text', text: summary }],
+      },
+      text: summary,
+      planActivity: snapshot,
+      ...(interruptedAt ? { interruptedAt } : {}),
     });
   }
 
-  private persistFailedRun(sessionId: string, text: string, usage: TokenUsage | undefined, markStop: boolean): void {
+  private persistStoppedRun(
+    sessionId: string,
+    text: string,
+    usage: TokenUsage | undefined,
+    tools: Map<string, ToolActivity>,
+  ): void {
     const partial = text.trim();
     if (partial.length > 0) {
       const recent = listMessages(this.db, sessionId);
@@ -422,16 +461,39 @@ export class AgentRuntime {
         });
       }
     }
-    if (markStop) {
-      appendMessage(this.db, {
-        sessionId,
-        role: 'system',
-        payload: { type: 'message', role: 'system', content: [] },
-        text: '',
-        interruptedAt: new Date().toISOString(),
-        displayOnly: true,
-      });
+    this.persistToolSnapshot(sessionId, tools, new Date().toISOString());
+  }
+
+  private persistFailedRun(
+    sessionId: string,
+    text: string,
+    usage: TokenUsage | undefined,
+    markStop: boolean,
+    tools: Map<string, ToolActivity>,
+  ): void {
+    const partial = text.trim();
+    if (partial.length > 0) {
+      const recent = listMessages(this.db, sessionId);
+      const lastUserIndex = recent.map((item) => item.role).lastIndexOf('user');
+      const alreadyPersisted = recent
+        .slice(lastUserIndex + 1)
+        .some((item) => item.role === 'assistant' && item.text.trim() === partial);
+      if (!alreadyPersisted) {
+        appendMessage(this.db, {
+          sessionId,
+          role: 'assistant',
+          payload: {
+            type: 'message',
+            role: 'assistant',
+            content: [{ type: 'output_text', text: partial }],
+          },
+          text: partial,
+          ...(usage ? { usage } : {}),
+          interrupted: true,
+        });
+      }
     }
+    this.persistToolSnapshot(sessionId, tools, markStop ? new Date().toISOString() : null);
   }
 
   private async execute(input: {
@@ -443,6 +505,7 @@ export class AgentRuntime {
   }): Promise<void> {
     const { runId, sessionId, controller, runner, agent } = input;
     const tools = new Map<string, ToolActivity>();
+    const hiddenTools = new Set<string>();
     let usage: TokenUsage | undefined;
     let lastPartial = '';
     let turn = 0;
@@ -486,11 +549,11 @@ export class AgentRuntime {
                 lastPartial = '';
               }
             }
-            this.handleEvent(runId, sessionId, event, tools, onUsage);
+            this.handleEvent(runId, sessionId, event, tools, hiddenTools, onUsage);
           }
 
           if (controller.signal.aborted) {
-            this.persistStoppedRun(sessionId, lastPartial, usage);
+            this.persistStoppedRun(sessionId, lastPartial, usage, tools);
             this.emit({ runId, sessionId, type: 'run_cancelled' });
             return;
           }
@@ -498,12 +561,12 @@ export class AgentRuntime {
           return;
         } catch (error) {
           if (controller.signal.aborted) {
-            this.persistStoppedRun(sessionId, lastPartial, usage);
+            this.persistStoppedRun(sessionId, lastPartial, usage, tools);
             this.emit({ runId, sessionId, type: 'run_cancelled' });
             return;
           }
           if (!isRetryableProviderError(error)) {
-            this.persistFailedRun(sessionId, lastPartial, usage, false);
+            this.persistFailedRun(sessionId, lastPartial, usage, false, tools);
             this.emit({ runId, sessionId, type: 'run_failed', error: mapError(error) });
             return;
           }
@@ -518,7 +581,7 @@ export class AgentRuntime {
           const delay = reconnectDelayMs(retryAttempt);
           const now = Date.now();
           if (reconnectWindowExceeded(reconnectStartedAt, now, delay)) {
-            this.persistFailedRun(sessionId, lastPartial, usage, true);
+            this.persistFailedRun(sessionId, lastPartial, usage, true, tools);
             this.emit({
               runId,
               sessionId,
@@ -542,7 +605,7 @@ export class AgentRuntime {
           });
           const slept = await sleepWithAbort(delay, controller.signal);
           if (!slept) {
-            this.persistStoppedRun(sessionId, lastPartial, usage);
+            this.persistStoppedRun(sessionId, lastPartial, usage, tools);
             this.emit({ runId, sessionId, type: 'run_cancelled' });
             return;
           }
@@ -560,6 +623,7 @@ export class AgentRuntime {
     sessionId: string,
     event: RunStreamEvent,
     tools: Map<string, ToolActivity>,
+    hiddenTools: Set<string>,
     setUsage: (usage: { inputTokens: number; outputTokens: number }) => void,
   ): void {
     if (event.type === 'raw_model_stream_event') {
@@ -579,6 +643,9 @@ export class AgentRuntime {
     if (event.type === 'run_item_stream_event' && event.name === 'tool_called') {
       const raw = event.item.rawItem as unknown as { name?: string; arguments?: string; callId?: string };
       if (raw.name === 'update_plan') {
+        if (raw.callId) {
+          hiddenTools.add(raw.callId);
+        }
         return;
       }
       const tool: ToolActivity = {
@@ -594,6 +661,9 @@ export class AgentRuntime {
 
     if (event.type === 'run_item_stream_event' && event.name === 'tool_output') {
       const raw = event.item.rawItem as unknown as { callId?: string; output?: unknown };
+      if (raw.callId && hiddenTools.has(raw.callId)) {
+        return;
+      }
       const existing = tools.get(raw.callId ?? '');
       if (existing?.name === 'update_plan') {
         return;

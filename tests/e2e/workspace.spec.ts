@@ -278,6 +278,43 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByText('stdout: terminal-ok')).toBeVisible();
     await screenshot(window, '16-terminal-output.png');
 
+    await composer.fill('run a slow command so I can stop');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    const slowApproval = window.getByRole('dialog', { name: 'Approve command' });
+    await expect(slowApproval).toBeVisible({ timeout: 30_000 });
+    await expect(slowApproval.getByTestId('approval-command')).toContainText('sleep 5');
+    await slowApproval.getByRole('button', { name: 'Run command' }).click();
+    const stopPlanCards = window.getByTestId('chat-timeline').locator('[data-chat-entry="plan"]');
+    const slowPlan = stopPlanCards.last();
+    await expect(slowPlan.getByText(/sleep 5/).first()).toBeVisible({ timeout: 10_000 });
+    await window.getByRole('button', { name: 'Stop run' }).click();
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByText(/Interrupted at /).last()).toBeVisible();
+    await expect(slowPlan.getByText(/sleep 5/).first()).toBeVisible();
+    const persistedStopTool = await window.evaluate(async () => {
+      const projects = await globalThis.window.mayacode.project.list();
+      const project = projects.ok ? projects.data[0] : undefined;
+      if (!project) {
+        return false;
+      }
+      const sessions = await globalThis.window.mayacode.sessions.list(project.id);
+      const session = sessions.ok ? sessions.data[0] : undefined;
+      if (!session) {
+        return false;
+      }
+      const messages = await globalThis.window.mayacode.sessions.messages(session.id);
+      return messages.ok
+        ? messages.data.some((message) =>
+            message.planActivity?.some(
+              (tool) => tool.name === 'run_command' && tool.target.includes('sleep 5'),
+            ),
+          )
+        : false;
+    });
+    expect(persistedStopTool).toBe(true);
+    await screenshot(window, '43-stop-tool-history.png');
+
+
     await window.getByRole('button', { name: 'Open settings' }).click();
     await settings.getByRole('button', { name: 'Safety', exact: true }).click();
     const allowAll = settings.getByRole('checkbox', { name: /Always allow all agent actions/ });
@@ -334,10 +371,12 @@ test.describe.serial('mayacode workspace', () => {
     await expect(currentPlan.locator('li[aria-current="step"]')).toContainText('Verify');
     await expect(window.getByText('update_plan')).toHaveCount(0);
     await expect(currentPlan.getByText('Activity', { exact: true })).toBeVisible();
-    await expect(currentPlan.getByText('2', { exact: true })).toBeVisible();
+    await expect(currentPlan.getByText('3', { exact: true })).toBeVisible();
     await expect(currentPlan.getByRole('button', { name: /Hide activity/ })).toBeVisible();
     await expect(currentPlan.getByRole('button', { name: /Read README\.md/ })).toBeVisible();
-    await expect(currentPlan.getByTestId('plan-tree').locator('li')).toHaveCount(2);
+    await expect(currentPlan.getByTestId('plan-tree').locator('li')).toHaveCount(3);
+    await expect(currentPlan.getByText('Inspecting the README and test scripts now.')).toBeVisible();
+    await expect(currentPlan.getByText('Plan created.')).toHaveCount(0);
     await expect(currentPlan.getByTestId('plan-activity-panel')).toBeVisible();
     const planKinds = await window
       .getByTestId('chat-timeline')
@@ -346,6 +385,15 @@ test.describe.serial('mayacode workspace', () => {
     const planIndex = planKinds.lastIndexOf('plan');
     expect(planKinds[planIndex - 1]).toBe('user');
     expect(planKinds[planIndex + 1]).toBe('assistant');
+    await currentPlan.evaluate((card) => {
+      const scroller = card.closest('[data-testid="chat-timeline"]') as HTMLElement | null;
+      if (!scroller) {
+        return;
+      }
+      const top = card.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+      scroller.scrollTop = top + 12;
+    });
+    await window.waitForTimeout(100);
     await screenshot(window, '36-plan-block.png');
     await currentPlan.getByRole('button', { name: /Hide activity/ }).click();
     await expect(window.getByRole('button', { name: /Read README\.md/ })).toHaveCount(0);
@@ -430,6 +478,7 @@ test.describe.serial('mayacode workspace', () => {
     await expect(launched.window.getByRole('img', { name: 'pasted.png' })).toBeVisible();
     await expect(launched.window.getByText('Inspect files').last()).toBeVisible();
     await expect(launched.window.getByText('Connection recovered.')).toBeVisible();
+    await expect(launched.window.getByText(/sleep 5/).first()).toBeVisible();
     const restoredPlans = launched.window.getByTestId('chat-timeline').locator('[data-chat-entry="plan"]');
     expect(await restoredPlans.count()).toBeGreaterThan(2);
     await screenshot(launched.window, '09-restored-session.png');

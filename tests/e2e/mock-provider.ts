@@ -1,4 +1,9 @@
+import { randomUUID } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+
+function mockCallId(prefix: string): string {
+  return `mock_${prefix}_${randomUUID()}`;
+}
 
 type ChatMessage = {
   role?: string;
@@ -202,6 +207,7 @@ export class MockProvider {
       const isWritePrompt = /write/i.test(userText);
       const isCommandPrompt = /command|terminal/i.test(userText);
       const isPreviewPrompt = /preview/i.test(userText);
+      const isSlowCommand = /slow command/i.test(userText);
       const workSteps = isCommandPrompt
         ? ['Inspect the request', 'Run the command', 'Check the output']
         : isPreviewPrompt
@@ -273,7 +279,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_work_plan',
+                    id: mockCallId('work_plan'),
                     type: 'function',
                     function: {
                       name: 'update_plan',
@@ -317,7 +323,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_work_done',
+                    id: mockCallId('work_done'),
                     type: 'function',
                     function: {
                       name: 'update_plan',
@@ -367,7 +373,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_guard_write',
+                    id: mockCallId('guard_write'),
                     type: 'function',
                     function: {
                       name: 'write_file',
@@ -405,7 +411,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_guard_plan',
+                    id: mockCallId('guard_plan'),
                     type: 'function',
                     function: {
                       name: 'update_plan',
@@ -494,7 +500,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_sequence',
+                    id: mockCallId('sequence'),
                     type: 'function',
                     function: { name: 'read_file', arguments: '{"path":"README.md"}' },
                   },
@@ -529,7 +535,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_preview',
+                    id: mockCallId('preview'),
                     type: 'function',
                     function: { name: 'preview_page', arguments: '{"path":"preview.html","width":1024,"height":720}' },
                   },
@@ -564,11 +570,13 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_command',
+                    id: mockCallId('command'),
                     type: 'function',
                     function: {
                       name: 'run_command',
-                      arguments: '{"command":"printf terminal-ok","cwd":".","timeoutSeconds":30}',
+                      arguments: isSlowCommand
+                        ? '{"command":"sleep 5","timeoutSeconds":30}'
+                        : '{"command":"printf terminal-ok","cwd":".","timeoutSeconds":30}',
                     },
                   },
                 ],
@@ -602,7 +610,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_plan',
+                    id: mockCallId('plan'),
                     type: 'function',
                     function: {
                       name: 'update_plan',
@@ -647,7 +655,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_plan_2',
+                    id: mockCallId('plan_2'),
                     type: 'function',
                     function: {
                       name: 'update_plan',
@@ -688,11 +696,24 @@ export class MockProvider {
           choices: [
             {
               index: 0,
+              delta: { content: 'Inspecting the README and test scripts now.' },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
               delta: {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_plan_read',
+                    id: mockCallId('plan_read'),
                     type: 'function',
                     function: { name: 'read_file', arguments: '{"path":"README.md"}' },
                   },
@@ -727,7 +748,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_plan_preview',
+                    id: mockCallId('plan_preview'),
                     type: 'function',
                     function: {
                       name: 'preview_page',
@@ -765,7 +786,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_skill',
+                    id: mockCallId('skill'),
                     type: 'function',
                     function: { name: 'load_skill', arguments: '{"name":"mock-skill"}' },
                   },
@@ -800,7 +821,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_write',
+                    id: mockCallId('write'),
                     type: 'function',
                     function: { name: 'write_file', arguments: '{"path":"note.txt","content":"hello from mock"}' },
                   },

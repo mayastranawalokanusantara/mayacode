@@ -66,6 +66,7 @@ export type ChatMessage = {
   compaction?: CompactionInfo;
   plan?: AgentPlan;
   planRunId?: string;
+  planActivity?: ToolActivity[];
   interrupted?: boolean;
   interruptedAt?: string;
 };

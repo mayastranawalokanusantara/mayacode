@@ -285,3 +285,9 @@ Screenshots live under `docs/preview/screenshots` with chronological names and a
 ![Resized chat rail](./screenshots/42-chat-rail-resized.png)
 
 The chat rail can grow from its 440 px default up to half the app window. The divider stays draggable, supports keyboard resizing, and remembers the chosen width.
+
+## 43. Stop keeps tool history
+
+![Stop keeps tool history](./screenshots/43-stop-tool-history.png)
+
+Stopping a run keeps the plan activity, including tool actions that were still running. The interrupted action is recorded in SQLite, shown with an honest failed state, and remains in the plan after reload. A concise stop summary is available to the next continuation.

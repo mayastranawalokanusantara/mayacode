@@ -9,11 +9,20 @@ import { CompactionCard } from './compaction-card';
 import { PlanBlock } from './plan-block';
 import { ReconnectNotice } from './reconnect-notice';
 import { formatBytes, formatTokens, relativeTime } from '../../lib/format';
+import type { PlanActivityItem } from './plan-activity';
+
+type PlanEntry = {
+  kind: 'plan';
+  message: ChatMessage;
+  plan: AgentPlan;
+  activity: PlanActivityItem[];
+  finalAssistantId: string | null;
+};
 
 type Entry =
   | { kind: 'message'; message: ChatMessage }
-  | { kind: 'tool'; tool: ToolActivity; planId?: string }
-  | { kind: 'plan'; message: ChatMessage; plan: AgentPlan };
+  | { kind: 'tool'; tool: ToolActivity }
+  | PlanEntry;
 
 type EntryGroup =
   | { kind: 'single'; entry: Entry }
@@ -51,13 +60,10 @@ type StreamingGroup =
   | { kind: 'text'; part: Extract<StreamingPart, { kind: 'text' }> }
   | { kind: 'tools'; tools: ToolActivity[] };
 
-function groupStreamingParts(parts: StreamingPart[], hideTools: boolean): StreamingGroup[] {
+function groupStreamingParts(parts: StreamingPart[]): StreamingGroup[] {
   const groups: StreamingGroup[] = [];
   for (const part of parts) {
     if (part.kind === 'tool') {
-      if (hideTools) {
-        continue;
-      }
       const last = groups[groups.length - 1];
       if (last?.kind === 'tools') {
         last.tools.push(part.tool);
@@ -73,16 +79,8 @@ function groupStreamingParts(parts: StreamingPart[], hideTools: boolean): Stream
   return groups;
 }
 
-function StreamingTimeline({
-  parts,
-  running,
-  hideTools,
-}: {
-  parts: StreamingPart[];
-  running: boolean;
-  hideTools: boolean;
-}): React.JSX.Element {
-  const groups = groupStreamingParts(parts, hideTools);
+function StreamingTimeline({ parts, running }: { parts: StreamingPart[]; running: boolean }): React.JSX.Element {
+  const groups = groupStreamingParts(parts);
   const last = groups[groups.length - 1];
   return (
     <>
@@ -124,13 +122,75 @@ function toolTarget(argumentsText: string): string {
   }
 }
 
+function finalAssistantByIndex(messages: ChatMessage[]): Map<number, string | null> {
+  const result = new Map<number, string | null>();
+  let start = -1;
+  const close = (end: number): void => {
+    if (start < 0) {
+      return;
+    }
+    let lastTool = -1;
+    let lastAssistant = -1;
+    for (let index = start + 1; index < end; index += 1) {
+      const message = messages[index];
+      if (!message) {
+        continue;
+      }
+      if (message.role === 'tool') {
+        lastTool = index;
+      }
+      if (message.role === 'assistant' && message.text.trim().length > 0) {
+        lastAssistant = index;
+      }
+    }
+    const finalId = lastAssistant > lastTool ? messages[lastAssistant]?.id ?? null : null;
+    for (let index = start; index < end; index += 1) {
+      result.set(index, finalId);
+    }
+    start = -1;
+  };
+  messages.forEach((message, index) => {
+    if (message.role === 'user') {
+      close(index);
+      return;
+    }
+    if (message.role === 'system' && message.plan) {
+      close(index);
+      start = index;
+    }
+  });
+  close(messages.length);
+  return result;
+}
+
 function buildEntries(messages: ChatMessage[]): Entry[] {
   const entries: Entry[] = [];
-  const indexByCall = new Map<string, number>();
-  let currentPlanId: string | null = null;
-  for (const message of messages) {
+  const finalByIndex = finalAssistantByIndex(messages);
+  const planTools = new Map<string, ToolActivity>();
+  const unplannedIndexByCall = new Map<string, number>();
+  let activePlan: PlanEntry | null = null;
+  for (let index = 0; index < messages.length; index += 1) {
+    const message = messages[index];
+    if (!message) {
+      continue;
+    }
     if (message.role === 'user') {
-      currentPlanId = null;
+      activePlan = null;
+      entries.push({ kind: 'message', message });
+      continue;
+    }
+    if (message.role === 'system' && message.plan) {
+      const activity: PlanActivityItem[] = [];
+      const planEntry: PlanEntry = {
+        kind: 'plan',
+        message,
+        plan: message.plan,
+        activity,
+        finalAssistantId: finalByIndex.get(index) ?? null,
+      };
+      activePlan = planEntry;
+      entries.push(planEntry);
+      continue;
     }
     if (message.role === 'tool') {
       if (message.toolCalls && message.toolCalls.length > 0) {
@@ -138,46 +198,63 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
           if (call.name === 'update_plan') {
             continue;
           }
-          indexByCall.set(call.id, entries.length);
-          entries.push({
-            kind: 'tool',
-            tool: {
-              id: call.id,
-              name: call.name,
-              target: toolTarget(call.arguments),
-              status: 'completed',
-              ...(message.usage ? { usage: message.usage } : {}),
-            },
-            ...(currentPlanId ? { planId: currentPlanId } : {}),
-          });
+          const tool: ToolActivity = {
+            id: call.id,
+            name: call.name,
+            target: toolTarget(call.arguments),
+            status: 'completed',
+            ...(message.usage ? { usage: message.usage } : {}),
+          };
+          if (activePlan) {
+            activePlan.activity.push({ kind: 'tool', tool });
+            planTools.set(call.id, tool);
+          } else {
+            unplannedIndexByCall.set(call.id, entries.length);
+            entries.push({ kind: 'tool', tool });
+          }
         }
         continue;
       }
-      const index = message.toolCallId ? indexByCall.get(message.toolCallId) : undefined;
       const detail = message.text.slice(0, 100_000);
-      if (index !== undefined) {
-        const entry = entries[index];
+      const plannedTool = message.toolCallId ? planTools.get(message.toolCallId) : undefined;
+      if (plannedTool) {
+        plannedTool.status =
+          detail.startsWith('Error:') || detail.startsWith('The user denied') ? 'failed' : 'completed';
+        if (detail) {
+          plannedTool.detail = detail;
+        }
+        continue;
+      }
+      const unplannedIndex = message.toolCallId ? unplannedIndexByCall.get(message.toolCallId) : undefined;
+      if (unplannedIndex !== undefined) {
+        const entry = entries[unplannedIndex];
         if (entry?.kind === 'tool') {
-          entries[index] = {
-            kind: 'tool',
-            ...(entry.planId ? { planId: entry.planId } : {}),
-            tool: {
-              ...entry.tool,
-              status: detail.startsWith('Error:') || detail.startsWith('The user denied') ? 'failed' : 'completed',
-              ...(detail ? { detail } : {}),
-            },
-          };
+          entry.tool.status =
+            detail.startsWith('Error:') || detail.startsWith('The user denied') ? 'failed' : 'completed';
+          if (detail) {
+            entry.tool.detail = detail;
+          }
         }
       }
       continue;
     }
     if (message.role === 'system') {
-      if (message.plan) {
-        currentPlanId = message.id;
-        entries.push({ kind: 'plan', message, plan: message.plan });
-      } else if (message.compaction || message.interruptedAt) {
+      if (message.planActivity && message.planActivity.length > 0) {
+        for (const tool of message.planActivity) {
+          if (activePlan) {
+            activePlan.activity.push({ kind: 'tool', tool });
+          } else {
+            entries.push({ kind: 'tool', tool });
+          }
+        }
+      }
+      if (message.compaction || message.interruptedAt) {
         entries.push({ kind: 'message', message });
       }
+      continue;
+    }
+    if (activePlan && message.id !== activePlan.finalAssistantId && message.text.trim().length > 0) {
+      activePlan.activity.push({ kind: 'text', id: message.id, text: message.text, at: message.createdAt });
       continue;
     }
     entries.push({ kind: 'message', message });
@@ -191,26 +268,7 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
   const project = useWorkspaceStore((state) => state.project);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const rawEntries = useMemo(() => buildEntries(messages), [messages]);
-  const activityByPlan = useMemo(() => {
-    const activity = new Map<string, ToolActivity[]>();
-    for (const entry of rawEntries) {
-      if (entry.kind === 'tool' && entry.planId) {
-        const tools = activity.get(entry.planId) ?? [];
-        tools.push(entry.tool);
-        activity.set(entry.planId, tools);
-      }
-    }
-    return activity;
-  }, [rawEntries]);
-  const storedToolIds = useMemo(
-    () => new Set(rawEntries.filter((entry) => entry.kind === 'tool').map((entry) => entry.tool.id)),
-    [rawEntries],
-  );
-  const visibleEntries = useMemo(
-    () => rawEntries.filter((entry) => entry.kind !== 'tool' || !entry.planId),
-    [rawEntries],
-  );
-  const groups = useMemo(() => groupEntries(visibleEntries), [visibleEntries]);
+  const groups = useMemo(() => groupEntries(rawEntries), [rawEntries]);
   const streamedChars = useMemo(
     () =>
       streaming.parts.reduce(
@@ -226,7 +284,28 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
       .find((entry) => entry.kind === 'plan' && entry.message.planRunId === streaming.runId);
     return plan?.kind === 'plan' ? plan : null;
   }, [rawEntries, streaming.runId]);
-  const hideStreamingTools = currentPlan !== null;
+  const liveActivity = useMemo<PlanActivityItem[]>(() => {
+    if (!currentPlan) {
+      return [];
+    }
+    const storedTools = new Set<string>();
+    for (const item of currentPlan.activity) {
+      if (item.kind === 'tool') {
+        storedTools.add(item.tool.id);
+      }
+    }
+    const items: PlanActivityItem[] = [];
+    for (const part of streaming.parts) {
+      if (part.kind === 'text') {
+        if (part.text.length > 0) {
+          items.push({ kind: 'text', id: part.id, text: part.text, at: part.at });
+        }
+      } else if (!storedTools.has(part.tool.id)) {
+        items.push({ kind: 'tool', tool: part.tool });
+      }
+    }
+    return items;
+  }, [currentPlan, streaming.parts]);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ block: 'end' }));
@@ -270,14 +349,12 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
         const entry = group.entry;
         if (entry.kind === 'plan') {
           const current = Boolean(streaming.runId) && entry.message.planRunId === streaming.runId;
-          const stored = activityByPlan.get(entry.message.id) ?? [];
-          const live = current ? streaming.tools.filter((tool) => !storedToolIds.has(tool.id)) : [];
           return (
             <PlanBlock
               key={`plan-${entry.message.id}`}
               plan={entry.plan}
               running={current}
-              activity={live.length > 0 ? [...stored, ...live] : stored}
+              activity={current ? [...entry.activity, ...liveActivity] : entry.activity}
             />
           );
         }
@@ -358,12 +435,8 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
         );
       })}
 
-      {streaming.parts.length > 0 ? (
-        <StreamingTimeline
-          parts={streaming.parts}
-          running={Boolean(streaming.runId)}
-          hideTools={hideStreamingTools}
-        />
+      {!currentPlan && streaming.parts.length > 0 ? (
+        <StreamingTimeline parts={streaming.parts} running={Boolean(streaming.runId)} />
       ) : null}
 
       {streaming.reconnect ? <ReconnectNotice reconnect={streaming.reconnect} /> : null}
@@ -381,7 +454,7 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
         </div>
       ) : null}
 
-      {streaming.runId && streaming.parts.length === 0 && !streaming.reconnect ? (
+      {streaming.runId && streaming.parts.length === 0 && !streaming.reconnect && !currentPlan ? (
         <p className="text-[12px] text-ink-faint">Thinking</p>
       ) : null}
 

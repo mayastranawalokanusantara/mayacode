@@ -213,6 +213,7 @@ Connection recovery:
 - The reconnect window is 60 minutes from the first retryable failure. Real progress resets the window and the backoff.
 - The runtime keeps the latest partial text in the streaming state while waiting. The first text from the next attempt replaces it, so duplicate attempts never stack in the transcript.
 - A manual stop during the wait or a retry request persists the latest partial text and adds the interruption marker.
+- On stop or failure, any tool activity not already stored in SQLite is written as a display-only plan activity snapshot plus a real system summary. Interrupted running tools are marked failed with an interrupted detail. The summary is included in the next model input, while the snapshot is stripped from it.
 - When the window expires, the runtime persists the latest partial text, adds the interruption marker, and emits `run_failed` with a 60 minute message.
 
 ## 3.6 Token accounting and context compaction

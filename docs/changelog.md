@@ -37,6 +37,8 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - The right rail chat is now resizable from 440 px up to half the app window. The divider supports pointer drag, arrow keys, Home, End, and double click reset, and the chosen width persists across reloads.
 - The plan explanation now starts at the progress bar edge and spans the full card width, so it no longer reads like a checklist row without a check.
 - Plan-first behavior is now consistent. The prompt classifies every request as work or discussion, requires a plan at the start of every work request with no size exception, and the runtime blocks write, patch, command, commit, and attachment-copy tools until update_plan runs for the current run.
+- Intermediate assistant narration is now nested in the plan activity in timestamp order with the tool actions. Only the final assistant conclusion stays outside the plan as a peer of the plan card.
+- Stopping a run now persists every tool action that is not yet in SQLite, marks interrupted tools honestly, keeps the plan activity after reload, and writes a concise stop summary for the next continuation.
 - The center pane now routes text to Monaco and non-code files to a dedicated viewer.
 - Code and text viewing stay free. Non-code viewers and document attachments require the workspace pack. Image paste for coding context stays free.
 - Content Security Policy allows local blob media while keeping scripts self-only.

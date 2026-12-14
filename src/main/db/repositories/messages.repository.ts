@@ -7,6 +7,7 @@ import type {
   ImageAttachment,
   MessageRole,
   TokenUsage,
+  ToolActivity,
   ToolCallSummary,
 } from '@shared/contracts/chat.contract';
 import type { Database } from '../database';
@@ -35,6 +36,7 @@ export type InsertMessageInput = {
   isCompaction?: boolean;
   plan?: AgentPlan;
   planRunId?: string;
+  planActivity?: ToolActivity[];
   interrupted?: boolean;
   interruptedAt?: string;
   displayOnly?: boolean;
@@ -87,6 +89,10 @@ function toChatMessage(row: MessageRow): ChatMessage {
       message.planRunId = planRunId;
     }
   }
+  const planActivity = payload['displayPlanActivity'] as ToolActivity[] | undefined;
+  if (Array.isArray(planActivity) && planActivity.length > 0) {
+    message.planActivity = planActivity;
+  }
   if (payload['displayInterrupted'] === true) {
     message.interrupted = true;
   }
@@ -138,6 +144,7 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     displayCompaction: input.compaction,
     displayPlan: input.plan,
     displayPlanRunId: input.planRunId,
+    displayPlanActivity: input.planActivity,
     displayInterrupted: input.interrupted,
     displayInterruptedAt: input.interruptedAt,
     displayOnly: input.displayOnly,
@@ -161,6 +168,7 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     ...(input.compaction ? { compaction: input.compaction } : {}),
     ...(input.plan ? { plan: input.plan } : {}),
     ...(input.planRunId ? { planRunId: input.planRunId } : {}),
+    ...(input.planActivity && input.planActivity.length > 0 ? { planActivity: input.planActivity } : {}),
     ...(input.interrupted ? { interrupted: true } : {}),
     ...(input.interruptedAt ? { interruptedAt: input.interruptedAt } : {}),
   };

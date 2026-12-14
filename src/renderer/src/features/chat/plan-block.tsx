@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { CheckCircle2, ChevronDown, Circle, CircleDot, ListChecks, Loader2, Wrench } from 'lucide-react';
-import type { AgentPlan, PlanStep, ToolActivity } from '@shared/contracts/chat.contract';
+import type { AgentPlan, PlanStep } from '@shared/contracts/chat.contract';
+import type { PlanActivityItem } from './plan-activity';
+import { Markdown } from './markdown';
 import { ToolRow } from './tool-row';
 
 function StepIcon({ status, running }: { status: PlanStep['status']; running: boolean }): React.JSX.Element {
@@ -24,7 +26,7 @@ export function PlanBlock({
 }: {
   plan: AgentPlan;
   running: boolean;
-  activity: ToolActivity[];
+  activity: PlanActivityItem[];
 }): React.JSX.Element {
   const [expanded, setExpanded] = useState(true);
   const [activityOpen, setActivityOpen] = useState(true);
@@ -125,18 +127,30 @@ export function PlanBlock({
         <div className="rounded-b-[11px] bg-surface-muted/20 px-3 pb-3 pt-2">
           <div data-testid="plan-activity-panel" className="overflow-hidden rounded-lg border border-line bg-surface">
             <ol data-testid="plan-tree" className="py-0.5">
-              {activity.map((tool, index) => {
+              {activity.map((item, index) => {
                 const last = index === activity.length - 1;
                 return (
-                  <li key={tool.id} className="relative pl-7 pr-1.5">
+                  <li
+                    key={item.kind === 'tool' ? `tool-${item.tool.id}` : `text-${item.id}`}
+                    className="relative pl-7 pr-1.5"
+                  >
                     <span
                       aria-hidden
                       className={`absolute left-3 top-0 w-px bg-line-strong ${last ? 'h-4' : 'h-full'}`}
                     />
                     <span aria-hidden className="absolute left-3 top-4 h-px w-4 bg-line-strong" />
-                    <div className="rounded-md transition-colors hover:bg-surface-muted/40">
-                      <ToolRow tool={tool} tree />
-                    </div>
+                    {item.kind === 'tool' ? (
+                      <div className="rounded-md transition-colors hover:bg-surface-muted/40">
+                        <ToolRow tool={item.tool} tree />
+                      </div>
+                    ) : (
+                      <div className="px-2 py-1.5">
+                        <Markdown
+                          content={item.text}
+                          className="text-[11.5px] leading-[1.65] !text-ink-muted"
+                        />
+                      </div>
+                    )}
                   </li>
                 );
               })}

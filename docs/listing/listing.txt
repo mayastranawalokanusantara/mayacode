@@ -1,13 +1,13 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-12-14T00:57:56Z
+Generated at: 2026-12-14T01:31:53Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: bdd5803
+Commit: 767d610
 Version: 0.4.0
-Files: 197
-Total bytes: 788565
+Files: 198
+Total bytes: 798501
 Regenerate: bash scripts/sh/generate-listing.sh
 ================================================================================
 
@@ -44,15 +44,15 @@ TABLE OF CONTENTS
 024. scripts/sh/install.sh
 025. scripts/sh/sudo.sh
 026. scripts/sh/uninstall.sh
-027. src/main/agent/plan-guard.ts
-028. src/main/agent/agent-runtime.ts
-029. src/main/agent/agent-tools.ts
-030. src/main/agent/agenticway-loader.ts
-031. src/main/agent/agenticway-service.ts
-032. src/main/agent/approval-bridge.ts
-033. src/main/agent/compaction.service.ts
-034. src/main/agent/git-tools.ts
-035. src/main/agent/instructions.ts
+027. src/main/agent/agent-runtime.ts
+028. src/main/agent/agent-tools.ts
+029. src/main/agent/agenticway-loader.ts
+030. src/main/agent/agenticway-service.ts
+031. src/main/agent/approval-bridge.ts
+032. src/main/agent/compaction.service.ts
+033. src/main/agent/git-tools.ts
+034. src/main/agent/instructions.ts
+035. src/main/agent/plan-guard.ts
 036. src/main/agent/reconnect-policy.ts
 037. src/main/agent/sqlite-session.ts
 038. src/main/app-version.ts
@@ -120,79 +120,79 @@ TABLE OF CONTENTS
 100. src/shared/contracts/project.contract.ts
 101. src/shared/contracts/provider.contract.ts
 102. src/shared/lib/file-kind.ts
-103. src/renderer/index.html
-104. src/renderer/src/app/App.tsx
-105. src/renderer/src/app/use-bootstrap.ts
-106. src/renderer/src/components/confirm-dialog.tsx
-107. src/renderer/src/components/logo.tsx
-108. src/renderer/src/components/title-bar.tsx
-109. src/renderer/src/components/toasts.tsx
-110. src/renderer/src/components/window-controls.tsx
-111. src/renderer/src/env.d.ts
-112. src/renderer/src/features/approvals/approval-dialog.tsx
-113. src/renderer/src/features/chat/chat-header.tsx
-114. src/renderer/src/features/chat/chat-panel.tsx
-115. src/renderer/src/features/chat/compaction-card.tsx
-116. src/renderer/src/features/chat/composer.tsx
-117. src/renderer/src/features/chat/context-bar.tsx
-118. src/renderer/src/features/chat/diff-view.tsx
-119. src/renderer/src/features/chat/markdown.tsx
-120. src/renderer/src/features/chat/message-list.tsx
-121. src/renderer/src/features/chat/model-picker.tsx
-122. src/renderer/src/features/chat/plan-block.tsx
-123. src/renderer/src/features/chat/reconnect-notice.tsx
-124. src/renderer/src/features/chat/tool-row.tsx
-125. src/renderer/src/features/explorer/explorer-panel.tsx
-126. src/renderer/src/features/explorer/file-icon.tsx
-127. src/renderer/src/features/explorer/file-tree.tsx
-128. src/renderer/src/features/providers/provider-form.tsx
-129. src/renderer/src/features/providers/providers-panel.tsx
-130. src/renderer/src/features/sessions/session-list.tsx
-131. src/renderer/src/features/settings/about-panel.tsx
-132. src/renderer/src/features/settings/appearance-panel.tsx
-133. src/renderer/src/features/settings/rules-panel.tsx
-134. src/renderer/src/features/settings/safety-panel.tsx
-135. src/renderer/src/features/settings/settings-modal.tsx
-136. src/renderer/src/features/skills/free-bundle-card.tsx
-137. src/renderer/src/features/skills/platform-login-panel.tsx
-138. src/renderer/src/features/skills/platform-skill-card.tsx
-139. src/renderer/src/features/skills/pricing-mascot.tsx
-140. src/renderer/src/features/skills/skills-screen.tsx
-141. src/renderer/src/features/viewer/docx-viewer.tsx
-142. src/renderer/src/features/viewer/markdown-viewer.tsx
-143. src/renderer/src/features/viewer/media-viewer.tsx
-144. src/renderer/src/features/viewer/monaco-setup.ts
-145. src/renderer/src/features/viewer/pdf-viewer.tsx
-146. src/renderer/src/features/viewer/pptx-viewer.tsx
-147. src/renderer/src/features/viewer/pptx/parse.ts
-148. src/renderer/src/features/viewer/source-viewer.tsx
-149. src/renderer/src/features/viewer/spreadsheet-viewer.tsx
-150. src/renderer/src/features/viewer/viewer-pane.tsx
-151. src/renderer/src/features/viewer/viewer-paywall.tsx
-152. src/renderer/src/features/viewer/viewer-shell.tsx
-153. src/renderer/src/features/welcome/welcome-screen.tsx
-154. src/renderer/src/features/workspace/rail-resizer.tsx
-155. src/renderer/src/features/workspace/sidebar.tsx
-156. src/renderer/src/features/workspace/use-chat-rail-width.ts
-157. src/renderer/src/features/workspace/workspace-screen.tsx
-158. src/renderer/src/lib/attachments.ts
-159. src/renderer/src/lib/bridge.ts
-160. src/renderer/src/lib/format.ts
-161. src/renderer/src/lib/images.ts
-162. src/renderer/src/main.tsx
-163. src/renderer/src/stores/actions/bootstrap.ts
-164. src/renderer/src/stores/actions/chat.ts
-165. src/renderer/src/stores/actions/files.ts
-166. src/renderer/src/stores/actions/platform.ts
-167. src/renderer/src/stores/actions/projects.ts
-168. src/renderer/src/stores/actions/providers.ts
-169. src/renderer/src/stores/actions/sessions.ts
-170. src/renderer/src/stores/actions/ui.ts
-171. src/renderer/src/stores/initial.ts
-172. src/renderer/src/stores/store.ts
-173. src/renderer/src/stores/types.ts
-174. src/renderer/src/styles/globals.css
-175. tests/unit/plan-guard.test.ts
+103. src/renderer/src/features/chat/plan-activity.ts
+104. src/renderer/index.html
+105. src/renderer/src/app/App.tsx
+106. src/renderer/src/app/use-bootstrap.ts
+107. src/renderer/src/components/confirm-dialog.tsx
+108. src/renderer/src/components/logo.tsx
+109. src/renderer/src/components/title-bar.tsx
+110. src/renderer/src/components/toasts.tsx
+111. src/renderer/src/components/window-controls.tsx
+112. src/renderer/src/env.d.ts
+113. src/renderer/src/features/approvals/approval-dialog.tsx
+114. src/renderer/src/features/chat/chat-header.tsx
+115. src/renderer/src/features/chat/chat-panel.tsx
+116. src/renderer/src/features/chat/compaction-card.tsx
+117. src/renderer/src/features/chat/composer.tsx
+118. src/renderer/src/features/chat/context-bar.tsx
+119. src/renderer/src/features/chat/diff-view.tsx
+120. src/renderer/src/features/chat/markdown.tsx
+121. src/renderer/src/features/chat/message-list.tsx
+122. src/renderer/src/features/chat/model-picker.tsx
+123. src/renderer/src/features/chat/plan-block.tsx
+124. src/renderer/src/features/chat/reconnect-notice.tsx
+125. src/renderer/src/features/chat/tool-row.tsx
+126. src/renderer/src/features/explorer/explorer-panel.tsx
+127. src/renderer/src/features/explorer/file-icon.tsx
+128. src/renderer/src/features/explorer/file-tree.tsx
+129. src/renderer/src/features/providers/provider-form.tsx
+130. src/renderer/src/features/providers/providers-panel.tsx
+131. src/renderer/src/features/sessions/session-list.tsx
+132. src/renderer/src/features/settings/about-panel.tsx
+133. src/renderer/src/features/settings/appearance-panel.tsx
+134. src/renderer/src/features/settings/rules-panel.tsx
+135. src/renderer/src/features/settings/safety-panel.tsx
+136. src/renderer/src/features/settings/settings-modal.tsx
+137. src/renderer/src/features/skills/free-bundle-card.tsx
+138. src/renderer/src/features/skills/platform-login-panel.tsx
+139. src/renderer/src/features/skills/platform-skill-card.tsx
+140. src/renderer/src/features/skills/pricing-mascot.tsx
+141. src/renderer/src/features/skills/skills-screen.tsx
+142. src/renderer/src/features/viewer/docx-viewer.tsx
+143. src/renderer/src/features/viewer/markdown-viewer.tsx
+144. src/renderer/src/features/viewer/media-viewer.tsx
+145. src/renderer/src/features/viewer/monaco-setup.ts
+146. src/renderer/src/features/viewer/pdf-viewer.tsx
+147. src/renderer/src/features/viewer/pptx-viewer.tsx
+148. src/renderer/src/features/viewer/pptx/parse.ts
+149. src/renderer/src/features/viewer/source-viewer.tsx
+150. src/renderer/src/features/viewer/spreadsheet-viewer.tsx
+151. src/renderer/src/features/viewer/viewer-pane.tsx
+152. src/renderer/src/features/viewer/viewer-paywall.tsx
+153. src/renderer/src/features/viewer/viewer-shell.tsx
+154. src/renderer/src/features/welcome/welcome-screen.tsx
+155. src/renderer/src/features/workspace/rail-resizer.tsx
+156. src/renderer/src/features/workspace/sidebar.tsx
+157. src/renderer/src/features/workspace/use-chat-rail-width.ts
+158. src/renderer/src/features/workspace/workspace-screen.tsx
+159. src/renderer/src/lib/attachments.ts
+160. src/renderer/src/lib/bridge.ts
+161. src/renderer/src/lib/format.ts
+162. src/renderer/src/lib/images.ts
+163. src/renderer/src/main.tsx
+164. src/renderer/src/stores/actions/bootstrap.ts
+165. src/renderer/src/stores/actions/chat.ts
+166. src/renderer/src/stores/actions/files.ts
+167. src/renderer/src/stores/actions/platform.ts
+168. src/renderer/src/stores/actions/projects.ts
+169. src/renderer/src/stores/actions/providers.ts
+170. src/renderer/src/stores/actions/sessions.ts
+171. src/renderer/src/stores/actions/ui.ts
+172. src/renderer/src/stores/initial.ts
+173. src/renderer/src/stores/store.ts
+174. src/renderer/src/stores/types.ts
+175. src/renderer/src/styles/globals.css
 176. tests/e2e/env.d.ts
 177. tests/e2e/fake-platform.ts
 178. tests/e2e/helpers.ts
@@ -207,14 +207,15 @@ TABLE OF CONTENTS
 187. tests/unit/files.test.ts
 188. tests/unit/git.test.ts
 189. tests/unit/patch.test.ts
-190. tests/unit/platform-client.test.ts
-191. tests/unit/platform.test.ts
-192. tests/unit/preview-policy.test.ts
-193. tests/unit/providers.test.ts
-194. tests/unit/reconnect-policy.test.ts
-195. tests/unit/settings.test.ts
-196. tests/unit/symbols.test.ts
-197. tests/unit/terminal.test.ts
+190. tests/unit/plan-guard.test.ts
+191. tests/unit/platform-client.test.ts
+192. tests/unit/platform.test.ts
+193. tests/unit/preview-policy.test.ts
+194. tests/unit/providers.test.ts
+195. tests/unit/reconnect-policy.test.ts
+196. tests/unit/settings.test.ts
+197. tests/unit/symbols.test.ts
+198. tests/unit/terminal.test.ts
 ================================================================================
 
 ================================================================================
@@ -249,7 +250,7 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Open Markdown files and switch between source and a rendered result view with one button.
 - Chat with streaming output, tool activity rows, Markdown rendering, clipboard image paste, file picker, and drag and drop attachments.
 - The agent treats every work request as plan-first, with a visible plan card, completed checks, an active step, pending circles, and a live progress bar. Pure discussion skips the plan. A runtime guard blocks work tools until the current run has a plan.
-- Tool actions nest under the plan in a framed tree that is expanded by default, and the plan header stays pinned while that activity scrolls.
+- Intermediate narration and tool actions nest under the plan in timestamp order, and the plan header stays pinned while that activity scrolls. Only the final conclusion stays outside the plan. Stopping a run records every tool action that already happened.
 - Assistant text and tool activity render in timestamp order, so work and explanation interleave instead of stacking into one activity block.
 - Stopping a run keeps the partial answer and finished tool work in place, then adds an `Interrupted at` marker with the stop time.
 - Streamed text is batched to animation frames, Markdown and tool rows are memoized, and chat plus preview keep stable scrollbar gutters.
@@ -852,6 +853,8 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - The right rail chat is now resizable from 440 px up to half the app window. The divider supports pointer drag, arrow keys, Home, End, and double click reset, and the chosen width persists across reloads.
 - The plan explanation now starts at the progress bar edge and spans the full card width, so it no longer reads like a checklist row without a check.
 - Plan-first behavior is now consistent. The prompt classifies every request as work or discussion, requires a plan at the start of every work request with no size exception, and the runtime blocks write, patch, command, commit, and attachment-copy tools until update_plan runs for the current run.
+- Intermediate assistant narration is now nested in the plan activity in timestamp order with the tool actions. Only the final assistant conclusion stays outside the plan as a peer of the plan card.
+- Stopping a run now persists every tool action that is not yet in SQLite, marks interrupted tools honestly, keeps the plan activity after reload, and writes a concise stop summary for the next continuation.
 - The center pane now routes text to Monaco and non-code files to a dedicated viewer.
 - Code and text viewing stay free. Non-code viewers and document attachments require the workspace pack. Image paste for coding context stays free.
 - Content Security Policy allows local blob media while keeping scripts self-only.
@@ -1733,6 +1736,7 @@ Connection recovery:
 - The reconnect window is 60 minutes from the first retryable failure. Real progress resets the window and the backoff.
 - The runtime keeps the latest partial text in the streaming state while waiting. The first text from the next attempt replaces it, so duplicate attempts never stack in the transcript.
 - A manual stop during the wait or a retry request persists the latest partial text and adds the interruption marker.
+- On stop or failure, any tool activity not already stored in SQLite is written as a display-only plan activity snapshot plus a real system summary. Interrupted running tools are marked failed with an interrupted detail. The summary is included in the next model input, while the snapshot is stripped from it.
 - When the window expires, the runtime persists the latest partial text, adds the interruption marker, and emits `run_failed` with a 60 minute message.
 
 ## 3.6 Token accounting and context compaction
@@ -2074,7 +2078,7 @@ Shown when no project is open or when the user chooses to switch.
 - Inline code: `--surface-muted`, 4 px radius, monospace.
 - Tables in Markdown use hairline borders and no zebra striping.
 - Plan card: rendered inside the message timeline at the start of the AI response, directly after the user message that started the run. It has a plan icon, label, completed count, active step, collapsible chevron, 3 px progress bar, and steps with completed checks, an active spinner, or a pending circle. The explanation starts at the progress bar edge, spans the full card content width, and is never indented like a checklist row. A stopped run shows a paused dot instead of a spinner. Plan updates rewrite the same card, and older runs keep their own historical cards.
-- Plan activity: tool actions for a planned run are nested inside the plan card, not left in the main conversation. A footer row shows `Activity`, the action count, and Show or Hide. The nested list is expanded by default, sits in an inset bordered panel, uses terminal style tree guide lines aligned to 32 pixel row headers, and scrolls with the page. Tool rows have hover backgrounds, and diffs, output, and previews use inset bordered blocks instead of touching the panel edges. While it is expanded, the plan header, steps, and Activity footer stick to the top of the chat scroll area. When the card ends, the next plan header takes over. Collapsing removes stickiness and returns the compact card. Runs without a plan keep tool rows visible in the conversation.
+- Plan activity: tool actions for a planned run are nested inside the plan card, not left in the main conversation. A footer row shows `Activity`, the action count, and Show or Hide. The nested list is expanded by default, sits in an inset bordered panel, uses terminal style tree guide lines aligned to 32 pixel row headers, and scrolls with the page. Tool rows have hover backgrounds, and diffs, output, and previews use inset bordered blocks instead of touching the panel edges. Assistant narration produced during the planned run is nested in the same activity list in message order, between the tool actions it belongs to. Only the final assistant message after the last tool remains outside the plan card. While it is expanded, the plan header, steps, and Activity footer stick to the top of the chat scroll area. When the card ends, the next plan header takes over. Collapsing removes stickiness and returns the compact card. Runs without a plan keep tool rows visible in the conversation.
 - Assistant text and tool rows render in chronological order. Consecutive tool calls group into one activity card. Assistant text between tool calls breaks the group.
 - A stopped run keeps its partial text and finished tool rows, then shows a centered `Interrupted at <time>` divider with hairlines.
 - A retryable connection drop shows a compact reconnect card under the partial text: slow spinner, `Connection lost`, countdown, attempt number, the 60 minute window, and a Stop action. The card disappears when the next attempt produces text or tool activity.
@@ -3507,16 +3511,6 @@ else
 fi
 
 ================================================================================
-FILE: src/main/agent/plan-guard.ts
---------------------------------------------------------------------------------
-export function planRequired(hasPlan: boolean, tool: string): string | null {
-  if (hasPlan) {
-    return null;
-  }
-  return `Error: create a plan with update_plan before using ${tool}. This is a work request and the plan must exist before any work tool runs.`;
-}
-
-================================================================================
 FILE: src/main/agent/agent-runtime.ts
 --------------------------------------------------------------------------------
 import { randomUUID } from 'node:crypto';
@@ -3887,40 +3881,79 @@ export class AgentRuntime {
     return [...this.active.values()].some((run) => run.sessionId === sessionId);
   }
 
-  private persistStoppedRun(sessionId: string, text: string, usage?: TokenUsage): void {
-    const partial = text.trim();
-    if (partial.length > 0) {
-      const recent = listMessages(this.db, sessionId);
-      const lastUserIndex = recent.map((item) => item.role).lastIndexOf('user');
-      const alreadyPersisted = recent
-        .slice(lastUserIndex + 1)
-        .some((item) => item.role === 'assistant' && item.text.trim() === partial);
-      if (!alreadyPersisted) {
-        appendMessage(this.db, {
-          sessionId,
-          role: 'assistant',
-          payload: {
-            type: 'message',
-            role: 'assistant',
-            content: [{ type: 'output_text', text: partial }],
-          },
-          text: partial,
-          ...(usage ? { usage } : {}),
-          interrupted: true,
-        });
+  private persistToolSnapshot(
+    sessionId: string,
+    tools: Map<string, ToolActivity>,
+    interruptedAt: string | null,
+  ): void {
+    const recent = listMessages(this.db, sessionId);
+    const persisted = new Set<string>();
+    for (const message of recent) {
+      for (const call of message.toolCalls ?? []) {
+        persisted.add(call.id);
+      }
+      if (message.toolCallId) {
+        persisted.add(message.toolCallId);
+      }
+      for (const tool of message.planActivity ?? []) {
+        persisted.add(tool.id);
       }
     }
+    const snapshot = [...tools.values()]
+      .filter(
+        (tool) =>
+          !persisted.has(tool.id) &&
+          tool.name !== 'update_plan' &&
+          !(tool.name === 'tool' && tool.target.length === 0),
+      )
+      .map((tool) => {
+        if (tool.status === 'running') {
+          return {
+            ...tool,
+            status: 'failed' as const,
+            detail: `${tool.detail ?? ''}\nInterrupted before this action finished.`.trim(),
+          };
+        }
+        return tool;
+      });
+    if (snapshot.length === 0 && !interruptedAt) {
+      return;
+    }
+    const timestamp = interruptedAt ?? new Date().toISOString();
+    const summary = [
+      interruptedAt
+        ? `The run was stopped by the user at ${timestamp}.`
+        : 'The run ended before all tool actions completed.',
+      ...(snapshot.length > 0
+        ? [
+            'Tool actions recorded before the stop:',
+            ...snapshot.map(
+              (tool) =>
+                `- ${tool.name} ${tool.target} (${tool.status})${tool.detail ? `: ${tool.detail.slice(0, 400)}` : ''}`,
+            ),
+          ]
+        : []),
+    ].join('\n');
     appendMessage(this.db, {
       sessionId,
       role: 'system',
-      payload: { type: 'message', role: 'system', content: [] },
-      text: '',
-      interruptedAt: new Date().toISOString(),
-      displayOnly: true,
+      payload: {
+        type: 'message',
+        role: 'system',
+        content: [{ type: 'input_text', text: summary }],
+      },
+      text: summary,
+      planActivity: snapshot,
+      ...(interruptedAt ? { interruptedAt } : {}),
     });
   }
 
-  private persistFailedRun(sessionId: string, text: string, usage: TokenUsage | undefined, markStop: boolean): void {
+  private persistStoppedRun(
+    sessionId: string,
+    text: string,
+    usage: TokenUsage | undefined,
+    tools: Map<string, ToolActivity>,
+  ): void {
     const partial = text.trim();
     if (partial.length > 0) {
       const recent = listMessages(this.db, sessionId);
@@ -3943,16 +3976,39 @@ export class AgentRuntime {
         });
       }
     }
-    if (markStop) {
-      appendMessage(this.db, {
-        sessionId,
-        role: 'system',
-        payload: { type: 'message', role: 'system', content: [] },
-        text: '',
-        interruptedAt: new Date().toISOString(),
-        displayOnly: true,
-      });
+    this.persistToolSnapshot(sessionId, tools, new Date().toISOString());
+  }
+
+  private persistFailedRun(
+    sessionId: string,
+    text: string,
+    usage: TokenUsage | undefined,
+    markStop: boolean,
+    tools: Map<string, ToolActivity>,
+  ): void {
+    const partial = text.trim();
+    if (partial.length > 0) {
+      const recent = listMessages(this.db, sessionId);
+      const lastUserIndex = recent.map((item) => item.role).lastIndexOf('user');
+      const alreadyPersisted = recent
+        .slice(lastUserIndex + 1)
+        .some((item) => item.role === 'assistant' && item.text.trim() === partial);
+      if (!alreadyPersisted) {
+        appendMessage(this.db, {
+          sessionId,
+          role: 'assistant',
+          payload: {
+            type: 'message',
+            role: 'assistant',
+            content: [{ type: 'output_text', text: partial }],
+          },
+          text: partial,
+          ...(usage ? { usage } : {}),
+          interrupted: true,
+        });
+      }
     }
+    this.persistToolSnapshot(sessionId, tools, markStop ? new Date().toISOString() : null);
   }
 
   private async execute(input: {
@@ -3964,6 +4020,7 @@ export class AgentRuntime {
   }): Promise<void> {
     const { runId, sessionId, controller, runner, agent } = input;
     const tools = new Map<string, ToolActivity>();
+    const hiddenTools = new Set<string>();
     let usage: TokenUsage | undefined;
     let lastPartial = '';
     let turn = 0;
@@ -4007,11 +4064,11 @@ export class AgentRuntime {
                 lastPartial = '';
               }
             }
-            this.handleEvent(runId, sessionId, event, tools, onUsage);
+            this.handleEvent(runId, sessionId, event, tools, hiddenTools, onUsage);
           }
 
           if (controller.signal.aborted) {
-            this.persistStoppedRun(sessionId, lastPartial, usage);
+            this.persistStoppedRun(sessionId, lastPartial, usage, tools);
             this.emit({ runId, sessionId, type: 'run_cancelled' });
             return;
           }
@@ -4019,12 +4076,12 @@ export class AgentRuntime {
           return;
         } catch (error) {
           if (controller.signal.aborted) {
-            this.persistStoppedRun(sessionId, lastPartial, usage);
+            this.persistStoppedRun(sessionId, lastPartial, usage, tools);
             this.emit({ runId, sessionId, type: 'run_cancelled' });
             return;
           }
           if (!isRetryableProviderError(error)) {
-            this.persistFailedRun(sessionId, lastPartial, usage, false);
+            this.persistFailedRun(sessionId, lastPartial, usage, false, tools);
             this.emit({ runId, sessionId, type: 'run_failed', error: mapError(error) });
             return;
           }
@@ -4039,7 +4096,7 @@ export class AgentRuntime {
           const delay = reconnectDelayMs(retryAttempt);
           const now = Date.now();
           if (reconnectWindowExceeded(reconnectStartedAt, now, delay)) {
-            this.persistFailedRun(sessionId, lastPartial, usage, true);
+            this.persistFailedRun(sessionId, lastPartial, usage, true, tools);
             this.emit({
               runId,
               sessionId,
@@ -4063,7 +4120,7 @@ export class AgentRuntime {
           });
           const slept = await sleepWithAbort(delay, controller.signal);
           if (!slept) {
-            this.persistStoppedRun(sessionId, lastPartial, usage);
+            this.persistStoppedRun(sessionId, lastPartial, usage, tools);
             this.emit({ runId, sessionId, type: 'run_cancelled' });
             return;
           }
@@ -4081,6 +4138,7 @@ export class AgentRuntime {
     sessionId: string,
     event: RunStreamEvent,
     tools: Map<string, ToolActivity>,
+    hiddenTools: Set<string>,
     setUsage: (usage: { inputTokens: number; outputTokens: number }) => void,
   ): void {
     if (event.type === 'raw_model_stream_event') {
@@ -4100,6 +4158,9 @@ export class AgentRuntime {
     if (event.type === 'run_item_stream_event' && event.name === 'tool_called') {
       const raw = event.item.rawItem as unknown as { name?: string; arguments?: string; callId?: string };
       if (raw.name === 'update_plan') {
+        if (raw.callId) {
+          hiddenTools.add(raw.callId);
+        }
         return;
       }
       const tool: ToolActivity = {
@@ -4115,6 +4176,9 @@ export class AgentRuntime {
 
     if (event.type === 'run_item_stream_event' && event.name === 'tool_output') {
       const raw = event.item.rawItem as unknown as { callId?: string; output?: unknown };
+      if (raw.callId && hiddenTools.has(raw.callId)) {
+        return;
+      }
       const existing = tools.get(raw.callId ?? '');
       if (existing?.name === 'update_plan') {
         return;
@@ -5449,6 +5513,16 @@ export async function buildInstructions(
 }
 
 ================================================================================
+FILE: src/main/agent/plan-guard.ts
+--------------------------------------------------------------------------------
+export function planRequired(hasPlan: boolean, tool: string): string | null {
+  if (hasPlan) {
+    return null;
+  }
+  return `Error: create a plan with update_plan before using ${tool}. This is a work request and the plan must exist before any work tool runs.`;
+}
+
+================================================================================
 FILE: src/main/agent/reconnect-policy.ts
 --------------------------------------------------------------------------------
 import { ServiceError } from '../errors';
@@ -5660,6 +5734,7 @@ function stripDisplayFields(item: AgentInputItem): AgentInputItem {
   delete record['displayImages'];
   delete record['displayPlan'];
   delete record['displayPlanRunId'];
+  delete record['displayPlanActivity'];
   delete record['displayInterruptedAt'];
   delete record['displayOnly'];
   return record as unknown as AgentInputItem;
@@ -6124,6 +6199,7 @@ import type {
   ImageAttachment,
   MessageRole,
   TokenUsage,
+  ToolActivity,
   ToolCallSummary,
 } from '@shared/contracts/chat.contract';
 import type { Database } from '../database';
@@ -6152,6 +6228,7 @@ export type InsertMessageInput = {
   isCompaction?: boolean;
   plan?: AgentPlan;
   planRunId?: string;
+  planActivity?: ToolActivity[];
   interrupted?: boolean;
   interruptedAt?: string;
   displayOnly?: boolean;
@@ -6204,6 +6281,10 @@ function toChatMessage(row: MessageRow): ChatMessage {
       message.planRunId = planRunId;
     }
   }
+  const planActivity = payload['displayPlanActivity'] as ToolActivity[] | undefined;
+  if (Array.isArray(planActivity) && planActivity.length > 0) {
+    message.planActivity = planActivity;
+  }
   if (payload['displayInterrupted'] === true) {
     message.interrupted = true;
   }
@@ -6255,6 +6336,7 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     displayCompaction: input.compaction,
     displayPlan: input.plan,
     displayPlanRunId: input.planRunId,
+    displayPlanActivity: input.planActivity,
     displayInterrupted: input.interrupted,
     displayInterruptedAt: input.interruptedAt,
     displayOnly: input.displayOnly,
@@ -6278,6 +6360,7 @@ export function appendMessage(db: Database, input: InsertMessageInput): ChatMess
     ...(input.compaction ? { compaction: input.compaction } : {}),
     ...(input.plan ? { plan: input.plan } : {}),
     ...(input.planRunId ? { planRunId: input.planRunId } : {}),
+    ...(input.planActivity && input.planActivity.length > 0 ? { planActivity: input.planActivity } : {}),
     ...(input.interrupted ? { interrupted: true } : {}),
     ...(input.interruptedAt ? { interruptedAt: input.interruptedAt } : {}),
   };
@@ -11426,6 +11509,7 @@ export type ChatMessage = {
   compaction?: CompactionInfo;
   plan?: AgentPlan;
   planRunId?: string;
+  planActivity?: ToolActivity[];
   interrupted?: boolean;
   interruptedAt?: string;
 };
@@ -11895,6 +11979,15 @@ export function attachmentKindFor(name: string, mimeType: string): AttachmentKin
 export function isImageAttachment(name: string, mimeType: string): boolean {
   return mimeType.startsWith('image/') || viewerKindForPath(name) === 'image';
 }
+
+================================================================================
+FILE: src/renderer/src/features/chat/plan-activity.ts
+--------------------------------------------------------------------------------
+import type { ToolActivity } from '@shared/contracts/chat.contract';
+
+export type PlanActivityItem =
+  | { kind: 'tool'; tool: ToolActivity }
+  | { kind: 'text'; id: string; text: string; at: string };
 
 ================================================================================
 FILE: src/renderer/index.html
@@ -13166,11 +13259,20 @@ import { CompactionCard } from './compaction-card';
 import { PlanBlock } from './plan-block';
 import { ReconnectNotice } from './reconnect-notice';
 import { formatBytes, formatTokens, relativeTime } from '../../lib/format';
+import type { PlanActivityItem } from './plan-activity';
+
+type PlanEntry = {
+  kind: 'plan';
+  message: ChatMessage;
+  plan: AgentPlan;
+  activity: PlanActivityItem[];
+  finalAssistantId: string | null;
+};
 
 type Entry =
   | { kind: 'message'; message: ChatMessage }
-  | { kind: 'tool'; tool: ToolActivity; planId?: string }
-  | { kind: 'plan'; message: ChatMessage; plan: AgentPlan };
+  | { kind: 'tool'; tool: ToolActivity }
+  | PlanEntry;
 
 type EntryGroup =
   | { kind: 'single'; entry: Entry }
@@ -13208,13 +13310,10 @@ type StreamingGroup =
   | { kind: 'text'; part: Extract<StreamingPart, { kind: 'text' }> }
   | { kind: 'tools'; tools: ToolActivity[] };
 
-function groupStreamingParts(parts: StreamingPart[], hideTools: boolean): StreamingGroup[] {
+function groupStreamingParts(parts: StreamingPart[]): StreamingGroup[] {
   const groups: StreamingGroup[] = [];
   for (const part of parts) {
     if (part.kind === 'tool') {
-      if (hideTools) {
-        continue;
-      }
       const last = groups[groups.length - 1];
       if (last?.kind === 'tools') {
         last.tools.push(part.tool);
@@ -13230,16 +13329,8 @@ function groupStreamingParts(parts: StreamingPart[], hideTools: boolean): Stream
   return groups;
 }
 
-function StreamingTimeline({
-  parts,
-  running,
-  hideTools,
-}: {
-  parts: StreamingPart[];
-  running: boolean;
-  hideTools: boolean;
-}): React.JSX.Element {
-  const groups = groupStreamingParts(parts, hideTools);
+function StreamingTimeline({ parts, running }: { parts: StreamingPart[]; running: boolean }): React.JSX.Element {
+  const groups = groupStreamingParts(parts);
   const last = groups[groups.length - 1];
   return (
     <>
@@ -13281,13 +13372,75 @@ function toolTarget(argumentsText: string): string {
   }
 }
 
+function finalAssistantByIndex(messages: ChatMessage[]): Map<number, string | null> {
+  const result = new Map<number, string | null>();
+  let start = -1;
+  const close = (end: number): void => {
+    if (start < 0) {
+      return;
+    }
+    let lastTool = -1;
+    let lastAssistant = -1;
+    for (let index = start + 1; index < end; index += 1) {
+      const message = messages[index];
+      if (!message) {
+        continue;
+      }
+      if (message.role === 'tool') {
+        lastTool = index;
+      }
+      if (message.role === 'assistant' && message.text.trim().length > 0) {
+        lastAssistant = index;
+      }
+    }
+    const finalId = lastAssistant > lastTool ? messages[lastAssistant]?.id ?? null : null;
+    for (let index = start; index < end; index += 1) {
+      result.set(index, finalId);
+    }
+    start = -1;
+  };
+  messages.forEach((message, index) => {
+    if (message.role === 'user') {
+      close(index);
+      return;
+    }
+    if (message.role === 'system' && message.plan) {
+      close(index);
+      start = index;
+    }
+  });
+  close(messages.length);
+  return result;
+}
+
 function buildEntries(messages: ChatMessage[]): Entry[] {
   const entries: Entry[] = [];
-  const indexByCall = new Map<string, number>();
-  let currentPlanId: string | null = null;
-  for (const message of messages) {
+  const finalByIndex = finalAssistantByIndex(messages);
+  const planTools = new Map<string, ToolActivity>();
+  const unplannedIndexByCall = new Map<string, number>();
+  let activePlan: PlanEntry | null = null;
+  for (let index = 0; index < messages.length; index += 1) {
+    const message = messages[index];
+    if (!message) {
+      continue;
+    }
     if (message.role === 'user') {
-      currentPlanId = null;
+      activePlan = null;
+      entries.push({ kind: 'message', message });
+      continue;
+    }
+    if (message.role === 'system' && message.plan) {
+      const activity: PlanActivityItem[] = [];
+      const planEntry: PlanEntry = {
+        kind: 'plan',
+        message,
+        plan: message.plan,
+        activity,
+        finalAssistantId: finalByIndex.get(index) ?? null,
+      };
+      activePlan = planEntry;
+      entries.push(planEntry);
+      continue;
     }
     if (message.role === 'tool') {
       if (message.toolCalls && message.toolCalls.length > 0) {
@@ -13295,46 +13448,63 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
           if (call.name === 'update_plan') {
             continue;
           }
-          indexByCall.set(call.id, entries.length);
-          entries.push({
-            kind: 'tool',
-            tool: {
-              id: call.id,
-              name: call.name,
-              target: toolTarget(call.arguments),
-              status: 'completed',
-              ...(message.usage ? { usage: message.usage } : {}),
-            },
-            ...(currentPlanId ? { planId: currentPlanId } : {}),
-          });
+          const tool: ToolActivity = {
+            id: call.id,
+            name: call.name,
+            target: toolTarget(call.arguments),
+            status: 'completed',
+            ...(message.usage ? { usage: message.usage } : {}),
+          };
+          if (activePlan) {
+            activePlan.activity.push({ kind: 'tool', tool });
+            planTools.set(call.id, tool);
+          } else {
+            unplannedIndexByCall.set(call.id, entries.length);
+            entries.push({ kind: 'tool', tool });
+          }
         }
         continue;
       }
-      const index = message.toolCallId ? indexByCall.get(message.toolCallId) : undefined;
       const detail = message.text.slice(0, 100_000);
-      if (index !== undefined) {
-        const entry = entries[index];
+      const plannedTool = message.toolCallId ? planTools.get(message.toolCallId) : undefined;
+      if (plannedTool) {
+        plannedTool.status =
+          detail.startsWith('Error:') || detail.startsWith('The user denied') ? 'failed' : 'completed';
+        if (detail) {
+          plannedTool.detail = detail;
+        }
+        continue;
+      }
+      const unplannedIndex = message.toolCallId ? unplannedIndexByCall.get(message.toolCallId) : undefined;
+      if (unplannedIndex !== undefined) {
+        const entry = entries[unplannedIndex];
         if (entry?.kind === 'tool') {
-          entries[index] = {
-            kind: 'tool',
-            ...(entry.planId ? { planId: entry.planId } : {}),
-            tool: {
-              ...entry.tool,
-              status: detail.startsWith('Error:') || detail.startsWith('The user denied') ? 'failed' : 'completed',
-              ...(detail ? { detail } : {}),
-            },
-          };
+          entry.tool.status =
+            detail.startsWith('Error:') || detail.startsWith('The user denied') ? 'failed' : 'completed';
+          if (detail) {
+            entry.tool.detail = detail;
+          }
         }
       }
       continue;
     }
     if (message.role === 'system') {
-      if (message.plan) {
-        currentPlanId = message.id;
-        entries.push({ kind: 'plan', message, plan: message.plan });
-      } else if (message.compaction || message.interruptedAt) {
+      if (message.planActivity && message.planActivity.length > 0) {
+        for (const tool of message.planActivity) {
+          if (activePlan) {
+            activePlan.activity.push({ kind: 'tool', tool });
+          } else {
+            entries.push({ kind: 'tool', tool });
+          }
+        }
+      }
+      if (message.compaction || message.interruptedAt) {
         entries.push({ kind: 'message', message });
       }
+      continue;
+    }
+    if (activePlan && message.id !== activePlan.finalAssistantId && message.text.trim().length > 0) {
+      activePlan.activity.push({ kind: 'text', id: message.id, text: message.text, at: message.createdAt });
       continue;
     }
     entries.push({ kind: 'message', message });
@@ -13348,26 +13518,7 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
   const project = useWorkspaceStore((state) => state.project);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const rawEntries = useMemo(() => buildEntries(messages), [messages]);
-  const activityByPlan = useMemo(() => {
-    const activity = new Map<string, ToolActivity[]>();
-    for (const entry of rawEntries) {
-      if (entry.kind === 'tool' && entry.planId) {
-        const tools = activity.get(entry.planId) ?? [];
-        tools.push(entry.tool);
-        activity.set(entry.planId, tools);
-      }
-    }
-    return activity;
-  }, [rawEntries]);
-  const storedToolIds = useMemo(
-    () => new Set(rawEntries.filter((entry) => entry.kind === 'tool').map((entry) => entry.tool.id)),
-    [rawEntries],
-  );
-  const visibleEntries = useMemo(
-    () => rawEntries.filter((entry) => entry.kind !== 'tool' || !entry.planId),
-    [rawEntries],
-  );
-  const groups = useMemo(() => groupEntries(visibleEntries), [visibleEntries]);
+  const groups = useMemo(() => groupEntries(rawEntries), [rawEntries]);
   const streamedChars = useMemo(
     () =>
       streaming.parts.reduce(
@@ -13383,7 +13534,28 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
       .find((entry) => entry.kind === 'plan' && entry.message.planRunId === streaming.runId);
     return plan?.kind === 'plan' ? plan : null;
   }, [rawEntries, streaming.runId]);
-  const hideStreamingTools = currentPlan !== null;
+  const liveActivity = useMemo<PlanActivityItem[]>(() => {
+    if (!currentPlan) {
+      return [];
+    }
+    const storedTools = new Set<string>();
+    for (const item of currentPlan.activity) {
+      if (item.kind === 'tool') {
+        storedTools.add(item.tool.id);
+      }
+    }
+    const items: PlanActivityItem[] = [];
+    for (const part of streaming.parts) {
+      if (part.kind === 'text') {
+        if (part.text.length > 0) {
+          items.push({ kind: 'text', id: part.id, text: part.text, at: part.at });
+        }
+      } else if (!storedTools.has(part.tool.id)) {
+        items.push({ kind: 'tool', tool: part.tool });
+      }
+    }
+    return items;
+  }, [currentPlan, streaming.parts]);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ block: 'end' }));
@@ -13427,14 +13599,12 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
         const entry = group.entry;
         if (entry.kind === 'plan') {
           const current = Boolean(streaming.runId) && entry.message.planRunId === streaming.runId;
-          const stored = activityByPlan.get(entry.message.id) ?? [];
-          const live = current ? streaming.tools.filter((tool) => !storedToolIds.has(tool.id)) : [];
           return (
             <PlanBlock
               key={`plan-${entry.message.id}`}
               plan={entry.plan}
               running={current}
-              activity={live.length > 0 ? [...stored, ...live] : stored}
+              activity={current ? [...entry.activity, ...liveActivity] : entry.activity}
             />
           );
         }
@@ -13515,12 +13685,8 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
         );
       })}
 
-      {streaming.parts.length > 0 ? (
-        <StreamingTimeline
-          parts={streaming.parts}
-          running={Boolean(streaming.runId)}
-          hideTools={hideStreamingTools}
-        />
+      {!currentPlan && streaming.parts.length > 0 ? (
+        <StreamingTimeline parts={streaming.parts} running={Boolean(streaming.runId)} />
       ) : null}
 
       {streaming.reconnect ? <ReconnectNotice reconnect={streaming.reconnect} /> : null}
@@ -13538,7 +13704,7 @@ export function MessageList({ onSuggestion }: { onSuggestion: (text: string) => 
         </div>
       ) : null}
 
-      {streaming.runId && streaming.parts.length === 0 && !streaming.reconnect ? (
+      {streaming.runId && streaming.parts.length === 0 && !streaming.reconnect && !currentPlan ? (
         <p className="text-[12px] text-ink-faint">Thinking</p>
       ) : null}
 
@@ -13717,7 +13883,9 @@ FILE: src/renderer/src/features/chat/plan-block.tsx
 --------------------------------------------------------------------------------
 import { useState } from 'react';
 import { CheckCircle2, ChevronDown, Circle, CircleDot, ListChecks, Loader2, Wrench } from 'lucide-react';
-import type { AgentPlan, PlanStep, ToolActivity } from '@shared/contracts/chat.contract';
+import type { AgentPlan, PlanStep } from '@shared/contracts/chat.contract';
+import type { PlanActivityItem } from './plan-activity';
+import { Markdown } from './markdown';
 import { ToolRow } from './tool-row';
 
 function StepIcon({ status, running }: { status: PlanStep['status']; running: boolean }): React.JSX.Element {
@@ -13741,7 +13909,7 @@ export function PlanBlock({
 }: {
   plan: AgentPlan;
   running: boolean;
-  activity: ToolActivity[];
+  activity: PlanActivityItem[];
 }): React.JSX.Element {
   const [expanded, setExpanded] = useState(true);
   const [activityOpen, setActivityOpen] = useState(true);
@@ -13842,18 +14010,30 @@ export function PlanBlock({
         <div className="rounded-b-[11px] bg-surface-muted/20 px-3 pb-3 pt-2">
           <div data-testid="plan-activity-panel" className="overflow-hidden rounded-lg border border-line bg-surface">
             <ol data-testid="plan-tree" className="py-0.5">
-              {activity.map((tool, index) => {
+              {activity.map((item, index) => {
                 const last = index === activity.length - 1;
                 return (
-                  <li key={tool.id} className="relative pl-7 pr-1.5">
+                  <li
+                    key={item.kind === 'tool' ? `tool-${item.tool.id}` : `text-${item.id}`}
+                    className="relative pl-7 pr-1.5"
+                  >
                     <span
                       aria-hidden
                       className={`absolute left-3 top-0 w-px bg-line-strong ${last ? 'h-4' : 'h-full'}`}
                     />
                     <span aria-hidden className="absolute left-3 top-4 h-px w-4 bg-line-strong" />
-                    <div className="rounded-md transition-colors hover:bg-surface-muted/40">
-                      <ToolRow tool={tool} tree />
-                    </div>
+                    {item.kind === 'tool' ? (
+                      <div className="rounded-md transition-colors hover:bg-surface-muted/40">
+                        <ToolRow tool={item.tool} tree />
+                      </div>
+                    ) : (
+                      <div className="px-2 py-1.5">
+                        <Markdown
+                          content={item.text}
+                          className="text-[11.5px] leading-[1.65] !text-ink-muted"
+                        />
+                      </div>
+                    )}
                   </li>
                 );
               })}
@@ -19257,26 +19437,6 @@ FILE: src/renderer/src/styles/globals.css
 }
 
 ================================================================================
-FILE: tests/unit/plan-guard.test.ts
---------------------------------------------------------------------------------
-import { describe, expect, it } from 'vitest';
-import { planRequired } from '@main/agent/plan-guard';
-
-describe('plan guard', () => {
-  it('blocks mutating work tools until the run has a plan', () => {
-    const error = planRequired(false, 'write_file');
-    expect(error).toContain('update_plan');
-    expect(error).toContain('write_file');
-    expect(error).toContain('Error:');
-  });
-
-  it('allows work tools after a plan exists', () => {
-    expect(planRequired(true, 'write_file')).toBeNull();
-    expect(planRequired(true, 'run_command')).toBeNull();
-  });
-});
-
-================================================================================
 FILE: tests/e2e/env.d.ts
 --------------------------------------------------------------------------------
 import type { MayacodeBridge } from '@shared/contracts/bridge';
@@ -19626,7 +19786,12 @@ export async function screenshot(window: Page, name: string): Promise<void> {
 ================================================================================
 FILE: tests/e2e/mock-provider.ts
 --------------------------------------------------------------------------------
+import { randomUUID } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+
+function mockCallId(prefix: string): string {
+  return `mock_${prefix}_${randomUUID()}`;
+}
 
 type ChatMessage = {
   role?: string;
@@ -19830,6 +19995,7 @@ export class MockProvider {
       const isWritePrompt = /write/i.test(userText);
       const isCommandPrompt = /command|terminal/i.test(userText);
       const isPreviewPrompt = /preview/i.test(userText);
+      const isSlowCommand = /slow command/i.test(userText);
       const workSteps = isCommandPrompt
         ? ['Inspect the request', 'Run the command', 'Check the output']
         : isPreviewPrompt
@@ -19901,7 +20067,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_work_plan',
+                    id: mockCallId('work_plan'),
                     type: 'function',
                     function: {
                       name: 'update_plan',
@@ -19945,7 +20111,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_work_done',
+                    id: mockCallId('work_done'),
                     type: 'function',
                     function: {
                       name: 'update_plan',
@@ -19995,7 +20161,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_guard_write',
+                    id: mockCallId('guard_write'),
                     type: 'function',
                     function: {
                       name: 'write_file',
@@ -20033,7 +20199,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_guard_plan',
+                    id: mockCallId('guard_plan'),
                     type: 'function',
                     function: {
                       name: 'update_plan',
@@ -20122,7 +20288,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_sequence',
+                    id: mockCallId('sequence'),
                     type: 'function',
                     function: { name: 'read_file', arguments: '{"path":"README.md"}' },
                   },
@@ -20157,7 +20323,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_preview',
+                    id: mockCallId('preview'),
                     type: 'function',
                     function: { name: 'preview_page', arguments: '{"path":"preview.html","width":1024,"height":720}' },
                   },
@@ -20192,11 +20358,13 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_command',
+                    id: mockCallId('command'),
                     type: 'function',
                     function: {
                       name: 'run_command',
-                      arguments: '{"command":"printf terminal-ok","cwd":".","timeoutSeconds":30}',
+                      arguments: isSlowCommand
+                        ? '{"command":"sleep 5","timeoutSeconds":30}'
+                        : '{"command":"printf terminal-ok","cwd":".","timeoutSeconds":30}',
                     },
                   },
                 ],
@@ -20230,7 +20398,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_plan',
+                    id: mockCallId('plan'),
                     type: 'function',
                     function: {
                       name: 'update_plan',
@@ -20275,7 +20443,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_plan_2',
+                    id: mockCallId('plan_2'),
                     type: 'function',
                     function: {
                       name: 'update_plan',
@@ -20316,11 +20484,24 @@ export class MockProvider {
           choices: [
             {
               index: 0,
+              delta: { content: 'Inspecting the README and test scripts now.' },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
               delta: {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_plan_read',
+                    id: mockCallId('plan_read'),
                     type: 'function',
                     function: { name: 'read_file', arguments: '{"path":"README.md"}' },
                   },
@@ -20355,7 +20536,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_plan_preview',
+                    id: mockCallId('plan_preview'),
                     type: 'function',
                     function: {
                       name: 'preview_page',
@@ -20393,7 +20574,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_skill',
+                    id: mockCallId('skill'),
                     type: 'function',
                     function: { name: 'load_skill', arguments: '{"name":"mock-skill"}' },
                   },
@@ -20428,7 +20609,7 @@ export class MockProvider {
                 tool_calls: [
                   {
                     index: 0,
-                    id: 'call_mock_write',
+                    id: mockCallId('write'),
                     type: 'function',
                     function: { name: 'write_file', arguments: '{"path":"note.txt","content":"hello from mock"}' },
                   },
@@ -20905,6 +21086,43 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByText('stdout: terminal-ok')).toBeVisible();
     await screenshot(window, '16-terminal-output.png');
 
+    await composer.fill('run a slow command so I can stop');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    const slowApproval = window.getByRole('dialog', { name: 'Approve command' });
+    await expect(slowApproval).toBeVisible({ timeout: 30_000 });
+    await expect(slowApproval.getByTestId('approval-command')).toContainText('sleep 5');
+    await slowApproval.getByRole('button', { name: 'Run command' }).click();
+    const stopPlanCards = window.getByTestId('chat-timeline').locator('[data-chat-entry="plan"]');
+    const slowPlan = stopPlanCards.last();
+    await expect(slowPlan.getByText(/sleep 5/).first()).toBeVisible({ timeout: 10_000 });
+    await window.getByRole('button', { name: 'Stop run' }).click();
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByText(/Interrupted at /).last()).toBeVisible();
+    await expect(slowPlan.getByText(/sleep 5/).first()).toBeVisible();
+    const persistedStopTool = await window.evaluate(async () => {
+      const projects = await globalThis.window.mayacode.project.list();
+      const project = projects.ok ? projects.data[0] : undefined;
+      if (!project) {
+        return false;
+      }
+      const sessions = await globalThis.window.mayacode.sessions.list(project.id);
+      const session = sessions.ok ? sessions.data[0] : undefined;
+      if (!session) {
+        return false;
+      }
+      const messages = await globalThis.window.mayacode.sessions.messages(session.id);
+      return messages.ok
+        ? messages.data.some((message) =>
+            message.planActivity?.some(
+              (tool) => tool.name === 'run_command' && tool.target.includes('sleep 5'),
+            ),
+          )
+        : false;
+    });
+    expect(persistedStopTool).toBe(true);
+    await screenshot(window, '43-stop-tool-history.png');
+
+
     await window.getByRole('button', { name: 'Open settings' }).click();
     await settings.getByRole('button', { name: 'Safety', exact: true }).click();
     const allowAll = settings.getByRole('checkbox', { name: /Always allow all agent actions/ });
@@ -20961,10 +21179,12 @@ test.describe.serial('mayacode workspace', () => {
     await expect(currentPlan.locator('li[aria-current="step"]')).toContainText('Verify');
     await expect(window.getByText('update_plan')).toHaveCount(0);
     await expect(currentPlan.getByText('Activity', { exact: true })).toBeVisible();
-    await expect(currentPlan.getByText('2', { exact: true })).toBeVisible();
+    await expect(currentPlan.getByText('3', { exact: true })).toBeVisible();
     await expect(currentPlan.getByRole('button', { name: /Hide activity/ })).toBeVisible();
     await expect(currentPlan.getByRole('button', { name: /Read README\.md/ })).toBeVisible();
-    await expect(currentPlan.getByTestId('plan-tree').locator('li')).toHaveCount(2);
+    await expect(currentPlan.getByTestId('plan-tree').locator('li')).toHaveCount(3);
+    await expect(currentPlan.getByText('Inspecting the README and test scripts now.')).toBeVisible();
+    await expect(currentPlan.getByText('Plan created.')).toHaveCount(0);
     await expect(currentPlan.getByTestId('plan-activity-panel')).toBeVisible();
     const planKinds = await window
       .getByTestId('chat-timeline')
@@ -20973,6 +21193,15 @@ test.describe.serial('mayacode workspace', () => {
     const planIndex = planKinds.lastIndexOf('plan');
     expect(planKinds[planIndex - 1]).toBe('user');
     expect(planKinds[planIndex + 1]).toBe('assistant');
+    await currentPlan.evaluate((card) => {
+      const scroller = card.closest('[data-testid="chat-timeline"]') as HTMLElement | null;
+      if (!scroller) {
+        return;
+      }
+      const top = card.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+      scroller.scrollTop = top + 12;
+    });
+    await window.waitForTimeout(100);
     await screenshot(window, '36-plan-block.png');
     await currentPlan.getByRole('button', { name: /Hide activity/ }).click();
     await expect(window.getByRole('button', { name: /Read README\.md/ })).toHaveCount(0);
@@ -21057,6 +21286,7 @@ test.describe.serial('mayacode workspace', () => {
     await expect(launched.window.getByRole('img', { name: 'pasted.png' })).toBeVisible();
     await expect(launched.window.getByText('Inspect files').last()).toBeVisible();
     await expect(launched.window.getByText('Connection recovered.')).toBeVisible();
+    await expect(launched.window.getByText(/sleep 5/).first()).toBeVisible();
     const restoredPlans = launched.window.getByTestId('chat-timeline').locator('[data-chat-entry="plan"]');
     expect(await restoredPlans.count()).toBeGreaterThan(2);
     await screenshot(launched.window, '09-restored-session.png');
@@ -21912,6 +22142,26 @@ describe('apply patch edits', () => {
     const result = applyEdits('same', [{ oldText: 'same', newText: 'same' }]);
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error).toContain('no changes');
+  });
+});
+
+================================================================================
+FILE: tests/unit/plan-guard.test.ts
+--------------------------------------------------------------------------------
+import { describe, expect, it } from 'vitest';
+import { planRequired } from '@main/agent/plan-guard';
+
+describe('plan guard', () => {
+  it('blocks mutating work tools until the run has a plan', () => {
+    const error = planRequired(false, 'write_file');
+    expect(error).toContain('update_plan');
+    expect(error).toContain('write_file');
+    expect(error).toContain('Error:');
+  });
+
+  it('allows work tools after a plan exists', () => {
+    expect(planRequired(true, 'write_file')).toBeNull();
+    expect(planRequired(true, 'run_command')).toBeNull();
   });
 });
 

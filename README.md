@@ -27,7 +27,7 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Open Markdown files and switch between source and a rendered result view with one button.
 - Chat with streaming output, tool activity rows, Markdown rendering, clipboard image paste, file picker, and drag and drop attachments.
 - The agent treats every work request as plan-first, with a visible plan card, completed checks, an active step, pending circles, and a live progress bar. Pure discussion skips the plan. A runtime guard blocks work tools until the current run has a plan.
-- Tool actions nest under the plan in a framed tree that is expanded by default, and the plan header stays pinned while that activity scrolls.
+- Intermediate narration and tool actions nest under the plan in timestamp order, and the plan header stays pinned while that activity scrolls. Only the final conclusion stays outside the plan. Stopping a run records every tool action that already happened.
 - Assistant text and tool activity render in timestamp order, so work and explanation interleave instead of stacking into one activity block.
 - Stopping a run keeps the partial answer and finished tool work in place, then adds an `Interrupted at` marker with the stop time.
 - Streamed text is batched to animation frames, Markdown and tool rows are memoized, and chat plus preview keep stable scrollbar gutters.

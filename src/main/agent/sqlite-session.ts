@@ -128,6 +128,7 @@ function stripDisplayFields(item: AgentInputItem): AgentInputItem {
   delete record['displayImages'];
   delete record['displayPlan'];
   delete record['displayPlanRunId'];
+  delete record['displayPlanActivity'];
   delete record['displayInterruptedAt'];
   delete record['displayOnly'];
   return record as unknown as AgentInputItem;
