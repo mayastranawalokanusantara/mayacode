@@ -1,13 +1,13 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-12-14T01:31:53Z
+Generated at: 2026-12-14T02:05:08Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: 767d610
+Commit: 5e6702e
 Version: 0.4.0
 Files: 198
-Total bytes: 798501
+Total bytes: 799787
 Regenerate: bash scripts/sh/generate-listing.sh
 ================================================================================
 
@@ -120,26 +120,26 @@ TABLE OF CONTENTS
 100. src/shared/contracts/project.contract.ts
 101. src/shared/contracts/provider.contract.ts
 102. src/shared/lib/file-kind.ts
-103. src/renderer/src/features/chat/plan-activity.ts
-104. src/renderer/index.html
-105. src/renderer/src/app/App.tsx
-106. src/renderer/src/app/use-bootstrap.ts
-107. src/renderer/src/components/confirm-dialog.tsx
-108. src/renderer/src/components/logo.tsx
-109. src/renderer/src/components/title-bar.tsx
-110. src/renderer/src/components/toasts.tsx
-111. src/renderer/src/components/window-controls.tsx
-112. src/renderer/src/env.d.ts
-113. src/renderer/src/features/approvals/approval-dialog.tsx
-114. src/renderer/src/features/chat/chat-header.tsx
-115. src/renderer/src/features/chat/chat-panel.tsx
-116. src/renderer/src/features/chat/compaction-card.tsx
-117. src/renderer/src/features/chat/composer.tsx
-118. src/renderer/src/features/chat/context-bar.tsx
-119. src/renderer/src/features/chat/diff-view.tsx
-120. src/renderer/src/features/chat/markdown.tsx
-121. src/renderer/src/features/chat/message-list.tsx
-122. src/renderer/src/features/chat/model-picker.tsx
+103. src/renderer/index.html
+104. src/renderer/src/app/App.tsx
+105. src/renderer/src/app/use-bootstrap.ts
+106. src/renderer/src/components/confirm-dialog.tsx
+107. src/renderer/src/components/logo.tsx
+108. src/renderer/src/components/title-bar.tsx
+109. src/renderer/src/components/toasts.tsx
+110. src/renderer/src/components/window-controls.tsx
+111. src/renderer/src/env.d.ts
+112. src/renderer/src/features/approvals/approval-dialog.tsx
+113. src/renderer/src/features/chat/chat-header.tsx
+114. src/renderer/src/features/chat/chat-panel.tsx
+115. src/renderer/src/features/chat/compaction-card.tsx
+116. src/renderer/src/features/chat/composer.tsx
+117. src/renderer/src/features/chat/context-bar.tsx
+118. src/renderer/src/features/chat/diff-view.tsx
+119. src/renderer/src/features/chat/markdown.tsx
+120. src/renderer/src/features/chat/message-list.tsx
+121. src/renderer/src/features/chat/model-picker.tsx
+122. src/renderer/src/features/chat/plan-activity.ts
 123. src/renderer/src/features/chat/plan-block.tsx
 124. src/renderer/src/features/chat/reconnect-notice.tsx
 125. src/renderer/src/features/chat/tool-row.tsx
@@ -287,6 +287,8 @@ ${XDG_DATA_HOME:-$HOME/.local/share}/mayacode/premium-skills
 ```
 
 The app verifies the size, SHA-256, ZIP structure, and paths before extracting. Entitlement sync runs at launch, on window focus, and every six hours. Expired, revoked, or signed out skills are removed at the next sync. The workspace entitlement is cached with the catalog so the paid viewers keep working offline until the access window ends.
+
+The local platform default is `http://127.0.0.1:58122`.
 
 Set the platform origin for local development or a private deployment:
 
@@ -8727,13 +8729,28 @@ const KEY_APP_TOKEN = 'platform.appToken';
 const KEY_ACCOUNT = 'platform.account';
 const KEY_DEVICE_ID = 'platform.deviceId';
 const KEY_LAST_SYNC = 'platform.lastSyncAt';
+const KEY_LEGACY_PORT_MIGRATED = 'platform.baseUrlMigrated58122';
 
-const DEFAULT_BASE_URL = process.env['MAYACODE_PLATFORM_URL'] ?? 'http://127.0.0.1:8080';
+const DEFAULT_BASE_URL = process.env['MAYACODE_PLATFORM_URL'] ?? 'http://127.0.0.1:58122';
+const LEGACY_LOCAL_BASE_URLS = new Set(['http://127.0.0.1:8080', 'http://localhost:8080']);
 
 
 export function getPlatformBaseUrl(db: Database): string {
   const stored = readPreference(db, KEY_BASE_URL);
-  return stored ? normalizeBaseUrl(stored) : normalizeBaseUrl(DEFAULT_BASE_URL);
+  if (!stored) {
+    writePreference(db, KEY_LEGACY_PORT_MIGRATED, '1');
+    return normalizeBaseUrl(DEFAULT_BASE_URL);
+  }
+  const value = normalizeBaseUrl(stored);
+  if (readPreference(db, KEY_LEGACY_PORT_MIGRATED) !== '1') {
+    writePreference(db, KEY_LEGACY_PORT_MIGRATED, '1');
+    if (LEGACY_LOCAL_BASE_URLS.has(value)) {
+      const next = normalizeBaseUrl(DEFAULT_BASE_URL);
+      writePreference(db, KEY_BASE_URL, next);
+      return next;
+    }
+  }
+  return value;
 }
 
 export function setPlatformBaseUrl(db: Database, raw: string): string {
@@ -11981,15 +11998,6 @@ export function isImageAttachment(name: string, mimeType: string): boolean {
 }
 
 ================================================================================
-FILE: src/renderer/src/features/chat/plan-activity.ts
---------------------------------------------------------------------------------
-import type { ToolActivity } from '@shared/contracts/chat.contract';
-
-export type PlanActivityItem =
-  | { kind: 'tool'; tool: ToolActivity }
-  | { kind: 'text'; id: string; text: string; at: string };
-
-================================================================================
 FILE: src/renderer/index.html
 --------------------------------------------------------------------------------
 <!doctype html>
@@ -13879,6 +13887,15 @@ export function ModelPicker(): React.JSX.Element {
 }
 
 ================================================================================
+FILE: src/renderer/src/features/chat/plan-activity.ts
+--------------------------------------------------------------------------------
+import type { ToolActivity } from '@shared/contracts/chat.contract';
+
+export type PlanActivityItem =
+  | { kind: 'tool'; tool: ToolActivity }
+  | { kind: 'text'; id: string; text: string; at: string };
+
+================================================================================
 FILE: src/renderer/src/features/chat/plan-block.tsx
 --------------------------------------------------------------------------------
 import { useState } from 'react';
@@ -15452,7 +15469,7 @@ export function PlatformLoginPanel({
   onLogin: () => Promise<void>;
   onSetBaseUrl: (value: string) => Promise<void>;
 }): React.JSX.Element {
-  const [baseUrl, setBaseUrl] = useState(status?.baseUrl ?? 'http://127.0.0.1:8080');
+  const [baseUrl, setBaseUrl] = useState(status?.baseUrl ?? 'http://127.0.0.1:58122');
   const [submitting, setSubmitting] = useState(false);
   const pushNotice = useWorkspaceStore((state) => state.pushNotice);
 
@@ -22264,6 +22281,7 @@ import { challengeForVerifier, createState, createVerifier, buildConnectUrl, par
 import { normalizeBaseUrl } from '@main/platform/platform-url';
 import { extractPremiumArchive, inspectPremiumArchive } from '@main/platform/premium-archive';
 import { installArchive, listInstalled, removeExpired } from '@main/platform/premium-store';
+import { getPlatformBaseUrl, setPlatformBaseUrl } from '@main/platform/platform-store';
 
 function createDatabase(): DatabaseSync {
   const db = new DatabaseSync(':memory:');
@@ -22304,8 +22322,8 @@ describe('platform auth helpers', () => {
 describe('platform URL validation', () => {
   it('accepts https and localhost http', () => {
     expect(normalizeBaseUrl('https://platform.example.com/')).toBe('https://platform.example.com');
-    expect(normalizeBaseUrl('http://127.0.0.1:8080')).toBe('http://127.0.0.1:8080');
-    expect(normalizeBaseUrl('http://localhost:8080/')).toBe('http://localhost:8080');
+    expect(normalizeBaseUrl('http://127.0.0.1:58122')).toBe('http://127.0.0.1:58122');
+    expect(normalizeBaseUrl('http://localhost:58122/')).toBe('http://localhost:58122');
   });
 
   it('rejects unsafe or malformed URLs', () => {
@@ -22314,6 +22332,21 @@ describe('platform URL validation', () => {
     expect(() => normalizeBaseUrl('https://example.com/path')).toThrow();
     expect(() => normalizeBaseUrl('not-a-url')).toThrow();
     expect(() => normalizeBaseUrl('https://user:pass@example.com')).toThrow();
+  });
+});
+
+describe('platform default base URL', () => {
+  it('uses the local 58122 platform by default', () => {
+    const db = createDatabase();
+    expect(getPlatformBaseUrl(db)).toBe('http://127.0.0.1:58122');
+  });
+
+  it('migrates a stored legacy 8080 URL once without overriding a later choice', () => {
+    const db = createDatabase();
+    setPlatformBaseUrl(db, 'http://127.0.0.1:8080');
+    expect(getPlatformBaseUrl(db)).toBe('http://127.0.0.1:58122');
+    setPlatformBaseUrl(db, 'http://127.0.0.1:8080');
+    expect(getPlatformBaseUrl(db)).toBe('http://127.0.0.1:8080');
   });
 });
 

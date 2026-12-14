@@ -11,6 +11,7 @@ import { challengeForVerifier, createState, createVerifier, buildConnectUrl, par
 import { normalizeBaseUrl } from '@main/platform/platform-url';
 import { extractPremiumArchive, inspectPremiumArchive } from '@main/platform/premium-archive';
 import { installArchive, listInstalled, removeExpired } from '@main/platform/premium-store';
+import { getPlatformBaseUrl, setPlatformBaseUrl } from '@main/platform/platform-store';
 
 function createDatabase(): DatabaseSync {
   const db = new DatabaseSync(':memory:');
@@ -51,8 +52,8 @@ describe('platform auth helpers', () => {
 describe('platform URL validation', () => {
   it('accepts https and localhost http', () => {
     expect(normalizeBaseUrl('https://platform.example.com/')).toBe('https://platform.example.com');
-    expect(normalizeBaseUrl('http://127.0.0.1:8080')).toBe('http://127.0.0.1:8080');
-    expect(normalizeBaseUrl('http://localhost:8080/')).toBe('http://localhost:8080');
+    expect(normalizeBaseUrl('http://127.0.0.1:58122')).toBe('http://127.0.0.1:58122');
+    expect(normalizeBaseUrl('http://localhost:58122/')).toBe('http://localhost:58122');
   });
 
   it('rejects unsafe or malformed URLs', () => {
@@ -61,6 +62,21 @@ describe('platform URL validation', () => {
     expect(() => normalizeBaseUrl('https://example.com/path')).toThrow();
     expect(() => normalizeBaseUrl('not-a-url')).toThrow();
     expect(() => normalizeBaseUrl('https://user:pass@example.com')).toThrow();
+  });
+});
+
+describe('platform default base URL', () => {
+  it('uses the local 58122 platform by default', () => {
+    const db = createDatabase();
+    expect(getPlatformBaseUrl(db)).toBe('http://127.0.0.1:58122');
+  });
+
+  it('migrates a stored legacy 8080 URL once without overriding a later choice', () => {
+    const db = createDatabase();
+    setPlatformBaseUrl(db, 'http://127.0.0.1:8080');
+    expect(getPlatformBaseUrl(db)).toBe('http://127.0.0.1:58122');
+    setPlatformBaseUrl(db, 'http://127.0.0.1:8080');
+    expect(getPlatformBaseUrl(db)).toBe('http://127.0.0.1:8080');
   });
 });
 

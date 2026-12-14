@@ -65,6 +65,8 @@ ${XDG_DATA_HOME:-$HOME/.local/share}/mayacode/premium-skills
 
 The app verifies the size, SHA-256, ZIP structure, and paths before extracting. Entitlement sync runs at launch, on window focus, and every six hours. Expired, revoked, or signed out skills are removed at the next sync. The workspace entitlement is cached with the catalog so the paid viewers keep working offline until the access window ends.
 
+The local platform default is `http://127.0.0.1:58122`.
+
 Set the platform origin for local development or a private deployment:
 
 ```bash

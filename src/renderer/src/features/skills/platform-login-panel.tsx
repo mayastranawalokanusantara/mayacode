@@ -16,7 +16,7 @@ export function PlatformLoginPanel({
   onLogin: () => Promise<void>;
   onSetBaseUrl: (value: string) => Promise<void>;
 }): React.JSX.Element {
-  const [baseUrl, setBaseUrl] = useState(status?.baseUrl ?? 'http://127.0.0.1:8080');
+  const [baseUrl, setBaseUrl] = useState(status?.baseUrl ?? 'http://127.0.0.1:58122');
   const [submitting, setSubmitting] = useState(false);
   const pushNotice = useWorkspaceStore((state) => state.pushNotice);
 
