@@ -2,7 +2,7 @@
 id: "042"
 title: "Resizable right rail chat panel"
 type: "feature"
-status: "in-progress"
+status: "done"
 created_at: "2026-12-14"
 updated_at: "2026-12-14"
 ---
