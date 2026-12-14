@@ -6,6 +6,7 @@ Mayacode is a monochrome, local first AI coding harness for Linux. It pairs a pr
 - With no file open, chat takes the center.
 - Opening a file turns the center into a Monaco viewer and moves chat to the right rail.
 - Closing the file returns chat to the center.
+- The right rail chat is resizable from 440 px up to half the window, with a draggable divider and remembered width.
 - Provider keys stay on your machine. History lives in local SQLite.
 - Global rules and skills come from [Mayaagenticway](https://github.com/mayastranawalokanusantara/mayaagenticway).
 

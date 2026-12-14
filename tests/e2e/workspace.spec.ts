@@ -181,6 +181,35 @@ test.describe.serial('mayacode workspace', () => {
     await screenshot(window, '06-viewer-dark.png');
     await window.getByRole('button', { name: 'Switch to light theme' }).click();
     await settleTheme(window);
+
+    const chatPanel = window.getByTestId('chat-panel');
+    const resizeHandle = window.getByRole('separator', { name: 'Resize chat panel' });
+    const initialWidth = (await chatPanel.boundingBox())?.width ?? 0;
+    expect(Math.round(initialWidth)).toBe(440);
+    const handleBox = await resizeHandle.boundingBox();
+    if (!handleBox) {
+      throw new Error('Resize handle not found');
+    }
+    await window.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
+    await window.mouse.down();
+    await window.mouse.move(handleBox.x + handleBox.width / 2 - 160, handleBox.y + handleBox.height / 2, {
+      steps: 8,
+    });
+    await window.mouse.up();
+    const half = await window.evaluate(() => Math.floor(document.documentElement.clientWidth / 2));
+    const draggedWidth = (await chatPanel.boundingBox())?.width ?? 0;
+    expect(Math.round(draggedWidth)).toBe(Math.min(600, half));
+    await resizeHandle.focus();
+    await window.keyboard.press('End');
+    const maxWidth = (await chatPanel.boundingBox())?.width ?? 0;
+    expect(Math.round(maxWidth)).toBe(half);
+    await screenshot(window, '42-chat-rail-resized.png');
+    await window.keyboard.press('Home');
+    const minWidth = (await chatPanel.boundingBox())?.width ?? 0;
+    expect(Math.round(minWidth)).toBe(440);
+    const storedRailWidth = await window.evaluate(() => Number(localStorage.getItem('mayacode.chat-rail-width')));
+    expect(storedRailWidth).toBe(440);
+
     await window.getByRole('button', { name: 'Close file viewer' }).click();
 
     const docs = window.getByRole('treeitem', { name: 'docs' });

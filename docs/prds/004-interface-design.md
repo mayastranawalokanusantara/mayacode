@@ -170,6 +170,7 @@ Shown when no project is open or when the user chooses to switch.
 - Left: session title, editable inline on double click.
 - Right: provider and model picker as a single compact control with a chevron.
 - The picker opens a popover grouped by provider, with a search field and manual model entry.
+- When a file is open, the chat rail is resizable from 440 px up to half the app window. The divider uses an 8 px hit target, a 1 px line, and a grip that appears on hover or focus. Pointer drag, ArrowLeft and ArrowRight (24 px, Shift 64 px), Home, End, and double click reset control the width. The width persists in local storage and clamps when the window shrinks.
 
 ### 7.2 Messages
 

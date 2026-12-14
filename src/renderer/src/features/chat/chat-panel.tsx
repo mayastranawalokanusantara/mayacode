@@ -6,7 +6,7 @@ import { MessageList } from './message-list';
 import { Composer } from './composer';
 import { ChatHeader } from './chat-header';
 
-export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Element {
+export function ChatPanel({ mode, railWidth }: { mode: 'center' | 'rail'; railWidth?: number }): React.JSX.Element {
   const activeSessionId = useWorkspaceStore((state) => state.activeSessionId);
   const session = useWorkspaceStore((state) => state.sessions.find((item) => item.id === state.activeSessionId));
   const createSession = useWorkspaceStore((state) => state.createSession);
@@ -18,8 +18,9 @@ export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Elem
 
   const containerClass =
     mode === 'rail'
-      ? 'flex h-full w-[440px] shrink-0 flex-col border-l border-line bg-canvas'
+      ? 'flex h-full shrink-0 flex-col bg-canvas'
       : 'flex h-full min-w-0 flex-1 flex-col bg-canvas';
+  const containerStyle = mode === 'rail' && railWidth !== undefined ? { width: railWidth } : undefined;
 
   function setDraft(value: string): void {
     if (!activeSessionId) {
@@ -48,7 +49,7 @@ export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Elem
 
   if (!activeSessionId || !session) {
     return (
-      <section className={containerClass}>
+      <section data-testid="chat-panel" className={containerClass} style={containerStyle}>
         <div className="grid h-full place-items-center">
           <div className="text-center">
             <p className="text-[13px] text-ink-muted">No chat selected.</p>
@@ -67,7 +68,7 @@ export function ChatPanel({ mode }: { mode: 'center' | 'rail' }): React.JSX.Elem
   }
 
   return (
-    <section className={containerClass}>
+    <section data-testid="chat-panel" className={containerClass} style={containerStyle}>
       <ChatHeader sessionId={session.id} title={session.title} compact={mode === 'rail'} />
       <div
         data-testid="chat-timeline"
