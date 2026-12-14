@@ -2,7 +2,7 @@
 id: "046"
 title: "Nest micro narration and keep stopped tool history"
 type: "fix"
-status: "in-progress"
+status: "done"
 created_at: "2026-12-14"
 updated_at: "2026-12-14"
 ---
