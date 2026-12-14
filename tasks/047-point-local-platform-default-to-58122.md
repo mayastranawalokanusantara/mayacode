@@ -2,7 +2,7 @@
 id: "047"
 title: "Point local platform default to 58122"
 type: "chore"
-status: "in-progress"
+status: "done"
 created_at: "2026-12-14"
 updated_at: "2026-12-14"
 ---
