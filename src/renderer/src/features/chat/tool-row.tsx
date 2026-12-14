@@ -48,9 +48,11 @@ const TOOL_META: Record<string, ToolMeta> = {
 export const ToolRow = memo(function ToolRow({
   tool,
   grouped = false,
+  tree = false,
 }: {
   tool: ToolActivity;
   grouped?: boolean;
+  tree?: boolean;
 }): React.JSX.Element {
   const [open, setOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
@@ -65,12 +67,22 @@ export const ToolRow = memo(function ToolRow({
   const meta = TOOL_META[tool.name] ?? { label: tool.name, icon: Wrench };
   const ToolIcon = isSkillRead ? BookOpen : meta.icon;
 
+  const headerClass = tree
+    ? 'flex h-8 w-full items-center gap-2 px-1 pr-2 text-left'
+    : 'flex h-7 w-full items-center gap-2 px-2.5 text-left';
+
   const header = (
     <>
       <ToolIcon size={11} className="shrink-0 text-ink-faint" />
       <span className="shrink-0 text-[11.5px] font-medium text-ink">{isSkillRead ? 'reading skill' : meta.label}</span>
       {tool.target ? (
-        <span className="min-w-0 flex-1 truncate font-mono text-[10.5px] text-ink-faint">{tool.target}</span>
+        <span
+          className={`min-w-0 flex-1 truncate font-mono text-ink-faint ${
+            tree ? 'text-[11px]' : 'text-[10.5px]'
+          }`}
+        >
+          {tool.target}
+        </span>
       ) : (
         <span className="flex-1" />
       )}
@@ -112,32 +124,50 @@ export const ToolRow = memo(function ToolRow({
               requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ block: 'nearest' }));
             }
           }}
-          className="flex h-7 w-full items-center gap-2 px-2.5 text-left"
+          className={headerClass}
         >
           {header}
         </button>
       ) : (
-        <div className="flex h-7 w-full items-center gap-2 px-2.5">{header}</div>
+        <div className={headerClass}>{header}</div>
       )}
 
       {previewDataUrl ? (
-        <div className="border-t border-line bg-[var(--code-bg)] p-2">
+        <div
+          className={
+            tree
+              ? 'mx-1.5 mb-1.5 overflow-hidden rounded-md border border-line bg-[var(--code-bg)] p-2'
+              : 'border-t border-line bg-[var(--code-bg)] p-2'
+          }
+        >
           <img
             src={previewDataUrl}
             alt="Preview screenshot"
-            className="mx-auto max-h-[320px] w-auto max-w-full rounded border border-line object-contain"
+            className={`mx-auto max-h-[320px] w-auto max-w-full rounded object-contain ${
+              tree ? '' : 'border border-line'
+            }`}
           />
         </div>
       ) : null}
 
       {diff ? (
-        <div className="border-t border-line">
+        <div
+          className={
+            tree ? 'mx-1.5 mb-1.5 overflow-hidden rounded-md border border-line' : 'border-t border-line'
+          }
+        >
           <DiffView diff={diff} />
         </div>
       ) : null}
 
       {open && expandable ? (
-        <pre className="max-h-[240px] overflow-auto border-t border-line px-2.5 py-2 font-mono text-[11px] leading-relaxed text-ink-muted">
+        <pre
+          className={`max-h-[240px] overflow-auto font-mono text-[11px] leading-relaxed text-ink-muted ${
+            tree
+              ? 'mx-1.5 mb-1.5 rounded-md border border-line bg-[var(--code-bg)] px-2.5 py-2'
+              : 'border-t border-line px-2.5 py-2'
+          }`}
+        >
           {output}
         </pre>
       ) : null}
@@ -145,7 +175,7 @@ export const ToolRow = memo(function ToolRow({
     </>
   );
 
-  if (grouped) {
+  if (grouped || tree) {
     return <div>{body}</div>;
   }
   return <div className="my-1.5 overflow-hidden rounded-md border border-line bg-surface-muted/60">{body}</div>;

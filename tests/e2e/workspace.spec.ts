@@ -304,6 +304,7 @@ test.describe.serial('mayacode workspace', () => {
     await expect(planEntries.getByRole('button', { name: /Hide activity/ })).toBeVisible();
     await expect(planEntries.getByRole('button', { name: /Read README\.md/ })).toBeVisible();
     await expect(planEntries.getByTestId('plan-tree').locator('li')).toHaveCount(2);
+    await expect(planEntries.getByTestId('plan-activity-panel')).toBeVisible();
     const planKinds = await window
       .getByTestId('chat-timeline')
       .locator('[data-chat-entry]')

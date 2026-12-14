@@ -122,22 +122,26 @@ export function PlanBlock({
         ) : null}
       </div>
       {activityOpen && activity.length > 0 ? (
-        <div className="rounded-b-[11px] bg-surface-muted/20 px-2 py-1.5">
-          <ol data-testid="plan-tree" className="py-1">
-            {activity.map((tool, index) => {
-              const last = index === activity.length - 1;
-              return (
-                <li key={tool.id} className="relative pl-7">
-                  <span
-                    aria-hidden
-                    className={`absolute left-3 top-0 w-px bg-line-strong ${last ? 'h-3.5' : 'h-full'}`}
-                  />
-                  <span aria-hidden className="absolute left-3 top-3.5 h-px w-4 bg-line-strong" />
-                  <ToolRow tool={tool} grouped />
-                </li>
-              );
-            })}
-          </ol>
+        <div className="rounded-b-[11px] bg-surface-muted/20 px-3 pb-3 pt-2">
+          <div data-testid="plan-activity-panel" className="overflow-hidden rounded-lg border border-line bg-surface">
+            <ol data-testid="plan-tree" className="py-0.5">
+              {activity.map((tool, index) => {
+                const last = index === activity.length - 1;
+                return (
+                  <li key={tool.id} className="relative pl-7 pr-1.5">
+                    <span
+                      aria-hidden
+                      className={`absolute left-3 top-0 w-px bg-line-strong ${last ? 'h-4' : 'h-full'}`}
+                    />
+                    <span aria-hidden className="absolute left-3 top-4 h-px w-4 bg-line-strong" />
+                    <div className="rounded-md transition-colors hover:bg-surface-muted/40">
+                      <ToolRow tool={tool} tree />
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         </div>
       ) : null}
     </div>

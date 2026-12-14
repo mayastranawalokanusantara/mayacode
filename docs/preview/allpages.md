@@ -251,4 +251,4 @@ Collapsing Activity returns the compact plan card. The nested micro actions are 
 
 ![Sticky plan header](./screenshots/41-plan-sticky-header.png)
 
-While the activity is expanded, the plan header, steps, and Activity control stay pinned at the top of the chat scroll area. The tree of micro actions scrolls underneath, with branch guide lines aligned to each tool row. When the card ends, the next plan header takes over.
+While the activity is expanded, the plan header, steps, and Activity control stay pinned at the top of the chat scroll area. The tree of micro actions scrolls underneath in a framed panel. Branch guide lines align to each row, and diffs, output, and previews sit in inset bordered blocks. When the card ends, the next plan header takes over.

@@ -1,13 +1,13 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-12-13T23:47:01Z
+Generated at: 2026-12-14T00:02:41Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: 08bb01d
+Commit: d9ad24b
 Version: 0.4.0
 Files: 193
-Total bytes: 763565
+Total bytes: 767719
 Regenerate: bash scripts/sh/generate-listing.sh
 ================================================================================
 
@@ -243,7 +243,7 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Read source with Monaco in a dedicated viewer without leaving the conversation.
 - Open Markdown files and switch between source and a rendered result view with one button.
 - Chat with streaming output, tool activity rows, Markdown rendering, clipboard image paste, file picker, and drag and drop attachments.
-- The agent keeps a plan card inside the response for multi-step work, with completed checks, an active step, pending circles, and a live progress bar. Tool actions nest under the card as a tree that is expanded by default, and the plan header stays pinned while that activity scrolls.
+- The agent keeps a plan card inside the response for multi-step work, with completed checks, an active step, pending circles, and a live progress bar. Tool actions nest under the card in a framed tree that is expanded by default, and the plan header stays pinned while that activity scrolls.
 - Assistant text and tool activity render in timestamp order, so work and explanation interleave instead of stacking into one activity block.
 - Stopping a run keeps the partial answer and finished tool work in place, then adds an `Interrupted at` marker with the stop time.
 - Streamed text is batched to animation frames, Markdown and tool rows are memoized, and chat plus preview keep stable scrollbar gutters.
@@ -257,7 +257,7 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Bring your own key for OpenCode Go, DeepSeek, OpenAI, or any OpenAI compatible endpoint.
 - Discover models at runtime from the provider model list.
 - Keep projects, sessions, messages, providers, and preferences in SQLite.
-- Switch between monochrome light and dark themes.
+- Switch between monochrome light and dark themes with one coordinated color transition across surfaces, borders, text, and icons.
 - Approve agent file writes explicitly, or enable Always Allow for file changes and terminal commands. Settings > Safety applies the change immediately, with one master switch for every action or granular toggles.
 - Load Mayaagenticway rules and skills without vendoring them into this repository.
 - Sign in with Google through Mayacode Platform and browse premium skills with monthly prices.
@@ -837,11 +837,12 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - Markdown fenced code blocks without a language now render as true blocks, preserve directory trees and line breaks, and expose a copy action. Chat spacing for headings, lists, tables, and quotes is improved.
 - Markdown files in the editor now have a View result button that renders headings, tables, lists, code blocks, and links, with View source to return to Monaco.
 - Token streaming is batched to animation frames, Markdown and tool rows are memoized, chat autoscroll is frame-scheduled, and scrollbar gutters stay stable in chat and preview.
-- The agent now plans multi-step work through `update_plan`, and each response gets an inline plan card with completed checks, an active step, pending circles, and a progress bar. Plan updates rewrite the same card instead of adding duplicates. Tool actions are nested under the plan as a tree, expanded by default. The plan header stays sticky while its activity scrolls, and the next plan takes over when the previous card ends.
+- The agent now plans multi-step work through `update_plan`, and each response gets an inline plan card with completed checks, an active step, pending circles, and a progress bar. Plan updates rewrite the same card instead of adding duplicates. Tool actions are nested under the plan as a framed tree, expanded by default. Tree rows use consistent height and hover areas, branch guide lines align to each row, and diffs, output, and previews sit in inset bordered blocks. The plan header stays sticky while its activity scrolls, and the next plan takes over when the previous card ends.
 - Assistant text and tool activity now render in chronological order. Consecutive tool calls group into one activity card, and assistant text between tools breaks the group.
 - Stopping a run keeps the partial answer and completed tool work in history, then adds an `Interrupted at` marker with the stop timestamp. Restored sessions keep the marker and the partial work.
 - Transient provider connection errors, timeouts, rate limits, and 5xx responses now reconnect automatically with exponential backoff for up to 60 minutes. Partial output stays visible during the wait, and the run only fails when the window expires.
 - Spinners now rotate over 2.2 seconds and the streaming caret pulses over 3.2 seconds instead of using the default fast animations.
+- Dark and light theme changes now animate together with one 300 ms color transition for backgrounds, borders, text, icons, shadows, and outlines. Startup applies the saved theme without an animation, and reduced motion disables the transition.
 - The center pane now routes text to Monaco and non-code files to a dedicated viewer.
 - Code and text viewing stay free. Non-code viewers and document attachments require the workspace pack. Image paste for coding context stays free.
 - Content Security Policy allows local blob media while keeping scripts self-only.
@@ -2062,7 +2063,7 @@ Shown when no project is open or when the user chooses to switch.
 - Inline code: `--surface-muted`, 4 px radius, monospace.
 - Tables in Markdown use hairline borders and no zebra striping.
 - Plan card: rendered inside the message timeline at the start of the AI response, directly after the user message that started the run. It has a plan icon, label, completed count, active step, collapsible chevron, 3 px progress bar, and steps with completed checks, an active spinner, or a pending circle. A stopped run shows a paused dot instead of a spinner. Plan updates rewrite the same card, and older runs keep their own historical cards.
-- Plan activity: tool actions for a planned run are nested inside the plan card, not left in the main conversation. A footer row shows `Activity`, the action count, and Show or Hide. The nested list is expanded by default, uses terminal style tree guide lines, and scrolls with the page. While it is expanded, the plan header, steps, and Activity footer stick to the top of the chat scroll area. When the card ends, the next plan header takes over. Collapsing removes stickiness and returns the compact card. Runs without a plan keep tool rows visible in the conversation.
+- Plan activity: tool actions for a planned run are nested inside the plan card, not left in the main conversation. A footer row shows `Activity`, the action count, and Show or Hide. The nested list is expanded by default, sits in an inset bordered panel, uses terminal style tree guide lines aligned to 32 pixel row headers, and scrolls with the page. Tool rows have hover backgrounds, and diffs, output, and previews use inset bordered blocks instead of touching the panel edges. While it is expanded, the plan header, steps, and Activity footer stick to the top of the chat scroll area. When the card ends, the next plan header takes over. Collapsing removes stickiness and returns the compact card. Runs without a plan keep tool rows visible in the conversation.
 - Assistant text and tool rows render in chronological order. Consecutive tool calls group into one activity card. Assistant text between tool calls breaks the group.
 - A stopped run keeps its partial text and finished tool rows, then shows a centered `Interrupted at <time>` divider with hairlines.
 - A retryable connection drop shows a compact reconnect card under the partial text: slow spinner, `Connection lost`, countdown, attempt number, the 60 minute window, and a Stop action. The card disappears when the next attempt produces text or tool activity.
@@ -2138,6 +2139,7 @@ Shown when no project is open or when the user chooses to switch.
 - The composer supports screen reader announcements for streaming completion.
 - Reduced motion preference disables layout transitions and animations.
 - Spinners rotate over 2.2 seconds. The streaming caret pulses over 3.2 seconds.
+- Theme changes add a temporary `theme-transition` class for one 300 ms color transition across background, border, text, fill, stroke, shadow, outline, and caret colors. Startup applies the saved theme without animating, rapid toggles restart the timer, and reduced motion disables the whole transition.
 - Dialogs use `role="dialog"`, `aria-modal="true"`, and a labelled title.
 
 ## 12. Visual evidence matrix
@@ -13781,22 +13783,26 @@ export function PlanBlock({
         ) : null}
       </div>
       {activityOpen && activity.length > 0 ? (
-        <div className="rounded-b-[11px] bg-surface-muted/20 px-2 py-1.5">
-          <ol data-testid="plan-tree" className="py-1">
-            {activity.map((tool, index) => {
-              const last = index === activity.length - 1;
-              return (
-                <li key={tool.id} className="relative pl-7">
-                  <span
-                    aria-hidden
-                    className={`absolute left-3 top-0 w-px bg-line-strong ${last ? 'h-3.5' : 'h-full'}`}
-                  />
-                  <span aria-hidden className="absolute left-3 top-3.5 h-px w-4 bg-line-strong" />
-                  <ToolRow tool={tool} grouped />
-                </li>
-              );
-            })}
-          </ol>
+        <div className="rounded-b-[11px] bg-surface-muted/20 px-3 pb-3 pt-2">
+          <div data-testid="plan-activity-panel" className="overflow-hidden rounded-lg border border-line bg-surface">
+            <ol data-testid="plan-tree" className="py-0.5">
+              {activity.map((tool, index) => {
+                const last = index === activity.length - 1;
+                return (
+                  <li key={tool.id} className="relative pl-7 pr-1.5">
+                    <span
+                      aria-hidden
+                      className={`absolute left-3 top-0 w-px bg-line-strong ${last ? 'h-4' : 'h-full'}`}
+                    />
+                    <span aria-hidden className="absolute left-3 top-4 h-px w-4 bg-line-strong" />
+                    <div className="rounded-md transition-colors hover:bg-surface-muted/40">
+                      <ToolRow tool={tool} tree />
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         </div>
       ) : null}
     </div>
@@ -13905,9 +13911,11 @@ const TOOL_META: Record<string, ToolMeta> = {
 export const ToolRow = memo(function ToolRow({
   tool,
   grouped = false,
+  tree = false,
 }: {
   tool: ToolActivity;
   grouped?: boolean;
+  tree?: boolean;
 }): React.JSX.Element {
   const [open, setOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
@@ -13922,12 +13930,22 @@ export const ToolRow = memo(function ToolRow({
   const meta = TOOL_META[tool.name] ?? { label: tool.name, icon: Wrench };
   const ToolIcon = isSkillRead ? BookOpen : meta.icon;
 
+  const headerClass = tree
+    ? 'flex h-8 w-full items-center gap-2 px-1 pr-2 text-left'
+    : 'flex h-7 w-full items-center gap-2 px-2.5 text-left';
+
   const header = (
     <>
       <ToolIcon size={11} className="shrink-0 text-ink-faint" />
       <span className="shrink-0 text-[11.5px] font-medium text-ink">{isSkillRead ? 'reading skill' : meta.label}</span>
       {tool.target ? (
-        <span className="min-w-0 flex-1 truncate font-mono text-[10.5px] text-ink-faint">{tool.target}</span>
+        <span
+          className={`min-w-0 flex-1 truncate font-mono text-ink-faint ${
+            tree ? 'text-[11px]' : 'text-[10.5px]'
+          }`}
+        >
+          {tool.target}
+        </span>
       ) : (
         <span className="flex-1" />
       )}
@@ -13969,32 +13987,50 @@ export const ToolRow = memo(function ToolRow({
               requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ block: 'nearest' }));
             }
           }}
-          className="flex h-7 w-full items-center gap-2 px-2.5 text-left"
+          className={headerClass}
         >
           {header}
         </button>
       ) : (
-        <div className="flex h-7 w-full items-center gap-2 px-2.5">{header}</div>
+        <div className={headerClass}>{header}</div>
       )}
 
       {previewDataUrl ? (
-        <div className="border-t border-line bg-[var(--code-bg)] p-2">
+        <div
+          className={
+            tree
+              ? 'mx-1.5 mb-1.5 overflow-hidden rounded-md border border-line bg-[var(--code-bg)] p-2'
+              : 'border-t border-line bg-[var(--code-bg)] p-2'
+          }
+        >
           <img
             src={previewDataUrl}
             alt="Preview screenshot"
-            className="mx-auto max-h-[320px] w-auto max-w-full rounded border border-line object-contain"
+            className={`mx-auto max-h-[320px] w-auto max-w-full rounded object-contain ${
+              tree ? '' : 'border border-line'
+            }`}
           />
         </div>
       ) : null}
 
       {diff ? (
-        <div className="border-t border-line">
+        <div
+          className={
+            tree ? 'mx-1.5 mb-1.5 overflow-hidden rounded-md border border-line' : 'border-t border-line'
+          }
+        >
           <DiffView diff={diff} />
         </div>
       ) : null}
 
       {open && expandable ? (
-        <pre className="max-h-[240px] overflow-auto border-t border-line px-2.5 py-2 font-mono text-[11px] leading-relaxed text-ink-muted">
+        <pre
+          className={`max-h-[240px] overflow-auto font-mono text-[11px] leading-relaxed text-ink-muted ${
+            tree
+              ? 'mx-1.5 mb-1.5 rounded-md border border-line bg-[var(--code-bg)] px-2.5 py-2'
+              : 'border-t border-line px-2.5 py-2'
+          }`}
+        >
           {output}
         </pre>
       ) : null}
@@ -14002,7 +14038,7 @@ export const ToolRow = memo(function ToolRow({
     </>
   );
 
-  if (grouped) {
+  if (grouped || tree) {
     return <div>{body}</div>;
   }
   return <div className="my-1.5 overflow-hidden rounded-md border border-line bg-surface-muted/60">{body}</div>;
@@ -17397,7 +17433,7 @@ export function createBootstrapAction(
           call(window.mayacode.system.agenticway()),
         ]);
         const theme = resolveThemeMode(preferences.theme);
-        applyTheme(theme);
+        applyTheme(theme, false);
         const preferredProvider =
           providers.find((provider) => provider.id === preferences.defaultProviderId) ??
           providers.find((provider) => provider.hasKey) ??
@@ -18343,8 +18379,26 @@ import type { ResolvedTheme, ThemeMode } from '@shared/contracts/common.contract
 import { call, errorMessage } from '../../lib/bridge';
 import type { SettingsTab, StoreGet, StoreSet, WorkspaceActions, WorkspaceState } from '../types';
 
-export function applyTheme(theme: ResolvedTheme): void {
-  document.documentElement.dataset['theme'] = theme;
+let themeTransitionTimer: number | undefined;
+
+export function applyTheme(theme: ResolvedTheme, animate = true): void {
+  const root = document.documentElement;
+  if (root.dataset['theme'] === theme) {
+    return;
+  }
+  if (!animate) {
+    window.clearTimeout(themeTransitionTimer);
+    root.classList.remove('theme-transition');
+    root.dataset['theme'] = theme;
+    return;
+  }
+  root.classList.add('theme-transition');
+  void root.offsetWidth;
+  root.dataset['theme'] = theme;
+  window.clearTimeout(themeTransitionTimer);
+  themeTransitionTimer = window.setTimeout(() => {
+    root.classList.remove('theme-transition');
+  }, 340);
 }
 
 export function resolveThemeMode(mode: ThemeMode): ResolvedTheme {
@@ -18831,6 +18885,23 @@ FILE: src/renderer/src/styles/globals.css
 
 .titlebar-no-drag {
   -webkit-app-region: no-drag;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-transition,
+  .theme-transition *,
+  .theme-transition *::before,
+  .theme-transition *::after {
+    transition-property: background-color, border-color, color, fill, stroke, box-shadow, outline-color, caret-color !important;
+    transition-duration: 300ms !important;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
+    transition-delay: 0ms !important;
+  }
+
+  .theme-transition::-webkit-scrollbar-thumb,
+  .theme-transition ::-webkit-scrollbar-thumb {
+    transition: background-color 300ms ease !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -20054,7 +20125,7 @@ FILE: tests/e2e/workspace.spec.ts
 --------------------------------------------------------------------------------
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { MockProvider } from './mock-provider';
 import {
   createWorkspaceFixture,
@@ -20070,6 +20141,14 @@ let launched: LaunchedApp;
 const pageErrors: string[] = [];
 const PASTED_PNG =
   'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFUlEQVR42mO8o6HBgA0wMeAAg1MCAO/EATxlNiNaAAAAAElFTkSuQmCC';
+
+async function settleTheme(window: Page): Promise<void> {
+  await expect
+    .poll(() => window.evaluate(() => document.documentElement.classList.contains('theme-transition')), {
+      timeout: 2_000,
+    })
+    .toBe(false);
+}
 
 test.describe.serial('mayacode workspace', () => {
   test.beforeAll(async () => {
@@ -20092,9 +20171,22 @@ test.describe.serial('mayacode workspace', () => {
 
     await expect(window.getByText('Open a project to begin')).toBeVisible();
     await screenshot(window, '01-welcome-light.png');
-    await window.getByRole('button', { name: 'Switch to dark theme' }).click();
+    const themeDuringTransition = await window.evaluate(() => {
+      const button = document.querySelector<HTMLButtonElement>('button[aria-label="Switch to dark theme"]');
+      button?.click();
+      return {
+        active: document.documentElement.classList.contains('theme-transition'),
+        duration: getComputedStyle(document.body).transitionDuration,
+        theme: document.documentElement.dataset.theme,
+      };
+    });
+    expect(themeDuringTransition.active).toBe(true);
+    expect(themeDuringTransition.duration).toContain('0.3s');
+    expect(themeDuringTransition.theme).toBe('dark');
+    await settleTheme(window);
     await screenshot(window, '02-welcome-dark.png');
     await window.getByRole('button', { name: 'Switch to light theme' }).click();
+    await settleTheme(window);
 
     await window.getByRole('button', { name: 'Open project' }).click();
     await expect(window.getByText('Explorer')).toBeVisible();
@@ -20138,8 +20230,10 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
     await screenshot(window, '03-chat-light.png');
     await window.getByRole('button', { name: 'Switch to dark theme' }).click();
+    await settleTheme(window);
     await screenshot(window, '04-chat-dark.png');
     await window.getByRole('button', { name: 'Switch to light theme' }).click();
+    await settleTheme(window);
 
     await composer.evaluate((element, base64) => {
       const binary = atob(base64);
@@ -20208,8 +20302,10 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.locator('.monaco-editor')).toBeVisible();
     await screenshot(window, '05-viewer-light.png');
     await window.getByRole('button', { name: 'Switch to dark theme' }).click();
+    await settleTheme(window);
     await screenshot(window, '06-viewer-dark.png');
     await window.getByRole('button', { name: 'Switch to light theme' }).click();
+    await settleTheme(window);
     await window.getByRole('button', { name: 'Close file viewer' }).click();
 
     const docs = window.getByRole('treeitem', { name: 'docs' });
@@ -20333,6 +20429,7 @@ test.describe.serial('mayacode workspace', () => {
     await expect(planEntries.getByRole('button', { name: /Hide activity/ })).toBeVisible();
     await expect(planEntries.getByRole('button', { name: /Read README\.md/ })).toBeVisible();
     await expect(planEntries.getByTestId('plan-tree').locator('li')).toHaveCount(2);
+    await expect(planEntries.getByTestId('plan-activity-panel')).toBeVisible();
     const planKinds = await window
       .getByTestId('chat-timeline')
       .locator('[data-chat-entry]')
