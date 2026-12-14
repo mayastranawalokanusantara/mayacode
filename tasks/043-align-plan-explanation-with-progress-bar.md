@@ -2,7 +2,7 @@
 id: "043"
 title: "Align plan explanation with progress bar"
 type: "fix"
-status: "in-progress"
+status: "done"
 created_at: "2026-12-14"
 updated_at: "2026-12-14"
 ---
