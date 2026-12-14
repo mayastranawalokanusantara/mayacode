@@ -1,13 +1,13 @@
 # Generated source code listing for repository inspection.
 ================================================================================
 MAYACODE SOURCE LISTING
-Generated at: 2026-12-14T00:12:33Z
+Generated at: 2026-12-14T00:15:27Z
 Repository: mayastranawalokanusantara/mayacode
 Branch: devv
-Commit: 31dec3d
+Commit: 226228d
 Version: 0.4.0
 Files: 195
-Total bytes: 776109
+Total bytes: 776382
 Regenerate: bash scripts/sh/generate-listing.sh
 ================================================================================
 
@@ -119,60 +119,60 @@ TABLE OF CONTENTS
 099. src/shared/contracts/project.contract.ts
 100. src/shared/contracts/provider.contract.ts
 101. src/shared/lib/file-kind.ts
-102. src/renderer/src/features/workspace/rail-resizer.tsx
-103. src/renderer/src/features/workspace/use-chat-rail-width.ts
-104. src/renderer/index.html
-105. src/renderer/src/app/App.tsx
-106. src/renderer/src/app/use-bootstrap.ts
-107. src/renderer/src/components/confirm-dialog.tsx
-108. src/renderer/src/components/logo.tsx
-109. src/renderer/src/components/title-bar.tsx
-110. src/renderer/src/components/toasts.tsx
-111. src/renderer/src/components/window-controls.tsx
-112. src/renderer/src/env.d.ts
-113. src/renderer/src/features/approvals/approval-dialog.tsx
-114. src/renderer/src/features/chat/chat-header.tsx
-115. src/renderer/src/features/chat/chat-panel.tsx
-116. src/renderer/src/features/chat/compaction-card.tsx
-117. src/renderer/src/features/chat/composer.tsx
-118. src/renderer/src/features/chat/context-bar.tsx
-119. src/renderer/src/features/chat/diff-view.tsx
-120. src/renderer/src/features/chat/markdown.tsx
-121. src/renderer/src/features/chat/message-list.tsx
-122. src/renderer/src/features/chat/model-picker.tsx
-123. src/renderer/src/features/chat/plan-block.tsx
-124. src/renderer/src/features/chat/reconnect-notice.tsx
-125. src/renderer/src/features/chat/tool-row.tsx
-126. src/renderer/src/features/explorer/explorer-panel.tsx
-127. src/renderer/src/features/explorer/file-icon.tsx
-128. src/renderer/src/features/explorer/file-tree.tsx
-129. src/renderer/src/features/providers/provider-form.tsx
-130. src/renderer/src/features/providers/providers-panel.tsx
-131. src/renderer/src/features/sessions/session-list.tsx
-132. src/renderer/src/features/settings/about-panel.tsx
-133. src/renderer/src/features/settings/appearance-panel.tsx
-134. src/renderer/src/features/settings/rules-panel.tsx
-135. src/renderer/src/features/settings/safety-panel.tsx
-136. src/renderer/src/features/settings/settings-modal.tsx
-137. src/renderer/src/features/skills/free-bundle-card.tsx
-138. src/renderer/src/features/skills/platform-login-panel.tsx
-139. src/renderer/src/features/skills/platform-skill-card.tsx
-140. src/renderer/src/features/skills/pricing-mascot.tsx
-141. src/renderer/src/features/skills/skills-screen.tsx
-142. src/renderer/src/features/viewer/docx-viewer.tsx
-143. src/renderer/src/features/viewer/markdown-viewer.tsx
-144. src/renderer/src/features/viewer/media-viewer.tsx
-145. src/renderer/src/features/viewer/monaco-setup.ts
-146. src/renderer/src/features/viewer/pdf-viewer.tsx
-147. src/renderer/src/features/viewer/pptx-viewer.tsx
-148. src/renderer/src/features/viewer/pptx/parse.ts
-149. src/renderer/src/features/viewer/source-viewer.tsx
-150. src/renderer/src/features/viewer/spreadsheet-viewer.tsx
-151. src/renderer/src/features/viewer/viewer-pane.tsx
-152. src/renderer/src/features/viewer/viewer-paywall.tsx
-153. src/renderer/src/features/viewer/viewer-shell.tsx
-154. src/renderer/src/features/welcome/welcome-screen.tsx
-155. src/renderer/src/features/workspace/sidebar.tsx
+102. src/renderer/index.html
+103. src/renderer/src/app/App.tsx
+104. src/renderer/src/app/use-bootstrap.ts
+105. src/renderer/src/components/confirm-dialog.tsx
+106. src/renderer/src/components/logo.tsx
+107. src/renderer/src/components/title-bar.tsx
+108. src/renderer/src/components/toasts.tsx
+109. src/renderer/src/components/window-controls.tsx
+110. src/renderer/src/env.d.ts
+111. src/renderer/src/features/approvals/approval-dialog.tsx
+112. src/renderer/src/features/chat/chat-header.tsx
+113. src/renderer/src/features/chat/chat-panel.tsx
+114. src/renderer/src/features/chat/compaction-card.tsx
+115. src/renderer/src/features/chat/composer.tsx
+116. src/renderer/src/features/chat/context-bar.tsx
+117. src/renderer/src/features/chat/diff-view.tsx
+118. src/renderer/src/features/chat/markdown.tsx
+119. src/renderer/src/features/chat/message-list.tsx
+120. src/renderer/src/features/chat/model-picker.tsx
+121. src/renderer/src/features/chat/plan-block.tsx
+122. src/renderer/src/features/chat/reconnect-notice.tsx
+123. src/renderer/src/features/chat/tool-row.tsx
+124. src/renderer/src/features/explorer/explorer-panel.tsx
+125. src/renderer/src/features/explorer/file-icon.tsx
+126. src/renderer/src/features/explorer/file-tree.tsx
+127. src/renderer/src/features/providers/provider-form.tsx
+128. src/renderer/src/features/providers/providers-panel.tsx
+129. src/renderer/src/features/sessions/session-list.tsx
+130. src/renderer/src/features/settings/about-panel.tsx
+131. src/renderer/src/features/settings/appearance-panel.tsx
+132. src/renderer/src/features/settings/rules-panel.tsx
+133. src/renderer/src/features/settings/safety-panel.tsx
+134. src/renderer/src/features/settings/settings-modal.tsx
+135. src/renderer/src/features/skills/free-bundle-card.tsx
+136. src/renderer/src/features/skills/platform-login-panel.tsx
+137. src/renderer/src/features/skills/platform-skill-card.tsx
+138. src/renderer/src/features/skills/pricing-mascot.tsx
+139. src/renderer/src/features/skills/skills-screen.tsx
+140. src/renderer/src/features/viewer/docx-viewer.tsx
+141. src/renderer/src/features/viewer/markdown-viewer.tsx
+142. src/renderer/src/features/viewer/media-viewer.tsx
+143. src/renderer/src/features/viewer/monaco-setup.ts
+144. src/renderer/src/features/viewer/pdf-viewer.tsx
+145. src/renderer/src/features/viewer/pptx-viewer.tsx
+146. src/renderer/src/features/viewer/pptx/parse.ts
+147. src/renderer/src/features/viewer/source-viewer.tsx
+148. src/renderer/src/features/viewer/spreadsheet-viewer.tsx
+149. src/renderer/src/features/viewer/viewer-pane.tsx
+150. src/renderer/src/features/viewer/viewer-paywall.tsx
+151. src/renderer/src/features/viewer/viewer-shell.tsx
+152. src/renderer/src/features/welcome/welcome-screen.tsx
+153. src/renderer/src/features/workspace/rail-resizer.tsx
+154. src/renderer/src/features/workspace/sidebar.tsx
+155. src/renderer/src/features/workspace/use-chat-rail-width.ts
 156. src/renderer/src/features/workspace/workspace-screen.tsx
 157. src/renderer/src/lib/attachments.ts
 158. src/renderer/src/lib/bridge.ts
@@ -847,6 +847,7 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - Spinners now rotate over 2.2 seconds and the streaming caret pulses over 3.2 seconds instead of using the default fast animations.
 - Dark and light theme changes now animate together with one 300 ms color transition for backgrounds, borders, text, icons, shadows, and outlines. Startup applies the saved theme without an animation, and reduced motion disables the transition.
 - The right rail chat is now resizable from 440 px up to half the app window. The divider supports pointer drag, arrow keys, Home, End, and double click reset, and the chosen width persists across reloads.
+- The plan explanation now starts at the progress bar edge and spans the full card width, so it no longer reads like a checklist row without a check.
 - The center pane now routes text to Monaco and non-code files to a dedicated viewer.
 - Code and text viewing stay free. Non-code viewers and document attachments require the workspace pack. Image paste for coding context stays free.
 - Content Security Policy allows local blob media while keeping scripts self-only.
@@ -2067,7 +2068,7 @@ Shown when no project is open or when the user chooses to switch.
 - Code blocks: `--surface-muted` background, 1 px border, 8 px radius, language label, copy action.
 - Inline code: `--surface-muted`, 4 px radius, monospace.
 - Tables in Markdown use hairline borders and no zebra striping.
-- Plan card: rendered inside the message timeline at the start of the AI response, directly after the user message that started the run. It has a plan icon, label, completed count, active step, collapsible chevron, 3 px progress bar, and steps with completed checks, an active spinner, or a pending circle. A stopped run shows a paused dot instead of a spinner. Plan updates rewrite the same card, and older runs keep their own historical cards.
+- Plan card: rendered inside the message timeline at the start of the AI response, directly after the user message that started the run. It has a plan icon, label, completed count, active step, collapsible chevron, 3 px progress bar, and steps with completed checks, an active spinner, or a pending circle. The explanation starts at the progress bar edge, spans the full card content width, and is never indented like a checklist row. A stopped run shows a paused dot instead of a spinner. Plan updates rewrite the same card, and older runs keep their own historical cards.
 - Plan activity: tool actions for a planned run are nested inside the plan card, not left in the main conversation. A footer row shows `Activity`, the action count, and Show or Hide. The nested list is expanded by default, sits in an inset bordered panel, uses terminal style tree guide lines aligned to 32 pixel row headers, and scrolls with the page. Tool rows have hover backgrounds, and diffs, output, and previews use inset bordered blocks instead of touching the panel edges. While it is expanded, the plan header, steps, and Activity footer stick to the top of the chat scroll area. When the card ends, the next plan header takes over. Collapsing removes stickiness and returns the compact card. Runs without a plan keep tool rows visible in the conversation.
 - Assistant text and tool rows render in chronological order. Consecutive tool calls group into one activity card. Assistant text between tool calls breaks the group.
 - A stopped run keeps its partial text and finished tool rows, then shows a centered `Interrupted at <time>` divider with hairlines.
@@ -11846,202 +11847,6 @@ export function isImageAttachment(name: string, mimeType: string): boolean {
 }
 
 ================================================================================
-FILE: src/renderer/src/features/workspace/rail-resizer.tsx
---------------------------------------------------------------------------------
-import { useRef, useState } from 'react';
-
-export function RailResizer({
-  width,
-  min,
-  max,
-  onResize,
-  onCommit,
-}: {
-  width: number;
-  min: number;
-  max: number;
-  onResize: (value: number) => void;
-  onCommit: (value: number) => void;
-}): React.JSX.Element {
-  const [dragging, setDragging] = useState(false);
-  const draggingRef = useRef(false);
-  const startX = useRef(0);
-  const startWidth = useRef(width);
-  const lastWidth = useRef(width);
-
-  function applyWidth(value: number): void {
-    lastWidth.current = Math.min(max, Math.max(min, Math.round(value)));
-    onResize(lastWidth.current);
-  }
-
-  function onPointerDown(event: React.PointerEvent<HTMLDivElement>): void {
-    if (event.button !== 0) {
-      return;
-    }
-    event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    draggingRef.current = true;
-    startX.current = event.clientX;
-    startWidth.current = width;
-    lastWidth.current = width;
-    setDragging(true);
-  }
-
-  function onPointerMove(event: React.PointerEvent<HTMLDivElement>): void {
-    if (!draggingRef.current) {
-      return;
-    }
-    applyWidth(startWidth.current - (event.clientX - startX.current));
-  }
-
-  function endDrag(event: React.PointerEvent<HTMLDivElement>): void {
-    if (!draggingRef.current) {
-      return;
-    }
-    draggingRef.current = false;
-    setDragging(false);
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    onCommit(lastWidth.current);
-  }
-
-  function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>): void {
-    let next = width;
-    if (event.key === 'ArrowLeft') {
-      next = width + (event.shiftKey ? 64 : 24);
-    } else if (event.key === 'ArrowRight') {
-      next = width - (event.shiftKey ? 64 : 24);
-    } else if (event.key === 'Home') {
-      next = min;
-    } else if (event.key === 'End') {
-      next = max;
-    } else {
-      return;
-    }
-    event.preventDefault();
-    const clamped = Math.min(max, Math.max(min, next));
-    onResize(clamped);
-    onCommit(clamped);
-  }
-
-  function reset(): void {
-    onResize(min);
-    onCommit(min);
-  }
-
-  return (
-    <div
-      role="separator"
-      aria-orientation="vertical"
-      aria-label="Resize chat panel"
-      aria-valuemin={min}
-      aria-valuemax={max}
-      aria-valuenow={width}
-      tabIndex={0}
-      title="Drag to resize. Double click to reset."
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={endDrag}
-      onPointerCancel={endDrag}
-      onDoubleClick={reset}
-      onKeyDown={onKeyDown}
-      className={`group relative z-10 flex w-2 shrink-0 touch-none select-none items-center justify-center focus:outline-none focus-visible:bg-surface-muted/60 focus-visible:outline-none ${
-        dragging ? 'bg-surface-muted' : 'hover:bg-surface-muted/60'
-      }`}
-    >
-      <span
-        aria-hidden
-        className={`absolute inset-y-0 left-1/2 w-px -translate-x-1/2 transition-colors ${
-          dragging ? 'bg-ink-muted' : 'bg-line group-hover:bg-line-strong group-focus-visible:bg-ink-muted'
-        }`}
-      />
-      <span
-        aria-hidden
-        className={`pointer-events-none absolute left-1/2 top-1/2 flex h-8 w-2 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-[3px] rounded-full bg-surface opacity-0 ring-1 ring-line transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 ${
-          dragging ? 'opacity-100' : ''
-        }`}
-      >
-        <span className="h-[2px] w-[2px] rounded-full bg-ink-faint" />
-        <span className="h-[2px] w-[2px] rounded-full bg-ink-faint" />
-        <span className="h-[2px] w-[2px] rounded-full bg-ink-faint" />
-      </span>
-    </div>
-  );
-}
-
-================================================================================
-FILE: src/renderer/src/features/workspace/use-chat-rail-width.ts
---------------------------------------------------------------------------------
-import { useCallback, useEffect, useState } from 'react';
-
-const STORAGE_KEY = 'mayacode.chat-rail-width';
-const DEFAULT_RAIL_WIDTH = 440;
-
-type RailLimits = {
-  min: number;
-  max: number;
-};
-
-function railLimits(): RailLimits {
-  const half = Math.floor(window.innerWidth / 2);
-  return { min: Math.min(DEFAULT_RAIL_WIDTH, half), max: half };
-}
-
-function clampWidth(value: number, limits: RailLimits): number {
-  return Math.min(limits.max, Math.max(limits.min, Math.round(value)));
-}
-
-function storedWidth(limits: RailLimits): number {
-  try {
-    const stored = Number(window.localStorage.getItem(STORAGE_KEY));
-    return Number.isFinite(stored) && stored > 0 ? clampWidth(stored, limits) : limits.min;
-  } catch {
-    return limits.min;
-  }
-}
-
-export function useChatRailWidth(): {
-  width: number;
-  min: number;
-  max: number;
-  update: (value: number) => void;
-  commit: (value: number) => void;
-} {
-  const [limits, setLimits] = useState<RailLimits>(railLimits);
-  const [width, setWidth] = useState(() => {
-    const initial = railLimits();
-    return storedWidth(initial);
-  });
-
-  useEffect(() => {
-    const onResize = (): void => {
-      const next = railLimits();
-      setLimits(next);
-      setWidth((current) => clampWidth(current, next));
-    };
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
-
-  const update = useCallback((value: number) => {
-    setWidth(clampWidth(value, railLimits()));
-  }, []);
-
-  const commit = useCallback((value: number) => {
-    const next = clampWidth(value, railLimits());
-    setWidth(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, String(next));
-    } catch {
-      /* layout persistence is best effort */
-    }
-  }, []);
-
-  return { width, min: limits.min, max: limits.max, update, commit };
-}
-
-================================================================================
 FILE: src/renderer/index.html
 --------------------------------------------------------------------------------
 <!doctype html>
@@ -13944,7 +13749,7 @@ export function PlanBlock({
         </div>
         <div className="px-3.5 pb-2.5">
           {plan.explanation ? (
-            <p className="mt-1.5 pl-5 text-[10.5px] leading-relaxed text-ink-faint">{plan.explanation}</p>
+            <p className="mt-1.5 text-[10.5px] leading-relaxed text-ink-faint">{plan.explanation}</p>
           ) : null}
           {expanded ? (
             <ol className="mt-2 max-h-[190px] space-y-1 overflow-y-auto pl-0">
@@ -17241,6 +17046,131 @@ export function WelcomeScreen(): React.JSX.Element {
 }
 
 ================================================================================
+FILE: src/renderer/src/features/workspace/rail-resizer.tsx
+--------------------------------------------------------------------------------
+import { useRef, useState } from 'react';
+
+export function RailResizer({
+  width,
+  min,
+  max,
+  onResize,
+  onCommit,
+}: {
+  width: number;
+  min: number;
+  max: number;
+  onResize: (value: number) => void;
+  onCommit: (value: number) => void;
+}): React.JSX.Element {
+  const [dragging, setDragging] = useState(false);
+  const draggingRef = useRef(false);
+  const startX = useRef(0);
+  const startWidth = useRef(width);
+  const lastWidth = useRef(width);
+
+  function applyWidth(value: number): void {
+    lastWidth.current = Math.min(max, Math.max(min, Math.round(value)));
+    onResize(lastWidth.current);
+  }
+
+  function onPointerDown(event: React.PointerEvent<HTMLDivElement>): void {
+    if (event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    draggingRef.current = true;
+    startX.current = event.clientX;
+    startWidth.current = width;
+    lastWidth.current = width;
+    setDragging(true);
+  }
+
+  function onPointerMove(event: React.PointerEvent<HTMLDivElement>): void {
+    if (!draggingRef.current) {
+      return;
+    }
+    applyWidth(startWidth.current - (event.clientX - startX.current));
+  }
+
+  function endDrag(event: React.PointerEvent<HTMLDivElement>): void {
+    if (!draggingRef.current) {
+      return;
+    }
+    draggingRef.current = false;
+    setDragging(false);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    onCommit(lastWidth.current);
+  }
+
+  function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>): void {
+    let next = width;
+    if (event.key === 'ArrowLeft') {
+      next = width + (event.shiftKey ? 64 : 24);
+    } else if (event.key === 'ArrowRight') {
+      next = width - (event.shiftKey ? 64 : 24);
+    } else if (event.key === 'Home') {
+      next = min;
+    } else if (event.key === 'End') {
+      next = max;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    const clamped = Math.min(max, Math.max(min, next));
+    onResize(clamped);
+    onCommit(clamped);
+  }
+
+  function reset(): void {
+    onResize(min);
+    onCommit(min);
+  }
+
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize chat panel"
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={width}
+      tabIndex={0}
+      title="Drag to resize. Double click to reset."
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onDoubleClick={reset}
+      onKeyDown={onKeyDown}
+      className={`group relative z-10 flex w-2 shrink-0 touch-none select-none items-center justify-center focus:outline-none focus-visible:bg-surface-muted/60 focus-visible:outline-none ${
+        dragging ? 'bg-surface-muted' : 'hover:bg-surface-muted/60'
+      }`}
+    >
+      <span
+        aria-hidden
+        className={`absolute inset-y-0 left-1/2 w-px -translate-x-1/2 transition-colors ${
+          dragging ? 'bg-ink-muted' : 'bg-line group-hover:bg-line-strong group-focus-visible:bg-ink-muted'
+        }`}
+      />
+      <span
+        aria-hidden
+        className={`pointer-events-none absolute left-1/2 top-1/2 flex h-8 w-2 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-[3px] rounded-full bg-surface opacity-0 ring-1 ring-line transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 ${
+          dragging ? 'opacity-100' : ''
+        }`}
+      >
+        <span className="h-[2px] w-[2px] rounded-full bg-ink-faint" />
+        <span className="h-[2px] w-[2px] rounded-full bg-ink-faint" />
+        <span className="h-[2px] w-[2px] rounded-full bg-ink-faint" />
+      </span>
+    </div>
+  );
+}
+
+================================================================================
 FILE: src/renderer/src/features/workspace/sidebar.tsx
 --------------------------------------------------------------------------------
 import { useState } from 'react';
@@ -17345,6 +17275,77 @@ export function Sidebar(): React.JSX.Element {
       </button>
     </aside>
   );
+}
+
+================================================================================
+FILE: src/renderer/src/features/workspace/use-chat-rail-width.ts
+--------------------------------------------------------------------------------
+import { useCallback, useEffect, useState } from 'react';
+
+const STORAGE_KEY = 'mayacode.chat-rail-width';
+const DEFAULT_RAIL_WIDTH = 440;
+
+type RailLimits = {
+  min: number;
+  max: number;
+};
+
+function railLimits(): RailLimits {
+  const half = Math.floor(window.innerWidth / 2);
+  return { min: Math.min(DEFAULT_RAIL_WIDTH, half), max: half };
+}
+
+function clampWidth(value: number, limits: RailLimits): number {
+  return Math.min(limits.max, Math.max(limits.min, Math.round(value)));
+}
+
+function storedWidth(limits: RailLimits): number {
+  try {
+    const stored = Number(window.localStorage.getItem(STORAGE_KEY));
+    return Number.isFinite(stored) && stored > 0 ? clampWidth(stored, limits) : limits.min;
+  } catch {
+    return limits.min;
+  }
+}
+
+export function useChatRailWidth(): {
+  width: number;
+  min: number;
+  max: number;
+  update: (value: number) => void;
+  commit: (value: number) => void;
+} {
+  const [limits, setLimits] = useState<RailLimits>(railLimits);
+  const [width, setWidth] = useState(() => {
+    const initial = railLimits();
+    return storedWidth(initial);
+  });
+
+  useEffect(() => {
+    const onResize = (): void => {
+      const next = railLimits();
+      setLimits(next);
+      setWidth((current) => clampWidth(current, next));
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const update = useCallback((value: number) => {
+    setWidth(clampWidth(value, railLimits()));
+  }, []);
+
+  const commit = useCallback((value: number) => {
+    const next = clampWidth(value, railLimits());
+    setWidth(next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, String(next));
+    } catch {
+      /* layout persistence is best effort */
+    }
+  }, []);
+
+  return { width, min: limits.min, max: limits.max, update, commit };
 }
 
 ================================================================================

@@ -81,7 +81,7 @@ export function PlanBlock({
         </div>
         <div className="px-3.5 pb-2.5">
           {plan.explanation ? (
-            <p className="mt-1.5 pl-5 text-[10.5px] leading-relaxed text-ink-faint">{plan.explanation}</p>
+            <p className="mt-1.5 text-[10.5px] leading-relaxed text-ink-faint">{plan.explanation}</p>
           ) : null}
           {expanded ? (
             <ol className="mt-2 max-h-[190px] space-y-1 overflow-y-auto pl-0">

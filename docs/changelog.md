@@ -35,6 +35,7 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - Spinners now rotate over 2.2 seconds and the streaming caret pulses over 3.2 seconds instead of using the default fast animations.
 - Dark and light theme changes now animate together with one 300 ms color transition for backgrounds, borders, text, icons, shadows, and outlines. Startup applies the saved theme without an animation, and reduced motion disables the transition.
 - The right rail chat is now resizable from 440 px up to half the app window. The divider supports pointer drag, arrow keys, Home, End, and double click reset, and the chosen width persists across reloads.
+- The plan explanation now starts at the progress bar edge and spans the full card width, so it no longer reads like a checklist row without a check.
 - The center pane now routes text to Monaco and non-code files to a dedicated viewer.
 - Code and text viewing stay free. Non-code viewers and document attachments require the workspace pack. Image paste for coding context stays free.
 - Content Security Policy allows local blob media while keeping scripts self-only.
