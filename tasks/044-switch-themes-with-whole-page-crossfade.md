@@ -2,7 +2,7 @@
 id: "044"
 title: "Switch themes with a whole page crossfade"
 type: "fix"
-status: "in-progress"
+status: "done"
 created_at: "2026-12-14"
 updated_at: "2026-12-14"
 ---
