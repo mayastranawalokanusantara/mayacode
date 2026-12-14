@@ -160,19 +160,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .theme-transition,
-  .theme-transition *,
-  .theme-transition *::before,
-  .theme-transition *::after {
-    transition-property: background-color, border-color, color, fill, stroke, box-shadow, outline-color, caret-color !important;
-    transition-duration: 300ms !important;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
-    transition-delay: 0ms !important;
-  }
-
-  .theme-transition::-webkit-scrollbar-thumb,
-  .theme-transition ::-webkit-scrollbar-thumb {
-    transition: background-color 300ms ease !important;
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 220ms;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
 
@@ -182,6 +173,11 @@
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
   }
 }
 

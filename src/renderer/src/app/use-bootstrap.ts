@@ -20,8 +20,7 @@ export function useBootstrap(): void {
     const mediaListener = (): void => {
       if (useWorkspaceStore.getState().themeMode === 'system') {
         const theme = resolveThemeMode('system');
-        applyTheme(theme);
-        useWorkspaceStore.setState({ theme });
+        void applyTheme(theme, true, () => useWorkspaceStore.setState({ theme }));
       }
     };
     media.addEventListener('change', mediaListener);

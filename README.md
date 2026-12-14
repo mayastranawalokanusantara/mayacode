@@ -40,7 +40,7 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Bring your own key for OpenCode Go, DeepSeek, OpenAI, or any OpenAI compatible endpoint.
 - Discover models at runtime from the provider model list.
 - Keep projects, sessions, messages, providers, and preferences in SQLite.
-- Switch between monochrome light and dark themes with one coordinated color transition across surfaces, borders, text, and icons.
+- Switch between monochrome light and dark themes with one coordinated whole-page crossfade.
 - Approve agent file writes explicitly, or enable Always Allow for file changes and terminal commands. Settings > Safety applies the change immediately, with one master switch for every action or granular toggles.
 - Load Mayaagenticway rules and skills without vendoring them into this repository.
 - Sign in with Google through Mayacode Platform and browse premium skills with monthly prices.

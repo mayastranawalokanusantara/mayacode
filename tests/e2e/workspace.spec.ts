@@ -19,10 +19,10 @@ const PASTED_PNG =
 
 async function settleTheme(window: Page): Promise<void> {
   await expect
-    .poll(() => window.evaluate(() => document.documentElement.classList.contains('theme-transition')), {
+    .poll(() => window.evaluate(() => document.documentElement.dataset.themeTransition ?? null), {
       timeout: 2_000,
     })
-    .toBe(false);
+    .toBe(null);
 }
 
 test.describe.serial('mayacode workspace', () => {
@@ -47,17 +47,20 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByText('Open a project to begin')).toBeVisible();
     await screenshot(window, '01-welcome-light.png');
     const themeDuringTransition = await window.evaluate(() => {
+      const supported =
+        typeof document.startViewTransition === 'function' &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches;
       const button = document.querySelector<HTMLButtonElement>('button[aria-label="Switch to dark theme"]');
       button?.click();
       return {
-        active: document.documentElement.classList.contains('theme-transition'),
-        duration: getComputedStyle(document.body).transitionDuration,
-        theme: document.documentElement.dataset.theme,
+        supported,
+        transition: document.documentElement.dataset.themeTransition ?? null,
       };
     });
-    expect(themeDuringTransition.active).toBe(true);
-    expect(themeDuringTransition.duration).toContain('0.3s');
-    expect(themeDuringTransition.theme).toBe('dark');
+    if (themeDuringTransition.supported) {
+      expect(themeDuringTransition.transition).toBe('true');
+    }
+    await expect.poll(() => window.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
     await settleTheme(window);
     await screenshot(window, '02-welcome-dark.png');
     await window.getByRole('button', { name: 'Switch to light theme' }).click();

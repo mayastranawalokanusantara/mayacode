@@ -33,7 +33,7 @@ All notable changes to Mayacode are documented here. The format follows Keep a C
 - Stopping a run keeps the partial answer and completed tool work in history, then adds an `Interrupted at` marker with the stop timestamp. Restored sessions keep the marker and the partial work.
 - Transient provider connection errors, timeouts, rate limits, and 5xx responses now reconnect automatically with exponential backoff for up to 60 minutes. Partial output stays visible during the wait, and the run only fails when the window expires.
 - Spinners now rotate over 2.2 seconds and the streaming caret pulses over 3.2 seconds instead of using the default fast animations.
-- Dark and light theme changes now animate together with one 300 ms color transition for backgrounds, borders, text, icons, shadows, and outlines. Startup applies the saved theme without an animation, and reduced motion disables the transition.
+- Dark and light theme changes now use one whole-page view transition crossfade. The theme attribute and React theme state change together inside the transition, the preference is saved after the crossfade finishes, startup applies the saved theme without a transition, and reduced motion skips it.
 - The right rail chat is now resizable from 440 px up to half the app window. The divider supports pointer drag, arrow keys, Home, End, and double click reset, and the chosen width persists across reloads.
 - The plan explanation now starts at the progress bar edge and spans the full card width, so it no longer reads like a checklist row without a check.
 - The center pane now routes text to Monaco and non-code files to a dedicated viewer.

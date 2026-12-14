@@ -1,27 +1,54 @@
+import { flushSync } from 'react-dom';
 import type { ResolvedTheme, ThemeMode } from '@shared/contracts/common.contract';
 import { call, errorMessage } from '../../lib/bridge';
 import type { SettingsTab, StoreGet, StoreSet, WorkspaceActions, WorkspaceState } from '../types';
 
-let themeTransitionTimer: number | undefined;
+let themeTransitionSeq = 0;
+let activeThemeTarget: ResolvedTheme | null = null;
 
-export function applyTheme(theme: ResolvedTheme, animate = true): void {
+function canAnimateTheme(): boolean {
+  return (
+    typeof document.startViewTransition === 'function' &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+export async function applyTheme(
+  theme: ResolvedTheme,
+  animate = true,
+  update?: () => void,
+): Promise<void> {
   const root = document.documentElement;
-  if (root.dataset['theme'] === theme) {
+  if (root.dataset['theme'] === theme || activeThemeTarget === theme) {
+    update?.();
     return;
   }
-  if (!animate) {
-    window.clearTimeout(themeTransitionTimer);
-    root.classList.remove('theme-transition');
+  const apply = (): void => {
+    if (update) {
+      flushSync(update);
+    }
     root.dataset['theme'] = theme;
+  };
+  if (!animate || !canAnimateTheme()) {
+    apply();
     return;
   }
-  root.classList.add('theme-transition');
-  void root.offsetWidth;
-  root.dataset['theme'] = theme;
-  window.clearTimeout(themeTransitionTimer);
-  themeTransitionTimer = window.setTimeout(() => {
-    root.classList.remove('theme-transition');
-  }, 340);
+  const token = ++themeTransitionSeq;
+  activeThemeTarget = theme;
+  root.dataset['themeTransition'] = 'true';
+  try {
+    const transition = document.startViewTransition(() => {
+      apply();
+    });
+    transition.ready.catch(() => undefined);
+    transition.updateCallbackDone.catch(() => undefined);
+    await transition.finished.catch(() => undefined);
+  } finally {
+    if (token === themeTransitionSeq) {
+      activeThemeTarget = null;
+      delete root.dataset['themeTransition'];
+    }
+  }
 }
 
 export function resolveThemeMode(mode: ThemeMode): ResolvedTheme {
@@ -64,8 +91,7 @@ export function createUiActions(
 
     setTheme: async (mode) => {
       const theme = resolveThemeMode(mode);
-      applyTheme(theme);
-      set({ themeMode: mode, theme });
+      await applyTheme(theme, true, () => set({ themeMode: mode, theme }));
       try {
         await call(window.mayacode.settings.setTheme(mode));
       } catch (error) {
@@ -74,8 +100,10 @@ export function createUiActions(
     },
 
     applyResolvedTheme: (theme) => {
-      applyTheme(theme);
-      set({ theme });
+      if (get().themeMode !== 'system') {
+        return;
+      }
+      void applyTheme(theme, true, () => set({ theme }));
     },
 
     openSettings: (tab?: SettingsTab) => {
