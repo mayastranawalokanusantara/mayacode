@@ -1,11 +1,11 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { strToU8, zipSync } from 'fflate';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { migrate } from '@main/db/database';
-import { loadAgenticway, readSkill, toAgenticwayStatus, type CatalogSkill } from '@main/agent/agenticway-loader';
+import { loadAgenticway, readSkill, readSkillFile, toAgenticwayStatus, type CatalogSkill } from '@main/agent/agenticway-loader';
 import { buildInstructions } from '@main/agent/instructions';
 import { challengeForVerifier, createState, createVerifier, buildConnectUrl, parseCallback } from '@main/platform/auth-pkce';
 import { normalizeBaseUrl } from '@main/platform/platform-url';
@@ -216,13 +216,59 @@ describe('locked premium catalog', () => {
       expect(bundle.lockedSkillCount).toBe(1);
       expect(bundle.skills[1]?.access).toBe('locked');
       await expect(readSkill(bundle, 'Verification Evidence Packages')).rejects.toThrow(/locked/i);
+      await expect(readSkillFile(bundle, 'Verification Evidence Packages', 'references/guide.md')).rejects.toThrow(/locked/i);
       const instructions = await buildInstructions({ projectName: 'Demo', projectPath: freeRoot, activeFilePath: null }, bundle);
       expect(instructions).toContain('Always ground claims.');
       expect(instructions).toContain('locked, Rp 499.000/month');
       expect(instructions).toContain('Never pretend to use a locked skill');
+      expect(instructions).toContain('Pass `file` with a relative path');
     } finally {
       await rm(freeRoot, { recursive: true, force: true });
       await rm(premiumRoot, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('skill resources', () => {
+  it('lists bundled files and reads contained resources only', async () => {
+    const freeRoot = await mkdtemp(join(tmpdir(), 'mayacode-free-resources-'));
+    const outsideRoot = await mkdtemp(join(tmpdir(), 'mayacode-outside-resources-'));
+    const skillRoot = join(freeRoot, 'skills', 'alpha');
+    try {
+      await mkdir(join(skillRoot, 'references'), { recursive: true });
+      await mkdir(join(skillRoot, 'scripts'), { recursive: true });
+      await writeFile(join(freeRoot, 'AGENTS.md'), '# Rules\n');
+      await writeFile(join(skillRoot, 'SKILL.md'), '---\nname: alpha\ndescription: Alpha skill\n---\n\n# Alpha\n\nUse the references.\n');
+      await writeFile(join(skillRoot, 'references', 'guide.md'), 'Reference body\n');
+      await writeFile(join(skillRoot, 'scripts', 'run.sh'), '#!/usr/bin/env bash\necho ok\n');
+      await writeFile(join(skillRoot, 'binary.bin'), Buffer.from([0x41, 0x00, 0x42]));
+      await writeFile(join(skillRoot, 'large.txt'), 'x'.repeat(600 * 1024));
+      await writeFile(join(skillRoot, '.hidden.md'), 'hidden\n');
+      await writeFile(join(outsideRoot, 'secret.txt'), 'outside secret\n');
+      await symlink(join(outsideRoot, 'secret.txt'), join(skillRoot, 'references', 'escape.md'));
+
+      const bundle = await loadAgenticway(freeRoot);
+      const instructions = await readSkill(bundle, 'alpha');
+      expect(instructions).toContain('Use the references.');
+      expect(instructions).toContain(`Base directory: ${skillRoot}`);
+      expect(instructions).toContain('- references/guide.md');
+      expect(instructions).toContain('- scripts/run.sh');
+      expect(instructions).not.toContain('.hidden.md');
+
+      expect(await readSkillFile(bundle, 'alpha', 'references/guide.md')).toBe('Reference body\n');
+      expect(await readSkillFile(bundle, 'alpha', 'scripts/run.sh')).toContain('echo ok');
+      await expect(readSkillFile(bundle, 'alpha', '../secret.txt')).rejects.toThrow(/Invalid skill file path/);
+      await expect(readSkillFile(bundle, 'alpha', 'references/../../secret.txt')).rejects.toThrow(/Invalid skill file path/);
+      await expect(readSkillFile(bundle, 'alpha', '/etc/passwd')).rejects.toThrow(/relative/);
+      await expect(readSkillFile(bundle, 'alpha', 'references/escape.md')).rejects.toThrow(/escapes/);
+      await expect(readSkillFile(bundle, 'alpha', 'references')).rejects.toThrow(/not a regular file/);
+      await expect(readSkillFile(bundle, 'alpha', 'missing.md')).rejects.toThrow(/Unknown skill file/);
+      await expect(readSkillFile(bundle, 'alpha', 'binary.bin')).rejects.toThrow(/binary/);
+      await expect(readSkillFile(bundle, 'alpha', 'large.txt')).rejects.toThrow(/too large/);
+      await expect(readSkillFile(bundle, 'alpha', '.git/config')).rejects.toThrow(/Invalid skill file path/);
+    } finally {
+      await rm(freeRoot, { recursive: true, force: true });
+      await rm(outsideRoot, { recursive: true, force: true });
     }
   });
 });
