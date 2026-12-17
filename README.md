@@ -48,7 +48,7 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Start a seven day trial only when you press Try, then install the signed bundle while access is active.
 - Remove premium skills automatically when access expires, is revoked, or the account signs out.
 - List every known skill in the agent instructions and `list_skills`, with locked premium skills priced and unloadable.
-- Show a short `reading skill <name>` indicator when the agent loads a skill, while keeping the skill body out of the chat.
+- Show a short `reading skill <name>` indicator when the agent loads a skill, while keeping the skill body out of the chat, and expose each skill base directory plus bundled references and scripts through `load_skill`.
 - Paid Document and Media Workspace pack unlocks every non-code viewer and document attachment action. Code and text viewing, plus screenshot paste for coding context, stay free.
 
 ## Premium skills
@@ -148,7 +148,7 @@ OpenCode Go requires a stable `x-opencode-session` header. Mayacode sends it per
 
 ## Rules and skills
 
-Mayaagenticway is an independent repository. Mayacode reads `AGENTS.md` from the installed bundle, builds a skill index, and lets the agent load a full skill on demand through the `load_skill` tool.
+Mayaagenticway is an independent repository. Mayacode reads `AGENTS.md` from the installed bundle, builds a skill index, and lets the agent load a full skill on demand through the `load_skill` tool. The response includes the skill base directory and bundled file list, and an optional relative `file` argument lets the agent read references, templates, and scripts inside that skill folder with path containment and size checks.
 
 Resolution order:
 

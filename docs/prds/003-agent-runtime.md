@@ -288,7 +288,7 @@ The directory must contain `AGENTS.md` and a `skills/` folder to be considered i
 - `agenticway-loader.ts` reads `AGENTS.md`.
 - It scans `skills/*/SKILL.md` frontmatter for `name` and `description`.
 - It exposes a skill index to the model, not the full text of every skill.
-- The agent can call `load_skill` with a skill name to read the full `SKILL.md` on demand.
+- The agent can call `load_skill` with a skill name to read the full `SKILL.md` on demand. The response appends the skill base directory and a compact list of bundled files. An optional relative `file` argument reads a bundled reference or script inside the skill folder, rejecting absolute paths, traversal, `.git`, symlinks that escape the folder, binary files, and files over 512 KB.
 - Skill paths are resolved inside the bundle and cannot escape it.
 
 ### 5.3 Ownership boundaries
@@ -314,7 +314,7 @@ All tools run in the main process inside the project root.
 | `git_status`, `git_diff`, `git_log` | small parameter objects | Read only Git inspection through the system binary |
 | `git_commit` | `{ message, files? }` | Stages files or the project and commits after approval. Never pushes |
 | `preview_page` | `{ path? , url? , width?, height?, waitMs? }` | Captures a hidden Electron preview of a project HTML file or a loopback URL |
-| `load_skill` | `{ name: string }` | Reads a Mayaagenticway skill by name |
+| `load_skill` | `{ name: string, file?: string }` | Reads a Mayaagenticway skill by name, or one bundled file inside its folder |
 | `update_plan` | `{ explanation?, steps }` | Persists the visible plan and emits `plan_updated`; hidden from tool rows |
 
 Tool output policy:
