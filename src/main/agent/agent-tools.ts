@@ -17,7 +17,7 @@ import { isTrustedCommand } from '../terminal/command-policy';
 import { capturePreview } from '../preview/preview.service';
 import { searchSymbols } from '../projects/symbol.service';
 import { wrapDiff } from '@shared/constants/diff';
-import { readSkill, type AgenticwayBundle } from './agenticway-loader';
+import { readSkill, readSkillFile, type AgenticwayBundle } from './agenticway-loader';
 import { buildGitTools } from './git-tools';
 import { attachmentFilePath, copyAttachmentToProject } from '../attachments/service';
 import type { AgentPlan, FileAttachment } from '@shared/contracts/chat.contract';
@@ -265,15 +265,25 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
 
   const loadSkill = tool({
     name: 'load_skill',
-    description: 'Load the full instructions of a free or owned Mayaagenticway skill by name. Locked skills cannot be loaded.',
+    description:
+      'Load the full instructions of a free or owned Mayaagenticway skill by name, or read one bundled reference or script with the optional relative file path. Locked skills cannot be loaded.',
     parameters: z.object({
       name: z.string().min(1).max(120),
+      file: z
+        .string()
+        .min(1)
+        .max(400)
+        .optional()
+        .describe('Optional relative path to a bundled file inside the skill, such as references/guide.md.'),
     }),
-    execute: async ({ name }) => {
+    execute: async ({ name, file }) => {
       if (!context.bundle.installed) {
         return 'Mayaagenticway is not installed.';
       }
       try {
+        if (file) {
+          return cap(await readSkillFile(context.bundle, name, file));
+        }
         return cap(await readSkill(context.bundle, name));
       } catch (error) {
         return `Error: ${errorText(error)}`;
