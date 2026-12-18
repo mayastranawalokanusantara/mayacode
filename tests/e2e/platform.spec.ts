@@ -45,6 +45,8 @@ test.describe.serial('platform skills', () => {
 
     await window.getByRole('button', { name: 'Continue with Google' }).click();
     await expect(window.getByText('Signed in as E2E Buyer')).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByLabel('Signed in as E2E Buyer')).toBeVisible();
+    await expect(window.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute('content', /img-src 'self' data: blob: https:/);
     await expect(window.getByText('E2E Premium')).toBeVisible();
     await screenshot(window, '20-platform-skills-signed-in.png');
 
@@ -58,11 +60,18 @@ test.describe.serial('platform skills', () => {
     expect(fake.installs).toHaveLength(1);
 
     fake.setAccess('none');
-    await window.getByRole('button', { name: 'Sync' }).click();
+    await window.evaluate(() => {
+      globalThis.dispatchEvent(new Event('focus'));
+    });
     await expect(window.getByRole('button', { name: 'Try 7 days' })).toBeVisible({ timeout: 20_000 });
     await expect(premiumCard.getByRole('button', { name: 'Uninstall' })).toHaveCount(0);
     await screenshot(window, '22-platform-skills-revoked.png');
     await expect(readFile(installedPath, 'utf8')).rejects.toThrow();
+
+    fake.setAccess('paid');
+    await window.getByRole('button', { name: 'Back to workspace' }).click();
+    await window.getByRole('button', { name: 'Open skills' }).click();
+    await expect(premiumCard.getByRole('button', { name: 'Install' })).toBeVisible({ timeout: 20_000 });
 
     expect(pageErrors).toEqual([]);
   });

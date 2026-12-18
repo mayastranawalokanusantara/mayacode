@@ -37,13 +37,10 @@ export function createPlatformActions(
     set({ platformCatalog: catalog, platformStatus: catalog.status, platformError: null });
   }
 
+  let syncInFlight: Promise<void> | null = null;
+
   return {
-    openSkills: () => {
-      set({ skillsOpen: true });
-      if (!get().platformStatus) {
-        void get().loadPlatform();
-      }
-    },
+    openSkills: () => set({ skillsOpen: true }),
 
     closeSkills: () => set({ skillsOpen: false }),
 
@@ -182,23 +179,41 @@ export function createPlatformActions(
       }
     },
 
-    platformSync: async () => {
-      try {
-        const result = await call(window.mayacode.platform.sync());
-        set({
-          platformStatus: result.status,
-          platformError: result.error ?? null,
-        });
-        if (result.removed.length > 0) {
-          await refreshAgenticwayStatus(set);
-          get().pushNotice('info', 'Expired premium skills were removed');
-        }
-        if (get().platformStatus?.signedIn) {
-          await refreshCatalog();
-        }
-      } catch (error) {
-        set({ platformError: errorMessage(error) });
+    platformSync: () => {
+      if (syncInFlight) {
+        return syncInFlight;
       }
+      const initialLoad = !get().platformStatus;
+      if (initialLoad) {
+        set({ platformLoading: true });
+      }
+      syncInFlight = (async () => {
+        try {
+          const result = await call(window.mayacode.platform.sync());
+          set({
+            platformStatus: result.status,
+            platformError: result.error ?? null,
+          });
+          if (result.removed.length > 0) {
+            await refreshAgenticwayStatus(set);
+            get().pushNotice('info', 'Expired premium skills were removed');
+          }
+          if (result.status.signedIn) {
+            await refreshCatalog();
+          }
+          if (result.error) {
+            set({ platformError: result.error });
+          }
+        } catch (error) {
+          set({ platformError: errorMessage(error) });
+        } finally {
+          if (initialLoad) {
+            set({ platformLoading: false });
+          }
+          syncInFlight = null;
+        }
+      })();
+      return syncInFlight;
     },
   };
 }

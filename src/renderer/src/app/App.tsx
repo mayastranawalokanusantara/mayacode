@@ -8,30 +8,23 @@ import { SkillsScreen } from '../features/skills/skills-screen';
 import { ApprovalDialog } from '../features/approvals/approval-dialog';
 import { useWorkspaceStore } from '../stores/store';
 import { useBootstrap } from './use-bootstrap';
+import { usePlatformAutoSync } from './use-platform-auto-sync';
 
 export function App(): React.JSX.Element {
   useBootstrap();
+  usePlatformAutoSync();
   const initialized = useWorkspaceStore((state) => state.initialized);
   const project = useWorkspaceStore((state) => state.project);
   const theme = useWorkspaceStore((state) => state.theme);
   const settingsOpen = useWorkspaceStore((state) => state.settingsOpen);
   const skillsOpen = useWorkspaceStore((state) => state.skillsOpen);
   const openSkills = useWorkspaceStore((state) => state.openSkills);
-  const platformSync = useWorkspaceStore((state) => state.platformSync);
   const approval = useWorkspaceStore((state) => state.approval);
   const openSettings = useWorkspaceStore((state) => state.openSettings);
   const closeSettings = useWorkspaceStore((state) => state.closeSettings);
   const setTheme = useWorkspaceStore((state) => state.setTheme);
   const openProjectDialog = useWorkspaceStore((state) => state.openProjectDialog);
   const closeFile = useWorkspaceStore((state) => state.closeFile);
-
-  useEffect(() => {
-    const onFocus = (): void => {
-      void platformSync();
-    };
-    window.addEventListener('focus', onFocus);
-    return () => window.removeEventListener('focus', onFocus);
-  }, [platformSync]);
 
   useEffect(() => {
     const handler = (event: KeyboardEvent): void => {

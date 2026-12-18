@@ -63,7 +63,7 @@ Current launch catalog includes PRD Master, Everything Workflow, LaTeX Engineeri
 ${XDG_DATA_HOME:-$HOME/.local/share}/mayacode/premium-skills
 ```
 
-The app verifies the size, SHA-256, ZIP structure, and paths before extracting. Entitlement sync runs at launch, on window focus, and every six hours. Expired, revoked, or signed out skills are removed at the next sync. The workspace entitlement is cached with the catalog so the paid viewers keep working offline until the access window ends.
+The app verifies the size, SHA-256, ZIP structure, and paths before extracting. Entitlement and catalog sync runs automatically at launch, when the Skills screen opens, on window focus, when the window becomes visible or comes back online, and every six hours. Expired, revoked, or signed out skills are removed at the next sync. The workspace entitlement is cached with the catalog so the paid viewers keep working offline until the access window ends.
 
 The hosted platform default is `https://mayacodeplatform.mayastranawaloka.com`. Existing stored local defaults (`http://127.0.0.1:58122` and `http://localhost:58122`, plus legacy port `8080`) migrate to the hosted domain once without overriding a later custom choice.
 
