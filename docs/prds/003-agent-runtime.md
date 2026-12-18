@@ -311,6 +311,7 @@ All tools run in the main process inside the project root.
 | `run_command` | `{ command, cwd?, timeoutSeconds? }` | Requires approval unless the command matches the trusted read-only policy, runs in the project root or a subdirectory, uses bash on Linux, zsh on macOS, PowerShell on Windows, kills the process tree on timeout or stop |
 | `apply_patch` | `{ path, edits }` | Exact text replacements with ambiguity checks, approval, and a unified diff |
 | `search_symbols` | `{ query, maxResults? }` | On demand regex symbol search without a language server |
+| `search_web` | `{ query, purpose?, domainType?, recencyMinutes?, includeDomains?, excludeDomains?, location?, language? }` | Search the public web through the configured TinyFish-compatible Search API, returning ranked titles, URLs, and snippets with a 30 request per minute client-side sliding window |
 | `git_status`, `git_diff`, `git_log` | small parameter objects | Read only Git inspection through the system binary |
 | `git_commit` | `{ message, files? }` | Stages files or the project and commits after approval. Never pushes |
 | `preview_page` | `{ path? , url? , width?, height?, waitMs? }` | Captures a hidden Electron preview of a project HTML file or a loopback URL |
@@ -355,7 +356,7 @@ Tool output policy:
 ## 9. Privacy
 
 - No telemetry, crash reporting, or analytics.
-- Only the active provider receives prompt content.
+- Only the active provider receives prompt content. When the agent calls `search_web`, the query and filters are sent to the search API base URL configured in Settings > Search using its stored API key in the `X-API-Key` header; project files are never sent automatically.
 - Embedding the rules is local. No rule content is uploaded anywhere except as part of the prompt to the selected provider.
 - The application never sends file contents unless the agent explicitly calls a read tool or the user includes them.
 

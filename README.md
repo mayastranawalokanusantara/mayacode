@@ -31,6 +31,7 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Assistant text and tool activity render in timestamp order, so work and explanation interleave instead of stacking into one activity block.
 - Stopping a run keeps the partial answer and finished tool work in place, then adds an `Interrupted at` marker with the stop time.
 - Streamed text is batched to animation frames, Markdown and tool rows are memoized, and chat plus preview keep stable scrollbar gutters.
+- Search the public web with the `search_web` agent tool through a configurable TinyFish-compatible Search API, seeded with the TinyFish base URL and queued to stay within the 30 searches per minute free tier.
 - Stage attachments in a private temp area and copy them into the project with explicit approval through `save_attachment`.
 - Preview PDF, DOCX, PPTX, XLSX, CSV, images, video, and audio in the center pane. Zoom image previews with toolbar buttons or the mouse wheel, then drag to pan while zoomed and reset back to fit.
 - Per turn token counts, a live context usage bar, and a manual Compact action.
@@ -148,6 +149,12 @@ Keys are encrypted with the operating system key store when available. On system
 
 OpenCode Go requires a stable `x-opencode-session` header. Mayacode sends it per conversation together with a `mayacode/<version>` user agent.
 
+## Web search
+
+Mayacode includes a read-only `search_web` tool backed by a TinyFish-compatible Search API. The default base URL is `https://api.search.tinyfish.ai`, seeded automatically on first start. Open Settings > Search to change the base URL, paste a search API key, reset the URL to TinyFish, or test the saved configuration. The API key is encrypted on this machine and only the main process sends it as the `X-API-Key` header.
+
+The TinyFish free tier allows 30 searches per minute. The main process queues search requests in a sliding 60 second window so the tool stays inside that limit, and reports upstream rate limit or quota errors clearly. The tool supports query intent, web, news, or research paper modes, recency windows, domain filters, location, and language. Search output is cached only in the normal conversation history; the agent is instructed to cite real result URLs and treat web content as untrusted.
+
 ## Rules and skills
 
 Mayaagenticway is an independent repository. Mayacode reads `AGENTS.md` from the installed bundle, builds a skill index, and lets the agent load a full skill on demand through the `load_skill` tool. The response includes the skill base directory and bundled file list, and an optional relative `file` argument lets the agent read references, templates, and scripts inside that skill folder with path containment and size checks.
@@ -194,7 +201,7 @@ Design decisions and contracts live in [`docs/prds`](./docs/prds).
 
 ## Testing
 
-Unit tests run with Vitest. End to end tests launch the real Electron window with Playwright against a local mock provider and a fake platform, so no credentials are required in CI. The suite covers paid and locked viewers, attachment staging, PDF, DOCX, PPTX, spreadsheet, image zoom and pan, audio, and viewer paywall states. Visual evidence is stored under `docs/preview`.
+Unit tests run with Vitest. End to end tests launch the real Electron window with Playwright against a local mock provider, a fake platform, and a fake TinyFish-compatible search endpoint, so no credentials are required in CI. The suite covers paid and locked viewers, attachment staging, PDF, DOCX, PPTX, spreadsheet, image zoom and pan, audio, viewer paywall states, search settings, and the `search_web` agent tool. Visual evidence is stored under `docs/preview`.
 
 ```bash
 npm test

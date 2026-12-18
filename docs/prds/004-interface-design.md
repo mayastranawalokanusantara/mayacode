@@ -231,12 +231,16 @@ Shown when no project is open or when the user chooses to switch.
 ## 9. Settings
 
 - Modal 760 px wide, 600 px max height, centered, with a dim backdrop.
-- Left navigation: `Providers`, `Appearance`, `Rules`, `About`.
+- Left navigation: `Providers`, `Search`, `Appearance`, `Safety`, `Rules`, `About`.
 - Providers page:
   - List of provider cards with name, base URL, key state, default badge, test action, edit and delete.
   - `Add provider` button opens a form with name, base URL, API key, and optional headers.
   - Presets appear as quick add chips.
   - Test result renders inline with success or failure color.
+- Search page:
+  - Shows the seeded TinyFish default base URL, the 30 searches per minute free tier note, editable search API base URL, and encrypted search API key field with masked stored state.
+  - Provides `Use TinyFish default`, `Save search settings`, and `Test search` actions, plus inline connection result feedback.
+  - Labels search settings clearly as the TinyFish-compatible Search API configuration used by the `search_web` agent tool.
 - Appearance page: theme segmented control with `System`, `Light`, `Dark` and a live preview swatch.
 - Rules page: Mayaagenticway status, resolved path, rule size, skill count, reload action, and installation instructions.
 - About page: version, Electron version, license, repository link.
