@@ -182,6 +182,9 @@
 }
 
 @keyframes slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
   to {
     transform: rotate(360deg);
   }
@@ -193,16 +196,19 @@
     opacity: 1;
   }
   50% {
-    opacity: 0.3;
+    opacity: 0.35;
   }
 }
 
 @utility animate-spin-slow {
-  animation: slow-spin 2.2s linear infinite;
+  animation: slow-spin 4s linear infinite;
+  transform-origin: center;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 @utility animate-caret {
-  animation: soft-caret 3.2s ease-in-out infinite;
+  animation: soft-caret 5.2s ease-in-out infinite;
 }
 
 @keyframes fade-in {

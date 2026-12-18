@@ -156,6 +156,14 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByText('Connection lost')).toBeVisible({ timeout: 10_000 });
     await expect(window.getByText(/Reconnecting (in \d+s|now)/)).toBeVisible();
     await expect(window.getByText(/up to 60 minutes/)).toBeVisible();
+    const reconnectSpinner = window.getByRole('status').filter({ hasText: 'Connection lost' }).locator('.animate-spin-slow');
+    await expect(reconnectSpinner).toBeVisible();
+    await expect
+      .poll(() => reconnectSpinner.evaluate((element) => getComputedStyle(element).animationDuration))
+      .toBe('4s');
+    await expect
+      .poll(() => reconnectSpinner.evaluate((element) => getComputedStyle(element).animationTimingFunction))
+      .toBe('linear');
     await screenshot(window, '14-interrupted-partial.png');
     await expect(window.getByText('Connection recovered.')).toBeVisible({ timeout: 20_000 });
     await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
