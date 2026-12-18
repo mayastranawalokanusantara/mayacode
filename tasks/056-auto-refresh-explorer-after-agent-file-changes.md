@@ -2,7 +2,7 @@
 id: "056"
 title: "Auto refresh explorer after agent file changes"
 type: "feature"
-status: "in-progress"
+status: "done"
 created_at: "2026-12-18"
 updated_at: "2026-12-18"
 ---
