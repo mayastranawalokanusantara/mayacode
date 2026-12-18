@@ -2,7 +2,7 @@
 id: "055"
 title: "Slow down spinner and caret animations"
 type: "fix"
-status: "in-progress"
+status: "done"
 created_at: "2026-12-18"
 updated_at: "2026-12-18"
 ---
