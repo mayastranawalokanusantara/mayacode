@@ -2,7 +2,7 @@
 id: "051"
 title: "Separate premium skills and features in Mayacode app"
 type: "feature"
-status: "in-progress"
+status: "done"
 created_at: "2026-12-18"
 updated_at: "2026-12-18"
 ---
