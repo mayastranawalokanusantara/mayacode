@@ -24,6 +24,9 @@ export type AppErrorCode =
   | 'PLATFORM_INVALID_ARCHIVE'
   | 'PLATFORM_INTEGRITY'
   | 'PLATFORM_LOGIN_TIMEOUT'
+  | 'SEARCH_NOT_CONFIGURED'
+  | 'SEARCH_RATE_LIMITED'
+  | 'SEARCH_ERROR'
   | 'INTERNAL';
 
 export type AppError = {

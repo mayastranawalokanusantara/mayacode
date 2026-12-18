@@ -10,6 +10,7 @@ import type { AgentPlan, ChatMessage, ChatStreamEvent, ApprovalRequest, FileAtta
 import type { FileAsset, FileContent, FileNode, Project } from './project.contract';
 import type { ModelInfo, ProviderInput, ProviderTestResult, ProviderUpdate, ProviderView } from './provider.contract';
 import type { PlatformCatalog, PlatformCheckout, PlatformInstallResult, PlatformStatus, PlatformSyncResult } from './platform.contract';
+import type { SearchConfigPatch, SearchConfigView, SearchTestResult } from './search.contract';
 
 export type Unsubscribe = () => void;
 
@@ -44,6 +45,11 @@ export type MayacodeBridge = {
     remove(id: string): Promise<IpcResult<null>>;
     test(id: string): Promise<IpcResult<ProviderTestResult>>;
     models(providerId: string, refresh: boolean): Promise<IpcResult<ModelInfo[]>>;
+  };
+  search: {
+    getConfig(): Promise<IpcResult<SearchConfigView>>;
+    updateConfig(patch: SearchConfigPatch): Promise<IpcResult<SearchConfigView>>;
+    test(): Promise<IpcResult<SearchTestResult>>;
   };
   chat: {
     send(

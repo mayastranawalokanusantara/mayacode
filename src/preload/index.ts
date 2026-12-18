@@ -7,6 +7,7 @@ import type { AgentPlan, ApprovalRequest, ChatMessage, ChatStreamEvent, FileAtta
 import type { FileAsset, FileContent, FileNode, Project } from '@shared/contracts/project.contract';
 import type { ModelInfo, ProviderInput, ProviderTestResult, ProviderUpdate, ProviderView } from '@shared/contracts/provider.contract';
 import type { PlatformCatalog, PlatformCheckout, PlatformInstallResult, PlatformStatus, PlatformSyncResult } from '@shared/contracts/platform.contract';
+import type { SearchConfigPatch, SearchConfigView, SearchTestResult } from '@shared/contracts/search.contract';
 
 function subscribe<T>(channel: string, listener: (payload: T) => void): Unsubscribe {
   const wrapped = (_event: IpcRendererEvent, payload: T): void => listener(payload);
@@ -58,6 +59,12 @@ const bridge: MayacodeBridge = {
     test: (id: string): Promise<IpcResult<ProviderTestResult>> => ipcRenderer.invoke(IPC.providersTest, id),
     models: (providerId: string, refresh: boolean): Promise<IpcResult<ModelInfo[]>> =>
       ipcRenderer.invoke(IPC.modelsList, { providerId, refresh }),
+  },
+  search: {
+    getConfig: (): Promise<IpcResult<SearchConfigView>> => ipcRenderer.invoke(IPC.searchConfigGet),
+    updateConfig: (patch: SearchConfigPatch): Promise<IpcResult<SearchConfigView>> =>
+      ipcRenderer.invoke(IPC.searchConfigUpdate, patch),
+    test: (): Promise<IpcResult<SearchTestResult>> => ipcRenderer.invoke(IPC.searchTest),
   },
   chat: {
     send: (
