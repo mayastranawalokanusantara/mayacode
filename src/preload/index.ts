@@ -4,7 +4,7 @@ import { IPC } from '@shared/contracts/ipc-channels';
 import type { MayacodeBridge, Unsubscribe } from '@shared/contracts/bridge';
 import type { AppInfo, AgenticwayStatus, IpcResult, Preferences, ThemeMode } from '@shared/contracts/common.contract';
 import type { AgentPlan, ApprovalRequest, ChatMessage, ChatStreamEvent, FileAttachment, RunHandle, Session, ToolActivity } from '@shared/contracts/chat.contract';
-import type { FileAsset, FileContent, FileNode, Project } from '@shared/contracts/project.contract';
+import type { FileAsset, FileContent, FileNode, FilesChangedEvent, Project } from '@shared/contracts/project.contract';
 import type { ModelInfo, ProviderInput, ProviderTestResult, ProviderUpdate, ProviderView } from '@shared/contracts/provider.contract';
 import type { PlatformCatalog, PlatformCheckout, PlatformInstallResult, PlatformStatus, PlatformSyncResult } from '@shared/contracts/platform.contract';
 import type { SearchConfigPatch, SearchConfigView, SearchTestResult } from '@shared/contracts/search.contract';
@@ -31,6 +31,8 @@ const bridge: MayacodeBridge = {
       ipcRenderer.invoke(IPC.filesRead, { projectId, relativePath }),
     asset: (projectId: string, relativePath: string): Promise<IpcResult<FileAsset>> =>
       ipcRenderer.invoke(IPC.filesAsset, { projectId, relativePath }),
+    onChanged: (listener: (event: FilesChangedEvent) => void): Unsubscribe =>
+      subscribe(IPC.filesChanged, listener),
   },
   attachments: {
     stage: (name: string, mimeType: string, bytes: ArrayBuffer): Promise<IpcResult<FileAttachment>> =>

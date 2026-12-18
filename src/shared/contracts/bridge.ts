@@ -7,7 +7,7 @@ import type {
   ThemeMode,
 } from './common.contract';
 import type { AgentPlan, ChatMessage, ChatStreamEvent, ApprovalRequest, FileAttachment, Session, ToolActivity } from './chat.contract';
-import type { FileAsset, FileContent, FileNode, Project } from './project.contract';
+import type { FileAsset, FileContent, FileNode, FilesChangedEvent, Project } from './project.contract';
 import type { ModelInfo, ProviderInput, ProviderTestResult, ProviderUpdate, ProviderView } from './provider.contract';
 import type { PlatformCatalog, PlatformCheckout, PlatformInstallResult, PlatformStatus, PlatformSyncResult } from './platform.contract';
 import type { SearchConfigPatch, SearchConfigView, SearchTestResult } from './search.contract';
@@ -25,6 +25,7 @@ export type MayacodeBridge = {
     list(projectId: string, relativePath: string): Promise<IpcResult<FileNode[]>>;
     read(projectId: string, relativePath: string): Promise<IpcResult<FileContent>>;
     asset(projectId: string, relativePath: string): Promise<IpcResult<FileAsset>>;
+    onChanged(listener: (event: FilesChangedEvent) => void): Unsubscribe;
   };
   attachments: {
     stage(name: string, mimeType: string, bytes: ArrayBuffer): Promise<IpcResult<FileAttachment>>;

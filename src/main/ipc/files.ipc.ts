@@ -1,6 +1,7 @@
-import { ipcMain } from 'electron';
+import { BrowserWindow, ipcMain } from 'electron';
 import { z } from 'zod';
 import { IPC } from '@shared/contracts/ipc-channels';
+import type { FilesChangedEvent } from '@shared/contracts/project.contract';
 import type { Database } from '../db/database';
 import { findProject } from '../db/repositories/projects.repository';
 import { listProjectDirectory, readProjectAsset, readProjectFile } from '../projects/file.service';
@@ -24,6 +25,16 @@ function projectRoot(db: Database, projectId: string): string {
     throw new ServiceError('NOT_FOUND', 'Project not found', projectId);
   }
   return project.path;
+}
+
+export function broadcastFilesChanged(projectId: string): void {
+  if (!projectId) {
+    return;
+  }
+  const event: FilesChangedEvent = { projectId };
+  for (const window of BrowserWindow.getAllWindows()) {
+    window.webContents.send(IPC.filesChanged, event);
+  }
 }
 
 export function registerFileIpc(db: Database, platform: PlatformService): void {

@@ -98,7 +98,10 @@ export class AgentRuntime {
     private readonly search: SearchService,
     private readonly approvals: ApprovalBridge,
     private readonly emit: (event: ChatStreamEvent) => void,
-    private readonly options: { allowPrivateDownloads?: boolean } = {},
+    private readonly options: {
+      allowPrivateDownloads?: boolean;
+      onFilesChanged?: (projectId: string) => void;
+    } = {},
   ) {}
 
   async start(input: {
@@ -278,6 +281,9 @@ export class AgentRuntime {
       },
       emitPreviewImage: (toolId, dataUrl) => {
         this.emit({ runId, sessionId: session.id, type: 'preview_image', toolId, dataUrl });
+      },
+      emitFilesChanged: () => {
+        this.options.onFilesChanged?.(project.id);
       },
     });
     const agent = new Agent({

@@ -76,6 +76,7 @@ export type ToolContext = {
   hasPlan: () => boolean;
   emitTerminalOutput?: (toolId: string, stream: TerminalStream, chunk: string) => void;
   emitPreviewImage?: (toolId: string, dataUrl: string) => void;
+  emitFilesChanged?: () => void;
 };
 
 export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[] {
@@ -260,6 +261,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
           return 'The user denied this write request.';
         }
         const result = await writeProjectFile(context.projectRoot, path, content);
+        context.emitFilesChanged?.();
         return `Wrote ${result.bytes} bytes to ${result.path}\n\n${wrapDiff(diff)}`;
       } catch (error) {
         return `Error: ${errorText(error)}`;
@@ -433,6 +435,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
           attachment,
           path,
         );
+        context.emitFilesChanged?.();
         return `Copied ${attachment.name} to ${copied.path} (${copied.bytes} bytes)`;
       } catch (error) {
         return `Error: ${errorText(error)}`;
@@ -477,6 +480,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
           return 'The user denied this patch.';
         }
         const written = await writeProjectFile(context.projectRoot, path, result.content);
+        context.emitFilesChanged?.();
         return `Patched ${result.applied} edit(s) in ${written.path}\n\n${wrapDiff(diff)}`;
       } catch (error) {
         return `Error: ${errorText(error)}`;
@@ -537,6 +541,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
           ...(details?.signal ? { signal: details.signal } : {}),
           onData: (stream, chunk) => context.emitTerminalOutput?.(toolId, stream, chunk),
         });
+        context.emitFilesChanged?.();
         const summary = [
           `$ ${result.command}`,
           `exit ${result.exitCode} · ${(result.durationMs / 1000).toFixed(1)}s · cwd ${displayCwd} · ${approvalLabel}`,
@@ -587,6 +592,7 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
       approvals: context.approvals,
       approvalPreferences: context.approvalPreferences,
       hasPlan: context.hasPlan,
+      emitFilesChanged: context.emitFilesChanged,
     }),
     updatePlan,
     listAttachments,

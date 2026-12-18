@@ -16,6 +16,10 @@ export type FileNode = {
   hasChildren?: boolean;
 };
 
+export type FilesChangedEvent = {
+  projectId: string;
+};
+
 export type FileContent = {
   path: string;
   language: string;

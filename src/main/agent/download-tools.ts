@@ -31,6 +31,7 @@ export type DownloadToolContext = {
   approvals: ApprovalBridge;
   approvalPreferences: () => { fileChanges: boolean; commands: boolean };
   hasPlan: () => boolean;
+  emitFilesChanged?: () => void;
 };
 
 export function buildDownloadTools(context: DownloadToolContext): ReturnType<typeof tool>[] {
@@ -141,6 +142,7 @@ export function buildDownloadTools(context: DownloadToolContext): ReturnType<typ
         }
         const copied = await copyDownloadToProject(context.downloadRoot, context.projectRoot, id, relativeTarget);
         await deleteDownload(context.downloadRoot, id).catch(() => undefined);
+        context.emitFilesChanged?.();
         return `Copied ${copied.record.name} to ${copied.path} (${copied.bytes} bytes). Temporary download removed.`;
       } catch (error) {
         return `Error: ${errorText(error)}`;

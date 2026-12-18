@@ -16,7 +16,7 @@ import {
 } from './ipc/settings.ipc';
 import { registerProviderIpc } from './ipc/providers.ipc';
 import { registerSearchIpc } from './ipc/search.ipc';
-import { registerFileIpc } from './ipc/files.ipc';
+import { broadcastFilesChanged, registerFileIpc } from './ipc/files.ipc';
 import { registerAttachmentIpc } from './ipc/attachments.ipc';
 import { registerPlatformIpc } from './ipc/platform.ipc';
 import { broadcastApprovalRequest, broadcastChatEvent, registerChatIpc } from './ipc/chat.ipc';
@@ -92,6 +92,7 @@ function bootstrap(): void {
     const approvals = new ApprovalBridge(broadcastApprovalRequest);
     const runtime = new AgentRuntime(db, agenticway, search, approvals, broadcastChatEvent, {
       allowPrivateDownloads: process.env['MAYACODE_ALLOW_PRIVATE_DOWNLOADS'] === '1',
+      onFilesChanged: broadcastFilesChanged,
     });
     registerChatIpc(runtime, agenticway, platform);
 

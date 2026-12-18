@@ -6,6 +6,7 @@ export const IPC = {
   filesList: 'files:list',
   filesRead: 'files:read',
   filesAsset: 'files:asset',
+  filesChanged: 'files:changed',
   attachmentsStage: 'attachments:stage',
   sessionsList: 'sessions:list',
   sessionsCreate: 'sessions:create',
