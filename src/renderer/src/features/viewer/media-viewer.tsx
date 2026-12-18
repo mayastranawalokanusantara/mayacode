@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { MediaViewerKind } from '@shared/contracts/project.contract';
 import { formatBytes } from '../../lib/format';
+import { ImageViewer } from './image-viewer';
 
 export function MediaViewer({
   kind,
@@ -26,15 +27,7 @@ export function MediaViewer({
   }
 
   if (kind === 'image') {
-    return (
-      <div className="grid h-full place-items-center overflow-auto bg-[var(--code-bg)] p-6">
-        <img
-          src={url}
-          alt="Project media"
-          className="max-h-full max-w-full rounded-md border border-line object-contain shadow-sm"
-        />
-      </div>
-    );
+    return <ImageViewer url={url} />;
   }
 
   if (kind === 'video') {

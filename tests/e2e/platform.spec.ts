@@ -144,8 +144,48 @@ test.describe.serial('platform skills', () => {
     await window.getByRole('button', { name: 'Close file viewer' }).click();
 
     await open('assets', 'sample.png');
-    await expect(window.getByRole('img', { name: 'Project media' })).toBeVisible({ timeout: 20_000 });
+    const viewerImage = window.getByRole('img', { name: 'Project media' });
+    const toolbar = window.getByRole('toolbar', { name: 'Image zoom controls' });
+    await expect(viewerImage).toBeVisible({ timeout: 20_000 });
+    await expect(toolbar).toContainText('100%');
+    await expect(window.getByRole('button', { name: 'Zoom in' })).toBeVisible();
+    await expect(window.getByRole('button', { name: 'Zoom out' })).toBeVisible();
+    await expect(window.getByRole('button', { name: 'Reset zoom' })).toBeVisible();
     await screenshot(window, '28-image-viewer.png');
+
+    for (let step = 0; step < 8; step += 1) {
+      await window.getByRole('button', { name: 'Zoom in' }).click();
+    }
+    await expect(toolbar).toContainText('300%');
+    await expect(viewerImage).toHaveAttribute('style', /scale\(3\)/);
+    const stageBox = await viewerImage.locator('..').boundingBox();
+    if (!stageBox) {
+      throw new Error('Image viewer stage is not measurable');
+    }
+    const stageCenter = { x: stageBox.x + stageBox.width / 2, y: stageBox.y + stageBox.height / 2 };
+    await window.mouse.move(stageCenter.x, stageCenter.y);
+    await window.mouse.down();
+    await window.mouse.move(stageCenter.x + 120, stageCenter.y + 80, { steps: 6 });
+    await window.mouse.up();
+    const pannedStyle = await viewerImage.getAttribute('style');
+    const translate = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(pannedStyle ?? '');
+    expect(translate).not.toBeNull();
+    expect(Number(translate?.[1])).toBeGreaterThan(0);
+    expect(Number(translate?.[2])).toBeGreaterThan(0);
+    await screenshot(window, '28-image-viewer-zoomed.png');
+
+    await window.getByRole('button', { name: 'Reset zoom' }).click();
+    await expect(toolbar).toContainText('100%');
+    await expect(viewerImage).toHaveAttribute('style', /translate\(0px, 0px\) scale\(1\)/);
+    await window.mouse.move(stageCenter.x, stageCenter.y);
+    await window.mouse.wheel(0, -120);
+    await expect(toolbar).toContainText('125%');
+    await window.getByRole('button', { name: 'Zoom out' }).click();
+    await expect(toolbar).toContainText('100%');
+    await window.getByRole('button', { name: 'Zoom out' }).click();
+    await expect(toolbar).toContainText('75%');
+    await window.getByRole('button', { name: 'Reset zoom' }).click();
+    await expect(toolbar).toContainText('100%');
     noErrors('image');
     await window.getByRole('button', { name: 'Close file viewer' }).click();
 
