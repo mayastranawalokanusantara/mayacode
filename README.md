@@ -31,7 +31,8 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Assistant text and tool activity render in timestamp order, so work and explanation interleave instead of stacking into one activity block.
 - Stopping a run keeps the partial answer and finished tool work in place, then adds an `Interrupted at` marker with the stop time.
 - Streamed text is batched to animation frames, Markdown and tool rows are memoized, and chat plus preview keep stable scrollbar gutters.
-- Search the public web with the `search_web` agent tool through a configurable TinyFish-compatible Search API, seeded with the TinyFish base URL and queued to stay within the 30 searches per minute free tier.
+- Search the public web with the `search_web` agent tool through a configurable TinyFish-compatible Search API, seeded with the TinyFish base URL and queued to stay within the 30 searches per minute free tier. The agent decides from the request when search or external sources are needed, with no keyword trigger.
+- Download public HTTP(S) files such as free-to-use images or open-access papers into temporary storage first, then place them into the project with approval through `save_download`, read temporary text references, and remove temporary downloads with `delete_download`.
 - Stage attachments in a private temp area and copy them into the project with explicit approval through `save_attachment`.
 - Preview PDF, DOCX, PPTX, XLSX, CSV, images, video, and audio in the center pane. Zoom image previews with toolbar buttons or the mouse wheel, then drag to pan while zoomed and reset back to fit.
 - Per turn token counts, a live context usage bar, and a manual Compact action.
@@ -149,11 +150,15 @@ Keys are encrypted with the operating system key store when available. On system
 
 OpenCode Go requires a stable `x-opencode-session` header. Mayacode sends it per conversation together with a `mayacode/<version>` user agent.
 
-## Web search
+## Web search and downloads
 
 Mayacode includes a read-only `search_web` tool backed by a TinyFish-compatible Search API. The default base URL is `https://api.search.tinyfish.ai`, seeded automatically on first start. Open Settings > Search to change the base URL, paste a search API key, reset the URL to TinyFish, or test the saved configuration. The API key is encrypted on this machine and only the main process sends it as the `X-API-Key` header.
 
+The agent instructions always include the search and download tools and tell the model to decide from the request whether fresh or external information, documentation, papers, or assets would help. There is no keyword trigger. Every request gets the same capability awareness, and the model can call `search_web` without asking for permission or announcing that it cannot browse.
+
 The TinyFish free tier allows 30 searches per minute. The main process queues search requests in a sliding 60 second window so the tool stays inside that limit, and reports upstream rate limit or quota errors clearly. The tool supports query intent, web, news, or research paper modes, recency windows, domain filters, location, and language. Search output is cached only in the normal conversation history; the agent is instructed to cite real result URLs and treat web content as untrusted.
+
+Download tools use a temp-first lifecycle. `download_url` fetches a public HTTP(S) file into `${TMPDIR:-/tmp}/mayacode-downloads` with 0600 file permissions, blocks localhost, private, link-local, and credential-bearing URLs across redirects, and limits files to 50 MB. `list_downloads` recovers temporary download IDs, `read_download` reads UTF-8 text references, and `delete_download` removes temporary files. `save_download` copies a temporary download into the project at a relative path with plan and approval checks, then removes the temporary copy. Stale temporary downloads are cleaned up at startup. Override the temp location for isolated local tests with `MAYACODE_DOWNLOAD_HOME`.
 
 ## Rules and skills
 
@@ -180,6 +185,7 @@ The application never embeds the rules. If the bundle is missing, Mayacode still
 - Local page preview uses the bundled Electron Chromium, captures a screenshot, DOM text, and console warnings.
 - Read-only command prefixes can be trusted in Settings to reduce approval friction while keeping writes and commits guarded.
 - Attachments are staged with 0600 permissions, sanitized names, and a 25 MB per-file limit. Document attachments and non-code viewers require the workspace entitlement.
+- Web downloads are staged in temporary storage with 0600 permissions, sanitized names, a 50 MB cap, redirect validation, and blocks on local, private, link-local, and credential-bearing URLs. Downloaded files are untrusted data and are never executed automatically; placing one in the project requires approval.
 - PDF, DOCX, PPTX, spreadsheets, images, video, and audio render locally. User files are never uploaded to a third party and macros are not executed.
 - Linux is the supported package today. Windows terminal, path, icon, NSIS, build, and install scaffolding is present for the next release.
 - Every write shows an expanded line diff. Additions use translucent green, removals use translucent red, and other tool output stays collapsed.
@@ -201,7 +207,7 @@ Design decisions and contracts live in [`docs/prds`](./docs/prds).
 
 ## Testing
 
-Unit tests run with Vitest. End to end tests launch the real Electron window with Playwright against a local mock provider, a fake platform, and a fake TinyFish-compatible search endpoint, so no credentials are required in CI. The suite covers paid and locked viewers, attachment staging, PDF, DOCX, PPTX, spreadsheet, image zoom and pan, audio, viewer paywall states, search settings, and the `search_web` agent tool. Visual evidence is stored under `docs/preview`.
+Unit tests run with Vitest. End to end tests launch the real Electron window with Playwright against a local mock provider, a fake platform, a fake TinyFish-compatible search endpoint, and a fake download endpoint, so no credentials are required in CI. The suite covers paid and locked viewers, attachment staging, PDF, DOCX, PPTX, spreadsheet, image zoom and pan, audio, viewer paywall states, search settings, the `search_web` agent tool, and temp-first download save and cleanup flows. Visual evidence is stored under `docs/preview`.
 
 ```bash
 npm test

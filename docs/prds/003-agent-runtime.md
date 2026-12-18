@@ -312,6 +312,11 @@ All tools run in the main process inside the project root.
 | `apply_patch` | `{ path, edits }` | Exact text replacements with ambiguity checks, approval, and a unified diff |
 | `search_symbols` | `{ query, maxResults? }` | On demand regex symbol search without a language server |
 | `search_web` | `{ query, purpose?, domainType?, recencyMinutes?, includeDomains?, excludeDomains?, location?, language? }` | Search the public web through the configured TinyFish-compatible Search API, returning ranked titles, URLs, and snippets with a 30 request per minute client-side sliding window |
+| `download_url` | `{ url, filename? }` | Download a public HTTP(S) file to temporary storage first with 0600 permissions, a 50 MB cap, sanitized filename, and blocks on local, private, link-local, and credential-bearing URLs across redirects |
+| `list_downloads` | `{}` | List temporary downloaded files with download IDs, names, sizes, content types, and source URLs |
+| `read_download` | `{ id }` | Read a UTF-8 text download from temporary storage without moving it into the project |
+| `save_download` | `{ id, path }` | Requires a plan and explicit approval; copies a temporary download into the project at a relative path and removes the temporary copy after success |
+| `delete_download` | `{ id }` | Remove a temporary download after temporary reference use or when no longer needed |
 | `git_status`, `git_diff`, `git_log` | small parameter objects | Read only Git inspection through the system binary |
 | `git_commit` | `{ message, files? }` | Stages files or the project and commits after approval. Never pushes |
 | `preview_page` | `{ path? , url? , width?, height?, waitMs? }` | Captures a hidden Electron preview of a project HTML file or a loopback URL |
@@ -331,7 +336,7 @@ Tool output policy:
 
 - Read only tools execute without approval.
 - `run_command` requires approval unless the command matches a trusted prefix and contains no shell operators or absolute paths. The approval card shows the exact command, working directory, and timeout.
-- `apply_patch`, `write_file`, and `git_commit` always require approval.
+- `apply_patch`, `write_file`, `git_commit`, and `save_download` always require approval. Download saving also requires an active plan, reuses the approval bridge file copy flow, and removes the temporary copy after a successful copy.
 - `write_file` sends `agent:approval-request` to the renderer and waits up to 120 seconds.
 - The approval request includes path, byte size, a unified diff against the current file, and a content preview capped at 2,000 characters.
 - The diff marks additions and removals and is expanded by default in the approval dialog.
@@ -357,6 +362,7 @@ Tool output policy:
 
 - No telemetry, crash reporting, or analytics.
 - Only the active provider receives prompt content. When the agent calls `search_web`, the query and filters are sent to the search API base URL configured in Settings > Search using its stored API key in the `X-API-Key` header; project files are never sent automatically.
+- When the agent calls `download_url`, only the requested public URL is contacted. Downloads are staged in the OS temporary download directory first with 0600 permissions, never written directly into the project. Stale temporary downloads are cleaned up on startup, and temporary copies are removed after `save_download` succeeds or `delete_download` runs.
 - Embedding the rules is local. No rule content is uploaded anywhere except as part of the prompt to the selected provider.
 - The application never sends file contents unless the agent explicitly calls a read tool or the user includes them.
 
