@@ -11,7 +11,7 @@ import type { FileNode, Project, ViewerTarget } from '@shared/contracts/project.
 import type { ModelInfo, ProviderView } from '@shared/contracts/provider.contract';
 import type { PlatformCatalog, PlatformStatus } from '@shared/contracts/platform.contract';
 
-export type SettingsTab = 'providers' | 'appearance' | 'safety' | 'rules' | 'about';
+export type SettingsTab = 'providers' | 'search' | 'appearance' | 'safety' | 'rules' | 'about';
 
 export type Notice = {
   id: string;

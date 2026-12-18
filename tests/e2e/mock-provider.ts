@@ -227,12 +227,16 @@ export class MockProvider {
       const wantsPlanPreview = /make a plan/i.test(userText) && toolResultsAfterUser === 3;
       const wantsGuardWrite = /fix without a plan/i.test(userText) && toolResultsAfterUser === 0;
       const wantsGuardPlan = /fix without a plan/i.test(userText) && toolResultsAfterUser === 1;
+      const isSearchPrompt = /search the web/i.test(userText);
+      const wantsSearch = isSearchPrompt && !hasToolAfterUser;
       const wantsSequence = /show the order/i.test(userText) && !hasToolAfterUser;
       const wantsSlow = /stream slowly/i.test(userText) && !hasToolAfterUser;
       const content = /render markdown/i.test(userText)
         ? '# Tree diagram\n\n```\nproject\n├── src\n│   └── main.ts\n└── README.md\n```\n\n- first item\n- second item'
         : hasToolResult
-          ? /read the mock skill/i.test(userText)
+          ? isSearchPrompt
+            ? 'Web search complete.'
+            : /read the mock skill/i.test(userText)
             ? 'Skill applied.'
             : /fix without a plan/i.test(userText)
               ? 'Plan created after guard.'
@@ -421,6 +425,49 @@ export class MockProvider {
                           { title: 'Create the plan', status: 'completed' },
                           { title: 'Apply the guarded write', status: 'in_progress' },
                         ],
+                      }),
+                    },
+                  },
+                ],
+              },
+              finish_reason: null,
+            },
+          ],
+        });
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+          usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+        });
+        finish(response);
+        return;
+      }
+
+      if (wantsSearch) {
+        writeEvent(response, {
+          id: 'mock-1',
+          object: 'chat.completion.chunk',
+          created: Math.floor(Date.now() / 1000),
+          model: 'mock-chat',
+          choices: [
+            {
+              index: 0,
+              delta: {
+                tool_calls: [
+                  {
+                    index: 0,
+                    id: mockCallId('search_web'),
+                    type: 'function',
+                    function: {
+                      name: 'search_web',
+                      arguments: JSON.stringify({
+                        query: 'TinyFish search API',
+                        purpose: 'Find current TinyFish search API documentation',
+                        domainType: 'web',
+                        includeDomains: 'docs.tinyfish.ai,github.com',
                       }),
                     },
                   },
