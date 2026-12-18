@@ -1,3 +1,5 @@
+export const DEFAULT_PLATFORM_URL = 'https://mayacodeplatform.mayastranawaloka.com';
+
 export type PlatformAccount = {
   uid: string;
   email: string;

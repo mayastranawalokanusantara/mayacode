@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, Link2, ShieldCheck } from 'lucide-react';
-import type { PlatformStatus } from '@shared/contracts/platform.contract';
+import { DEFAULT_PLATFORM_URL, type PlatformStatus } from '@shared/contracts/platform.contract';
 import { useWorkspaceStore } from '../../stores/store';
 
 export function PlatformLoginPanel({
@@ -16,7 +16,7 @@ export function PlatformLoginPanel({
   onLogin: () => Promise<void>;
   onSetBaseUrl: (value: string) => Promise<void>;
 }): React.JSX.Element {
-  const [baseUrl, setBaseUrl] = useState(status?.baseUrl ?? 'http://127.0.0.1:58122');
+  const [baseUrl, setBaseUrl] = useState(status?.baseUrl ?? DEFAULT_PLATFORM_URL);
   const [submitting, setSubmitting] = useState(false);
   const pushNotice = useWorkspaceStore((state) => state.pushNotice);
 
@@ -58,7 +58,7 @@ export function PlatformLoginPanel({
             value={baseUrl}
             onChange={(event) => setBaseUrl(event.target.value)}
             className="h-10 w-full rounded-xl border border-line bg-canvas px-3 font-mono text-[11.5px] text-ink outline-none transition-colors focus:border-black/30 focus:ring-4 focus:ring-black/5"
-            placeholder="https://platform.example.com"
+            placeholder={DEFAULT_PLATFORM_URL}
             spellCheck={false}
           />
         </label>

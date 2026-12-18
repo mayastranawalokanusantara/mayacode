@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { PlatformAccount } from '@shared/contracts/platform.contract';
+import { DEFAULT_PLATFORM_URL, type PlatformAccount } from '@shared/contracts/platform.contract';
 import type { Database } from '../db/database';
 import { readPreference, writePreference } from '../db/repositories/settings.repository';
 import { decryptSecret, encryptSecret } from '../providers/key-vault';
@@ -11,24 +11,35 @@ const KEY_ACCOUNT = 'platform.account';
 const KEY_DEVICE_ID = 'platform.deviceId';
 const KEY_LAST_SYNC = 'platform.lastSyncAt';
 const KEY_LEGACY_PORT_MIGRATED = 'platform.baseUrlMigrated58122';
+const KEY_HOSTED_MIGRATED = 'platform.baseUrlMigratedHosted';
 
-const DEFAULT_BASE_URL = process.env['MAYACODE_PLATFORM_URL'] ?? 'http://127.0.0.1:58122';
-const LEGACY_LOCAL_BASE_URLS = new Set(['http://127.0.0.1:8080', 'http://localhost:8080']);
+const LEGACY_8080_BASE_URLS = new Set(['http://127.0.0.1:8080', 'http://localhost:8080']);
+const LEGACY_58122_BASE_URLS = new Set(['http://127.0.0.1:58122', 'http://localhost:58122']);
 
+function defaultBaseUrl(): string {
+  return normalizeBaseUrl(process.env['MAYACODE_PLATFORM_URL'] ?? DEFAULT_PLATFORM_URL);
+}
 
 export function getPlatformBaseUrl(db: Database): string {
   const stored = readPreference(db, KEY_BASE_URL);
   if (!stored) {
     writePreference(db, KEY_LEGACY_PORT_MIGRATED, '1');
-    return normalizeBaseUrl(DEFAULT_BASE_URL);
+    writePreference(db, KEY_HOSTED_MIGRATED, '1');
+    return defaultBaseUrl();
   }
-  const value = normalizeBaseUrl(stored);
+  let value = normalizeBaseUrl(stored);
   if (readPreference(db, KEY_LEGACY_PORT_MIGRATED) !== '1') {
     writePreference(db, KEY_LEGACY_PORT_MIGRATED, '1');
-    if (LEGACY_LOCAL_BASE_URLS.has(value)) {
-      const next = normalizeBaseUrl(DEFAULT_BASE_URL);
-      writePreference(db, KEY_BASE_URL, next);
-      return next;
+    if (LEGACY_8080_BASE_URLS.has(value)) {
+      value = defaultBaseUrl();
+      writePreference(db, KEY_BASE_URL, value);
+    }
+  }
+  if (readPreference(db, KEY_HOSTED_MIGRATED) !== '1') {
+    writePreference(db, KEY_HOSTED_MIGRATED, '1');
+    if (LEGACY_58122_BASE_URLS.has(value)) {
+      value = defaultBaseUrl();
+      writePreference(db, KEY_BASE_URL, value);
     }
   }
   return value;

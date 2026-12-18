@@ -12,6 +12,7 @@ import { normalizeBaseUrl } from '@main/platform/platform-url';
 import { extractPremiumArchive, inspectPremiumArchive } from '@main/platform/premium-archive';
 import { installArchive, listInstalled, removeExpired } from '@main/platform/premium-store';
 import { getPlatformBaseUrl, setPlatformBaseUrl } from '@main/platform/platform-store';
+import { writePreference } from '@main/db/repositories/settings.repository';
 
 function createDatabase(): DatabaseSync {
   const db = new DatabaseSync(':memory:');
@@ -66,17 +67,39 @@ describe('platform URL validation', () => {
 });
 
 describe('platform default base URL', () => {
-  it('uses the local 58122 platform by default', () => {
+  const hosted = 'https://mayacodeplatform.mayastranawaloka.com';
+
+  it('uses the hosted platform by default', () => {
     const db = createDatabase();
-    expect(getPlatformBaseUrl(db)).toBe('http://127.0.0.1:58122');
+    expect(getPlatformBaseUrl(db)).toBe(hosted);
   });
 
-  it('migrates a stored legacy 8080 URL once without overriding a later choice', () => {
+  it('honors MAYACODE_PLATFORM_URL override', () => {
+    const previous = process.env['MAYACODE_PLATFORM_URL'];
+    process.env['MAYACODE_PLATFORM_URL'] = 'https://platform.example.com';
+    try {
+      expect(getPlatformBaseUrl(createDatabase())).toBe('https://platform.example.com');
+    } finally {
+      if (previous === undefined) delete process.env['MAYACODE_PLATFORM_URL'];
+      else process.env['MAYACODE_PLATFORM_URL'] = previous;
+    }
+  });
+
+  it('migrates stored legacy local URLs once without overriding a later choice', () => {
     const db = createDatabase();
     setPlatformBaseUrl(db, 'http://127.0.0.1:8080');
-    expect(getPlatformBaseUrl(db)).toBe('http://127.0.0.1:58122');
+    expect(getPlatformBaseUrl(db)).toBe(hosted);
     setPlatformBaseUrl(db, 'http://127.0.0.1:8080');
     expect(getPlatformBaseUrl(db)).toBe('http://127.0.0.1:8080');
+  });
+
+  it('migrates the old 58122 local default even after the old migration marker', () => {
+    const db = createDatabase();
+    setPlatformBaseUrl(db, 'http://127.0.0.1:58122');
+    writePreference(db, 'platform.baseUrlMigrated58122', '1');
+    expect(getPlatformBaseUrl(db)).toBe(hosted);
+    setPlatformBaseUrl(db, 'http://localhost:58122');
+    expect(getPlatformBaseUrl(db)).toBe('http://localhost:58122');
   });
 });
 

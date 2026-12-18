@@ -65,12 +65,12 @@ ${XDG_DATA_HOME:-$HOME/.local/share}/mayacode/premium-skills
 
 The app verifies the size, SHA-256, ZIP structure, and paths before extracting. Entitlement sync runs at launch, on window focus, and every six hours. Expired, revoked, or signed out skills are removed at the next sync. The workspace entitlement is cached with the catalog so the paid viewers keep working offline until the access window ends.
 
-The local platform default is `http://127.0.0.1:58122`.
+The hosted platform default is `https://mayacodeplatform.mayastranawaloka.com`. Existing stored local defaults (`http://127.0.0.1:58122` and `http://localhost:58122`, plus legacy port `8080`) migrate to the hosted domain once without overriding a later custom choice.
 
-Set the platform origin for local development or a private deployment:
+Override the platform origin for local platform development or a private deployment:
 
 ```bash
-MAYACODE_PLATFORM_URL=https://platform.example.com npm run dev
+MAYACODE_PLATFORM_URL=http://127.0.0.1:58122 npm run dev
 ```
 
 The full app contract is documented in the platform repository at `docs/APP-INTEGRATION.md`.
