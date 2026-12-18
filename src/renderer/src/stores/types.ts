@@ -105,6 +105,7 @@ export type WorkspaceActions = {
   loadModels: (providerId: string, refresh?: boolean, silent?: boolean) => Promise<ModelInfo[]>;
   toggleDirectory: (path: string) => Promise<void>;
   refreshExplorer: () => Promise<void>;
+  scheduleExplorerRefresh: (projectId: string) => void;
   openFile: (path: string) => Promise<void>;
   closeFile: () => void;
   send: (text: string, attachments?: FileAttachment[]) => Promise<void>;

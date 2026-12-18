@@ -8,10 +8,12 @@ import { SkillsScreen } from '../features/skills/skills-screen';
 import { ApprovalDialog } from '../features/approvals/approval-dialog';
 import { useWorkspaceStore } from '../stores/store';
 import { useBootstrap } from './use-bootstrap';
+import { useExplorerAutoRefresh } from './use-explorer-auto-refresh';
 import { usePlatformAutoSync } from './use-platform-auto-sync';
 
 export function App(): React.JSX.Element {
   useBootstrap();
+  useExplorerAutoRefresh();
   usePlatformAutoSync();
   const initialized = useWorkspaceStore((state) => state.initialized);
   const project = useWorkspaceStore((state) => state.project);

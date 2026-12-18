@@ -1,23 +1,88 @@
 import { call, errorMessage, BridgeError } from '../../lib/bridge';
 import { viewerKindForPath } from '@shared/lib/file-kind';
+import type { FileNode } from '@shared/contracts/project.contract';
 import type { StoreGet, StoreSet, WorkspaceActions } from '../types';
+
+export const EXPLORER_REFRESH_DELAY_MS = 2_000;
 
 export function createFileActions(
   set: StoreSet,
   get: StoreGet,
-): Pick<WorkspaceActions, 'refreshExplorer' | 'toggleDirectory' | 'openFile' | 'closeFile'> {
+): Pick<
+  WorkspaceActions,
+  'refreshExplorer' | 'scheduleExplorerRefresh' | 'toggleDirectory' | 'openFile' | 'closeFile'
+> {
+  let refreshTimer: number | null = null;
+  let refreshSequence = 0;
+
+  function cancelScheduledRefresh(): void {
+    if (refreshTimer !== null) {
+      window.clearTimeout(refreshTimer);
+      refreshTimer = null;
+    }
+  }
+
+  async function loadExpandedDirectories(
+    projectId: string,
+    paths: string[],
+  ): Promise<Array<{ path: string; children: FileNode[] | null }>> {
+    return Promise.all(
+      paths.map(async (path) => {
+        try {
+          const children = await call(window.mayacode.files.list(projectId, path));
+          return { path, children };
+        } catch {
+          return { path, children: null };
+        }
+      }),
+    );
+  }
+
   return {
     refreshExplorer: async () => {
       const project = get().project;
       if (!project) {
         return;
       }
+      cancelScheduledRefresh();
+      const sequence = ++refreshSequence;
+      const expandedPaths = Object.entries(get().expanded)
+        .filter(([, open]) => open)
+        .map(([path]) => path);
       try {
         const root = await call(window.mayacode.files.list(project.id, ''));
-        set({ tree: { '': root }, expanded: {}, loadingDirs: {} });
+        const expandedResults = await loadExpandedDirectories(project.id, expandedPaths);
+        if (sequence !== refreshSequence || get().project?.id !== project.id) {
+          return;
+        }
+        const tree: Record<string, FileNode[]> = { '': root };
+        const expanded: Record<string, boolean> = {};
+        for (const result of expandedResults) {
+          if (result.children === null) {
+            continue;
+          }
+          tree[result.path] = result.children;
+          expanded[result.path] = true;
+        }
+        set({ tree, expanded, loadingDirs: {} });
       } catch (error) {
-        get().pushNotice('error', errorMessage(error));
+        if (sequence === refreshSequence) {
+          get().pushNotice('error', errorMessage(error));
+        }
       }
+    },
+
+    scheduleExplorerRefresh: (projectId) => {
+      if (!projectId || get().project?.id !== projectId) {
+        return;
+      }
+      cancelScheduledRefresh();
+      refreshTimer = window.setTimeout(() => {
+        refreshTimer = null;
+        if (get().project?.id === projectId) {
+          void get().refreshExplorer();
+        }
+      }, EXPLORER_REFRESH_DELAY_MS);
     },
 
     toggleDirectory: async (path) => {
