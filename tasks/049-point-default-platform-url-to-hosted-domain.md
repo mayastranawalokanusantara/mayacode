@@ -2,7 +2,7 @@
 id: "049"
 title: "Point default platform URL to hosted domain"
 type: "feature"
-status: "in-progress"
+status: "done"
 created_at: "2026-12-18"
 updated_at: "2026-12-18"
 ---
