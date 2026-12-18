@@ -8,14 +8,23 @@ type ExchangeResponse = {
   user: PlatformAccount;
 };
 
-type CatalogResponse = {
+export type PlatformCatalogItems = {
   skills: PlatformSkill[];
+  features: PlatformSkill[];
+};
+
+type SkillRecord = Omit<PlatformSkill, 'kind'> & { kind?: PlatformSkill['kind'] };
+
+type CatalogResponse = {
+  skills?: SkillRecord[];
+  features?: SkillRecord[];
 };
 
 type PublicCatalogSkill = {
   id: string;
   slug: string;
   name: string;
+  kind?: PlatformSkill['kind'];
   summary: string;
   description: string;
   priceIdr: number;
@@ -23,6 +32,11 @@ type PublicCatalogSkill = {
   version: string;
   coverUrl?: string;
   updatedAt: string;
+};
+
+type PublicCatalogResponse = {
+  skills?: PublicCatalogSkill[];
+  features?: PublicCatalogSkill[];
 };
 
 type CheckoutResponse = {
@@ -74,34 +88,21 @@ export class PlatformClient {
     return this.request<PlatformAccount>('/api/app/me', { token });
   }
 
-  catalog(token: string): Promise<PlatformSkill[]> {
-    return this.request<CatalogResponse>('/api/app/catalog', { token }).then((value) => value.skills);
+  catalog(token: string): Promise<PlatformCatalogItems> {
+    return this.request<CatalogResponse>('/api/app/catalog', { token }).then((value) => ({
+      skills: (value.skills ?? []).map((skill) => ({ ...skill, kind: 'skill' as const })),
+      features: (value.features ?? []).map((feature) => ({ ...feature, kind: 'feature' as const })),
+    }));
   }
 
-  publicCatalog(): Promise<PlatformSkill[]> {
-    return this.request<{ skills: PublicCatalogSkill[] }>('/api/public/skills').then((value) =>
-      value.skills.map((skill) => ({
-        id: skill.id,
-        slug: skill.slug,
-        name: skill.name,
-        summary: skill.summary,
-        description: skill.description,
-        priceIdr: skill.priceIdr,
-        trialDays: skill.trialDays,
-        version: skill.version,
-        ...(skill.coverUrl ? { coverUrl: skill.coverUrl } : {}),
-        access: {
-          skillId: skill.id,
-          active: false,
-          source: 'none' as const,
-          trialAvailable: false,
-          trialDays: skill.trialDays,
-        },
-      })),
-    );
+  publicCatalog(): Promise<PlatformCatalogItems> {
+    return this.request<PublicCatalogResponse>('/api/public/skills').then((value) => ({
+      skills: (value.skills ?? []).map((skill) => this.publicSkill(skill, 'skill')),
+      features: (value.features ?? []).map((feature) => this.publicSkill(feature, 'feature')),
+    }));
   }
 
-  startTrial(token: string, skillId: string): Promise<PlatformSkill[]> {
+  startTrial(token: string, skillId: string): Promise<PlatformCatalogItems> {
     return this.request<unknown>(`/api/app/skills/${encodeURIComponent(skillId)}/trial`, {
       method: 'POST',
       token,
@@ -190,6 +191,28 @@ export class PlatformClient {
         error instanceof Error ? error.message : undefined,
       );
     });
+  }
+
+  private publicSkill(skill: PublicCatalogSkill, kind: PlatformSkill['kind']): PlatformSkill {
+    return {
+      id: skill.id,
+      slug: skill.slug,
+      name: skill.name,
+      kind,
+      summary: skill.summary,
+      description: skill.description,
+      priceIdr: skill.priceIdr,
+      trialDays: skill.trialDays,
+      version: skill.version,
+      ...(skill.coverUrl ? { coverUrl: skill.coverUrl } : {}),
+      access: {
+        skillId: skill.id,
+        active: false,
+        source: 'none',
+        trialAvailable: false,
+        trialDays: skill.trialDays,
+      },
+    };
   }
 
   private async toError(response: Response): Promise<ServiceError> {

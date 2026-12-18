@@ -31,10 +31,13 @@ export type InstalledSkill = {
   updatedAt: string;
 };
 
+export type PlatformSkillKind = 'skill' | 'feature';
+
 export type PlatformSkill = {
   id: string;
   slug: string;
   name: string;
+  kind: PlatformSkillKind;
   summary: string;
   description: string;
   priceIdr: number;
@@ -66,6 +69,7 @@ export type WorkspaceAccess = {
 export type PlatformCatalog = {
   status: PlatformStatus;
   skills: PlatformSkill[];
+  features: PlatformSkill[];
   workspace: WorkspaceAccess;
   freeSkillCount: number;
   premiumSkillCount: number;

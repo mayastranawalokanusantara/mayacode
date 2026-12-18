@@ -76,4 +76,101 @@ describe('platform client', () => {
     const client = new PlatformClient(baseUrl);
     await expect(client.catalog('token')).rejects.toMatchObject({ code: 'PLATFORM_UNAUTHORIZED' });
   });
+
+  it('keeps premium skills and premium features in separate catalog arrays', async () => {
+    const baseUrl = await serve((request, response) => {
+      response.writeHead(200, { 'content-type': 'application/json' });
+      if (request.url === '/api/app/catalog') {
+        response.end(
+          JSON.stringify({
+            skills: [
+              {
+                id: 'skl_skill',
+                slug: 'e2e-premium',
+                name: 'E2E Premium',
+                summary: 'Agent skill',
+                description: 'Agent skill fixture',
+                priceIdr: 49000,
+                trialDays: 7,
+                version: '1.0.0',
+                access: {
+                  skillId: 'skl_skill',
+                  active: true,
+                  source: 'paid',
+                  endsAt: new Date(Date.now() + 60_000).toISOString(),
+                  trialAvailable: false,
+                  trialDays: 7,
+                },
+              },
+            ],
+            features: [
+              {
+                id: 'skl_feature',
+                slug: 'document-media-workspace',
+                name: 'Document and Media Workspace',
+                summary: 'Workspace feature',
+                description: 'Workspace feature fixture',
+                priceIdr: 99000,
+                trialDays: 7,
+                version: '1.0.0',
+                access: {
+                  skillId: 'skl_feature',
+                  active: true,
+                  source: 'paid',
+                  endsAt: new Date(Date.now() + 60_000).toISOString(),
+                  trialAvailable: false,
+                  trialDays: 7,
+                },
+              },
+            ],
+          }),
+        );
+        return;
+      }
+      if (request.url === '/api/public/skills') {
+        response.end(
+          JSON.stringify({
+            skills: [
+              {
+                id: 'skl_skill',
+                slug: 'e2e-premium',
+                name: 'E2E Premium',
+                kind: 'skill',
+                summary: 'Agent skill',
+                description: 'Agent skill fixture',
+                priceIdr: 49000,
+                trialDays: 7,
+                version: '1.0.0',
+                updatedAt: new Date().toISOString(),
+              },
+            ],
+            features: [
+              {
+                id: 'skl_feature',
+                slug: 'document-media-workspace',
+                name: 'Document and Media Workspace',
+                kind: 'feature',
+                summary: 'Workspace feature',
+                description: 'Workspace feature fixture',
+                priceIdr: 99000,
+                trialDays: 7,
+                version: '1.0.0',
+                updatedAt: new Date().toISOString(),
+              },
+            ],
+          }),
+        );
+        return;
+      }
+      response.end(JSON.stringify({}));
+    });
+    const client = new PlatformClient(baseUrl);
+    const signedIn = await client.catalog('token');
+    expect(signedIn.skills.map((item) => [item.slug, item.kind])).toEqual([['e2e-premium', 'skill']]);
+    expect(signedIn.features.map((item) => [item.slug, item.kind])).toEqual([['document-media-workspace', 'feature']]);
+    const publicCatalog = await client.publicCatalog();
+    expect(publicCatalog.skills.map((item) => [item.slug, item.kind])).toEqual([['e2e-premium', 'skill']]);
+    expect(publicCatalog.features.map((item) => [item.slug, item.kind])).toEqual([['document-media-workspace', 'feature']]);
+    expect(publicCatalog.features[0]?.access.active).toBe(false);
+  });
 });

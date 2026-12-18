@@ -20,7 +20,7 @@ import { ServiceError } from '../errors';
 import { logger } from '../logging/logger';
 import type { AgenticwayService } from '../agent/agenticway-service';
 import { loginWithBrowser } from './auth-flow';
-import { PlatformClient, PlatformApiError } from './platform-client';
+import { PlatformClient, PlatformApiError, type PlatformCatalogItems } from './platform-client';
 import { inspectPremiumArchive } from './premium-archive';
 import {
   findInstalled,
@@ -98,25 +98,26 @@ export class PlatformService {
 
   async catalog(): Promise<PlatformCatalog> {
     const token = this.tokenOrNull();
-    let skills: PlatformSkill[] = [];
+    let items: PlatformCatalogItems = { skills: [], features: [] };
     try {
-      skills = token ? await this.client.catalog(token) : await this.client.publicCatalog();
-      this.cacheCatalog(skills);
+      items = token ? await this.client.catalog(token) : await this.client.publicCatalog();
+      this.cacheCatalog(items);
     } catch (error) {
       if (token && error instanceof PlatformApiError && error.status === 401) {
         await this.forgetSession();
       }
       const cached = this.loadCachedCatalog();
-      if (cached.length === 0) {
+      if (cached.skills.length === 0 && cached.features.length === 0) {
         throw error;
       }
-      skills = cached;
+      items = cached;
     }
     await this.agenticway.reload();
     const counts = await this.agenticwayCounts();
     return {
       status: this.status(),
-      skills: this.mergeInstalled(skills),
+      skills: this.mergeInstalled(items.skills),
+      features: this.mergeInstalled(items.features),
       workspace: this.workspaceAccess(),
       freeSkillCount: counts.free,
       premiumSkillCount: counts.premium,
@@ -172,14 +173,14 @@ export class PlatformService {
     };
   }
 
-  private cacheCatalog(skills: PlatformSkill[]): void {
+  private cacheCatalog(items: PlatformCatalogItems): void {
     const now = new Date().toISOString();
     const insert = this.db.prepare(`INSERT INTO premium_catalog
-      (skill_id, slug, name, summary, description, price_idr, trial_days, version, updated_at,
+      (skill_id, slug, name, kind, summary, description, price_idr, trial_days, version, updated_at,
        access_active, access_source, access_ends_at, trial_available)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(skill_id) DO UPDATE SET
-        slug = excluded.slug, name = excluded.name, summary = excluded.summary,
+        slug = excluded.slug, name = excluded.name, kind = excluded.kind, summary = excluded.summary,
         description = excluded.description, price_idr = excluded.price_idr,
         trial_days = excluded.trial_days, version = excluded.version, updated_at = excluded.updated_at,
         access_active = excluded.access_active, access_source = excluded.access_source,
@@ -187,21 +188,22 @@ export class PlatformService {
     this.db.exec('BEGIN');
     try {
       this.db.prepare('DELETE FROM premium_catalog').run();
-      for (const skill of skills) {
+      for (const item of [...items.skills, ...items.features]) {
         insert.run(
-          skill.id,
-          skill.slug,
-          skill.name,
-          skill.summary,
-          skill.description,
-          skill.priceIdr,
-          skill.trialDays,
-          skill.version,
+          item.id,
+          item.slug,
+          item.name,
+          item.kind,
+          item.summary,
+          item.description,
+          item.priceIdr,
+          item.trialDays,
+          item.version,
           now,
-          skill.access.active ? 1 : 0,
-          skill.access.source,
-          skill.access.endsAt ?? null,
-          skill.access.trialAvailable ? 1 : 0,
+          item.access.active ? 1 : 0,
+          item.access.source,
+          item.access.endsAt ?? null,
+          item.access.trialAvailable ? 1 : 0,
         );
       }
       this.db.exec('COMMIT');
@@ -211,11 +213,12 @@ export class PlatformService {
     }
   }
 
-  private loadCachedCatalog(): PlatformSkill[] {
-    const rows = this.db.prepare('SELECT skill_id, slug, name, summary, description, price_idr, trial_days, version, access_active, access_source, access_ends_at, trial_available FROM premium_catalog ORDER BY name').all() as unknown as Array<{
+  private loadCachedCatalog(): PlatformCatalogItems {
+    const rows = this.db.prepare('SELECT skill_id, slug, name, kind, summary, description, price_idr, trial_days, version, access_active, access_source, access_ends_at, trial_available FROM premium_catalog ORDER BY name').all() as unknown as Array<{
       skill_id: string;
       slug: string;
       name: string;
+      kind: string;
       summary: string;
       description: string;
       price_idr: number;
@@ -227,13 +230,15 @@ export class PlatformService {
       trial_available: number;
     }>;
     const token = this.tokenOrNull();
-    return rows.map((row) => {
+    const items: PlatformCatalogItems = { skills: [], features: [] };
+    for (const row of rows) {
       const endsAt = row.access_ends_at ?? undefined;
       const active = Boolean(token) && row.access_active === 1 && Boolean(endsAt) && Date.parse(endsAt as string) > Date.now();
-      return {
+      const skill: PlatformSkill = {
         id: row.skill_id,
         slug: row.slug,
         name: row.name,
+        kind: row.kind === 'feature' ? 'feature' : 'skill',
         summary: row.summary,
         description: row.description,
         priceIdr: row.price_idr,
@@ -248,7 +253,10 @@ export class PlatformService {
           trialDays: row.trial_days,
         },
       };
-    });
+      if (skill.kind === 'feature') items.features.push(skill);
+      else items.skills.push(skill);
+    }
+    return items;
   }
 
   async trial(skillId: string): Promise<PlatformCatalog> {
@@ -274,8 +282,8 @@ export class PlatformService {
 
   async install(skillId: string): Promise<PlatformInstallResult> {
     const token = this.requireToken();
-    const skills = await this.client.catalog(token);
-    const skill = skills.find((entry) => entry.id === skillId);
+    const catalog = await this.client.catalog(token);
+    const skill = catalog.skills.find((entry) => entry.id === skillId);
     if (!skill) {
       throw new ServiceError('NOT_FOUND', 'The skill is not available on the platform');
     }

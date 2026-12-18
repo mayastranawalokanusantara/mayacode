@@ -28,7 +28,7 @@ export class AgenticwayService {
   }
 
   private catalog(): CatalogSkill[] {
-    const rows = this.db.prepare('SELECT skill_id, slug, name, summary, description, price_idr, trial_days, version FROM premium_catalog ORDER BY name').all() as unknown as Array<{
+    const rows = this.db.prepare("SELECT skill_id, slug, name, summary, description, price_idr, trial_days, version FROM premium_catalog WHERE kind != 'feature' ORDER BY name").all() as unknown as Array<{
       skill_id: string;
       slug: string;
       name: string;

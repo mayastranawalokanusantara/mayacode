@@ -83,6 +83,7 @@ export function createPlatformActions(
           platformCatalog: {
             status,
             skills: [],
+            features: [],
             workspace: {
               active: false,
               source: 'none',

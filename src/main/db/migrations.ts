@@ -144,4 +144,11 @@ export const MIGRATIONS: Migration[] = [
       );
     `,
   },
+  {
+    version: 8,
+    sql: `
+      ALTER TABLE premium_catalog ADD COLUMN kind TEXT NOT NULL DEFAULT 'skill';
+      UPDATE premium_catalog SET kind = 'feature' WHERE slug = 'document-media-workspace';
+    `,
+  },
 ];

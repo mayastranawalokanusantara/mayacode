@@ -62,6 +62,7 @@ export async function startFakePlatform(): Promise<FakePlatform> {
           id: SKILL_ID,
           slug: 'e2e-premium',
           name: 'E2E Premium',
+          kind: 'skill',
           summary: 'Premium skill for the app platform suite.',
           description: 'A fixture skill used by Playwright.',
           priceIdr: 49000,
@@ -73,6 +74,7 @@ export async function startFakePlatform(): Promise<FakePlatform> {
           id: FLAGSHIP_ID,
           slug: 'verification-evidence-packages',
           name: 'Verification Evidence Packages',
+          kind: 'skill',
           summary: 'Locked flagship skill.',
           description: 'Flagship verification fixture.',
           priceIdr: 499000,
@@ -86,10 +88,13 @@ export async function startFakePlatform(): Promise<FakePlatform> {
             trialDays: 0,
           },
         },
+      ],
+      features: [
         {
           id: WORKSPACE_ID,
           slug: 'document-media-workspace',
           name: 'Document and Media Workspace',
+          kind: 'feature',
           summary: 'Paid viewers and attachment staging.',
           description: 'Workspace fixture for viewer tests.',
           priceIdr: 99000,
@@ -150,8 +155,10 @@ export async function startFakePlatform(): Promise<FakePlatform> {
         return;
       }
       if (request.method === 'GET' && url.pathname === '/api/public/skills') {
+        const current = catalog();
         send(200, {
-          skills: catalog().skills.map(({ access: _access, ...skill }) => skill),
+          skills: current.skills.map(({ access: _access, ...skill }) => skill),
+          features: current.features.map(({ access: _access, ...feature }) => feature),
         });
         return;
       }
