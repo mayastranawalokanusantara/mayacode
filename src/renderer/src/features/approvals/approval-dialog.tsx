@@ -68,7 +68,7 @@ export function ApprovalDialog({ request }: { request: ApprovalRequest }): React
         ) : isCopy ? (
           <div className="border-b border-line px-5 py-4">
             <p className="text-[12px] leading-relaxed text-ink-muted">
-              The agent will copy <span className="font-medium text-ink">{request.sourceName}</span> from the attachment temp area into the project.
+              The agent will copy <span className="font-medium text-ink">{request.sourceName}</span> from temporary storage into the project.
             </p>
             <p className="mt-2 rounded-lg border border-line bg-surface px-3 py-2 font-mono text-[11.5px] text-ink">
               {request.path}

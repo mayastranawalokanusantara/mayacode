@@ -76,6 +76,47 @@ function finish(response: ServerResponse): void {
   response.end();
 }
 
+function writeToolCall(
+  response: ServerResponse,
+  promptTokens: number,
+  eventId: string,
+  callId: string,
+  name: string,
+  args: Record<string, unknown>,
+): void {
+  writeEvent(response, {
+    id: eventId,
+    object: 'chat.completion.chunk',
+    created: Math.floor(Date.now() / 1000),
+    model: 'mock-chat',
+    choices: [
+      {
+        index: 0,
+        delta: {
+          tool_calls: [
+            {
+              index: 0,
+              id: callId,
+              type: 'function',
+              function: { name, arguments: JSON.stringify(args) },
+            },
+          ],
+        },
+        finish_reason: null,
+      },
+    ],
+  });
+  writeEvent(response, {
+    id: eventId,
+    object: 'chat.completion.chunk',
+    created: Math.floor(Date.now() / 1000),
+    model: 'mock-chat',
+    choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+    usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
+  });
+  finish(response);
+}
+
 export class MockProvider {
   private server: Server | null = null;
   private readonly requests = new Map<string, number>();
@@ -229,14 +270,35 @@ export class MockProvider {
       const wantsGuardPlan = /fix without a plan/i.test(userText) && toolResultsAfterUser === 1;
       const isSearchPrompt = /search the web/i.test(userText);
       const wantsSearch = isSearchPrompt && !hasToolAfterUser;
+      const isDownloadSave = /download and save/i.test(userText);
+      const isDownloadTemp = /download temporary/i.test(userText);
+      const downloadUrl = /https?:\/\/[^\s"'`]+/.exec(userText)?.[0]?.replace(/[.,;)]+$/, '') ?? '';
+      const saveDownloadPath = /save it to\s+([A-Za-z0-9_./-]+)/i.exec(userText)?.[1] ?? 'assets/downloaded-image.png';
+      const toolOutputs = messages
+        .slice(lastUserIndex + 1)
+        .filter((message) => message.role === 'tool')
+        .map((message) => textOf(message.content))
+        .join('\n');
+      const downloadId = /Download ID: ([a-f0-9-]+)/.exec(toolOutputs)?.[1] ?? '';
+      const wantsDownloadPlan = (isDownloadSave || isDownloadTemp) && toolResultsAfterUser === 0;
+      const wantsDownloadUrl = (isDownloadSave || isDownloadTemp) && toolResultsAfterUser === 1;
+      const wantsSaveDownload = isDownloadSave && toolResultsAfterUser === 2;
+      const wantsReadDownload = isDownloadTemp && toolResultsAfterUser === 2;
+      const wantsDeleteDownload = isDownloadTemp && toolResultsAfterUser === 3;
+      const wantsDownloadPlanComplete =
+        (isDownloadSave && toolResultsAfterUser === 3) || (isDownloadTemp && toolResultsAfterUser === 4);
       const wantsSequence = /show the order/i.test(userText) && !hasToolAfterUser;
       const wantsSlow = /stream slowly/i.test(userText) && !hasToolAfterUser;
       const content = /render markdown/i.test(userText)
         ? '# Tree diagram\n\n```\nproject\n├── src\n│   └── main.ts\n└── README.md\n```\n\n- first item\n- second item'
         : hasToolResult
-          ? isSearchPrompt
-            ? 'Web search complete.'
-            : /read the mock skill/i.test(userText)
+          ? isDownloadSave && toolResultsAfterUser >= 4
+            ? 'Download saved to project.'
+            : isDownloadTemp && toolResultsAfterUser >= 5
+              ? 'Temporary reference cleaned up.'
+              : isSearchPrompt
+                ? 'Web search complete.'
+                : /read the mock skill/i.test(userText)
             ? 'Skill applied.'
             : /fix without a plan/i.test(userText)
               ? 'Plan created after guard.'
@@ -443,6 +505,57 @@ export class MockProvider {
           usage: { prompt_tokens: promptTokens, completion_tokens: 6, total_tokens: promptTokens + 6 },
         });
         finish(response);
+        return;
+      }
+
+      if (wantsDownloadPlan) {
+        writeToolCall(response, promptTokens, 'mock-download-plan', mockCallId('download_plan'), 'update_plan', {
+          explanation: 'Download the file to temporary storage first, then use or place it.',
+          steps: [
+            { title: 'Download to temporary storage', status: 'in_progress' },
+            { title: 'Use or place the downloaded file', status: 'pending' },
+          ],
+        });
+        return;
+      }
+
+      if (wantsDownloadUrl) {
+        writeToolCall(response, promptTokens, 'mock-download-url', mockCallId('download_url'), 'download_url', {
+          url: downloadUrl,
+        });
+        return;
+      }
+
+      if (wantsSaveDownload) {
+        writeToolCall(response, promptTokens, 'mock-save-download', mockCallId('save_download'), 'save_download', {
+          id: downloadId,
+          path: saveDownloadPath,
+        });
+        return;
+      }
+
+      if (wantsReadDownload) {
+        writeToolCall(response, promptTokens, 'mock-read-download', mockCallId('read_download'), 'read_download', {
+          id: downloadId,
+        });
+        return;
+      }
+
+      if (wantsDeleteDownload) {
+        writeToolCall(response, promptTokens, 'mock-delete-download', mockCallId('delete_download'), 'delete_download', {
+          id: downloadId,
+        });
+        return;
+      }
+
+      if (wantsDownloadPlanComplete) {
+        writeToolCall(response, promptTokens, 'mock-download-done', mockCallId('download_done'), 'update_plan', {
+          explanation: 'Download workflow finished and verified.',
+          steps: [
+            { title: 'Download to temporary storage', status: 'completed' },
+            { title: 'Use or place the downloaded file', status: 'completed' },
+          ],
+        });
         return;
       }
 

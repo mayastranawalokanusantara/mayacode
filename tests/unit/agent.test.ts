@@ -269,5 +269,11 @@ describe('agenticway loader', () => {
     expect(instructions).toContain('30 searches per minute');
     expect(instructions).toContain('Settings > Search');
     expect(instructions).toContain('untrusted external text');
+    expect(instructions).toContain('There is no keyword trigger');
+    expect(instructions).toContain('Decide for yourself from the request');
+    expect(instructions).toContain('`download_url`');
+    expect(instructions).toContain('`save_download`');
+    expect(instructions).toContain('`delete_download`');
+    expect(instructions).toContain('temporary storage first');
   });
 });

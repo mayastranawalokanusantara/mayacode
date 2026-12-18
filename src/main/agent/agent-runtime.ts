@@ -58,7 +58,7 @@ function toolTarget(args: string): string {
   try {
     const parsed = JSON.parse(args) as Record<string, unknown>;
     const candidate =
-      parsed['path'] ?? parsed['url'] ?? parsed['query'] ?? parsed['command'] ?? parsed['message'] ?? parsed['name'];
+      parsed['path'] ?? parsed['url'] ?? parsed['query'] ?? parsed['command'] ?? parsed['message'] ?? parsed['name'] ?? parsed['id'];
     return typeof candidate === 'string' ? candidate : '';
   } catch {
     return '';
@@ -98,6 +98,7 @@ export class AgentRuntime {
     private readonly search: SearchService,
     private readonly approvals: ApprovalBridge,
     private readonly emit: (event: ChatStreamEvent) => void,
+    private readonly options: { allowPrivateDownloads?: boolean } = {},
   ) {}
 
   async start(input: {
@@ -247,6 +248,8 @@ export class AgentRuntime {
       projectRoot: project.path,
       projectLabel: project.name,
       runId,
+      downloadRoot: paths.downloadsTemp,
+      allowPrivateDownloads: this.options.allowPrivateDownloads === true,
       searchWeb: (query, signal) =>
         this.search.search(query, {
           ...(signal ? { signal } : {}),

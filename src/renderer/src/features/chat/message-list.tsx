@@ -115,7 +115,7 @@ function ToolGroup({ tools }: { tools: ToolActivity[] }): React.JSX.Element {
 function toolTarget(argumentsText: string): string {
   try {
     const parsed = JSON.parse(argumentsText) as Record<string, unknown>;
-    const candidate = parsed['path'] ?? parsed['query'] ?? parsed['command'] ?? parsed['name'];
+    const candidate = parsed['path'] ?? parsed['url'] ?? parsed['query'] ?? parsed['command'] ?? parsed['name'] ?? parsed['id'];
     return typeof candidate === 'string' ? candidate : '';
   } catch {
     return '';

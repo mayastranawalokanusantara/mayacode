@@ -28,6 +28,7 @@ import { seedPresetProviders } from './providers/provider.service';
 import { SearchService } from './search/search.service';
 import { setAppVersion } from './app-version';
 import { cleanupStagedAttachments } from './attachments/service';
+import { cleanupDownloads } from './downloads/service';
 
 let mainWindow: BrowserWindow | null = null;
 let db: Database | null = null;
@@ -89,7 +90,9 @@ function bootstrap(): void {
     registerAttachmentIpc(platform);
     registerPlatformIpc(platform);
     const approvals = new ApprovalBridge(broadcastApprovalRequest);
-    const runtime = new AgentRuntime(db, agenticway, search, approvals, broadcastChatEvent);
+    const runtime = new AgentRuntime(db, agenticway, search, approvals, broadcastChatEvent, {
+      allowPrivateDownloads: process.env['MAYACODE_ALLOW_PRIVATE_DOWNLOADS'] === '1',
+    });
     registerChatIpc(runtime, agenticway, platform);
 
     nativeTheme.on('updated', () => {
@@ -103,6 +106,9 @@ function bootstrap(): void {
 
     void cleanupStagedAttachments(paths.attachmentsTemp).catch((error) => {
       logger.warn('attachment cleanup failed', error instanceof Error ? error.message : String(error));
+    });
+    void cleanupDownloads(paths.downloadsTemp).catch((error) => {
+      logger.warn('download cleanup failed', error instanceof Error ? error.message : String(error));
     });
     void platform.expireLocal().catch((error) => {
       logger.warn('premium expiry check failed', error instanceof Error ? error.message : String(error));

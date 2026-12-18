@@ -19,6 +19,7 @@ import { searchSymbols } from '../projects/symbol.service';
 import { wrapDiff } from '@shared/constants/diff';
 import { readSkill, readSkillFile, type AgenticwayBundle } from './agenticway-loader';
 import { buildGitTools } from './git-tools';
+import { buildDownloadTools } from './download-tools';
 import { attachmentFilePath, copyAttachmentToProject } from '../attachments/service';
 import type { AgentPlan, FileAttachment } from '@shared/contracts/chat.contract';
 import type { WebSearchQuery, WebSearchResponse } from '@shared/contracts/search.contract';
@@ -62,6 +63,8 @@ export type ToolContext = {
   projectRoot: string;
   projectLabel: string;
   runId: string;
+  downloadRoot: string;
+  allowPrivateDownloads: boolean;
   searchWeb: (input: WebSearchQuery, signal?: AbortSignal) => Promise<WebSearchResponse>;
   approvals: ApprovalBridge;
   bundle: AgenticwayBundle;
@@ -574,6 +577,15 @@ export function buildAgentTools(context: ToolContext): ReturnType<typeof tool>[]
       projectRoot: context.projectRoot,
       runId: context.runId,
       approvals: context.approvals,
+      hasPlan: context.hasPlan,
+    }),
+    ...buildDownloadTools({
+      projectRoot: context.projectRoot,
+      downloadRoot: context.downloadRoot,
+      runId: context.runId,
+      allowPrivateHosts: context.allowPrivateDownloads,
+      approvals: context.approvals,
+      approvalPreferences: context.approvalPreferences,
       hasPlan: context.hasPlan,
     }),
     updatePlan,

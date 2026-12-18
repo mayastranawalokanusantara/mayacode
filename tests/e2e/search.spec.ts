@@ -1,5 +1,7 @@
-import { rm } from 'node:fs/promises';
+import { readFile, readdir, rm } from 'node:fs/promises';
+import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
+import { startFakeDownload, type FakeDownload } from './fake-download';
 import { startFakeSearch, type FakeSearch } from './fake-search';
 import { MockProvider } from './mock-provider';
 import {
@@ -12,6 +14,7 @@ import {
 
 let mock: MockProvider;
 let search: FakeSearch;
+let download: FakeDownload;
 let fixture: { projectDir: string; bundleDir: string; dataDir: string };
 let launched: LaunchedApp;
 const pageErrors: string[] = [];
@@ -21,8 +24,13 @@ test.describe.serial('web search settings and agent tool', () => {
     mock = new MockProvider();
     await mock.start();
     search = await startFakeSearch();
+    download = await startFakeDownload();
     fixture = await createWorkspaceFixture();
-    launched = await launchMayacode({ dataDir: fixture.dataDir, bundleDir: fixture.bundleDir });
+    launched = await launchMayacode({
+      dataDir: fixture.dataDir,
+      bundleDir: fixture.bundleDir,
+      allowPrivateDownloads: true,
+    });
     launched.window.on('pageerror', (error) => pageErrors.push(error.message));
     await stubProjectDialog(launched.app, fixture.projectDir);
   });
@@ -31,6 +39,7 @@ test.describe.serial('web search settings and agent tool', () => {
     await launched?.app.close();
     await mock?.stop();
     await search?.close();
+    await download?.close();
     await rm(fixture.dataDir, { recursive: true, force: true });
   });
 
@@ -112,6 +121,49 @@ test.describe.serial('web search settings and agent tool', () => {
     await expect(settings.getByLabel('Search API base URL')).toHaveValue(`${search.baseUrl}/custom/search`);
     await expect(settings.getByText(/sk-e2e\.\.\.-key/)).toBeVisible();
     await settings.getByRole('button', { name: 'Close settings' }).click();
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('downloads to tmp first, saves into the project, and cleans temporary references', async () => {
+    const { window } = launched;
+    const composer = window.getByRole('textbox', { name: 'Prompt' });
+    const downloadsRoot = join(fixture.dataDir, 'downloads');
+
+    await composer.fill(
+      `download and save an image from ${download.baseUrl}/image.png to assets/downloaded-image.png`,
+    );
+    await window.getByRole('button', { name: 'Send message' }).click();
+    const approval = window.getByRole('dialog', { name: 'Approve file copy' });
+    await expect(approval).toBeVisible({ timeout: 30_000 });
+    await expect(approval).toContainText('image.png');
+    await expect(approval).toContainText('assets/downloaded-image.png');
+    const pendingDirs = (await readdir(downloadsRoot).catch(() => [])).filter((entry) => !entry.startsWith('.'));
+    expect(pendingDirs).toHaveLength(1);
+    expect(await readdir(join(downloadsRoot, pendingDirs[0] ?? ''))).toContain('image.png');
+    await expect(readFile(join(fixture.projectDir, 'assets', 'downloaded-image.png'))).rejects.toThrow();
+    await screenshot(window, '47-download-approval.png');
+
+    await approval.getByRole('button', { name: 'Approve copy' }).click();
+    await expect(window.getByText('Download saved to project.')).toBeVisible({ timeout: 30_000 });
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    const saved = await readFile(join(fixture.projectDir, 'assets', 'downloaded-image.png'));
+    expect(saved.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    expect((await readdir(downloadsRoot).catch(() => [])).filter((entry) => !entry.startsWith('.'))).toEqual([]);
+
+    await composer.fill(
+      `download temporary reference from ${download.baseUrl}/notes.txt and clean it up`,
+    );
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('Temporary reference cleaned up.')).toBeVisible({ timeout: 30_000 });
+    await expect(window.getByRole('button', { name: 'Send message' })).toBeVisible();
+    const readRow = window.getByRole('button', { name: /Read download/ }).last();
+    await readRow.click();
+    await expect(window.getByText('Temporary reference content from the internet.')).toBeVisible();
+    await expect(window.getByText('Delete download', { exact: true }).last()).toBeVisible();
+    await expect(readFile(join(fixture.projectDir, 'notes.txt'), 'utf8')).rejects.toThrow();
+    expect((await readdir(downloadsRoot).catch(() => [])).filter((entry) => !entry.startsWith('.'))).toEqual([]);
+    await screenshot(window, '48-download-temp-chat.png');
 
     expect(pageErrors).toEqual([]);
   });

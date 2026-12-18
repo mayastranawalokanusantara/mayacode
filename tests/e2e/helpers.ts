@@ -75,6 +75,7 @@ export async function launchMayacode(input: {
   dataDir: string;
   bundleDir: string;
   platformUrl?: string;
+  allowPrivateDownloads?: boolean;
 }): Promise<LaunchedApp> {
   const app = await _electron.launch({
     args: ['.'],
@@ -87,7 +88,9 @@ export async function launchMayacode(input: {
       XDG_CONFIG_HOME: join(input.dataDir, 'config'),
       XDG_STATE_HOME: join(input.dataDir, 'state'),
       MAYACODE_AGENTICWAY_HOME: input.bundleDir,
+      MAYACODE_DOWNLOAD_HOME: join(input.dataDir, 'downloads'),
       ...(input.platformUrl ? { MAYACODE_PLATFORM_URL: input.platformUrl } : {}),
+      ...(input.allowPrivateDownloads ? { MAYACODE_ALLOW_PRIVATE_DOWNLOADS: '1' } : {}),
     },
   });
   const window = await app.firstWindow();
