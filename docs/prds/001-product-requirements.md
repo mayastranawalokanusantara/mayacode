@@ -68,7 +68,7 @@ Mayacode solves this with a single reading surface:
 - FR-04: Projects are persisted with name, absolute path, and last opened timestamp.
 - FR-05: Mayacode restores the most recently opened project and its most recent session on launch.
 - FR-06: The user can switch projects from the sidebar at any time.
-- FR-07: The explorer lists directories and files lazily, skips heavy generated folders, and never follows symlinks outside the project root.
+- FR-07: The explorer lists directories and files lazily, skips heavy generated folders, and never follows symlinks outside the project root. Manual and automatic refreshes preserve expanded folders, and the explorer re-lists the root plus expanded folders two seconds after the agent finishes a project file mutation.
 
 ### 7.2 Explorer and viewer
 

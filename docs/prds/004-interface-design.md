@@ -143,7 +143,7 @@ Shown when no project is open or when the user chooses to switch.
 ### 6.1 Structure
 
 - Header: project switcher. Shows project name and a chevron. Opens a popover with the recent projects and an `Open another project` action.
-- Explorer section: collapsible tree. Section label `Explorer` with a refresh action.
+- Explorer section: collapsible tree. Section label `Explorer` with a refresh action. Refreshes re-list the root and expanded directories without collapsing them, and agent project file mutations schedule a debounced refresh two seconds after the mutation completes.
 - Sessions section: label `Chats` with a new chat action. List ordered by `updated_at` descending.
 - Footer: Mayaagenticway status row. Shows `Rules active`, `Rules not installed`, or `Rules unreadable` with a settings link.
 

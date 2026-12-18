@@ -169,6 +169,7 @@ Channels are grouped by domain. Each request returns `{ ok: true, data }` or `{ 
 | `project:remove` | invoke | `{ projectId }` | `void` |
 | `files:list` | invoke | `{ projectId, relativePath }` | `FileNode[]` |
 | `files:read` | invoke | `{ projectId, relativePath }` | `FileContent` |
+| `files:changed` | send to renderer | `{ projectId }` | none |
 | `sessions:list` | invoke | `{ projectId }` | `Session[]` |
 | `sessions:create` | invoke | `{ projectId, providerId, model }` | `Session` |
 | `sessions:rename` | invoke | `{ sessionId, title }` | `Session` |
