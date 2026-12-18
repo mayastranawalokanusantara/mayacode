@@ -478,6 +478,21 @@ test.describe.serial('mayacode workspace', () => {
     });
     expect(toolUsageCount).toBeGreaterThan(0);
 
+    const srcDirectory = window.getByRole('treeitem', { name: 'src' });
+    if ((await srcDirectory.getAttribute('aria-expanded')) !== 'true') {
+      await srcDirectory.click();
+    }
+    await expect(window.getByRole('treeitem', { name: 'index.ts' })).toBeVisible();
+    await composer.fill('write a new file inside src');
+    await window.getByRole('button', { name: 'Send message' }).click();
+    await expect(window.getByText('Write request handled.').last()).toBeVisible({ timeout: 20_000 });
+    await expect(window.getByRole('treeitem', { name: 'agent-created.txt' })).toBeVisible({ timeout: 10_000 });
+    await expect(window.getByRole('treeitem', { name: 'index.ts' })).toBeVisible();
+    await expect(srcDirectory).toHaveAttribute('aria-expanded', 'true');
+    expect(await readFile(join(fixture.projectDir, 'src', 'agent-created.txt'), 'utf8')).toBe(
+      'created by mock agent',
+    );
+
     await launched.app.close();
     launched = await launchMayacode({ dataDir: fixture.dataDir, bundleDir: fixture.bundleDir });
     launched.window.on('pageerror', (error) => pageErrors.push(error.message));

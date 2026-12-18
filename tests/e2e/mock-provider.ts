@@ -259,6 +259,7 @@ export class MockProvider {
       const lastTool = [...messages].reverse().find((message) => message.role === 'tool');
       const workDenied = lastTool ? /denied/i.test(textOf(lastTool.content)) : false;
       const wantsWrite = isWritePrompt && toolResultsAfterUser === 1;
+      const writesNewFile = /new file inside src/i.test(userText);
       const wantsPreview = isPreviewPrompt && toolResultsAfterUser === 1;
       const wantsCommand = isCommandPrompt && toolResultsAfterUser === 1;
       const wantsSkill = /read the mock skill/i.test(userText) && !hasToolAfterUser;
@@ -983,7 +984,14 @@ export class MockProvider {
                     index: 0,
                     id: mockCallId('write'),
                     type: 'function',
-                    function: { name: 'write_file', arguments: '{"path":"note.txt","content":"hello from mock"}' },
+                    function: {
+                      name: 'write_file',
+                      arguments: JSON.stringify(
+                        writesNewFile
+                          ? { path: 'src/agent-created.txt', content: 'created by mock agent' }
+                          : { path: 'note.txt', content: 'hello from mock' },
+                      ),
+                    },
                   },
                 ],
               },
