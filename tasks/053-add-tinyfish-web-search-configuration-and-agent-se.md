@@ -2,7 +2,7 @@
 id: "053"
 title: "Add TinyFish web search configuration and agent search tool"
 type: "feature"
-status: "in-progress"
+status: "done"
 created_at: "2026-12-18"
 updated_at: "2026-12-18"
 ---
