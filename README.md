@@ -39,7 +39,7 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Automatic context compaction near the model window limit with a complete structured handoff.
 - No artificial assistant turn cap. Provider limits and the stop control govern run length.
 - Transient provider drops reconnect with exponential backoff for up to 60 minutes while partial output stays visible. Manual stops keep the partial answer and add a timestamped marker.
-- Spinners and streaming carets animate at a calm pace instead of flashing.
+- Spinners and streaming carets animate at a calm pace instead of flashing. Spinners rotate over four seconds with centered transforms and the streaming caret pulses gently over 5.2 seconds.
 - Bring your own key for OpenCode Go, DeepSeek, OpenAI, or any OpenAI compatible endpoint.
 - Discover models at runtime from the provider model list.
 - Keep projects, sessions, messages, providers, and preferences in SQLite.

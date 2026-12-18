@@ -260,7 +260,7 @@ Shown when no project is open or when the user chooses to switch.
 - The explorer supports arrow keys, Home, End, Enter, and Space.
 - The composer supports screen reader announcements for streaming completion.
 - Reduced motion preference disables layout transitions and animations.
-- Spinners rotate over 2.2 seconds. The streaming caret pulses over 3.2 seconds.
+- Spinners rotate over 4 seconds with centered transform origin. The streaming caret pulses over 5.2 seconds.
 - Theme changes use `document.startViewTransition` for one 220 ms whole-page crossfade. The theme attribute and React theme state update inside the transition callback, the preference is persisted after the crossfade, and a `data-theme-transition` marker is present while it runs. Startup applies the saved theme without a transition, reduced motion skips the crossfade, and a newer theme change safely supersedes the active transition.
 - Dialogs use `role="dialog"`, `aria-modal="true"`, and a labelled title.
 
