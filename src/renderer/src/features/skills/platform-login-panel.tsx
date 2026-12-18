@@ -39,10 +39,10 @@ export function PlatformLoginPanel({
       <div className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-canvas">
         <Link2 size={17} />
       </div>
-      <h2 className="mt-4 text-[16px] font-semibold tracking-[-0.02em]">Sign in to unlock premium skills</h2>
+      <h2 className="mt-4 text-[16px] font-semibold tracking-[-0.02em]">Sign in to unlock premium skills and features</h2>
       <p className="mt-1.5 max-w-xl text-[12px] leading-relaxed text-ink-muted">
         Use the same Google account in Mayacode Platform and in the app. Trials start only when you choose them, and premium
-        access stays valid for the period shown on each skill.
+        access stays valid for the period shown on each skill or feature.
       </p>
 
       {error ? (

@@ -4,8 +4,8 @@ import { useWorkspaceStore } from '../../stores/store';
 import { formatBytes } from '../../lib/format';
 import { FreeBundleCard } from './free-bundle-card';
 import { PlatformAccountChip } from './platform-account-chip';
+import { PlatformCatalogSection } from './platform-catalog-section';
 import { PlatformLoginPanel } from './platform-login-panel';
-import { PlatformSkillCard } from './platform-skill-card';
 import { PricingMascot } from './pricing-mascot';
 
 export function SkillsScreen(): React.JSX.Element {
@@ -47,6 +47,7 @@ export function SkillsScreen(): React.JSX.Element {
 
   const signedIn = Boolean(status?.signedIn);
   const premiumSkills = catalog?.skills ?? [];
+  const premiumFeatures = catalog?.features ?? [];
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-canvas">
@@ -61,8 +62,8 @@ export function SkillsScreen(): React.JSX.Element {
             <ArrowLeft size={15} />
           </button>
           <div className="min-w-0">
-            <p className="truncate text-[12.5px] font-medium">Skills</p>
-            <p className="truncate text-[10.5px] text-ink-faint">Premium catalog and account</p>
+            <p className="truncate text-[12.5px] font-medium">Premium catalog</p>
+            <p className="truncate text-[10.5px] text-ink-faint">Skills, features, and account</p>
           </div>
         </div>
         <div className="flex h-full items-center gap-2">
@@ -109,9 +110,9 @@ export function SkillsScreen(): React.JSX.Element {
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <p className="text-[10.5px] uppercase tracking-[0.12em] text-ink-faint">Premium catalog</p>
-                  <h1 className="mt-1 text-[22px] font-semibold tracking-[-0.03em]">Skills for your agent</h1>
+                  <h1 className="mt-1 text-[22px] font-semibold tracking-[-0.03em]">Skills and premium features</h1>
                   <p className="mt-1 max-w-2xl text-[12px] leading-relaxed text-ink-muted">
-                    Install a skill only while access is active. Expired or revoked access removes the skill from the agent automatically.
+                    Premium skills install into your agent. Premium features unlock workspace capabilities inside Mayacode. Access stays active while your subscription or trial is valid.
                   </p>
                 </div>
                 <p className="text-[10.5px] text-ink-faint">
@@ -127,34 +128,42 @@ export function SkillsScreen(): React.JSX.Element {
                 </div>
               ) : null}
 
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {premiumSkills.map((skill) => (
-                  <PlatformSkillCard
-                    key={skill.id}
-                    skill={skill}
-                    busy={busySkillId === skill.id}
-                    onTrial={() => void platformTrial(skill.id)}
-                    onCheckout={() => void platformCheckout(skill.id)}
-                    onInstall={() => void platformInstall(skill.id)}
-                    onUninstall={() => void platformUninstall(skill.id)}
-                  />
-                ))}
-                {!loading && premiumSkills.length === 0 ? (
-                  <div className="col-span-full grid place-items-center rounded-2xl border border-line bg-surface py-16 text-center">
-                    <p className="text-[13px] font-medium">No premium skills published</p>
-                    <p className="mt-1 max-w-sm text-[11.5px] leading-relaxed text-ink-muted">
-                      The platform catalog is empty. Once an administrator publishes a skill, it appears here after sync.
-                    </p>
-                  </div>
-                ) : null}
-              </div>
+              <PlatformCatalogSection
+                eyebrow="Workspace capabilities"
+                title="Premium features"
+                description="Features are activated in Mayacode instead of installed as agent skills. The Document and Media Workspace unlocks paid viewers and document attachments."
+                items={premiumFeatures}
+                emptyTitle="No premium features published"
+                emptyMessage="Workspace capabilities appear here after an administrator publishes a feature and you sync."
+                busySkillId={busySkillId}
+                loading={loading}
+                onTrial={(skillId) => void platformTrial(skillId)}
+                onCheckout={(skillId) => void platformCheckout(skillId)}
+                onInstall={(skillId) => void platformInstall(skillId)}
+                onUninstall={(skillId) => void platformUninstall(skillId)}
+              />
+
+              <PlatformCatalogSection
+                eyebrow="Agent capabilities"
+                title="Premium skills"
+                description="Install a skill only while access is active. Expired or revoked access removes the skill from the agent automatically."
+                items={premiumSkills}
+                emptyTitle="No premium skills published"
+                emptyMessage="The agent catalog is empty. Once an administrator publishes a skill, it appears here after sync."
+                busySkillId={busySkillId}
+                loading={loading}
+                onTrial={(skillId) => void platformTrial(skillId)}
+                onCheckout={(skillId) => void platformCheckout(skillId)}
+                onInstall={(skillId) => void platformInstall(skillId)}
+                onUninstall={(skillId) => void platformUninstall(skillId)}
+              />
 
               <FreeBundleCard />
 
               {catalog ? (
                 <p className="text-[10.5px] text-ink-faint">
-                  {catalog.freeSkillCount} free · {catalog.premiumSkillCount} premium known
-                  {catalog.premiumSkillCount > 0 ? ` · ${formatBytes(catalog.skills.reduce((total, skill) => total + (skill.installed?.bytes ?? 0), 0))} installed` : ''}
+                  {catalog.freeSkillCount} free · {catalog.skills.length} premium skills · {catalog.features.length} premium features
+                  {catalog.skills.some((skill) => skill.installed) ? ` · ${formatBytes(catalog.skills.reduce((total, skill) => total + (skill.installed?.bytes ?? 0), 0))} installed` : ''}
                 </p>
               ) : null}
             </>

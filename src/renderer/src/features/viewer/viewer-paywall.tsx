@@ -29,13 +29,13 @@ export function ViewerPaywall({ path, viewerKind }: { path: string; viewerKind: 
         <div className="rounded-2xl border border-line bg-surface p-6">
           <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-ink-faint">
             <Lock size={12} />
-            Paid viewer
+            Premium feature
           </div>
-          <h2 className="mt-2 text-[20px] font-semibold tracking-[-0.03em]">This file needs the workspace pack</h2>
+          <h2 className="mt-2 text-[20px] font-semibold tracking-[-0.03em]">This file needs the workspace feature</h2>
           <p className="mt-1.5 text-[12px] leading-relaxed text-ink-muted">
             <span className="font-mono text-[11.5px] text-ink">{path}</span> is a {LABELS[viewerKind]} file. Code and text
             viewing stay free. PDF, DOCX, PPTX, spreadsheets, images, video, and audio live in the Document and Media
-            Workspace.
+            Workspace premium feature.
           </p>
           <div className="mt-5 flex flex-wrap items-end justify-between gap-4 rounded-xl border border-line bg-canvas px-4 py-3">
             <div>
@@ -47,13 +47,13 @@ export function ViewerPaywall({ path, viewerKind }: { path: string; viewerKind: 
               onClick={openSkills}
               className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#111111] px-3.5 text-[12px] font-medium text-white transition-colors hover:bg-[#262626]"
             >
-              Unlock in Skills
+              Unlock in Premium features
             </button>
           </div>
           {trialDays > 0 ? (
             <p className="mt-2 text-[10.5px] text-ink-faint">
               {trialAvailable
-                ? `${trialDays} day trial available. Start it from the Skills page.`
+                ? `${trialDays} day trial available. Start it from the Premium features section.`
                 : `Trial already used. Subscribe for ${formatIDR(price)} per month.`}
             </p>
           ) : null}

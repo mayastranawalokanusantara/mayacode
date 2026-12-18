@@ -40,14 +40,22 @@ test.describe.serial('platform skills', () => {
   test('login, install, and revoke premium access', async () => {
     const { window } = launched;
     await window.getByRole('button', { name: 'Open skills' }).click();
-    await expect(window.getByText('Sign in to unlock premium skills')).toBeVisible();
+    await expect(window.getByText('Sign in to unlock premium skills and features')).toBeVisible();
     await screenshot(window, '19-platform-skills-signed-out.png');
 
     await window.getByRole('button', { name: 'Continue with Google' }).click();
     await expect(window.getByText('Signed in as E2E Buyer')).toBeVisible({ timeout: 20_000 });
     await expect(window.getByLabel('Signed in as E2E Buyer')).toBeVisible();
     await expect(window.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute('content', /img-src 'self' data: blob: https:/);
-    await expect(window.getByText('E2E Premium')).toBeVisible();
+    await expect(window.getByRole('heading', { name: 'Premium features', exact: true })).toBeVisible();
+    await expect(window.getByRole('heading', { name: 'Premium skills', exact: true })).toBeVisible();
+    const workspaceCard = window.locator('article').filter({ hasText: 'Document and Media Workspace' });
+    await expect(workspaceCard.getByRole('heading', { name: 'Document and Media Workspace' })).toBeVisible();
+    await expect(window.getByRole('heading', { name: 'E2E Premium' })).toBeVisible();
+    await expect(workspaceCard.getByText('Premium feature')).toBeVisible();
+    await expect(workspaceCard.getByRole('button', { name: 'Install' })).toHaveCount(0);
+    await expect(workspaceCard.getByText(/Active in workspace\. Paid viewers/)).toBeVisible();
+    await expect(workspaceCard.getByRole('button', { name: 'Extend' })).toBeVisible();
     await screenshot(window, '20-platform-skills-signed-in.png');
 
     const premiumCard = window.locator('article').filter({ hasText: 'E2E Premium' });

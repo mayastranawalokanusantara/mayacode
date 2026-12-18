@@ -44,26 +44,28 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Switch between monochrome light and dark themes with one coordinated whole-page crossfade.
 - Approve agent file writes explicitly, or enable Always Allow for file changes and terminal commands. Settings > Safety applies the change immediately, with one master switch for every action or granular toggles.
 - Load Mayaagenticway rules and skills without vendoring them into this repository.
-- Sign in with Google through Mayacode Platform and browse premium skills with monthly prices.
+- Sign in with Google through Mayacode Platform and browse separate premium features and premium skills with monthly prices.
 - Start a seven day trial only when you press Try, then install the signed bundle while access is active.
 - Remove premium skills automatically when access expires, is revoked, or the account signs out.
-- List every known skill in the agent instructions and `list_skills`, with locked premium skills priced and unloadable.
+- List every known premium skill in the agent instructions and `list_skills`, with locked premium skills priced and unloadable. Premium features stay in their own catalog section and unlock workspace capabilities without installing into the agent.
 - Show a short `reading skill <name>` indicator when the agent loads a skill, while keeping the skill body out of the chat, and expose each skill base directory plus bundled references and scripts through `load_skill`.
 - Paid Document and Media Workspace pack unlocks every non-code viewer and document attachment action. Code and text viewing, plus screenshot paste for coding context, stay free.
 
-## Premium skills
+## Premium skills and features
 
-Premium skills are sold on Mayacode Platform, a closed control plane. The desktop app never contains the premium skill source. Open Skills from the title bar, sign in with Google in the system browser, then install any skill with active access.
+Premium skills and premium features are sold on Mayacode Platform, a closed control plane. The desktop app never contains the premium source. Open the premium catalog from the title bar, sign in with Google in the system browser, then activate a feature or install a skill with active access.
 
-The Document and Media Workspace pack is the entitlement for PDF, DOCX, PPTX, XLSX, CSV, image, video, and audio viewers. It also unlocks document attachments. Image paste for coding screenshots stays free, and code or text files always open without a subscription.
+The catalog separates Premium features from Premium skills. Features unlock capabilities inside Mayacode and show activation state instead of install controls. Skills install into the agent while access is active. The platform keeps matching `skills` and `features` arrays and grant resource types so web dashboards, admin grants, and the desktop catalog stay aligned.
 
-Current launch catalog includes PRD Master, Everything Workflow, LaTeX Engineering, Scopus Writing, DOCX Editing, the verification flagship, and the workspace pack alongside the earlier premium skills.
+The Document and Media Workspace premium feature is the entitlement for PDF, DOCX, PPTX, XLSX, CSV, image, video, and audio viewers. It also unlocks document attachments. Image paste for coding screenshots stays free, and code or text files always open without a subscription.
+
+Current launch catalog includes 25 premium skills such as PRD Master, Everything Workflow, LaTeX Engineering, Scopus Writing, DOCX Editing, and the verification flagship, plus 1 premium feature: Document and Media Workspace.
 
 ```text
 ${XDG_DATA_HOME:-$HOME/.local/share}/mayacode/premium-skills
 ```
 
-The app verifies the size, SHA-256, ZIP structure, and paths before extracting. Entitlement and catalog sync runs automatically at launch, when the Skills screen opens, on window focus, when the window becomes visible or comes back online, and every six hours. Expired, revoked, or signed out skills are removed at the next sync. The workspace entitlement is cached with the catalog so the paid viewers keep working offline until the access window ends.
+The app verifies the size, SHA-256, ZIP structure, and paths before extracting. Entitlement and catalog sync runs automatically at launch, when the premium catalog screen opens, on window focus, when the window becomes visible or comes back online, and every six hours. Expired, revoked, or signed out skills are removed at the next sync. The workspace feature entitlement is cached with the catalog so the paid viewers keep working offline until the access window ends.
 
 The hosted platform default is `https://mayacodeplatform.mayastranawaloka.com`. Existing stored local defaults (`http://127.0.0.1:58122` and `http://localhost:58122`, plus legacy port `8080`) migrate to the hosted domain once without overriding a later custom choice.
 

@@ -71,7 +71,7 @@ test.describe.serial('mayacode workspace', () => {
     await expect(window.getByText('Rules active')).toBeVisible();
 
     await window.locator('input[type=file]').setInputFiles(join(fixture.projectDir, 'docs', 'sample.docx'));
-    await expect(window.getByText('Document attachments need the paid Document and Media Workspace skill')).toBeVisible();
+    await expect(window.getByText('Document attachments need the Document and Media Workspace premium feature')).toBeVisible();
     await window.getByRole('button', { name: 'Dismiss notification' }).first().click();
     await window.getByRole('button', { name: 'Back to workspace' }).click();
     await expect(window.getByText('Explorer')).toBeVisible();
@@ -235,8 +235,8 @@ test.describe.serial('mayacode workspace', () => {
       await assets.click();
     }
     await window.getByRole('treeitem', { name: 'sample.png' }).click();
-    await expect(window.getByText('This file needs the workspace pack')).toBeVisible();
-    await expect(window.getByText('Unlock in Skills')).toBeVisible();
+    await expect(window.getByText('This file needs the workspace feature')).toBeVisible();
+    await expect(window.getByText('Unlock in Premium features')).toBeVisible();
     await screenshot(window, '30-viewer-paywall.png');
     await window.getByRole('button', { name: 'Close file viewer' }).click();
 

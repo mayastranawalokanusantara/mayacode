@@ -66,7 +66,7 @@ export function Composer({
     const selected = files.slice(0, remaining);
     const hasDocument = selected.some((file) => !file.type.startsWith('image/'));
     if (hasDocument && !workspace?.active) {
-      pushNotice('info', 'Document attachments need the paid Document and Media Workspace skill');
+      pushNotice('info', 'Document attachments need the Document and Media Workspace premium feature');
       openSkills();
       return;
     }
