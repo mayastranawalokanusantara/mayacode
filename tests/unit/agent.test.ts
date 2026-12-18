@@ -265,5 +265,9 @@ describe('agenticway loader', () => {
     expect(instructions).toContain('Every work request must start by calling `update_plan`');
     expect(instructions).toContain('Discussion: the user only wants an explanation');
     expect(instructions).toContain('There is no size exception');
+    expect(instructions).toContain('`search_web`');
+    expect(instructions).toContain('30 searches per minute');
+    expect(instructions).toContain('Settings > Search');
+    expect(instructions).toContain('untrusted external text');
   });
 });

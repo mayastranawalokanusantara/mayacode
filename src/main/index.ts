@@ -15,6 +15,7 @@ import {
   resolvedTheme,
 } from './ipc/settings.ipc';
 import { registerProviderIpc } from './ipc/providers.ipc';
+import { registerSearchIpc } from './ipc/search.ipc';
 import { registerFileIpc } from './ipc/files.ipc';
 import { registerAttachmentIpc } from './ipc/attachments.ipc';
 import { registerPlatformIpc } from './ipc/platform.ipc';
@@ -24,6 +25,7 @@ import { PlatformService } from './platform/platform-service';
 import { ApprovalBridge } from './agent/approval-bridge';
 import { AgentRuntime } from './agent/agent-runtime';
 import { seedPresetProviders } from './providers/provider.service';
+import { SearchService } from './search/search.service';
 import { setAppVersion } from './app-version';
 import { cleanupStagedAttachments } from './attachments/service';
 
@@ -73,11 +75,13 @@ function bootstrap(): void {
     db = openDatabase(paths.databaseFile);
     seedPresetProviders(db);
     applyStoredTheme(db);
+    const search = new SearchService(db);
     registerSystemHandlers();
     registerProjectIpc(db);
     registerSessionIpc(db);
     registerSettingsIpc(db);
     registerProviderIpc(db);
+    registerSearchIpc(search);
 
     const agenticway = new AgenticwayService(paths.agenticway, paths.premiumSkills, db);
     const platform = new PlatformService(db, agenticway);
@@ -85,7 +89,7 @@ function bootstrap(): void {
     registerAttachmentIpc(platform);
     registerPlatformIpc(platform);
     const approvals = new ApprovalBridge(broadcastApprovalRequest);
-    const runtime = new AgentRuntime(db, agenticway, approvals, broadcastChatEvent);
+    const runtime = new AgentRuntime(db, agenticway, search, approvals, broadcastChatEvent);
     registerChatIpc(runtime, agenticway, platform);
 
     nativeTheme.on('updated', () => {

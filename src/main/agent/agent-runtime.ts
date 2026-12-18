@@ -38,6 +38,7 @@ import { buildAgentTools } from './agent-tools';
 import { SqliteAgentSession } from './sqlite-session';
 import type { AgenticwayService } from './agenticway-service';
 import type { ApprovalBridge } from './approval-bridge';
+import type { SearchService } from '../search/search.service';
 
 setTracingDisabled(true);
 
@@ -94,6 +95,7 @@ export class AgentRuntime {
   constructor(
     private readonly db: Database,
     private readonly agenticway: AgenticwayService,
+    private readonly search: SearchService,
     private readonly approvals: ApprovalBridge,
     private readonly emit: (event: ChatStreamEvent) => void,
   ) {}
@@ -245,6 +247,10 @@ export class AgentRuntime {
       projectRoot: project.path,
       projectLabel: project.name,
       runId,
+      searchWeb: (query, signal) =>
+        this.search.search(query, {
+          ...(signal ? { signal } : {}),
+        }),
       approvals: this.approvals,
       bundle,
       attachments,
