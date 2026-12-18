@@ -2,7 +2,7 @@
 id: "052"
 title: "Add zoom and pan controls to image viewer"
 type: "feature"
-status: "in-progress"
+status: "done"
 created_at: "2026-12-18"
 updated_at: "2026-12-18"
 ---
