@@ -35,6 +35,9 @@ export const paths = {
   get attachmentsTemp(): string {
     return process.env['MAYACODE_ATTACHMENT_HOME'] ?? join(tmpdir(), 'mayacode-attachments');
   },
+  get downloadsTemp(): string {
+    return process.env['MAYACODE_DOWNLOAD_HOME'] ?? join(tmpdir(), 'mayacode-downloads');
+  },
   get agenticway(): string {
     return (
       process.env['MAYACODE_AGENTICWAY_HOME'] ??

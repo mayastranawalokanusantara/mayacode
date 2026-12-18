@@ -27,6 +27,9 @@ export type AppErrorCode =
   | 'SEARCH_NOT_CONFIGURED'
   | 'SEARCH_RATE_LIMITED'
   | 'SEARCH_ERROR'
+  | 'DOWNLOAD_BLOCKED'
+  | 'DOWNLOAD_TOO_LARGE'
+  | 'DOWNLOAD_FAILED'
   | 'INTERNAL';
 
 export type AppError = {
