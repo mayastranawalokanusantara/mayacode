@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, LogOut, RefreshCw, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, LogOut, RefreshCw } from 'lucide-react';
 import { useWorkspaceStore } from '../../stores/store';
 import { formatBytes } from '../../lib/format';
 import { FreeBundleCard } from './free-bundle-card';
+import { PlatformAccountChip } from './platform-account-chip';
 import { PlatformLoginPanel } from './platform-login-panel';
 import { PlatformSkillCard } from './platform-skill-card';
 import { PricingMascot } from './pricing-mascot';
@@ -14,7 +15,6 @@ export function SkillsScreen(): React.JSX.Element {
   const busySkillId = useWorkspaceStore((state) => state.platformBusySkillId);
   const error = useWorkspaceStore((state) => state.platformError);
   const closeSkills = useWorkspaceStore((state) => state.closeSkills);
-  const loadPlatform = useWorkspaceStore((state) => state.loadPlatform);
   const platformLogin = useWorkspaceStore((state) => state.platformLogin);
   const platformLogout = useWorkspaceStore((state) => state.platformLogout);
   const platformSetBaseUrl = useWorkspaceStore((state) => state.platformSetBaseUrl);
@@ -26,10 +26,15 @@ export function SkillsScreen(): React.JSX.Element {
   const [syncing, setSyncing] = useState(false);
 
   useEffect(() => {
-    if (!status) {
-      void loadPlatform();
-    }
-  }, [status, loadPlatform]);
+    let active = true;
+    setSyncing(true);
+    void platformSync().finally(() => {
+      if (active) setSyncing(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [platformSync]);
 
   async function sync(): Promise<void> {
     setSyncing(true);
@@ -61,19 +66,7 @@ export function SkillsScreen(): React.JSX.Element {
           </div>
         </div>
         <div className="flex h-full items-center gap-2">
-          {signedIn ? (
-            <div className="flex items-center gap-2 rounded-full border border-line bg-canvas py-1 pl-1 pr-2.5">
-              {status?.account?.photoUrl ? (
-                <img src={status.account.photoUrl} alt="" className="h-6 w-6 rounded-full object-cover" referrerPolicy="no-referrer" />
-              ) : (
-                <span className="grid h-6 w-6 place-items-center rounded-full bg-surface-muted text-[10px] font-semibold">
-                  {(status?.account?.displayName || status?.account?.email || '?').slice(0, 1).toUpperCase()}
-                </span>
-              )}
-              <span className="max-w-[180px] truncate text-[11px]">{status?.account?.displayName || status?.account?.email}</span>
-              <ShieldCheck size={12} className="text-[var(--success)]" />
-            </div>
-          ) : null}
+          {signedIn && status?.account ? <PlatformAccountChip account={status.account} /> : null}
           <button
             type="button"
             onClick={() => void sync()}
