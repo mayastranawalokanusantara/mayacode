@@ -32,7 +32,7 @@ Version 0.4.0 targets Ubuntu 24.04 and newer on x86_64. Windows packaging is pla
 - Stopping a run keeps the partial answer and finished tool work in place, then adds an `Interrupted at` marker with the stop time.
 - Streamed text is batched to animation frames, Markdown and tool rows are memoized, and chat plus preview keep stable scrollbar gutters.
 - Stage attachments in a private temp area and copy them into the project with explicit approval through `save_attachment`.
-- Preview PDF, DOCX, PPTX, XLSX, CSV, images, video, and audio in the center pane.
+- Preview PDF, DOCX, PPTX, XLSX, CSV, images, video, and audio in the center pane. Zoom image previews with toolbar buttons or the mouse wheel, then drag to pan while zoomed and reset back to fit.
 - Per turn token counts, a live context usage bar, and a manual Compact action.
 - Automatic context compaction near the model window limit with a complete structured handoff.
 - No artificial assistant turn cap. Provider limits and the stop control govern run length.
@@ -194,7 +194,7 @@ Design decisions and contracts live in [`docs/prds`](./docs/prds).
 
 ## Testing
 
-Unit tests run with Vitest. End to end tests launch the real Electron window with Playwright against a local mock provider and a fake platform, so no credentials are required in CI. The suite covers paid and locked viewers, attachment staging, PDF, DOCX, PPTX, spreadsheet, image, audio, and viewer paywall states. Visual evidence is stored under `docs/preview`.
+Unit tests run with Vitest. End to end tests launch the real Electron window with Playwright against a local mock provider and a fake platform, so no credentials are required in CI. The suite covers paid and locked viewers, attachment staging, PDF, DOCX, PPTX, spreadsheet, image zoom and pan, audio, and viewer paywall states. Visual evidence is stored under `docs/preview`.
 
 ```bash
 npm test
